@@ -1,6 +1,6 @@
 {
     'name': 'Multi-SO Production Planning',
-    'version': '18.0.0.1',
+    'version': '18.0.0.2',
     'summary': 'Plan production across multiple sales orders',
     'description': """
         This module allows production planning across multiple sales orders,
@@ -9,7 +9,7 @@
     'author': 'Md Raihan Alam',
     'website': 'https://mirinfosys.com',
     'category': 'Manufacturing',
-    'depends': ['sale_management', 'mrp'],
+    'depends': ['sale_management','sale', 'mrp'],
     'data': [
         # 'security/production_planning_groups.xml',
         'security/ir.model.access.csv',
