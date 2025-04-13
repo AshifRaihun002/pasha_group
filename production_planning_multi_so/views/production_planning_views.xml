@@ -1,0 +1,70 @@
+<odoo>
+    <record id="view_production_planning_tree" model="ir.ui.view">
+        <field name="name">production.planning.tree</field>
+        <field name="model">production.planning</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="user_id"/>
+                <field name="state"/>
+                <field name="total_products"/>
+                <field name="planned_hours"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_production_planning_form" model="ir.ui.view">
+        <field name="name">production.planning.form</field>
+        <field name="model">production.planning</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object"
+                        class="oe_highlight"
+                        invisible="state != 'draft'"/>
+                    <button name="action_done" string="Mark as Done" type="object"
+                        invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                        invisible="state not in ['draft','confirmed']"/>
+                    <button name="action_draft" string="Set to Draft" type="object"
+                        invisible="state not in ['cancel','done']"/>
+                    <button name="action_create_mo" string="Create MOs" type="object"
+                        class="oe_highlight"
+                        invisible="state != 'confirmed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="date"/>
+                        <field name="user_id"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Sales Orders">
+                            <field name="sales_order_ids" mode="list,kanban">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date_order"/>
+                                    <field name="partner_id"/>
+                                    <field name="amount_total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Manufacturing Orders">
+                            <field name="manufacturing_order_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="product_id"/>
+                                    <field name="product_qty"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>
