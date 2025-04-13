@@ -44,7 +44,7 @@ class ProductionPlanning(models.Model):
         products = {}
         # Aggregate quantities by product
         for so in self.sales_order_ids:
-            for line in so.order_line.filtered(lambda l: l.product_id.type in ['product', 'consu']):
+            for line in so.order_line.filtered(lambda l: l.product_id.type in ['consu']):
                 product_id = line.product_id.id
                 if product_id in products:
                     products[product_id]['quantity'] += line.product_uom_qty
