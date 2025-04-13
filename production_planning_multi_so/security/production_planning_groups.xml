@@ -1,0 +1,6 @@
+<odoo>
+    <record id="group_production_planning_user" model="res.groups">
+        <field name="name">Production Planning / User</field>
+        <field name="implied_ids" eval="[(4, ref('mrp.group_mrp_user'))]"/>
+    </record>
+</odoo>
