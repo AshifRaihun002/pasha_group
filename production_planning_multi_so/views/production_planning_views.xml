@@ -31,7 +31,7 @@
                         invisible="state not in ['cancel','done']"/>
                     <button name="action_create_mo" string="Create MOs" type="object"
                         class="oe_highlight"
-                        invisible="state != 'confirmed'"/>
+                        invisible="state != 'confirmed' or is_planned == True"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -52,6 +52,16 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Products to Manufacture" invisible="state != 'confirmed'">
+                            <field name="planned_product_ids">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                    <field name="sale_line_id" invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Manufacturing Orders">
                             <field name="manufacturing_order_ids">
                                 <list>
@@ -65,6 +75,20 @@
                     </notebook>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <!-- Planned Products Tree View -->
+    <record id="view_production_planning_product_tree" model="ir.ui.view">
+        <field name="name">production.planning.product.tree</field>
+        <field name="model">production.planning.product</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="product_id"/>
+                <field name="quantity"/>
+                <field name="uom_id"/>
+                <field name="sale_line_id" invisible="1"/>
+            </list>
         </field>
     </record>
 </odoo>
