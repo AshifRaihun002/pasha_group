@@ -1,5 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_production_planning_user,production.planning.user,model_production_planning,base.group_user,1,1,1,0
-access_production_planning_manager,production.planning.manager,model_production_planning,base.group_system,1,1,1,1
-access_production_planning_product_user,production.planning.product.user,model_production_planning_product,base.group_user,1,1,1,0
-access_production_planning_product_manager,production.planning.product.manager,model_production_planning_product,base.group_system,1,1,1,1
