@@ -1,0 +1,25 @@
+from email.policy import default
+
+from odoo import models, fields
+
+
+class ApprovalHistory(models.Model):
+    _name = 'approval.history'
+    _description = 'Approval History'
+
+    date = fields.Datetime('Date')
+    from_stage = fields.Many2one('approval.line', string="From Stage")
+    to_stage = fields.Many2one('approval.line', string='To Stage')
+    user_id = fields.Many2one('res.users', 'User')
+    action_type = fields.Selection(
+        [
+            ('create', 'Create'),
+            ('approval', 'Approval'),
+            ('cancel', 'Cancel'),
+            ('reset', 'Reset')
+        ]
+    )
+    is_send_back = fields.Boolean(string='Is Send Bck', default=True)
+    send_back_note = fields.Char(string='Snd Back Note')
+    requisition_id = fields.Many2one('requisition.master', string='Master Requisition', ondelete='cascade')
+
