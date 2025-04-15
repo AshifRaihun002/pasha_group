@@ -31,7 +31,7 @@
                     <page name="" string="Offer &amp; Costing">
                         <group string="Sales Preparation Details">
                             <group>
-                                <field name="estimated_man_cost"/>
+                                <field name="estimated_manpower_cost"/>
                                 <field name="raw_material_cost"/>
                                 <field name="overhead_cost"/>
                                 <field name="delivery_cost"/>
@@ -41,7 +41,7 @@
                                 <field name="delivery_time"/>
                                 <field name="delivery_system"/>
                                 <field name="legal_documents"/>
-                                <field name="technical_specify"/>
+                                <field name="technical_specification"/>
                             </group>
                         </group>
                     </page>
