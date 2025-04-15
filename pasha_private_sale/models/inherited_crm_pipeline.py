@@ -12,4 +12,4 @@ class Lead(models.Model):
     delivery_time = fields.Datetime('Delivery Time')
     delivery_system = fields.Char('Delivery System')
     legal_documents = fields.Binary('Legal Documents')
-    technical_specification = fields.Char('Technical Specification System')
+    technical_specification = fields.Char('Technical Specification')
