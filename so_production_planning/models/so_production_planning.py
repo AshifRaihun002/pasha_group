@@ -1,0 +1,148 @@
+from odoo import models, fields, api
+
+
+class SOProductionPlanning(models.Model):
+    _name = 'so.production.planning'
+    _description = 'Sales Order Production Planning'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+
+    name = fields.Char(
+        string='Reference',
+        default='New',
+        readonly=True,
+        tracking=True
+    )
+    sale_order_id = fields.Many2one(
+        'sale.order',
+        string='Sales Order',
+        required=True,
+        tracking=True
+    )
+    date = fields.Date(
+        string='Plan Date',
+        default=fields.Date.today,
+        tracking=True
+    )
+    user_id = fields.Many2one(
+        'res.users',
+        string='Planner',
+        default=lambda self: self.env.user,
+        tracking=True
+    )
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('confirmed', 'Confirmed'),
+        ('done', 'Done'),
+        ('cancel', 'Cancelled'),
+    ], string='Status', default='draft', tracking=True)
+
+    planned_product_ids = fields.One2many('so.production.planning.product', 'so_planning_id', string='Planned Products')
+
+
+    planning_line_ids = fields.One2many(
+        'so.production.planning.line',
+        'planning_id',
+        string='Planning Lines'
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = self.env['ir.sequence'].next_by_code('so.production.planning') or 'New'
+        return super().create(vals_list)
+
+    def action_confirm(self):
+        self.write({'state': 'confirmed'})
+
+    def action_done(self):
+        self.write({'state': 'done'})
+
+    def action_cancel(self):
+        self.write({'state': 'cancel'})
+
+    def action_draft(self):
+        self.write({'state': 'draft'})
+
+    # def action_create_mo(self):
+    #     mo_list = []
+    #     for line in self.planning_line_ids:
+    #         mo = self.env['mrp.production'].create({
+    #             'product_id': line.product_id.id,
+    #             'product_qty': line.target_quantity,
+    #             'product_uom_id': line.product_id.uom_id.id,
+    #             'origin': f"{self.name}/{self.sale_order_id.name}",
+    #             'date_start': line.date or fields.Datetime.now(),
+    #         })
+    #         mo_list.append(mo.id)
+    #     return {
+    #         'name': 'Manufacturing Orders',
+    #         'type': 'ir.actions.act_window',
+    #         'res_model': 'mrp.production',
+    #         'view_mode': 'list,form',
+    #         'domain': [('id', 'in', mo_list)],
+    #     }
+
+    @api.onchange('sale_order_id')
+    def _onchange_sale_order(self):
+        self.planning_line_ids = False
+        self.planned_product_ids = False
+        if self.sale_order_id:
+            lines = []
+            product_lines = []
+            for sol in self.sale_order_id.order_line.filtered(
+                    lambda l: l.product_id.type in ['consu',]
+            ):
+                lines.append((0, 0, {
+                    'product_id': sol.product_id.id,
+                    'target_quantity': sol.product_uom_qty,
+                    'from_date': self.date,
+                    'remarks': sol.name,
+                }))
+                product_lines.append((0, 0, {
+                    'product_id': sol.product_id.id,
+                    'quantity': sol.product_uom_qty,
+                    'uom_id': sol.product_uom.id,
+                }))
+            self.planning_line_ids = lines
+            self.planned_product_ids = product_lines
+
+
+class ProductionPlanningProduct(models.Model):
+    _name = 'so.production.planning.product'
+    _description = 'Production Planning Product Lines'
+
+    so_planning_id = fields.Many2one('so.production.planning', string='Planning Reference', ondelete='cascade')
+    product_id = fields.Many2one('product.product', string='Product', required=True)
+    quantity = fields.Float(string='Quantity', required=True, default=1.0)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', required=True)
+
+
+class SOProductionPlanningLine(models.Model):
+    _name = 'so.production.planning.line'
+    _description = 'Production Planning Line'
+    from_date = fields.Date(
+        string='From Date'
+    )
+    to_date = fields.Date(
+        string='To Date'
+    )
+    planning_id = fields.Many2one(
+        'so.production.planning',
+        string='Plan Reference',
+        ondelete='cascade'
+    )
+    product_id = fields.Many2one(
+        'product.product',
+        string='Product',
+        required=True
+    )
+
+    target_quantity = fields.Float(
+        string='Target Qty',
+        digits='Product Unit of Measure',
+        required=True
+    )
+
+
+    remarks = fields.Text(string='Remarks')
