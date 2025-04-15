@@ -25,9 +25,30 @@
                 <xpath expr="//field[@name='stage_id']" position="attributes">
                     <attribute name="options">{'fold_field': 'fold'}</attribute>
                 </xpath>
+
+                <!--   new notebook for sales offer: offer & costing-->
+                <xpath expr="//notebook/page[@name='lead']" position="after">
+                    <page name="custom_offer_costing" string="Offer &amp; Costing">
+                        <group string="Sales Preparation Details">
+                            <group>
+                                <field name="estimated_manpower_cost"/>
+                                <field name="raw_material_cost"/>
+                                <field name="overhead_cost"/>
+                                <field name="delivery_cost"/>
+                            </group>
+                            <group>
+                                <field name="financial_cost"/>
+                                <field name="delivery_time"/>
+                                <field name="delivery_system"/>
+                                <field name="legal_documents"/>
+                                <field name="technical_specification"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+                <!--   new notebook for sales offer: offer & costing(ends)-->
             </field>
         </record>
-
 
     </data>
 </odoo>
