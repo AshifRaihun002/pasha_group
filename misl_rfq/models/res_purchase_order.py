@@ -1,0 +1,162 @@
+from num2words import num2words
+
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError, UserError
+
+
+class InheritPurchaseOrder(models.Model):
+    _order = 'id desc'
+    _inherit = 'purchase.order'
+
+    rfq_id = fields.Many2one('request.for.quotation', string='RFQ ID')
+    approval_config_id = fields.Many2one(
+        'approval.config', string='Approval Type', domain="[('approval_type', '=', 'po')]"
+    )
+    stage_id = fields.Many2one(
+        "approval.line", "Approval Stage",
+        domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]",
+        copy=False, tracking=True,
+    )
+    approval_history_line_ids = fields.One2many(
+        'po.approval.history', 'po_id', string="Approval History"
+    )
+    is_user_approver = fields.Boolean(string='Is User Approver', compute='_compute_is_user_approver')
+    qo_id = fields.Many2one('quotation.order', string='Quotation Order')
+    vat_and_tax = fields.Selection(
+        [('including', 'Including'), ('excluding', 'Excluding')], string="VAT and Tax", tracking=True
+    )
+    payment_terms = fields.Text(string="Payment Term")
+    requisition_master_ids = fields.Many2many(
+        'requisition.master', related='custom_requisition_id.master_requisition_linked_ids'
+    )
+    comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")
+
+    def total_amount_inwords(self):
+        self.ensure_one()
+        # Convert the number to words using num2words
+        amount_in_words = num2words(self.amount_total, lang='en')  # Use 'en_IN' for the Indian numbering system
+
+        # Customize the output based on your requirements
+        if self.currency_id.name == 'BDT':
+            amount_in_words = 'BDT '+ amount_in_words.upper() +' ONLY.'
+        elif self.currency_id.name == 'USD':
+            amount_in_words = 'USD '+ amount_in_words.upper() +' ONLY.'
+        # Add more currencies as needed
+        return amount_in_words
+
+    def final_approved(self):
+        for rec in self:
+            final_approved = self.env['po.approval.history'].search(
+                [('action_type', '=', 'authorized')],
+                order='id desc',  # Ensure it's ascending to get the immediate next stage
+                limit=1
+            )
+            return final_approved.user_id.name
+
+    def get_user_department(self):
+        for rec in self:
+            employee = self.env['hr.employee'].sudo().search([('user_id', '=', rec.user_id.id)], limit=1)
+
+            # Get department
+            if not employee.department_id.name:
+                return
+            return employee.department_id.name
+
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_erp_manager = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
+
+            rec.is_user_approver = has_approval_access or is_erp_manager
+
+    def send_back_note(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Send Back Note'),
+            'res_model': 'sent.back.wizard.po',
+            'target': 'new',
+            'view_mode': 'form',
+            'context': {
+                'po_id': self.id,  # Pass the current record ID dynamically
+            },
+        }
+
+    @api.onchange('approval_config_id')
+    def onchange_approval_config_id(self):
+        for rec in self:
+            if rec.approval_config_id:
+                rec.stage_id = self.env["approval.line"].search([
+                    ('config_id', '=', rec.approval_config_id.id)
+                ], limit=1).id
+
+    def approve_po(self):
+        for record in self:
+            # Validation: Check if there are any product lines in the purchase order
+            if not record.order_line:
+                raise ValidationError(_("No products added to the Purchase Order. Please add products to proceed."))
+
+            # Validation: Check if the approval config exists
+            approval_config = record.approval_config_id
+            if not approval_config:
+                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+
+            current_stage_sequence = record.stage_id.sequence
+
+            # Find the next stage based on the current stage's sequence
+            next_stage = self.env['approval.line'].sudo().search(
+                [
+                    ('config_id', '=', approval_config.id),
+                    ('sequence', '>', current_stage_sequence),
+                ],
+                order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+                limit=1
+            )
+
+            # Prepare history data
+            history_data = {
+                'action_type': 'authorized',
+                'po_id': record.id,
+                'stage_id': record.stage_id.id,
+                'user_id': self.env.user.id,
+                'date': fields.Datetime.now()
+            }
+
+            if next_stage and self.env.user in record.stage_id.user_ids:
+                # Move to the next stage and update the state to 'approval_pending'
+                record.write({'stage_id': next_stage.id})
+
+                # Create the approval history record
+                self.env['po.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError(_("You are not allowed to approve this stage."))
+
+            elif record.state in ('draft', 'sent'):
+                # Mark the purchase order as approved
+                record.button_confirm()
+                self.write({'state': 'done', 'priority': '0'})
+
+                # Create the approval history record
+                self.env['po.approval.history'].create(history_data)
+            else:
+                # If no next stage remains, raise an error
+                raise ValidationError(_("No Approval Remaining"))
+
+
+class PurchaseOrderLineExt(models.Model):
+    _inherit = 'purchase.order.line'
+
+    rfq_id = fields.Many2one(
+        'request.for.quotation', string='RFQ ID',
+        compute='compute_rfq_and_rfq_line'
+    )
+
+    @api.depends('order_id.rfq_id')
+    def compute_rfq_and_rfq_line(self):
+        for rec in self:
+            rec.rfq_id = rec.order_id.rfq_id.id
