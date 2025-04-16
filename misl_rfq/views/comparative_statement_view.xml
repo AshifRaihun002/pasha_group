@@ -45,7 +45,7 @@
                         <group string="Lowest Bid">
                             <field name="lowest_bidder_id"/>
                             <field name="lowest_bidding_price"/>
-                            <field name="selected_partner_id" readonly="1"/>
+                            <field name="selected_partner_id" readonly="1" force_save="1"/>
                         </group>
                     </group>
                     <notebook>

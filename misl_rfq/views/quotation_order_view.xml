@@ -75,25 +75,38 @@
         </record>
 
 
-    <record id="view_quotation_order_line_list" model="ir.ui.view">
-        <field name="name">quotation.order.line.list</field>
-        <field name="model">quotation.order.line</field>
-        <field name="arch" type="xml">
-            <list edit="false" delete="false" create="false">
-                <field name="product_id"/>
-                <field name="quotation_id"/>
-                <field name="qo_partner_id"/>
-                <field name="uom_id"/>
-                <field name="specification"/>
-                <field name="quantity"/>
-                <field name="unit_price"/>
-                <field name="price_subtotal"/>
-<!--                <field name="qo_payment_method"/>-->
-                <field name="qo_payment_terms"/>
-                <field name="qo_vat_tax"/>
-            </list>
-        </field>
-    </record>
+        <record id="view_quotation_order_line_list" model="ir.ui.view">
+            <field name="name">quotation.order.line.list</field>
+            <field name="model">quotation.order.line</field>
+            <field name="arch" type="xml">
+                <list edit="false" delete="false" create="false">
+                    <field name="product_id"/>
+                    <field name="quotation_id"/>
+                    <field name="qo_partner_id"/>
+                    <field name="uom_id"/>
+                    <field name="specification"/>
+                    <field name="quantity"/>
+                    <field name="unit_price"/>
+                    <field name="price_subtotal"/>
+                    <!--                <field name="qo_payment_method"/>-->
+                    <field name="qo_payment_terms"/>
+                    <field name="qo_vat_tax"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="quotation_order_line_search" model="ir.ui.view">
+            <field name="name">quotation.order.line.search</field>
+            <field name="model">quotation.order.line</field>
+            <field name="arch" type="xml">
+                <search string="Search Quotation Order">
+                    <field name="product_id"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Product" name="groupby_product" domain="[]" context="{'group_by': 'product_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
 
         <record id="quotation_order_act_window" model="ir.actions.act_window">
             <field name="name">quotation.order actions</field>

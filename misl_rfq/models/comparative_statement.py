@@ -40,7 +40,8 @@ class ComparativeStatement(models.Model):
     @api.depends('cs_line_ids')
     def _compute_lowest_bidding_price(self):
         for cs in self:
-            total_prices = cs.cs_line_ids.mapped('total_price')
+            total_prices = [line.total_price for line in cs.cs_line_ids if line.status == 'chosen']
+            # total_prices = cs.cs_line_ids.mapped('total_price')
             if total_prices:
                 cs.lowest_bidding_price = min(total_prices)
             else:
@@ -49,12 +50,9 @@ class ComparativeStatement(models.Model):
     @api.depends('cs_line_ids')
     def _compute_lowest_bidder(self):
         for cs in self:
-            total_prices = cs.cs_line_ids.mapped('total_price')
-            if not total_prices:
-                lowest_bidding_price_line = cs.cs_line_ids.filtered(lambda line: line.total_price == min(total_prices))
-                cs.lowest_bidder_id = lowest_bidding_price_line.partner_id.id if lowest_bidding_price_line else False
-            else:
-                cs.lowest_bidder_id = False
+            lowest_bidding_price = min(cs.cs_line_ids.mapped('total_price'))
+            lowest_bidding_price_line = cs.cs_line_ids.filtered(lambda line: line.total_price == lowest_bidding_price)
+            cs.lowest_bidder_id = lowest_bidding_price_line.partner_id.id
 
     def _log_approval_history(self, from_stage, to_stage, notes=''):
         self.env['cs.approval.history'].sudo().create({
@@ -178,14 +176,14 @@ class ComparativeStatement(models.Model):
                 'origin': record.quotation_order_id.name,
                 'qo_id': record.quotation_order_id.id,
                 # 'payment_method': record.quotation_order_id.payment_method,
-                'vat_and_tax':record.quotation_order_id.vat_and_tax,
+                'vat_and_tax': record.quotation_order_id.vat_and_tax,
                 # 'delivery_lead_time':record.quotation_order_id.delivery_lead_time,
                 # 'loading':record.quotation_order_id.loading,
                 # 'unloading':record.quotation_order_id.unloading,
                 # 'transportation':record.quotation_order_id.transportation,
                 # 'shipment_location':record.quotation_order_id.shipment_location,
                 # 'warranty':record.quotation_order_id.warranty,
-                'payment_terms':record.quotation_order_id.payment_terms,
+                'payment_terms': record.quotation_order_id.payment_terms,
                 'custom_requisition_id': record.rfq_id.requisition_master_id.id,
                 # 'requisition_master_ids': [(6, 0, record.rfq_id.requisition_master_ids.ids)],
                 'comparative_statement_id': self.id,
@@ -226,27 +224,6 @@ class ComparativeStatement(models.Model):
             'target': 'current',
         }
 
-    # def action_prepare_comparative_report_data(self):
-    #     self.ensure_one()
-    #
-    #     report_data = []
-    #
-    #     for cs_line in self.cs_line_ids:
-    #         quotation_order = cs_line.quotation_order_id
-    #
-    #         for line in quotation_order.quotation_line_ids:
-    #             report_data.append({
-    #                 'product': line.product_id.name,
-    #                 'details': {
-    #                     'vendor': quotation_order.partner_id.name,
-    #                     'quantity': line.quantity,
-    #                     'unit_price': line.unit_price,
-    #                     'price_subtotal': line.price_subtotal,
-    #                 }
-    #             })
-    #
-    #     return {'report_data': report_data}
-
     def action_prepare_comparative_report_data(self):
         self.ensure_one()
 
@@ -281,14 +258,14 @@ class ComparativeStatement(models.Model):
 
                 if vendor_name not in vendor_terms:
                     vendor_terms[vendor_name] = {
-                        'payment_method': quotation_order.payment_method,
+                        # 'payment_method': quotation_order.payment_method,
                         'vat_and_tax': quotation_order.vat_and_tax,
-                        'delivery_lead_time': quotation_order.delivery_lead_time,
-                        'warranty': quotation_order.warranty,
-                        'loading': quotation_order.loading,
-                        'unloading': quotation_order.unloading,
-                        'transportation': quotation_order.transportation,
-                        'shipment_location': quotation_order.shipment_location,
+                        # 'delivery_lead_time': quotation_order.delivery_lead_time,
+                        # 'warranty': quotation_order.warranty,
+                        # 'loading': quotation_order.loading,
+                        # 'unloading': quotation_order.unloading,
+                        # 'transportation': quotation_order.transportation,
+                        # 'shipment_location': quotation_order.shipment_location,
                         'payment_terms': quotation_order.payment_terms,
                     }
 
@@ -314,11 +291,14 @@ class ComparativeStatement(models.Model):
         }
 
     def action_generate_report(self):
+        """NOTE:: Currently this method not used from button.
+        These functionalities move to action "pasha_procurement_report" module.
+        """
         self.ensure_one()
 
         report_data = self.action_prepare_comparative_report_data()
 
-        return self.env.ref('misl_rfq.action_report_cs').report_action(self)
+        return self.env.ref('misl_rfq.comparative_statement_report_action').report_action(self)
 
 
 class ComparativeStatementLine(models.Model):
