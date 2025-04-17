@@ -249,6 +249,7 @@ class ComparativeStatement(models.Model):
                     'quantity': line.quantity,
                     'unit_price': line.unit_price,
                     'price_subtotal': line.price_subtotal,
+                    'terms_and_condition': quotation_order.terms_and_condition,
                 })
 
                 vendor_name = quotation_order.partner_id.name
@@ -260,13 +261,8 @@ class ComparativeStatement(models.Model):
                     vendor_terms[vendor_name] = {
                         # 'payment_method': quotation_order.payment_method,
                         'vat_and_tax': quotation_order.vat_and_tax,
-                        # 'delivery_lead_time': quotation_order.delivery_lead_time,
-                        # 'warranty': quotation_order.warranty,
-                        # 'loading': quotation_order.loading,
-                        # 'unloading': quotation_order.unloading,
-                        # 'transportation': quotation_order.transportation,
-                        # 'shipment_location': quotation_order.shipment_location,
                         'payment_terms': quotation_order.payment_terms,
+                        'terms_and_condition': quotation_order.terms_and_condition,
                     }
 
                 purchase_line = self.env['purchase.order.line'].search([

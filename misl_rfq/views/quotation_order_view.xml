@@ -52,6 +52,9 @@
                                     </list>
                                 </field>
                             </page>
+                            <page string="Terms &amp; Condition" name="terms_and_condition">
+                                <field name="terms_and_condition" placeholder="Enter Terms &amp; Conditions Here"/>
+                            </page>
                         </notebook>
                     </sheet>
                 </form>
@@ -102,7 +105,8 @@
                 <search string="Search Quotation Order">
                     <field name="product_id"/>
                     <group expand="0" string="Group By">
-                        <filter string="Product" name="groupby_product" domain="[]" context="{'group_by': 'product_id'}"/>
+                        <filter string="Product" name="groupby_product" domain="[]"
+                                context="{'group_by': 'product_id'}"/>
                     </group>
                 </search>
             </field>

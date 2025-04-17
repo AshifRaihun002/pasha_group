@@ -31,6 +31,7 @@ class QuotationOrder(models.Model):
     )
     payment_terms = fields.Text(string="Payment Terms")
     purchase_order_id = fields.Many2one('purchase.order', string="Purchase Order")
+    terms_and_condition = fields.Html(string='Terms & Condition')
 
     def unlink(self):
         for rec in self:
