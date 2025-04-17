@@ -121,15 +121,17 @@ class ProductionPlanningProduct(models.Model):
 class SOProductionPlanningLine(models.Model):
     _name = 'so.production.planning.line'
     _description = 'Production Planning Line'
-    from_date = fields.Date(
-        string='From Date'
-    )
-    to_date = fields.Date(
-        string='To Date'
-    )
+
+    from_date = fields.Date(string='From Date')
+    to_date = fields.Date(string='To Date')
     planning_id = fields.Many2one(
         'so.production.planning',
         string='Plan Reference',
+        ondelete='cascade'
+    )
+    mrp_id = fields.Many2one(
+        'mrp.production',
+        string='Manufacturing Order',
         ondelete='cascade'
     )
     product_id = fields.Many2one(
@@ -137,12 +139,9 @@ class SOProductionPlanningLine(models.Model):
         string='Product',
         required=True
     )
-
     target_quantity = fields.Float(
         string='Target Qty',
         digits='Product Unit of Measure',
         required=True
     )
-
-
     remarks = fields.Text(string='Remarks')
