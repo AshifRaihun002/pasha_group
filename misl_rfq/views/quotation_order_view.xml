@@ -49,6 +49,7 @@
                                         <field name="qo_payment_terms"/>
                                         <field name="qo_vat_tax"/>
                                         <field name="qo_partner_id"/>
+                                        <field name="remarks"/>
                                     </list>
                                 </field>
                             </page>

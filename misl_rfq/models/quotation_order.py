@@ -133,6 +133,7 @@ class QuotationOrderLine(models.Model):
     # qo_shipment_location = fields.Char(related='quotation_id.shipment_location', string="Shipment Location")
     # qo_warranty = fields.Selection(related='quotation_id.warranty', string="Warranty")
     qo_partner_id = fields.Many2one('res.partner', related='quotation_id.partner_id', string="Vendor")
+    remarks = fields.Text(string="Remarks")
 
     @api.depends('quantity', 'unit_price')
     def _compute_price_subtotal(self):

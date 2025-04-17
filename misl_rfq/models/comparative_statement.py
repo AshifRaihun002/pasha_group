@@ -30,6 +30,25 @@ class ComparativeStatement(models.Model):
     selected_partner_id = fields.Many2one('res.partner', string="Selected Vendor")
     purchase_order_id = fields.Many2one('purchase.order', string="Purchase Order")
 
+
+    def final_approved(self):
+        for rec in self:
+            final_approved = self.env['cs.approval.history'].search(
+                [('action_type', '=', 'authorized')],
+                order='id desc',  # Ensure it's ascending to get the immediate next stage
+                limit=1
+            )
+            return final_approved.user_id.name
+
+    def get_user_department(self):
+        for rec in self:
+            employee = self.env['hr.employee'].sudo().search([('user_id', '=', rec.user_id.id)], limit=1)
+
+            # Get department
+            if not employee.department_id.name:
+                return
+            return employee.department_id.name
+
     def unlink(self):
         for rec in self:
             if rec.state not in ('draft', 'cancel'):
@@ -230,7 +249,6 @@ class ComparativeStatement(models.Model):
         product_wise_data = {}
         vendor_totals = {}
         vendor_terms = {}
-        vendor_history = {}
 
         for cs_line in self.cs_line_ids:
             quotation_order = cs_line.quotation_order_id
@@ -241,7 +259,8 @@ class ComparativeStatement(models.Model):
                 if product_name not in product_wise_data:
                     product_wise_data[product_name] = {
                         'product': product_name,
-                        'vendors': []
+                        'vendors': [],
+                        'remarks': line.remarks,
                     }
 
                 product_wise_data[product_name]['vendors'].append({
@@ -259,22 +278,8 @@ class ComparativeStatement(models.Model):
 
                 if vendor_name not in vendor_terms:
                     vendor_terms[vendor_name] = {
-                        # 'payment_method': quotation_order.payment_method,
-                        'vat_and_tax': quotation_order.vat_and_tax,
-                        'payment_terms': quotation_order.payment_terms,
-                        'terms_and_condition': quotation_order.terms_and_condition,
-                    }
-
-                purchase_line = self.env['purchase.order.line'].search([
-                    ('product_id', '=', line.product_id.id),
-                    ('order_id.partner_id', '=', quotation_order.partner_id.id)
-                ], order='date_order desc', limit=1)
-
-                if purchase_line:
-                    vendor_history[vendor_name] = {
-                        'last_purchase_date': purchase_line.order_id.date_order,
-                        'purchased_quantity': purchase_line.product_qty,
-                        'purchase_price': purchase_line.price_unit,
+                        'tc': quotation_order.terms_and_condition,
+                        'approve': 'Chosen' if cs_line.status == 'chosen' else ''
                     }
 
         report_data = list(product_wise_data.values())
@@ -283,7 +288,6 @@ class ComparativeStatement(models.Model):
             'report_data': report_data,
             'vendor_totals': vendor_totals,
             'vendor_terms': vendor_terms,
-            'vendor_history': vendor_history,
         }
 
     def action_generate_report(self):
