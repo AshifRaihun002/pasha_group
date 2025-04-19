@@ -74,7 +74,7 @@
                                                         <t t-esc="line.product_qty"/>
                                                     </td>
                                                     <td>
-                                                        <t t-esc="line.product_uom.id"/>
+                                                        <t t-esc="line.product_uom.name"/>
                                                     </td>
                                                     <td>
                                                         <t t-esc="line.price_unit"/>
@@ -83,7 +83,7 @@
                                                         <t t-esc="line.price_subtotal"/>
                                                     </td>
                                                     <td>
-                                                        <!--                                                            <t t-esc="line.price_subtotal"/>-->
+                                                        <!-- <t t-esc="line.remarks"/>-->
                                                     </td>
                                                 </tr>
 
@@ -92,7 +92,7 @@
                                         <tfooter>
                                             <tr>
                                                 <td colspan="7" class="text-end pe-4">
-                                                    <t t-esc="o.amount_total"/>
+                                                    <t t-esc="o.amount_untaxed"/>
                                                 </td>
                                             </tr>
                                         </tfooter>

@@ -6,6 +6,12 @@
         <field name="inherit_id" ref="base.view_company_form"/>
         <field name="arch" type="xml">
 
+            <xpath expr="//field[@name='name']" position="after">
+                <group>
+                    <field name="short_code"/>
+                </group>
+            </xpath>
+
             <!-- Add after address -->
             <xpath expr="//notebook/page[@name='general_info']/group/group/field[@name='partner_id']" position="after">
                     <field string="Factory Address" name="factory_address"/>

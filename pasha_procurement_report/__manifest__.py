@@ -24,6 +24,9 @@
         'report/purchase_order_requisition_report_actions.xml',
         'report/purchase_order_requisition_report_templates.xml',
 
+        'report/purchase_order_format_report_actions.xml',
+        'report/purchase_order_format_report_templates.xml',
+
         'report/comparative_statement_report_actions.xml',
         'report/comparative_statement_report_templates.xml',
 
