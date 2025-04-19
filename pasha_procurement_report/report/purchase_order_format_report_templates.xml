@@ -59,6 +59,8 @@
                                                                 </td>
                                                                 <td>
                                                                     <t t-esc="line.product_qty"/>
+                                                                    -
+                                                                    <t t-esc="line.product_uom.name"/>
                                                                 </td>
                                                                 <td>
                                                                     <t t-esc="line.price_unit"/>
