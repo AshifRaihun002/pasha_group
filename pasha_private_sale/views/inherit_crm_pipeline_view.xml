@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_crm_lead_kanban_inherit" model="ir.ui.view">
+            <field name="name">crm.lead.kanban.inherit</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+            <field name="arch" type="xml">
+                <xpath expr="//kanban" position="attributes">
+                    <attribute name="records_draggable">false</attribute>
+                    <attribute name="groups_draggable">false</attribute>
+                    <attribute name="quick_create">false</attribute>
+                    <attribute name="group_create">false</attribute>
+                    <attribute name="group_edit">false</attribute>
+                    <attribute name="group_delete">false</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_crm_lead_form_inherit_stage_options" model="ir.ui.view">
+            <field name="name">crm.lead.form.inherit.stage.options</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='stage_id']" position="attributes">
+                    <attribute name="options">{'fold_field': 'fold'}</attribute>
+                </xpath>
+            </field>
+        </record>
+
+
+    </data>
+</odoo>
