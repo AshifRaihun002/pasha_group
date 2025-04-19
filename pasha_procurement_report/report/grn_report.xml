@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <template id="grn_report" inherit_id="stock.report_delivery_document">
+            <xpath expr="//t[@t-call='web.external_layout']" position="attributes">
+                <attribute name="t-call">pasha_procurement_report.pasha_external_layout</attribute>
+            </xpath>
+        </template>
+    </data>
+</odoo>
