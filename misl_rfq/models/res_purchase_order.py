@@ -18,23 +18,28 @@ class InheritPurchaseOrder(models.Model):
         copy=False, tracking=True,
     )
     approval_history_line_ids = fields.One2many(
-        'po.approval.history', 'po_id', string="Approval History"
-    )
+        'po.approval.history', 'po_id', string="Approval History")
     is_user_approver = fields.Boolean(string='Is User Approver', compute='_compute_is_user_approver')
     qo_id = fields.Many2one('quotation.order', string='Quotation Order')
     vat_and_tax = fields.Selection(
-        [('including', 'Including'), ('excluding', 'Excluding')], string="VAT and Tax", tracking=True
-    )
+        [('including', 'Including'), ('excluding', 'Excluding')], string="VAT and Tax", tracking=True)
     payment_terms = fields.Text(string="Payment Term")
     requisition_master_ids = fields.Many2many(
-        'requisition.master', related='custom_requisition_id.master_requisition_linked_ids'
-    )
+        'requisition.master', related='custom_requisition_id.master_requisition_linked_ids')
     comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")
+    company_person_id = fields.Many2one('hr.employee', string='Company Contract Person')
+    company_approver_id = fields.Many2one('hr.employee', string='Company Approver Person')
+    company_responsible_person_ids = fields.Many2many('hr.employee', string='Company Responsible Person')
+    vendor_contact_person_id = fields.Many2one('hr.employee', string='Vendor Contract Person')
+    email_subject = fields.Char("Email Subject")
+    email_top_body = fields.Html("Email Body")
+    email_bottom_body = fields.Html("Email Body Bottom Part")
+    general_terms = fields.Html("General Terms")
 
     def total_amount_inwords(self):
         self.ensure_one()
         # Convert the number to words using num2words
-        amount_in_words = num2words(self.amount_total, lang='en')  # Use 'en_IN' for the Indian numbering system
+        amount_in_words = num2words(self.amount_untaxed, lang='en')  # Use 'en_IN' for the Indian numbering system
 
         # Customize the output based on your requirements
         if self.currency_id.name == 'BDT':
