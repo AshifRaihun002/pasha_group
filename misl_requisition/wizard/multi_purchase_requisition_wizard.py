@@ -1,0 +1,247 @@
+from odoo import models, fields, api, _
+from odoo.api import readonly
+from odoo.exceptions import UserError
+from odoo.exceptions import ValidationError
+
+
+class RequisitionWizard(models.TransientModel):
+    _name = 'multi.purchase.requisition.wizard'
+    _description = 'Multi Purchase Requisition'
+
+    products_service_line_ids = fields.One2many(
+        "purchase.req.wizard.line", "requisition_id", copy=True
+    )
+
+    warehouse_id = fields.Many2one('stock.warehouse', 'Source-Location',
+                                   default=lambda self: self.env.context.get('default_warehouse_id', False))
+
+    requesting_warehouse = fields.Many2one(
+        "stock.warehouse",
+        string="Destination Warehouse",
+        default=lambda self: self.env.context.get('default_requesting_warehouse', False)
+    )
+    initiator_id = fields.Many2one(
+        "res.users", string="Creator", default=lambda self: self.env.user, readonly=True)
+
+    master_requisition_ids = fields.Many2many(
+        'requisition.master',
+        string="Selected Requisitions",
+        domain=[('state', '=', 'approved')],
+        default=lambda self: self.env.context.get('default_requisition_ids', [])
+    )
+
+    # master requisition fields:
+    item_type = fields.Selection(
+        [
+            ("product", "Product/Goods"),
+            ("service", "Service"),
+            ("manpower", "Manpower"),
+            ("money", "Money"),
+        ],
+        default="product",
+        string="Item Type",
+        required=True
+    )
+
+    requisition_type = fields.Selection(
+        [
+            ('budget', "Budget"),
+            ("use", "Master"),
+            ("inventory", "Inventory"),
+            ("purchase", "Purchase"),
+            ("recruit", "Manpower"),
+            ("money", "Money"),
+        ],
+        default="purchase",
+        string="Requisition Type",
+        required=True
+    )
+
+    # prod lines get and added as loaded from mr:
+
+    @api.onchange("master_requisition_ids")
+    def onchange_master_requisition_ids(self):
+        for rec in self:
+            if rec.requisition_type != "use" and rec.item_type in ("product", "service"):
+                req_type = rec.requisition_type
+                if rec.master_requisition_ids:
+                    # rec.method = rec.master_requisition_ids[0].method
+                    # rec.description = rec.master_requisition_ids[0].description
+
+                    # Prepare line values for all selected requisitions
+                    line_dict_list = []
+                    for requisition in rec.master_requisition_ids:
+                        line_dict_list.extend(self._prepare_requisition_line_vals(requisition))
+
+                    # Clear previous lines and add new ones
+                    rec.products_service_line_ids = [(6, 0, [])]
+                    rec.products_service_line_ids = [(0, 0, line) for line in line_dict_list]
+
+                    # rec.requester_department_id = rec.master_requisition_ids[0].requester_department_id.id
+                    # rec.date_required = rec.master_requisition_ids[0].date_required
+                else:
+                    rec.products_service_line_ids = [(6, 0, [])]
+                    rec.master_requisition_ids = False
+                    rec.requisition_type = req_type
+
+    def _prepare_requisition_line_vals(self, requisition):
+        """Prepares line values for the wizard based on selected requisitions."""
+        line_dict_list = []
+        for line in requisition.product_service_req_id:
+            actual_remaining = line.product_qty - sum(line.requisition_line_ids.filtered(
+                lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in (
+                'purchase', 'inventory')).mapped('product_qty'))
+            # actual_remaining = line.product_qty
+
+            if actual_remaining == 0:
+                pass
+            if actual_remaining > 0:  # Ensure only non-zero remaining quantities are added
+                line_dict_list.append({
+                    "product_id": line.product_id.id,
+                    "product_uom_id": line.product_uom_id.id,
+                    "product_qty": actual_remaining,
+                    "requisition_id": requisition.id,  # Linking line to the correct requisition
+
+                    "reason": line.reason,
+                    # "purpose": line.purpose,
+                    "master_requisition_line_id": line._origin.id,
+                    # "periodic_budget_qty": line.periodic_budget_qty,
+                })
+        return line_dict_list
+
+    def _get_default_warehouse(self):
+        for record in self:
+            employee = self.env["hr.employee"].search([("user_id", "=", record.create_uid.id)], limit=1)
+            if employee:
+                warehouse = self.env["stock.warehouse"].search(
+                    [], limit=1
+                )
+                record.requesting_warehouse = warehouse.id if warehouse else False
+
+            else:
+                record.requesting_warehouse = False
+
+    def action_create_purchase_requisition(self):
+        if not self.master_requisition_ids:
+            raise UserError(_("No requisitions selected!"))
+
+        purchase_requisition_model = self.env['requisition.master']
+
+        # Dictionary to track remaining quantities per master requisition line
+        remaining_qty_map = {}
+        for req in self.master_requisition_ids:
+            for line in req.product_service_req_id:
+                total_requested_qty = sum(
+                    line.requisition_line_ids.filtered(
+                        lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
+                    ).mapped('product_qty')
+                )
+                remaining_qty = line.product_qty - total_requested_qty
+                remaining_qty_map[line.id] = remaining_qty
+
+        all_lines = []
+        for line in self.products_service_line_ids:
+            if remaining_qty > 0:
+                all_lines.append({
+                    'product_id': line.product_id.id,
+                    'product_qty': line.product_qty,
+                    'product_uom_id': line.product_uom_id.id,
+                    'reason': line.reason,
+                    'master_requisition_line_id': line.master_requisition_line_id.id
+                })
+
+        if not all_lines:
+            raise UserError(_("No remaining quantity is available for the selected requisition lines."))
+
+        # Create the merged purchase requisition
+        purchase_requisition = purchase_requisition_model.create({
+            'name': 'Merged Purchase Requisition',
+            'state': 'draft',
+            'employee_id': self.env.user.id,
+            'company_id': self.master_requisition_ids[0].company_id.id,
+            "requisition_type": self.requisition_type,
+            'master_requisition_linked_ids': self.master_requisition_ids,
+            'product_service_req_id': [(0, 0, line) for line in all_lines],
+        })
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Purchase Requisition',
+            'res_model': 'requisition.master',
+            'view_mode': 'form',
+            'res_id': purchase_requisition.id,
+            'view_id': self.env.ref('misl_requisition.requisition_master_form').id,
+            'domain': [('id', '=', purchase_requisition.id), ('requisition_type', '=', 'purchase')],
+            'target': 'main',
+            'tag': 'reload'
+        }
+
+    # inventory requisition creation passed from master requisitions:
+    def action_create_inventory_requisition(self):
+        """Create a single/multi Purchase Requisition using only remaining quantities from Master Requisition."""
+        if not self.master_requisition_ids:
+            raise UserError(_("No requisitions selected!"))
+
+        purchase_requisition_model = self.env['requisition.master']
+
+        # Dictionary to track remaining quantities per master requisition line
+        remaining_qty_map = {}
+        for req in self.master_requisition_ids:
+            for line in req.product_service_req_id:
+                total_requested_qty = sum(
+                    line.requisition_line_ids.filtered(
+                        lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
+                    ).mapped('product_qty')
+                )
+                remaining_qty = line.product_qty - total_requested_qty
+                remaining_qty_map[line.id] = remaining_qty
+
+        all_lines = []
+        for line in self.products_service_line_ids:
+            if remaining_qty > 0:
+                all_lines.append({
+                    'product_id': line.product_id.id,
+                    'product_qty': line.product_qty,
+                    'product_uom_id': line.product_uom_id.id,
+                    'reason': line.reason,
+                    'master_requisition_line_id': line.master_requisition_line_id.id
+                })
+
+        if not all_lines:
+            raise UserError(_("No remaining quantity is available for the selected requisition lines."))
+
+        # Create the merged purchase requisition
+        purchase_requisition = purchase_requisition_model.create({
+            'name': 'Merged Inventory Requisition',
+            'state': 'draft',
+            'employee_id': self.env.user.id,
+            'company_id': self.master_requisition_ids[0].company_id.id,
+            "requisition_type": self.requisition_type,
+            'master_requisition_linked_ids': self.master_requisition_ids,
+            'product_service_req_id': [(0, 0, line) for line in all_lines],
+        })
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Inventory Requisition',
+            'res_model': 'requisition.master',
+            'view_mode': 'form',
+            'res_id': purchase_requisition.id,
+            'view_id': self.env.ref('misl_requisition.requisition_master_form').id,
+            'domain': [('id', '=', purchase_requisition.id), ('requisition_type', '=', 'inventory')],
+            'target': 'main',
+            'tag': 'reload'
+        }
+
+
+class ProdServWizardLine(models.TransientModel):
+    _name = 'purchase.req.wizard.line'
+    _description = 'Multi Purchase Requisition'
+
+    requisition_id = fields.Many2one('multi.purchase.requisition.wizard', ondelete='cascade')
+    product_id = fields.Many2one('product.product', 'Item', required=True)
+    default_code = fields.Char(related='product_id.default_code', string="Internal Reference")
+    master_requisition_line_id = fields.Many2one('requisition.product.service', 'Master Requisition Line')
+    product_qty = fields.Float('Requesting Quantity', digits='Product Unit of Measure', default=1, required=True)
+    product_uom_id = fields.Many2one('uom.uom', string='UoM', required=True)
+    reason = fields.Char(string="Reason")

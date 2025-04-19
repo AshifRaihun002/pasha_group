@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_so_production_planning_user,so.production.planning.user,model_so_production_planning,base.group_user,1,1,1,0
+access_so_production_planning_manager,so.production.planning.manager,model_so_production_planning,base.group_system,1,1,1,1
+
+access_so_production_planning_line_user,so.production.planning.line.user,model_so_production_planning_line,base.group_user,1,1,1,0
+access_so_production_planning_line_manager,so.production.planning.line.manager,model_so_production_planning_line,base.group_system,1,1,1,1
+
+access_so_production_planning_product_user,so.production.planning.product.user,model_so_production_planning_product,base.group_user,1,1,1,0
+access_so_production_planning_product_manager,so.production.planning.product.manager,model_so_production_planning_product,base.group_system,1,1,1,1
