@@ -30,7 +30,8 @@
         'report/comparative_statement_report_actions.xml',
         'report/comparative_statement_report_templates.xml',
 
-        'report/grn_report.xml',
+        'report/grn_report_action.xml',
+        'report/grn_report_template.xml',
 
         'views/res_company.xml',
     ],
