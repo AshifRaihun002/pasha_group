@@ -5,9 +5,6 @@
         <field name="arch" type="xml">
             <form string="Select Approved Requisitions">
                 <sheet>
-                    <!--                    <header>-->
-                    <!--                        <field name="state"/>-->
-                    <!--                    </header>-->
                     <group>
                         <group>
                             <field name="initiator_id" invisible="1"/>
@@ -21,7 +18,7 @@
                         </group>
                     </group>
                     <notebook>
-                        <!--                <page id="requi_tab_product" string="Product Details" invisible=" not item_type or item_type not in ('product','service')">-->
+                        <!--                <page id="requi_tab_product" string="Product Details" invisible=" not item_type or item_type not in ('consu','service')">-->
                         <page id="requi_tab_product" string="Product Details"
                               invisible=" not item_type or item_type not in ('product','service')">
                             <field name="products_service_line_ids">

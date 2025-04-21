@@ -1,0 +1,151 @@
+<odoo>
+    <data>
+        <record id="money_requisition_line_list" model="ir.ui.view">
+            <field name="name">money.requisition.list</field>
+            <field name="model">money.requisition</field>
+            <field name="arch" type="xml">
+                <list string="Money Requisition List">
+                    <field name="name"/>
+                    <field name="indentor_name"/>
+                    <field name="designation"/>
+                    <field name="submitted_user"/>
+                    <field name="department_id"/>
+                    <field name="date"/>
+                    <field name="state"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="money_requisition_master_form" model="ir.ui.view">
+            <field name="name">money.requisition.form</field>
+            <field name="model">money.requisition</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+
+                        <button string="Confirm"
+                                invisible="state != 'draft'"
+                                name="confirm"
+                                type="object"
+                                class="oe_highlight"/>
+                        <button string="Approve"
+                                invisible=" state != 'confirmed'"
+                                name="approve"
+                                type="object"
+                                class="oe_highlight"/>
+
+                        <!--                        <button name="action_send_back" type="object" string="Send Back" class="btn-info"-->
+                        <!--                                invisible="is_approved == True or state in ('draft','cancel')"/>-->
+                        <button string="Cancel"
+                                invisible="state in  ('draft', 'cancel')"
+                                name="action_cancel"
+                                type="object"
+                                confirm="Are you sure you want to cancel this requisition?"/>
+
+                        <button string="Set To Draft"
+                                invisible="state != 'cancel'"
+                                name="action_draft"
+                                type="object"/>
+
+                        <field name="state" widget="statusbar"/>
+                        <field name="approval_stage_id" widget="statusbar"/>
+                    </header>
+
+                    <sheet>
+                        <div class="row">
+                            <div class="col-6">
+
+                            </div>
+                            <div class="col-6">
+                                <div class="row">
+                                    <div class="col-2">
+                                        <span class="text-start mr-4">Priority Level</span>
+                                    </div>
+                                    <div class="col-8">
+                                        <field name="priority" widget="priority" class="oe_inline align-top text-end"
+                                               string="Priority"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!--                        </header>-->
+                        <group>
+                            <group>
+                                <field name="employee_id" invisible="1"/>
+                                <field name="iou_requisition_type" force_save="1" readonly="True"/>
+                                <field name="indentor_name"/>
+                                <field name="designation"/>
+                                <field name="submitted_user"/>
+                            </group>
+
+                            <group>
+                                <field name="department_id" readonly="False"/>
+                                <!--                                <field name="purchase_requisition_reference_id" readonly="state in ['cancel', 'approved']"/>-->
+                                <field name="purchase_requisition_reference_ids"
+                                       readonly="state in ['cancel', 'approved']" widget="many2many_tags"/>
+                                <field name="date"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page name="money_requisition_iou" id="money_req_tab_product"
+                                  string="Product Details for Money Requisition">
+                                <field name="product_service_money_req_ids">
+                                    <list string="Money Requisition Lines" editable="bottom">
+                                        <field name="expense_configuration_id" optional="show" width="30"
+                                               column_invisible="1"/>
+                                        <field name="requisition_id" column_invisible='1'/>
+                                        <field name="product_id" width="30"
+                                               context="{'show_attribute': True}" force_save="1"
+                                               options="{'no_create_edit': True, 'no_create':True}"/>
+                                        <field name="master_requisition_line_id" optional="show" width="30"/>
+                                        <field name="default_code" optional="show" width="30"/>
+                                        <field name="product_qty" width="35" string="Requesting Qty"/>
+                                        <field name="product_uom_id" width="15" string="UOM"/>
+
+                                        <field name="received_qty" width="30" string="Received Quantity"/>
+                                        <field name="remaining_qty" width="30" string="Remaining Quantity"/>
+                                        <field name="reason" string="Remarks" width="25" optional="show"/>
+                                        <field name="money_amount" width="45" widget='monetary'/>
+                                        <field name="company_currency" width="25"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="action_requisition_money_form_menu_action">
+            <field name="name">Money Requisition</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">money.requisition</field>
+            <field name="view_mode">list,kanban,form</field>
+            <!--            <field name="search_view_id" ref="requisition_master_search"/>-->
+            <!--            <field name="domain">[('iou_requisition_type', '=', 'money')]</field>-->
+            <field name="context">{"default_iou_requisition_type":"money"}</field>
+        </record>
+
+        <!--        multi ple PR to Money/iou requisition-->
+        <!--        <record id="inherited_purchase_requisition_view" model="ir.ui.view">-->
+        <!--            <field name="name">purchase.requisition.inherited</field>-->
+        <!--            <field name="model">requisition.master</field>-->
+        <!--            <field name="inherit_id" ref="misl_requisition.requisition_master_list"/>-->
+        <!--            <field name="arch" type="xml">-->
+        <!--                <xpath expr="//list" position="attributes">-->
+        <!--                    <attribute name="multi_edit">1</attribute>-->
+        <!--                </xpath>-->
+        <!--                <xpath expr="//list" position="inside">-->
+        <!--                    <header>-->
+        <!--                        <button name="action_open_money_requisition_wizard"-->
+        <!--                                string="Create Money Requisition"-->
+        <!--                                type="object"-->
+        <!--                                class="oe_highlight"/>-->
+        <!--                    </header>-->
+        <!--                </xpath>-->
+        <!--            </field>-->
+        <!--        </record>-->
+        <!--        multi ple PR to Money/iou requisition(ends)-->
+    </data>
+</odoo>

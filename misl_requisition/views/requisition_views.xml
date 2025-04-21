@@ -290,16 +290,16 @@
                                        readonly="state in ('approved','closed', 'cancel')"
                                        invisible="1"/>
                                 <field name="source_type"
-                                       invisible="item_type  not in ('product', 'service') or requisition_type != 'use'"
+                                       invisible="item_type  not in ('consu', 'service') or requisition_type != 'use'"
                                        readonly="state != 'draft'"/>
                                 <field name="budget_requisition_id"
-                                       invisible="item_type not in ('product', 'service') or requisition_type != 'use' or source_type != 'budget'"
+                                       invisible="item_type not in ('consu', 'service') or requisition_type != 'use' or source_type != 'budget'"
                                        readonly="state != 'draft'"/>
                                 <field name="money_purchase_id"
                                        invisible="requisition_type != 'money'" readonly="state != 'draft'"
                                        domain="[('id', 'in', money_purchase_domain_ids)]"/>
                                 <field name="receiving_status"
-                                       invisible="state not in ('approved', 'closed', 'cancel') or item_type != 'product'"/>
+                                       invisible="state not in ('approved', 'closed', 'cancel') or item_type != 'consu'"/>
                                 <!--                                <field name="agreement_id" attrs="{'invisible': [('requisition_type', '!=', 'purchase')]}"/>-->
                                 <field name="requested_amount" invisible="item_type != 'money'"/>
                                 <field name="total_amount" invisible="item_type != 'money'"/>
@@ -307,12 +307,12 @@
                                        invisible="item_type != 'money' or requisition_type != 'use'"/>
                                 <field name="remaining_amount"
                                        invisible="item_type != 'money' or requisition_type != 'use'"/>
-<!--                                <div class="o_td_label">-->
-<!--                                    <label for="description" string="Description"-->
-<!--                                           invisible="source_type == 'none'"/>-->
-<!--                                    <label for="description" string="Reason"-->
-<!--                                           invisible="source_type != 'none'"/>-->
-<!--                                </div>-->
+                                <!--                                <div class="o_td_label">-->
+                                <!--                                    <label for="description" string="Description"-->
+                                <!--                                           invisible="source_type == 'none'"/>-->
+                                <!--                                    <label for="description" string="Reason"-->
+                                <!--                                           invisible="source_type != 'none'"/>-->
+                                <!--                                </div>-->
                                 <field name="description" string="Reason"
                                        required="source_type == 'none'"
                                        readonly="state in ('approved', 'closed', 'cancel')"/>
@@ -321,7 +321,7 @@
 
                         <notebook>
                             <page id="requi_tab_product" string="Product Details"
-                                  invisible=" not item_type or item_type not in ('product','service')">
+                                  invisible=" not item_type or item_type not in ('consu','service')">
                                 <!--                                <field name="product_service_req_id" attrs="{'readonly': [('state', 'in', ('approved', 'closed', 'cancel'))]}">-->
                                 <field name="product_service_req_id"
                                        readonly="state in ('approved','closed', 'cancel')">
@@ -333,7 +333,8 @@
                                         <!--                                        <field name="product_domain_ids" invisible="1"/>-->
                                         <field name="product_id" width="30"
                                                readonly="parent.state == 'approved' or  parent.master_requisition"
-                                               context="{'show_attribute': True}" force_save="1" options="{'no_create_edit': True, 'no_create':True}"/>
+                                               context="{'show_attribute': True}" force_save="1"
+                                               options="{'no_create_edit': True, 'no_create':True}"/>
                                         <field name="master_requisition_line_id" width="30"
                                                options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
                                                string="Master Requisition" force_save="1" column_invisible="1"/>
@@ -395,7 +396,7 @@
                                         <button name="action_open_quants"
                                                 type="object"
                                                 string="Check Availability"
-                                                column_invisible="parent.requisition_type not in ('use', 'inventory') or parent.item_type != 'product'"
+                                                column_invisible="parent.requisition_type not in ('use', 'inventory') or parent.item_type != 'consu'"
                                                 class="oe_highlight" groups="stock.group_stock_manager" width="40"/>
                                     </list>
 
@@ -503,7 +504,13 @@
             <field name="name">requisition.master.list</field>
             <field name="model">requisition.master</field>
             <field name="arch" type="xml">
-                <list string="Requisition List">
+                <list string="Requisition List" multi_edit="1">
+                    <header>
+                        <button name="action_open_money_requisition_wizard"
+                                string="Create Money Requisition"
+                                type="object"
+                                class="oe_highlight"/>
+                    </header>
                     <field name="name"/>
                     <field name="requisition_type"/>
                     <field name="item_type"/>
@@ -583,7 +590,7 @@
                     <field name="requisition_date"/>
                     <field name="date_required"/>
                     <templates>
-<!--                        <t t-name="kanban-box">-->
+                        <!--                        <t t-name="kanban-box">-->
                         <t t-name="card">
                             <div t-attf-class="oe_kanban_color_#{kanban_getcolor(record.color.raw_value)} oe_kanban_card oe_kanban_global_click mb-3">
 
@@ -865,22 +872,22 @@
             </field>
         </record>
 
-        <record model="ir.actions.act_window" id="action_requisition_money_list_menu_action">
-            <field name="name">Money Requisition</field>
-            <field name="type">ir.actions.act_window</field>
-            <field name="res_model">requisition.master</field>
-            <field name="view_mode">list,kanban,form</field>
-            <field name="search_view_id" ref="requisition_master_search"/>
-            <field name="domain">[('requisition_type', '=', 'money')]</field>
-            <field name="context">{
-                "default_requisition_type":'money',
-                "default_item_type": 'money',
-                'search_default_draft': 1,
-                'search_default_confirmed': 1,
-                'search_default_approved': 1
-                }
-            </field>
-        </record>
+        <!--        <record model="ir.actions.act_window" id="action_requisition_money_list_menu_action">-->
+        <!--            <field name="name">Money Requisition</field>-->
+        <!--            <field name="type">ir.actions.act_window</field>-->
+        <!--            <field name="res_model">requisition.master</field>-->
+        <!--            <field name="view_mode">list,kanban,form</field>-->
+        <!--            <field name="search_view_id" ref="requisition_master_search"/>-->
+        <!--            <field name="domain">[('requisition_type', '=', 'money')]</field>-->
+        <!--            <field name="context">{-->
+        <!--                "default_requisition_type":'money',-->
+        <!--                "default_item_type": 'money',-->
+        <!--                'search_default_draft': 1,-->
+        <!--                'search_default_confirmed': 1,-->
+        <!--                'search_default_approved': 1-->
+        <!--                }-->
+        <!--            </field>-->
+        <!--        </record>-->
 
         <record model="ir.actions.act_window" id="action_requisition_purchase_list">
             <field name="name">Purchase Requisition</field>

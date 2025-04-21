@@ -143,9 +143,9 @@ class ProductServiceRequisition(models.Model):
     #             domain = [
     #                 ('detailed_type', '=', 'service'),
     #             ]
-    #         elif rec.requisition_id.item_type == "product":
+    #         elif rec.requisition_id.item_type == "consu":
     #             domain = [
-    #                 ('detailed_type', 'in', ['consu', 'product']),
+    #                 ('detailed_type', 'in', ['consu', 'consu']),
     #             ]
     #         else:
     #             domain = []

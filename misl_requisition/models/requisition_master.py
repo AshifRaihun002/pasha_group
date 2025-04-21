@@ -125,6 +125,9 @@ class RequisitionMain(models.Model):
     product_service_req_id = fields.One2many(
         "requisition.product.service", "requisition_id", copy=True
     )
+    product_service_money_req_ids = fields.One2many(
+        "requisition.product.service", "requisition_id", copy=True
+    )
     initiator_id = fields.Many2one(
         "res.users", string="Creator", default=lambda self: self.env.user, tracking=True
     )
@@ -165,12 +168,12 @@ class RequisitionMain(models.Model):
 
     item_type = fields.Selection(
         [
-            ("product", "Product/Goods"),
+            ("consu", "Product/Goods"),
             ("service", "Service"),
             ("manpower", "Manpower"),
             ("money", "Money"),
         ],
-        default="product",
+        default="consu",
         string="Item Type",
         required=True, tracking=True
     )
@@ -287,6 +290,29 @@ class RequisitionMain(models.Model):
                     'default_requisition_type': "inventory",
                 }
             }
+
+    #multiple pr to money req : to wizard view:
+    def action_open_money_requisition_wizard(self):
+        if not all(state == 'approved' for state in self.mapped('state')):
+            raise UserError(_("You can create Money requisitions only for Approved Requisitions!"))
+        else:
+            """Opens the wizard to select approved requisitions"""
+            return {
+                'type': 'ir.actions.act_window',
+                'name': 'Create Money Requisition',
+                'res_model': 'multi.money.requisition.wizard',
+                'view_mode': 'form',
+                'target': 'new',
+                'context': {
+                    'default_initiator_id': self.initiator_id,
+                    'default_requisition_ids': self.ids,
+                    'default_warehouse_id': self.warehouse_id,
+                    'default_requesting_warehouse': self.requesting_warehouse,
+                    'default_requisition_type': "money",
+                }
+            }
+
+
 
     @api.model
     def _get_view(self, view_id=None, view_type='list', **options):
@@ -509,17 +535,17 @@ class RequisitionMain(models.Model):
             elif rec.requisition_type == 'purchase':
                 domain = [("requisition_type", "=", "use"),
                           ("state", "=", "approved"),
-                          ("item_type", "in", ("product", "service"))]
+                          ("item_type", "in", ("consu", "service"))]
 
             elif rec.requisition_type == 'money':
                 domain = [("requisition_type", "=", "use"),
                           ("state", "=", "approved"),
-                          ("item_type", "in", ("money", "product", "service"))]
+                          ("item_type", "in", ("money", "consu", "service"))]
 
             else:
                 domain = [("requisition_type", "=", "use"),
                           ("state", "=", "approved"),
-                          ("item_type", "=", "product")]
+                          ("item_type", "=", "consu")]
 
             master_requisition_linked_ids = self.env['requisition.master'].search(domain).ids
             rec.master_requisition_domain_ids = master_requisition_linked_ids
@@ -538,7 +564,7 @@ class RequisitionMain(models.Model):
     @api.depends('product_service_req_id.remaining_qty')
     def compute_is_fully_received(self):
         for rec in self:
-            if rec.item_type in ('product', 'service'):
+            if rec.item_type in ('consu', 'service'):
                 if any(rec.product_service_req_id.mapped('remaining_qty')):
                     rec.is_fully_received = False
                 else:
@@ -643,7 +669,7 @@ class RequisitionMain(models.Model):
             if rec.requisition_type == "recruit":
                 rec.item_type = "manpower"
             elif rec.requisition_type in ("inventory", "purchase"):
-                rec.item_type = "product"
+                rec.item_type = "consu"
 
             elif rec.requisition_type == 'money':
                 rec.item_type = 'money'
@@ -660,7 +686,7 @@ class RequisitionMain(models.Model):
     #     elif self.requisition_type == 'purchase':
     #         domain = [("requisition_type", "=", "use"),
     #                   ("state", "=", "approved"),
-    #                   ("item_type", "in", ("product", "service"))]
+    #                   ("item_type", "in", ("consu", "service"))]
     #
     #     elif self.requisition_type == 'money':
     #         domain = [("requisition_type", "=", "use"),
@@ -670,7 +696,7 @@ class RequisitionMain(models.Model):
     #     else:
     #         domain = [("requisition_type", "=", "use"),
     #                   ("state", "=", "approved"),
-    #                   ("item_type", "=", "product")]
+    #                   ("item_type", "=", "consu")]
     #     return {'domain': {'master_requisition': domain}}
 
     def _compute_agreement_number(self):
@@ -681,7 +707,7 @@ class RequisitionMain(models.Model):
     def onchange_master_requisition(self):
         for rec in self:
             if rec.requisition_type != "use" and rec.item_type in (
-                    "product",
+                    "consu",
                     "service",
             ):
                 req_type = rec.requisition_type
@@ -749,7 +775,7 @@ class RequisitionMain(models.Model):
                     # rec.requester_operating_unit = rec.master_requisition.requester_operating_unit.id
 
                     rec.requester_department_id = rec.master_requisition.requester_department_id.id
-                elif rec.master_requisition and rec.master_requisition.item_type in ('product', 'service'):
+                elif rec.master_requisition and rec.master_requisition.item_type in ('consu', 'service'):
                     rec.method = rec.master_requisition.method
                     expense = self.env.ref('misl_requisition.purchase_expense')
                     lines = [
@@ -778,7 +804,7 @@ class RequisitionMain(models.Model):
     def onchange_budget_requisition_id(self):
         for rec in self:
             if rec.requisition_type == 'use' and rec.item_type in (
-                    "product",
+                    "consu",
                     "service",
             ):
                 if rec.budget_requisition_id:
@@ -909,7 +935,7 @@ class RequisitionMain(models.Model):
 
             self.ensure_one()
             current_stage = self.approval_stage_id
-            print("....................current_stage", current_stage)
+            # print("....................current_stage", current_stage)
             next_stage = self.env['approval.line'].search([
                 ('config_id.approval_type', '=', self.requisition_type),
                 # ('config_id.approval_subtype', '=', self.purchase_requisition_type),
