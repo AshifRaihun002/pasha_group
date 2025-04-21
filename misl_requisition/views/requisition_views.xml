@@ -506,10 +506,10 @@
             <field name="arch" type="xml">
                 <list string="Requisition List" multi_edit="1">
                     <header>
-                        <button name="action_open_money_requisition_wizard"
-                                string="Create Money Requisition"
-                                type="object"
-                                class="oe_highlight"/>
+<!--                        <button name="action_open_money_requisition_wizard"-->
+<!--                                string="Create Money Requisition"-->
+<!--                                type="object"-->
+<!--                                class="oe_highlight"/>-->
                     </header>
                     <field name="name"/>
                     <field name="requisition_type"/>
