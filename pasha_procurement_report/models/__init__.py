@@ -1,2 +1,2 @@
 from . import res_company
-from . import re_stock_picking
+from . import res_stock_picking
