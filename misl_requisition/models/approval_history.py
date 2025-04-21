@@ -15,6 +15,7 @@ class ApprovalHistory(models.Model):
         [
             ('create', 'Create'),
             ('approval', 'Approval'),
+            ('sent_back', 'Send Back'),
             ('cancel', 'Cancel'),
             ('reset', 'Reset')
         ]

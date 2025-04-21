@@ -482,7 +482,7 @@
                                         <field name="from_stage" width="30"/>
                                         <field name="to_stage" width="40"/>
                                         <field name="action_type" width="40"/>
-                                        <field name="is_send_back" width="40" widget="boolean_toggle"/>
+                                        <field name="is_send_back" width="40" widget="boolean_toggle" readonly="True" column_invisible="1"/>
                                         <field name="send_back_note" width="40"/>
                                     </list>
 
