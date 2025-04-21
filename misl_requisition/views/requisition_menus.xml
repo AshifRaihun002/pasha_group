@@ -22,9 +22,9 @@
         <menuitem name="Manpower Requisition" id="requisition_manpower_type"
                   action="action_requisition_manpower_list_menu_action" sequence="4"
                   parent="requisition_sidebar_menu" groups="misl_requisition_manpower"/>
-        <menuitem name="Money Requisition" id="requisition_money_type"
-                  action="action_requisition_money_list_menu_action" sequence="5" parent="requisition_sidebar_menu"
-                  groups="misl_requisition_money"/>
+<!--        <menuitem name="Money Requisition" id="requisition_money_type"-->
+<!--                  action="action_requisition_money_list_menu_action" sequence="5" parent="requisition_sidebar_menu"-->
+<!--                  groups="misl_requisition_money"/>-->
 <!--        <menuitem name="Requisition Lines" id="requisition_line_menu" action="action_requisition_line_product" sequence='20' parent="requisition_sidebar_menu"/>-->
 
         <menuitem name="Expense Type Config" id="config_master_menu" action="action_expense_config" sequence='10'
