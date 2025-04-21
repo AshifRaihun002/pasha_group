@@ -28,7 +28,8 @@ Long description of module's purpose
 
         'views/money_requisition_views.xml',
         'views/money_requisition_menues.xml',
-        'report/print_money_requisition_view.xml'
+        'report/print_money_requisition_view.xml',
+        'wizard/multi_purchase_to_money_req_wizard_view.xml'
     ],
     # only loaded in demonstration mode
     'demo': [

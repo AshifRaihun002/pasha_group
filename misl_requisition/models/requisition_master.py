@@ -291,26 +291,6 @@ class RequisitionMain(models.Model):
                 }
             }
 
-    #multiple pr to money req : to wizard view:
-    def action_open_money_requisition_wizard(self):
-        if not all(state == 'approved' for state in self.mapped('state')):
-            raise UserError(_("You can create Money requisitions only for Approved Requisitions!"))
-        else:
-            """Opens the wizard to select approved requisitions"""
-            return {
-                'type': 'ir.actions.act_window',
-                'name': 'Create Money Requisition',
-                'res_model': 'multi.money.requisition.wizard',
-                'view_mode': 'form',
-                'target': 'new',
-                'context': {
-                    'default_initiator_id': self.initiator_id,
-                    'default_requisition_ids': self.ids,
-                    'default_warehouse_id': self.warehouse_id,
-                    'default_requesting_warehouse': self.requesting_warehouse,
-                    'default_requisition_type': "money",
-                }
-            }
 
 
 
