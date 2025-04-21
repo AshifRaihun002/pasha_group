@@ -44,6 +44,7 @@
         "report/inherit_stock_report_delivery_document.xml",
         'wizard/sent_back_wizard_view.xml',
         'wizard/multi_purchase_requisition_wizard_view.xml',
+        'wizard/multi_purchase_to_money_req_wizard_view.xml',
 
     ],
     "assets": {
