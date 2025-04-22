@@ -291,26 +291,6 @@ class RequisitionMain(models.Model):
                 }
             }
 
-    #multiple pr to money req : to wizard view:
-    def action_open_money_requisition_wizard(self):
-        if not all(state == 'approved' for state in self.mapped('state')):
-            raise UserError(_("You can create Money requisitions only for Approved Requisitions!"))
-        else:
-            """Opens the wizard to select approved requisitions"""
-            return {
-                'type': 'ir.actions.act_window',
-                'name': 'Create Money Requisition',
-                'res_model': 'multi.money.requisition.wizard',
-                'view_mode': 'form',
-                'target': 'new',
-                'context': {
-                    'default_initiator_id': self.initiator_id,
-                    'default_requisition_ids': self.ids,
-                    'default_warehouse_id': self.warehouse_id,
-                    'default_requesting_warehouse': self.requesting_warehouse,
-                    'default_requisition_type': "money",
-                }
-            }
 
 
 
@@ -1074,7 +1054,7 @@ class RequisitionMain(models.Model):
             record["name"] = sequence
 
             if not record.get("product_service_req_id"):
-                raise UserError(_("You cannot create an empty requisition!"))
+                raise UserError(_("You cannot create an empty requisition since it's already done.!"))
             if record.get("requisition_type") == "purchase" and not self.env.user.has_group(
                     "misl_requisition.misl_requisition_purchase"
             ):
@@ -1133,6 +1113,8 @@ class RequisitionMain(models.Model):
                         action = 'final_approval'
                     elif approval.action_type == 'approval' and not approval.to_stage.final_stage:
                         action = 'approval'
+                    elif approval.action_type == 'sent_back' and not approval.to_stage.final_stage:
+                        action = 'sent_back'
                     elif approval.action_type == 'reset':
                         action = 'reset'
                     elif approval.action_type == 'cancel' or approval.action_type == 'create':
@@ -1176,7 +1158,7 @@ class RequisitionMain(models.Model):
         if not previous_stage:
             raise UserError(_("This is the first stage, you cannot send it back further."))
         if previous_stage and self.env.user in current_stage.user_ids:
-            self._create_history_data('approval', current_stage, previous_stage, notes=notes, is_send_back=is_send_back)
+            self._create_history_data('sent_back', current_stage, previous_stage, notes=notes, is_send_back=is_send_back)
             self.approval_stage_id = previous_stage.id
             self.is_approved = False
             self.state = 'confirmed'
