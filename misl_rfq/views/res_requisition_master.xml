@@ -9,7 +9,8 @@
             <field name="arch" type="xml">
                 <xpath expr="//header" position="inside">
                     <button string="Generate PO" name="action_for_generate_quotation_po" type="object"
-                            class="oe_highlight" invisible="state in ('draft', 'confirmed', 'cancel', 'closed')"
+                            class="oe_highlight"
+                            invisible="state in ('draft', 'confirmed', 'cancel', 'closed') or requisition_type!='purchase'"
                     />
                 </xpath>
 

@@ -59,7 +59,7 @@
                                                 <t t-set="sl_no" t-value="sl_no + 1"/>
                                             </td>
                                             <td class="text-center">
-                                                <t t-esc="product['consu']"/>
+                                                <t t-esc="product['product']"/>
                                             </td>
                                             <t t-foreach="visible" t-as="vendor">
                                                 <t t-if="'vendors' in product and any(vendor_data['vendor'] == vendor for vendor_data in product['vendors'])">
