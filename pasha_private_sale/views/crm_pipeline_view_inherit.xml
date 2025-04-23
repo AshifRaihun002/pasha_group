@@ -55,6 +55,10 @@
                             name="invisible">not next_stage_is_won or not active or probability == 100 or type == 'lead'</attribute>
                 </xpath>
 
+                <xpath expr="//page[@name='lead']" position="attributes">
+                    <attribute name="string">Lead's Extra Information</attribute>
+                </xpath>
+
             </field>
         </record>
 
