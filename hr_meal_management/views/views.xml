@@ -33,7 +33,7 @@
         <field name="name">hr.food.log.tree</field>
         <field name="model">hr.food.log</field>
         <field name="arch" type="xml">
-            <tree string="Food Consumption Log">
+            <list string="Food Consumption Log">
                 <field name="employee_id"/>
                 <field name="food_item_id"/>
                 <field name="quantity_consumed"/>
@@ -41,7 +41,7 @@
                 <field name="consumption_date"/>
 <!--                <field name="food_amount"/>-->
                 <field name="contribution_type"/>
-            </tree>
+            </list>
         </field>
     </record>
 
