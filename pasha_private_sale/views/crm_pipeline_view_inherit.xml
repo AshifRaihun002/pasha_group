@@ -46,9 +46,34 @@
                         </group>
                     </page>
                 </xpath>
-                <!--   new notebook for sales offer: offer & costing(ends)-->
+                <xpath expr="//button[@name='action_set_won_rainbowman']" position="before">
+                    <button name="approve" type="object" class="oe_highlight" string="Approve"
+                            invisible="next_stage_is_won or not is_approver"/>
+                </xpath>
+                <xpath expr="//button[@name='action_set_won_rainbowman']" position="attributes">
+                    <attribute
+                            name="invisible">not next_stage_is_won or not active or probability == 100 or type == 'lead'</attribute>
+                </xpath>
+
+                <xpath expr="//page[@name='lead']" position="attributes">
+                    <attribute name="string">Lead's Extra Information</attribute>
+                </xpath>
+
             </field>
         </record>
+
+<!--        <record id="view_crm_case_form_view_oppor_inherit" model="ir.ui.view">-->
+<!--            <field name="name">crm.case.form.view.oppor.inherit</field>-->
+<!--            <field name="model">crm.lead</field>-->
+<!--            <field name="inherit_id" ref="sale_crm.crm_case_form_view_oppor"/>-->
+<!--            <field name="arch" type="xml">-->
+<!--                <xpath expr="//button[@name='action_sale_quotations_new']" position="attributes">-->
+<!--                    <attribute-->
+<!--                            name="invisible">type == 'lead' or probability == 0 and not stage_id.is_won and not active</attribute>-->
+<!--                </xpath>-->
+<!--            </field>-->
+<!--        </record>-->
+
 
     </data>
 </odoo>
