@@ -1,1 +1,2 @@
-from . import inherited_crm_pipeline
+from . import crm_pipeline_inherit
+from . import crm_stage_inherit
