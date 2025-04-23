@@ -9,11 +9,12 @@
     'license': 'LGPL-3',
     'depends': [
         'sale',
-        'crm',
+        'sale_crm',
         'contacts'
     ],
     'data': [
-        'views/inherit_crm_pipeline_view.xml',
+        'views/crm_pipeline_view_inherit.xml',
+        'views/crm_stage_view_inherit.xml',
         # 'security/ir.model.access.csv',
     ],
 
