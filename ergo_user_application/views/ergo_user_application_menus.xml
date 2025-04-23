@@ -1,0 +1,13 @@
+<odoo>
+  <data>
+    <menuitem name="User Applications" id="ergo_user_application.menu_root" web_icon="ergo_user_application,static/description/icon.png" />
+
+    <menuitem
+      name="Employees"
+      id="ergo_user_application.employees"
+      parent="ergo_user_application.menu_root"
+      action="hr.open_view_employee_list_my"
+      sequence="10"
+    />
+  </data>
+</odoo>

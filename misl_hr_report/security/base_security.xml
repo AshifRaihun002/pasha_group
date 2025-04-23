@@ -1,0 +1,28 @@
+<?xml version="1.0" ?>
+<odoo>
+  <data noupdate="0">
+
+    <!-- Record Rules For attendance report as per company -->
+    <record id="misl_attendance_report_rule_multi_companies" model="ir.rule">
+      <field
+        name="name"
+      >Attendance hybrid report multi-companies access rule</field>
+      <field name="model_id" ref="model_misl_attendance_report" />
+      <field
+        name="domain_force"
+      >['|',('company_id','=',False),('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Record Rules For attendance report config as per company -->
+    <record id="attendance_report_rule_multi_companies" model="ir.rule">
+      <field
+        name="name"
+      >Attendance report config multi-companies access rule</field>
+      <field name="model_id" ref="model_attendance_report_config" />
+      <field
+        name="domain_force"
+      >['|',('company_id','=',False),('company_id', 'in', company_ids)]</field>
+    </record>
+
+  </data>
+</odoo>

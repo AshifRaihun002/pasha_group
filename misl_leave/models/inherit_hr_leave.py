@@ -1,0 +1,524 @@
+import logging
+
+from odoo import SUPERUSER_ID, api, fields, models, tools, _
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools.translate import _
+from datetime import datetime, date, timedelta
+
+_logger = logging.getLogger(__name__)
+
+
+class InheritLeaveAllocation(models.Model):
+    _inherit = "hr.leave.allocation"
+
+    emp_id = fields.Char(related="employee_id.emp_id")
+
+
+class HrLeaveType(models.Model):
+    _inherit = "hr.leave.type"
+
+    is_unpaid_leave = fields.Boolean(default=False)
+
+
+class InheritHolidaysRequest(models.Model):
+    _inherit = ["hr.leave"]
+
+    holiday_status_id = fields.Many2one(
+        "hr.leave.type",
+        compute="_compute_from_employee_id",
+        store=True,
+        string="Leave Type",
+        required=True,
+        readonly=False,
+        states={
+            "cancel": [("readonly", True)],
+            "refuse": [("readonly", True)],
+            "validate1": [("readonly", True)],
+            "validate": [("readonly", True)],
+        },
+        domain=[
+            "|",
+            ("requires_allocation", "=", "no"),
+            ("has_valid_allocation", "=", True),
+        ],
+    )
+
+    is_unpaid_leave = fields.Boolean(related="holiday_status_id.is_unpaid_leave", store=True)
+    emp_id = fields.Char(related="employee_id.emp_id")
+    designation = fields.Char(related="employee_id.job_title", string="Designation")
+    leave_request_date = fields.Date(string="Leave Request Date", default=fields.Datetime.now, readonly=True)
+    state = fields.Selection(
+        selection_add=[
+            ("validate1", "Supervisor Approved"),
+            ("validate2", "Head Approved"),
+            ("validate", "Approved"),
+        ],
+    )
+
+    bridge = fields.Boolean(default = True, groups = "hr.group_hr_user", string = "Bridge Holiday")
+    delegate = fields.Many2one('hr.employee', string = "Delegate Responsibility to")
+    date_from_before_bridge = fields.Datetime(string="Date from before bridge", compute='_compute_number_of_days')
+    date_to_before_bridge = fields.Datetime(string="Date to before bridge", compute='_compute_number_of_days')
+    updated_date_from = fields.Datetime(string="Updated Date from after bridge")
+    updated_date_to = fields.Datetime(string="Updated Date to after bridge")
+    bridge_shift_relation = fields.Boolean(default=False)
+    warning_on_bridge = fields.Boolean(default=False)
+    warning_msg = fields.Char()
+
+    leave_allocated = fields.Integer(string="Allocated Leave")
+    leave_taken = fields.Integer(string="Leave Taken")
+    leave_remaining = fields.Integer(string="Remaining Leave")
+    leave_summary_id = fields.Many2many('employee.leave.summary', 'leave_id', string="Employee Leave Summary", compute='_compute_leave_summary')
+    holiday_type = fields.Selection([
+        ('employee', 'By Employee'),
+        ('company', 'By Company'),
+        ('department', 'By Department'),
+        ('category', 'By Employee Tag')],
+        string='Allocation Mode', readonly=True, required=True, default='employee',
+        states={'draft': [('readonly', False)], 'confirm': [('readonly', False)]},
+        help='By Employee: Allocation/Request for individual Employee, By Employee Tag: Allocation/Request for group of employees in category')
+
+
+    def find_range(self, request_date):
+        start_date = int(self.env['ir.config_parameter'].sudo().get_param('misl_leave.start_date')) or 1
+        start_month = int(self.env['ir.config_parameter'].sudo().get_param('misl_leave.start_month')) or 1
+
+        start_year = request_date.year
+
+        if request_date.month < start_month or (request_date.month == start_month and request_date.day < start_date):
+            start_year -= 1
+
+        start_at = date(start_year, start_month, start_date)
+        end_at = start_at.replace(year=start_year + 1) - timedelta(days=1)
+
+        return start_at, end_at
+
+    @api.depends('employee_id', 'state', 'request_date_from', 'request_date_to')
+    def _compute_leave_summary(self):
+        for rec in self:
+            if not rec.employee_id:
+                rec.leave_summary_id = False
+                continue
+
+            from_date, to_date = self.find_range(rec.request_date_from or fields.Datetime.now().date())
+            if rec.request_date_from and rec.request_date_to:
+                from_date2, to_date2 = self.find_range(rec.request_date_to)
+
+                if from_date != from_date2:
+                    raise ValidationError(_('Your Leave Request conflicts two fiscal year'))
+
+            employee_leave_data = self.env['employee.leave.summary'].get_leave_summary(rec.employee_id, from_date, to_date)
+            for type_id in employee_leave_data['leave'].keys():
+                leave_type_id = self.env['hr.leave.type'].browse(type_id).id
+                employee_leave_data['leave'][type_id]['holiday_status_id'] = leave_type_id
+
+            rec['leave_summary_id'] = [(0, 0,
+                                        {'name': 'Leave Summary',
+                                            'holiday_status_id': item['holiday_status_id'],
+                                            'leave_id': rec.id,
+                                            'allocated': item['allocate'],
+                                            'used': item['used'],
+                                            'remaining': item['remaining'],
+                                            'employee_id': rec.employee_id.id}) for item in employee_leave_data['leave'].values()]
+
+
+    @api.onchange('employee_id')
+    def delegate_personnel(self):
+        self.delegate = self.employee_id
+
+    @api.depends("state", "employee_id", "department_id")
+    def _compute_can_approve(self):
+        current_employee = self.env.user.employee_id
+        for holiday in self:
+            try:
+                if holiday.state == "validate1":
+                    if not (
+                        self.env.is_superuser()
+                        or self.env.user.has_group(
+                            "hr_holidays.group_hr_holidays_manager"
+                        )
+                        or current_employee
+                        in holiday.mapped("employee_id.department_id.manager_id")
+                    ):
+                        raise UserError(_("You are not allowed to approved it."))
+                    else:
+                        pass
+
+                elif holiday.state == "confirm" and holiday.validation_type == "both":
+                    holiday._check_approval_update("validate1")
+                else:
+                    holiday._check_approval_update("validate")
+            except (AccessError, UserError):
+                holiday.can_approve = False
+            else:
+                holiday.can_approve = True
+       
+
+    def action_head_approval(self):
+        current_employee = self.env.user.employee_id
+        leaves = self._get_leaves_on_public_holiday()
+
+        for rec in self:
+            if not (
+                self.env.is_superuser()
+                or self.env.user.has_group("hr_holidays.group_hr_holidays_manager")
+                or current_employee
+                in rec.mapped("employee_id.department_id.manager_id")
+            ):
+                raise UserError(_("You are not allowed to approved it."))
+
+        if any(
+            holiday.state not in ["confirm", "validate1"]
+            and holiday.validation_type != "no_validation"
+            for holiday in self
+        ):
+            raise UserError(
+                _("Time off request must be confirmed in order to approve it.")
+            )
+        self.write({"state": "validate2"})
+
+
+    def action_approve(self):
+        res = super(InheritHolidaysRequest, self).action_approve()
+        users_obj = self.env['res.users']
+        users = []
+        users_email = []
+        for user in users_obj.search([]):
+            if user.has_group("misl_leave.mah_hr_admin") and user.login:
+                users.append(user)
+                users_email = list(set(user.login for user in users))
+        if self.employee_id.work_email:
+            users_email.append(self.employee_id.work_email)
+        approval_template = self.env.ref("misl_leave.leave_approval_email_template")
+        
+        if len(users_email) > 0 and users_email[0] != False:
+            context = approval_template.write(
+                                {
+                                    "email_to": ','.join(users_email)
+                                }
+                            )
+            approval_template.send_mail(self.id, force_send=True)
+
+        return res
+    
+    
+    
+    def action_validate(self):
+        current_employee = self.env.user.employee_id
+        leaves = self._get_leaves_on_public_holiday()
+        if any(
+            holiday.state not in ["confirm", "validate1", "validate2"]
+            and holiday.validation_type != "no_validation"
+            for holiday in self
+        ):
+            raise UserError(
+                _("Time off request must be confirmed in order to approve it.")
+            )
+        self.write({"state": "validate1"})
+        if self.bridge:
+            self = self.with_context(leave_skip_state_check=True, no_update_days=True)
+            self.write({"request_date_from": self.updated_date_from,
+                        "request_date_to": self.updated_date_to})
+        delegation_template = self.env.ref("misl_leave.leave_delegation_email_template")
+        delegation_template.send_mail(self.id, force_send=True)
+
+        self.write({'state': 'validate'})
+
+        leaves_second_approver = self.env['hr.leave']
+        leaves_first_approver = self.env['hr.leave']
+
+        for leave in self:
+            if leave.validation_type == 'both':
+                leaves_second_approver += leave
+            else:
+                leaves_first_approver += leave
+
+            if leave.holiday_type != 'employee' or\
+                (leave.holiday_type == 'employee' and len(leave.employee_ids) > 1):
+                if leave.holiday_type == 'employee':
+                    employees = leave.employee_ids
+                elif leave.holiday_type == 'category':
+                    employees = leave.category_id.employee_ids
+                elif leave.holiday_type == 'company':
+                    employees = self.env['hr.employee'].search([('company_id', '=', leave.mode_company_id.id)])
+                else:
+                    employees = leave.department_id.member_ids
+
+                conflicting_leaves = self.env['hr.leave'].with_context(
+                    tracking_disable=True,
+                    mail_activity_automation_skip=True,
+                    leave_fast_create=True
+                ).search([
+                    ('date_from', '<=', leave.date_to),
+                    ('date_to', '>', leave.date_from),
+                    ('state', 'not in', ['cancel', 'refuse']),
+                    ('holiday_type', '=', 'employee'),
+                    ('employee_id', 'in', employees.ids)])
+
+                if conflicting_leaves:
+                    # YTI: More complex use cases could be managed in master
+                    if leave.leave_type_request_unit != 'day' or any(l.leave_type_request_unit == 'hour' for l in conflicting_leaves):
+                        raise ValidationError(_('You can not have 2 time off that overlaps on the same day.'))
+
+                    # keep track of conflicting leaves states before refusal
+                    target_states = {l.id: l.state for l in conflicting_leaves}
+                    conflicting_leaves.action_refuse()
+                    split_leaves_vals = []
+                    for conflicting_leave in conflicting_leaves:
+                        if conflicting_leave.leave_type_request_unit == 'half_day' and conflicting_leave.request_unit_half:
+                            continue
+
+                        # Leaves in days
+                        if conflicting_leave.date_from < leave.date_from:
+                            before_leave_vals = conflicting_leave.copy_data({
+                                'date_from': conflicting_leave.date_from.date(),
+                                'date_to': leave.date_from.date() + timedelta(days=-1),
+                                'state': target_states[conflicting_leave.id],
+                            })[0]
+                            before_leave = self.env['hr.leave'].new(before_leave_vals)
+                            before_leave._compute_date_from_to()
+
+                            # Could happen for part-time contract, that time off is not necessary
+                            # anymore.
+                            # Imagine you work on monday-wednesday-friday only.
+                            # You take a time off on friday.
+                            # We create a company time off on friday.
+                            # By looking at the last attendance before the company time off
+                            # start date to compute the date_to, you would have a date_from > date_to.
+                            # Just don't create the leave at that time. That's the reason why we use
+                            # new instead of create. As the leave is not actually created yet, the sql
+                            # constraint didn't check date_from < date_to yet.
+                            if before_leave.date_from < before_leave.date_to:
+                                split_leaves_vals.append(before_leave._convert_to_write(before_leave._cache))
+                        if conflicting_leave.date_to > leave.date_to:
+                            after_leave_vals = conflicting_leave.copy_data({
+                                'date_from': leave.date_to.date() + timedelta(days=1),
+                                'date_to': conflicting_leave.date_to.date(),
+                                'state': target_states[conflicting_leave.id],
+                            })[0]
+                            after_leave = self.env['hr.leave'].new(after_leave_vals)
+                            after_leave._compute_date_from_to()
+                            # Could happen for part-time contract, that time off is not necessary
+                            # anymore.
+                            if after_leave.date_from < after_leave.date_to:
+                                split_leaves_vals.append(after_leave._convert_to_write(after_leave._cache))
+
+                    split_leaves = self.env['hr.leave'].with_context(
+                        tracking_disable=True,
+                        mail_activity_automation_skip=True,
+                        leave_fast_create=True,
+                        leave_skip_state_check=True
+                    ).create(split_leaves_vals)
+
+                    split_leaves.filtered(lambda l: l.state in 'validate')._validate_leave_request()
+
+                values = leave._prepare_employees_holiday_values(employees)
+                leaves = self.env['hr.leave'].with_context(
+                    tracking_disable=True,
+                    mail_activity_automation_skip=True,
+                    leave_fast_create=True,
+                    no_calendar_sync=True,
+                    leave_skip_state_check=True,
+                ).create(values)
+
+                leaves._validate_leave_request()
+
+        leaves_second_approver.write({'second_approver_id': current_employee.id})
+        leaves_first_approver.write({'first_approver_id': current_employee.id})
+
+        employee_requests = self.filtered(lambda hol: hol.holiday_type == 'employee')
+        employee_requests._validate_leave_request()
+        if not self.env.context.get('leave_fast_create'):
+            employee_requests.filtered(lambda holiday: holiday.validation_type != 'no_validation').activity_update()
+        return True
+
+
+    @api.depends_context("uid")
+    def _compute_description(self):
+        self.check_access_rights("read")
+        self.check_access_rule("read")
+
+        is_officer = self.env.user.has_group("base.group_user")
+
+        for leave in self:
+            if (
+                is_officer
+                or leave.user_id == self.env.user
+                or leave.employee_id.leave_manager_id == self.env.user
+            ):
+                leave.name = leave.sudo().private_name
+            else:
+                leave.name = "*****"
+
+
+
+    @api.onchange('warning_on_bridge','bridge')
+    def compute_bridge_warning(self):
+        if self.warning_on_bridge and self.bridge:
+            self.warning_msg = "WARNING! Your requested dates will create a bridge with other holidays!"
+        else:
+            self.warning_msg = False
+
+
+
+    def get_bridge_days(self, date_from, date_to, employee_id):
+        """ Returns a float equals to the timedelta between two dates given as string."""
+        if employee_id and date_from and date_to:
+            total_days = 0
+            emp_holiday_data = []
+            warn = False
+            return_dict ={}
+            updated_date_from = date_from
+            updated_date_to = date_to
+            bridge_shift_relation = False
+
+
+            ################################ Create Shift History for Date Range #################################
+
+            from_date_with_time = date_from
+            to_date_with_time = date_to
+            date_from = date_from.date()
+            date_to = date_to.date()
+
+            create_history = self.env["misl.attendance"].sudo().update_or_create_attendance(from_date=(date_from - timedelta(30)), to_date=(date_to + timedelta(30)), employee_id=employee_id.id)
+            day_count = (date_to - date_from).days + 1
+
+
+            #################### Fetch holiday data from 30 days before leave start date ######################
+            for single_date in ((date_from - timedelta(1)) - timedelta(n) for n in range(30)):
+                holiday_data = self.env['misl.attendance'].search([('day_type', 'in', ('weekend', 'holiday')),
+                                                                    ('date', '=', single_date),
+                                                                    ('employee_id', '=', employee_id.id)])
+                if holiday_data:
+                    emp_holiday_data.append(holiday_data)
+                else:
+                    break
+
+            #################### Fetch holiday data till 30 days after leave end date ######################
+            for single_date in ((date_to + timedelta(1)) + timedelta(n) for n in range(30)):
+                holiday_data = self.env['misl.attendance'].search([('day_type', 'in', ('weekend', 'holiday')),
+                                                                    ('date', '=', single_date),
+                                                                    ('employee_id', '=', employee_id.id)])
+                if holiday_data:
+                    emp_holiday_data.append(holiday_data)
+                else:
+                    break
+            
+            day_count_before_after = len(emp_holiday_data) + day_count
+
+            #################### Fetch holiday data between leave dates ######################
+            for single_date in ((date_from - timedelta(1)) + timedelta(n) for n in range(day_count)):
+                holiday_data = self.env['misl.attendance'].search([('day_type', 'in', ('weekend', 'holiday')),
+                                                                    ('date', '=', single_date),
+                                                                    ('employee_id', '=', employee_id.id)])
+                if holiday_data:
+                    emp_holiday_data.append(holiday_data)
+
+            if len(emp_holiday_data) > 0:
+                case_in_between = (any(date_from < hol.date < date_to for hol in emp_holiday_data))
+                case_before_after = any(hol.date == (date_from - timedelta(1)) for hol in emp_holiday_data) and any(hol.date == (date_to + timedelta(1)) for hol in emp_holiday_data)
+                case_before = any(hol.date == (date_from - timedelta(1)) for hol in emp_holiday_data)
+                case_after = any(hol.date == (date_to + timedelta(1)) for hol in emp_holiday_data)
+                case_first_last = any(hol.date == date_from for hol in emp_holiday_data) and any(hol.date == date_to for hol in emp_holiday_data)
+                case_first_after = any(hol.date == date_from for hol in emp_holiday_data) and any(hol.date == (date_to + timedelta(1)) for hol in emp_holiday_data)
+                case_last_before = any(hol.date == date_to for hol in emp_holiday_data) and any(hol.date == (date_from - timedelta(1)) for hol in emp_holiday_data)
+
+                if (case_before_after):
+                    updated_date_from = sorted(data.date for data in emp_holiday_data)[0]
+                    updated_date_to = sorted(data.date for data in emp_holiday_data)[len(emp_holiday_data)-1] 
+                    total_days = (updated_date_to - updated_date_from).days + 1
+                    bridge_shift_relation = True
+                    warn = True
+
+                elif (case_before and case_in_between) or (case_after and case_in_between):
+                    updated_date_from = min(sorted(data.date for data in emp_holiday_data)[0], date_from)
+                    updated_date_to = max(sorted(data.date for data in emp_holiday_data)[len(emp_holiday_data)-1], date_to) 
+                    total_days = (updated_date_to - updated_date_from).days + 1
+                    bridge_shift_relation = True
+                    warn = True
+
+                elif (case_in_between) or (case_first_last):
+                    total_days = day_count
+                    updated_date_from = min(sorted(data.date for data in emp_holiday_data)[0], date_from)
+                    updated_date_to = max(sorted(data.date for data in emp_holiday_data)[len(emp_holiday_data)-1], date_to) 
+                    bridge_shift_relation = True
+                    warn = True
+                                
+
+                elif case_first_after or case_last_before:
+                    updated_date_from = sorted(data.date for data in emp_holiday_data)[0]
+                    updated_date_to = sorted(data.date for data in emp_holiday_data)[len(emp_holiday_data)-1]
+                    total_days = (updated_date_to - updated_date_from).days + 1
+                    bridge_shift_relation = True
+                    warn = True
+                                    
+                else:
+                    bridge_shift_relation = False
+                    total_days = self._get_number_of_days(from_date_with_time, to_date_with_time, employee_id.id)['days']
+
+            else:
+                bridge_shift_relation = False
+                total_days = self._get_number_of_days(from_date_with_time, to_date_with_time, employee_id.id)['days']
+
+            return_dict = {'total_days' : total_days, 
+                           'warning' : warn, 
+                           'date_from_before_bridge' : from_date_with_time, 
+                           'date_to_before_bridge': to_date_with_time,
+                           'updated_date_from': updated_date_from,
+                           'updated_date_to': updated_date_to,
+                           'bridge_shift_relation' : bridge_shift_relation}
+
+            return return_dict
+
+        return 0
+
+
+    def compute_number_of_days(self):
+        self._compute_number_of_days()
+
+
+
+    @api.depends('date_from', 'date_to', 'employee_id', 'bridge')
+    def _compute_number_of_days(self):
+        for holiday in self:
+            days = holiday.number_of_days or 0
+            if not self.env.context.get('no_update_days'):
+                if not holiday.bridge or (holiday.employee_ids and not holiday.employee_id):
+                    self.bridge_shift_relation = False
+                    self.updated_date_from = self.date_from
+                    self.updated_date_to = self.date_to
+                    return super(InheritHolidaysRequest, self)._compute_number_of_days()
+                else:
+                    if holiday.date_from and holiday.date_to and holiday.employee_id:
+                        bridge_data = holiday.get_bridge_days(holiday.date_from, holiday.date_to, holiday.employee_id)
+                        bridge_days = bridge_data['total_days']
+                        holiday.number_of_days = bridge_days
+                        holiday.warning_on_bridge = bridge_data['warning']
+                        holiday.updated_date_from = bridge_data['updated_date_from']
+                        holiday.updated_date_to = bridge_data['updated_date_to']
+                        holiday.date_from_before_bridge = bridge_data['date_from_before_bridge']
+                        holiday.date_from_before_bridge = bridge_data['date_to_before_bridge']
+                        holiday.bridge_shift_relation = bridge_data['bridge_shift_relation']
+
+
+                        avg_hours = holiday.employee_id.resource_calendar_id.hours_per_day
+                        res = {'days': bridge_days, 
+                                'hours': bridge_days * avg_hours}
+
+                        if holiday.request_unit_half and res['hours'] > 0:
+                            holiday.number_of_days = 0.5
+
+                    else:
+                        holiday.number_of_days = 0
+
+            else:
+                holiday.number_of_days = days
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        vals_list.update({
+            'state': 'draft',
+        })
+        res = super(InheritHolidaysRequest, self).create(vals_list)
+
+        return res

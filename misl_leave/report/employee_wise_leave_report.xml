@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="employee_wise_leave_report_preview" model="ir.actions.report">
+        <field name="name">Employee Wise Leave Report</field>
+        <field name="model">employee.wise.leave.report</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">misl_leave.employee_wise_leave_report_template</field>
+        <field name="report_file">misl_employee.employee_wise_leave_report_template</field>
+    </record>
+
+    <record id="employee_wise_leave_report_print" model="ir.actions.report">
+        <field name="name">Employee Wise Leave Report</field>
+        <field name="model">employee.wise.leave.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">misl_employee.employee_wise_leave_report_template</field>
+        <field name="report_file">misl_employee.employee_wise_leave_report_template</field>
+    </record>
+
+    <template id="employee_wise_leave_report_template">
+		<t t-call="web.html_container">
+                <t t-call="misl_employee.external_layout_modified">
+                    <center><b><span style="font-size: 25px">Employee Wise Leave Balance Status Report</span></b></center>
+                    <div class="row mt-2">
+                        <div class="col-6 text-right">
+                            <span>Employee ID : </span><b><span t-esc="rows['emp_id']"/></b>
+                        </div>
+                        <div class="col-6">
+                            <span>Employee Name : </span><b><span t-esc="rows['name']"/></b>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 text-right">
+                            <span>Date From : </span><b><span t-esc="form['start_date']"/></b>
+                        </div>
+                        <div class="col-6">
+                            <span>Date To : </span><b><span t-esc="form['end_date']"/></b>
+                        </div>
+                    </div>
+
+                <div >
+                        <table style="font-size: 9px;margin: 0;padding:0;" class="table table-bordered">
+                            <thead>
+
+                                <tr>
+                                    <th name="th_sn" class="text-center"># SL</th>
+                                    <th name="th_name" class="text-center">Leave Type Name</th>
+                                    <th name="th_name" class="text-center">Allocated Leave Days</th>
+                                    <th name="th_name" class="text-center">Used Leave Days</th>
+                                    <th name="th_name" class="text-center">Remaining Leave Days</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="sn" t-value="1"/>
+
+                                <t t-foreach="rows['leave']" t-as="row">
+                                    <tr>
+                                        <td name="td_name">
+                                            <t t-esc="sn"/>
+                                        </td>
+                                        <td name="td_name">
+                                            <t t-esc="row"/>
+                                        </td>
+                                        <td name="td_name">
+                                            <t t-esc="rows['leave'][row]['allocate']"/>
+                                        </td>
+                                        <td name="td_name">
+                                            <t t-esc="rows['leave'][row]['used']"/>
+                                        </td>
+                                        <td name="td_name">
+                                            <t t-esc="rows['leave'][row]['remaining']"/>
+                                        </td>
+                                        <t t-set="sn" t-value="sn+1"/>
+
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                </div>
+            </t>
+		</t>
+	</template>
+</odoo>

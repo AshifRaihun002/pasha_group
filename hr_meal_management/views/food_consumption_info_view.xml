@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="meal_hr_form_inherit" model="ir.ui.view">
+            <field name="name">hr_meal_management.hr,employee.form</field>
+            <field name="model">hr.employee</field>
+            <field name="inherit_id" ref="hr.view_employee_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//group[@name='application_group']" position="after">
+                    <group name="food_consumption_info" string="Food Consumption Info">
+                        <field name="contribution_type"/>
+                        <field name="food_consumption_location"/>
+
+                    </group>
+
+                </xpath>
+
+            </field>
+        </record>
+    </data>
+</odoo>

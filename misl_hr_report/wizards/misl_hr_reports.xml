@@ -1,0 +1,171 @@
+<?xml version="1.0" ?>
+<odoo>
+    <!-- ATTNEDANCE hYBRID REPROT-->
+    <!-- wizard view -->
+    <record id="misl_attendance_report_form" model="ir.ui.view">
+        <field name="name">Attendance Report</field>
+        <field name="model">attendance.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Generate Attendance Report">
+                <sheet>
+                    <group>
+                        <group name="report_info">
+                            <!-- report time range -->
+                            <field name="payroll_month" widget="boolean_toggle"/>
+                            <field
+                                    name="report_time"
+                                    options="{'horizontal': true}"
+                                    widget="radio"
+                            />
+
+                            <field name="month" invisible="report_time not in ['month']"
+                                   required="report_time in ['month']"/>
+                            <field name="year" invisible="report_time not in ['month', 'year']"
+                                   required="report_time in ['month', 'year']"/>
+                            <field name="date_from" invisible="report_time not in ['date']"
+                                   required="report_time == 'date'"/>
+                            <field name="date_to" invisible="report_time not in ['date']"
+                                   required="report_time == 'date'"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field
+                                    name="department_ids"
+                                    widget="many2many_tags"
+                                    domain="[('company_id', '=', company_id)]"
+                                    options="{'no_create': True}"
+                            />
+                            <field
+                                    name="employee_ids"
+                                    widget="many2many_tags_avatar"
+                                    options="{'no_create': True}"
+                                    domain="[('contract_id', '!=', False),('contract_id.active', '=', True),('active', '=', True)]"
+                            />
+                            <field
+                                    name="group_by"
+                                    options="{'horizontal': true}"
+                                    widget="radio"
+                            />
+                            <field name="report_summary" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button
+                                name="print_preview"
+                                string=" Print Preview"
+                                type="object"
+                                icon="fa-eye"
+                                class="btn-success"
+                        />
+                        <button
+                                name="print_pdf"
+                                string=" Print PDF"
+                                type="object"
+                                icon="fa-file-pdf-o"
+                                class="oe_highlight"
+                        />
+                        <button
+                                string=" Cancel"
+                                special="cancel"
+                                class="btn-danger"
+                                icon="fa-times"
+                        />
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- action -->
+    <record id="action_misl_attendance_report" model="ir.actions.act_window">
+        <field name="name">Attendance Report</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">attendance.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="misl_attendance_report_form"/>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Menu item -->
+    <menuitem
+            id="menuitem_attendance_hybrid_report"
+            name="Attendance Report"
+            parent="misl_attendance.misl_attendance_menu_top"
+            action="action_misl_attendance_report"
+            sequence="30"
+    />
+
+
+    <!-- user applications -->
+    <!-- attendance report -->
+    <!-- wizard view -->
+    <record id="employee_attendance_report_form" model="ir.ui.view">
+        <field name="name">Attendance Report</field>
+        <field name="model">attendance.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Generate Attendance Report">
+                <sheet>
+                    <group>
+                        <group name="report_info">
+                            <field name="payroll_month" widget="boolean_toggle"/>
+                            <field name="report_time" options="{'horizontal': true}" widget="radio"/>
+
+                            <field name="month" invisible="report_time not in ['month']"
+                                   required="report_time in ['month']"/>
+                            <field name="year" invisible="report_time not in ['month', 'year']"
+                                   required="report_time in ['month', 'year']"/>
+                            <field name="date_from" invisible="report_time not in ['date']"
+                                   required="report_time == 'date'"/>
+                            <field name="date_to" invisible="report_time not in ['date']"
+                                   required="report_time == 'date'"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="employee_ids" required="1" widget="many2many_tags_avatar"
+                                   options="{'no_create': True}"
+                                   domain="[('contract_id', '!=', False),('contract_id.active', '=', True),('active', '=', True)]"/>
+                            <field name="group_by" options="{'horizontal': true}" widget="radio"/>
+                            <field name="report_summary" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button
+                                name="print_preview"
+                                string=" Print Preview"
+                                type="object"
+                                icon="fa-eye"
+                                class="btn-success"
+                        />
+                        <button
+                                name="print_pdf"
+                                string=" Print PDF"
+                                type="object"
+                                icon="fa-file-pdf-o"
+                                class="oe_highlight"
+                        />
+                        <button
+                                string=" Cancel"
+                                special="cancel"
+                                class="btn-danger"
+                                icon="fa-times"
+                        />
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_employee_attendance_report" model="ir.actions.act_window">
+        <field name="name">Attendance Report</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">attendance.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="misl_hr_report.employee_attendance_report_form"/>
+        <field name="target">new</field>
+    </record>
+
+
+    <menuitem
+            id="menuitem_attendance_employee_report"
+            name="Attendance Report"
+            parent="ergo_user_application.attendance_menu_top"
+            action="misl_hr_report.action_employee_attendance_report"
+            sequence="30"
+    />
+</odoo>

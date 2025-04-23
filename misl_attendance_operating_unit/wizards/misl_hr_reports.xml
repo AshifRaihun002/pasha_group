@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<odoo>
+  <record id="misl_attendance_report_operating_unit_form" model="ir.ui.view">
+    <field name="name">Attendance Report Operating Unit</field>
+    <field name="model">attendance.report.wizard</field>
+    <field name="inherit_id" ref="misl_hr_report.misl_attendance_report_form" />
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='department_ids']" position="before">
+        <field name="operating_unit_id" options="{'no_create_edit': True, 'no_create':True}"/>
+      </xpath>
+    </field>
+  </record>
+</odoo>

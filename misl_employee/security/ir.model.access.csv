@@ -1,0 +1,56 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_misl_employee_training,admin_training,model_misl_training,base.group_erp_manager,1,1,1,1
+access_misl_employee_work_experience,admin_work_experience,model_misl_work_experience,base.group_erp_manager,1,1,1,1
+access_misl_employee_education,admin_education,model_misl_education,base.group_erp_manager,1,1,1,1
+access_misl_employee_reference,admin_reference,model_misl_reference,base.group_erp_manager,1,1,1,1
+access_misl_employee_blood_group,admin_blood_group,model_misl_bloodgroup,base.group_erp_manager,1,1,1,1
+access_misl_employee_punishements,admin_punishment,model_misl_punishments,base.group_erp_manager,1,1,1,1
+access_misl_employee_nomineee,admin_punishment,model_misl_employee_nominee,base.group_erp_manager,1,1,1,1
+
+hraccess_misl_employee_training,hradmin_training,model_misl_training,hr.group_hr_manager,1,1,1,1
+hraccess_misl_employee_work_experience,hradmin_work_experience,model_misl_work_experience,hr.group_hr_manager,1,1,1,1
+hraccess_misl_employee_education,hradmin_education,model_misl_education,hr.group_hr_manager,1,1,1,1
+hraccess_misl_employee_reference,hradmin_reference,model_misl_reference,hr.group_hr_manager,1,1,1,1
+hraccess_misl_employee_blood_group,hradmin_blood_group,model_misl_bloodgroup,hr.group_hr_manager,1,1,1,1
+hraccess_misl_employee_punishements,hradmin_punishment,model_misl_punishments,hr.group_hr_manager,1,1,1,1
+hraccess_misl_employee_nomineee,hradmin_punishment,model_misl_employee_nominee,hr.group_hr_manager,1,1,1,1
+hr.access_hr_employee_public_user,hr.employee_public,hr.model_hr_employee_public,base.group_user,0,0,0,0
+hr.access_hr_employee_admin,hr.employee_public,hr.model_hr_employee_public,hr.group_hr_manager,1,1,1,0
+
+hraccess_misl_employee_training_payroll,payroll_training,model_misl_training,hr.group_hr_manager,1,0,0,0
+hraccess_misl_employee_work_experience_payroll,payroll_work_experience,model_misl_work_experience,hr.group_hr_manager,1,0,0,0
+hraccess_misl_employee_education_payroll,payroll_teducation,model_misl_education,hr.group_hr_manager,1,0,0,0
+hraccess_misl_employee_reference_payroll,payroll_treference,model_misl_reference,hr.group_hr_manager,1,0,0,0
+hraccess_misl_employee_blood_group_payroll,payroll_tblood_group,model_misl_bloodgroup,hr.group_hr_manager,1,0,0,0
+hraccess_misl_employee_punishements_payroll,payroll_tpunishment,model_misl_punishments,hr.group_hr_manager,1,1,1,0
+hraccess_misl_employee_nomineee_payroll,payroll_punishment,model_misl_employee_nominee,hr.group_hr_manager,1,1,1,0
+
+internal_misl_employee_training_payroll,internal_payroll_training,model_misl_training,base.group_user,1,0,0,0
+internal_misl_employee_work_experience_payroll,internal_payroll_work_experience,model_misl_work_experience,base.group_user,1,0,0,0
+internal_misl_employee_education_payroll,internal_payroll_teducation,model_misl_education,base.group_user,1,0,0,0
+internal_misl_employee_reference_payroll,internal_payroll_treference,model_misl_reference,base.group_user,1,0,0,0
+internal_misl_employee_blood_group_payroll,internal_payroll_tblood_group,model_misl_bloodgroup,base.group_user,1,0,0,0
+internal_misl_employee_punishements_payroll,internal_payroll_tpunishment,model_misl_punishments,base.group_user,1,0,0,0
+internal_misl_employee_nomineee_payroll,internal_payroll_punishment,model_misl_employee_nominee,base.group_user,1,0,0,0
+
+access_hr_employee_internal,Employee User internal,hr.model_hr_employee,base.group_user,1,0,0,0
+access_hr_employee_manager,Employee Manager,hr.model_hr_employee,hr.group_hr_user,1,1,1,0
+access_internal_user,Internal User,hr.model_hr_employee,base.group_user,1,0,0,0
+
+hr.access_hr_employee_user,hr.employee user,model_hr_employee,hr.group_hr_user,1,0,0,0
+hraccess_misl_employee,hradmin_access_employee,hr.model_hr_employee,hr.group_hr_manager,1,1,1,0
+
+access_Employee_contract_clearance_erp,emp.modification.erp.admin,model_employee_contract_clearance,base.group_erp_manager,1,1,1,1
+access_Employee_contract_clearance_hradmin,emp.modification.hr.admin,model_employee_contract_clearance,hr.group_hr_manager,1,1,1,1,0
+access_Employee_contract_clearance_base_user,emp.modification.base.user,model_employee_contract_clearance,base.group_user,1,1,1,0
+
+
+access_Employee_contract__erp,emp.contract.erp.admin,model_misl_hr_contracts,base.group_erp_manager,1,1,1,1
+access_Employee_contract__hradmin,emp.contract.hr.admin,model_misl_hr_contracts,hr.group_hr_manager,1,1,1,1,0
+access_Employee_contract__base_user,emp.contract.base.user,model_misl_hr_contracts,base.group_user,1,1,1,0
+
+access_hr_contract_base_user,contract.base.user,model_hr_contract,base.group_user,1,0,0,0
+access_hr_section,access_hr_section,model_hr_section,base.group_erp_manager,1,1,1,0
+access_hr_employee_report,access_hr_employee_report,model_employee_report,base.group_erp_manager,1,1,1,0
+
+access_my_employee_profile,access_my_employee_profile,model_hr_employee,base.group_user,1,0,0,0
