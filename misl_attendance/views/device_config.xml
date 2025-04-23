@@ -74,8 +74,7 @@
         <field name="device_status" />
         <field name="location" />
 
-        <templates>
-          <t t-name="kanban-box">
+        <card>
             <div class="oe_kanban_global_click o_kanban_record_has_image_fill o_hr_kanban_record" >
               <!-- <field name="hr_employee.image_128" widget="image" class="o_kanban_image_fill_left o_hr_rounded_circle" options="{'zoom': true, 'background': true, 'preventClicks': false}"/> -->
 
@@ -104,8 +103,7 @@
                 </div>
               </div>
             </div>
-          </t>
-        </templates>
+        </card>
       </kanban>
     </field>
   </record>
