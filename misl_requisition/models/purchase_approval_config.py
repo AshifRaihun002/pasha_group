@@ -7,7 +7,6 @@ class InheritApprovalConfig(models.Model):
         selection_add = [('use', 'Master Requisition'), ('purchase', 'Purchase Requisition'),('inventory', 'Inventory Requisition')],
         ondelete={'use': 'set default', 'purchase': 'set default', 'inventory': 'set default'}
     )
-# ondelete={'id': 'set default', 'mobile': 'set default', 'email': 'set default'}
 
 
 class InheritApprovalConfigLine(models.Model):

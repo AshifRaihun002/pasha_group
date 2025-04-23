@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="purchase_order_form_view_inherit" model="ir.ui.view">
+            <field name="name">purchase.order.form.inherit</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_form"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//header/button[@name='button_confirm']" position="after">
+                    <button name="approve_po" type="object" string="Approve" class="oe_highlight btn-info"
+                            invisible="state in ('purchase','done','cancel') or not is_user_approver"/>
+                    <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
+                            invisible="state not in ('draft','sent')"
+                    />
+                </xpath>
+                <header>
+                    <field name="stage_id" widget="statusbar"/>
+                    <field name="is_user_approver" invisible="1"/>
+                </header>
+
+                <xpath expr="//field[@name='custom_requisition_id']" position="after">
+                    <field name="requisition_master_ids" widget="many2many_tags" readonly="1" force_save="1"/>
+                    <field name="qo_id" readonly="1" force_save="1"/>
+                    <field name="comparative_statement_id" readonly="1" force_save="1"/>
+                    <field name="vat_and_tax"/>
+                    <field name="payment_terms"/>
+                </xpath>
+
+                <xpath expr="//field[@name='partner_ref']" position="after">
+                    <field name="approval_config_id"/>
+                </xpath>
+
+                <xpath expr="//notebook" position="inside">
+                    <page string="Additional Information">
+                        <group>
+                            <group>
+                                <field name="company_person_id"/>
+                                <field name="company_approver_id"/>
+                                <field name="company_responsible_person_ids" widget="many2many_tags"/>
+                                <field name="vendor_contact_person_id"/>
+                                <field name="email_subject"/>
+                                <field name="email_top_body"/>
+                                <field name="email_bottom_body"/>
+                            </group>
+                            <group>
+                                <field name="general_terms"/>
+                            </group>
+                        </group>
+                    </page>
+                    <page string="Approval History" name="approval_history">
+                        <field name="approval_history_line_ids" readonly="true">
+                            <list>
+                                <field name="date"/>
+                                <field name="stage_id"/>
+                                <field name="user_id"/>
+                                <field name="action_type"/>
+                                <field name="note"/>
+                            </list>
+                        </field>
+                    </page>
+                </xpath>
+
+            </field>
+        </record>
+    </data>
+</odoo>

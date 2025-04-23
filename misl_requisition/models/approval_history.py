@@ -15,11 +15,12 @@ class ApprovalHistory(models.Model):
         [
             ('create', 'Create'),
             ('approval', 'Approval'),
+            ('sent_back', 'Send Back'),
             ('cancel', 'Cancel'),
             ('reset', 'Reset')
         ]
     )
-    is_send_back = fields.Boolean(string='Is Send Bck', default=True)
-    send_back_note = fields.Char(string='Snd Back Note')
+    is_send_back = fields.Boolean(string='Is Send Back', default=True)
+    send_back_note = fields.Char(string='Send Back Note')
     requisition_id = fields.Many2one('requisition.master', string='Master Requisition', ondelete='cascade')
 

@@ -33,12 +33,12 @@ class RequisitionWizard(models.TransientModel):
     # master requisition fields:
     item_type = fields.Selection(
         [
-            ("product", "Product/Goods"),
+            ("consu", "Product/Goods"),
             ("service", "Service"),
             ("manpower", "Manpower"),
             ("money", "Money"),
         ],
-        default="product",
+        default="consu",
         string="Item Type",
         required=True
     )
@@ -62,7 +62,7 @@ class RequisitionWizard(models.TransientModel):
     @api.onchange("master_requisition_ids")
     def onchange_master_requisition_ids(self):
         for rec in self:
-            if rec.requisition_type != "use" and rec.item_type in ("product", "service"):
+            if rec.requisition_type != "use" and rec.item_type in ("consu", "service"):
                 req_type = rec.requisition_type
                 if rec.master_requisition_ids:
                     # rec.method = rec.master_requisition_ids[0].method
