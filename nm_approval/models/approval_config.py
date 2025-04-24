@@ -9,10 +9,6 @@ class ApprovalConfig(models.Model):
     name = fields.Char(string='Approval Name', required=True, tracking=True, help="Name of the Approval")
     approval_type = fields.Selection([('none', 'None')], string="Approval Type", required=True, tracking=True,
                                      help="Type of the Approval", default='none')
-    # approval_type = fields.Selection([('none', 'None'),('master_requisition', 'Master Requisition')], string="Approval Type", required=True, tracking=True,
-    #                                  help="Type of the Approval", default='none',
-    #     ondelete={'master_requisition': 'set default'}
-    # )
     approval_line_ids = fields.One2many('approval.line', 'config_id', string="Approval Lines")
 
 
