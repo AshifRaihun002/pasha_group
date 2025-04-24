@@ -252,8 +252,12 @@
                                        force_save="1" invisible="1"/>
                                 <field name="master_requisition_domain_ids" invisible="1"/>
 
+<!--                                <field name="master_requisition_linked_ids"-->
+<!--                                       invisible="not master_requisition_linked_ids" widget="many2many_tags"-->
+<!--                                       readonly="True"-->
+<!--                                />-->
                                 <field name="master_requisition_linked_ids"
-                                       invisible="not master_requisition_linked_ids" widget="many2many_tags"
+                                       invisible="requisition_type in ('use')" widget="many2many_tags"
                                        readonly="True"
                                 />
 
@@ -261,7 +265,7 @@
                                        invisible="requisition_type in ('use', 'budget') or  master_requisition_linked_ids"
                                        readonly="state !=  'draft'"
                                        context="{'search_view_ref': 'misl_requisition.requisition_master_search'}"
-                                       domain="[('id', 'in', master_requisition_domain_ids)]"/>
+                                       domain="[('id', 'in', master_requisition_domain_ids)]" invsible="1"/>
                                 <!--                                <field name="item_type" force_save="1" invisible="requisition_type != 'use'" readonly="state != 'draft'"/>-->
                                 <field name="item_type" force_save="1" invisible="1" readonly="state != 'draft'"/>
                                 <!--    -->
