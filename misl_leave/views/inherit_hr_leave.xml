@@ -45,6 +45,9 @@
                 <xpath expr="//field[@name='employee_id']" position="after">
                     <field name="emp_id"/>
                 </xpath>
+                <xpath expr="//field[@name='holiday_status_id']" position="attributes">
+                    <attribute name="readonly">state in ('cancel','refuse', 'validate1', 'validate')</attribute>
+                </xpath>
             </field>
         </record>
 

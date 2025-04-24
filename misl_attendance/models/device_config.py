@@ -19,6 +19,7 @@ def tz_get():
 
 class DeviceConfig(models.Model):
     _name = "device.config"
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = "Device Configuration"
     _rec_name = "id"
     _order = "id desc"

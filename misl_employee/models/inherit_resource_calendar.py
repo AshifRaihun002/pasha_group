@@ -12,7 +12,6 @@ class InheritResourceCalendar(models.Model):
         string="Attendance Rule",
         default="min_in_max_out",
         required=True,
-        tracking=True,
     )
     is_grace_allowed = fields.Boolean(string="Grace Allowed", default=False)
 

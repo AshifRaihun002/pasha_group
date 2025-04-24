@@ -7,6 +7,7 @@ from odoo.exceptions import UserError, ValidationError
 
 class MislHrContract(models.Model):
     _name = "misl.hr.contracts"
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = "Employee Contract"
     _order = "id desc"
 

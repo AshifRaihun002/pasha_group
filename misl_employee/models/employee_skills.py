@@ -133,6 +133,7 @@ class Training(models.Model):
 
 class Punishments(models.Model):
     _name = "misl.punishments"
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = "Employee Punishments"
     _rec_name = "employee_id"
 
