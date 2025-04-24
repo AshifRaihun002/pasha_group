@@ -11,7 +11,7 @@ class StockPicking(models.Model):
         string="Requisition Type",
         store=True
     )
-    challan_ref = fields.Char("Challan Ref", required=True)
+    challan_ref = fields.Char("Challan Ref")
     delivery_vechicle = fields.Char("Delivery Vehicle")
     driver_name = fields.Char("Driver Name")
     phone = fields.Char("Phone Number")

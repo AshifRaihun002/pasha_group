@@ -10,11 +10,13 @@
     'depends': [
         'sale',
         'sale_crm',
-        'contacts'
+        'contacts',
+        'project'
     ],
     'data': [
         'views/crm_pipeline_view_inherit.xml',
         'views/crm_stage_view_inherit.xml',
+        'views/sale_order_view_inherit.xml',
         # 'security/ir.model.access.csv',
     ],
 

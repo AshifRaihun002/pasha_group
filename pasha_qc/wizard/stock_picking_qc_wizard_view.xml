@@ -1,0 +1,33 @@
+<odoo>
+    <record id="view_stock_picking_qc_wizard_form" model="ir.ui.view">
+        <field name="name">stock.picking.qc.wizard.form</field>
+        <field name="model">stock.picking.qc.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Quality Control">
+                <group>
+                    <field name="picking_id" invisible="1"/>
+                    <field name="qc_line_ids">
+                        <list editable="bottom" create="0">
+                            <field name="product_id" readonly="1" force_save="1"/>
+                            <field name="quantity" readonly="1" force_save="1"/>
+                            <field name="pass_quality"/>
+                            <field name="hold_quality"/>
+                            <field name="fail_quality" />
+                        </list>
+                    </field>
+                </group>
+                <footer>
+                    <button string="Apply" type="object" name="apply_qc" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stock_picking_qc_wizard" model="ir.actions.act_window">
+        <field name="name">Quality Control</field>
+        <field name="res_model">stock.picking.qc.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

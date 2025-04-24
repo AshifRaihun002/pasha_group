@@ -34,8 +34,8 @@
                                 type="object"
                                 class="oe_highlight"/>
 
-                        <!--                        <button name="action_send_back" type="object" string="Send Back" class="btn-info"-->
-                        <!--                                invisible="is_approved == True or state in ('draft','cancel')"/>-->
+                        <button name="action_send_back" type="object" string="Send Back" class="btn-info"
+                                invisible="is_approved == True or state in ('draft','cancel')"/>
                         <button string="Cancel"
                                 invisible="state in  ('draft', 'cancel')"
                                 name="action_cancel"
@@ -107,10 +107,28 @@
                                         <field name="remaining_qty" width="30" string="Remaining Quantity"/>
                                         <field name="reason" string="Remarks" width="25" optional="show"/>
                                         <field name="money_amount" width="45" widget='monetary'/>
-                                        <field name="company_currency" width="25"/>
+                                        <field name="company_currency" width="25" column_invisible="1"/>
                                     </list>
                                 </field>
                             </page>
+
+                            <!--   approval history of money requisition -->
+                            <page id="approval_tab" string="Approval History">
+                                <field name="money_requisition_approval_history_ids">
+                                    <list string="Approval History" no_open="1">
+                                        <field name="date" width="40"/>
+                                        <field name="user_id" width="30"/>
+                                        <field name="from_stage" width="30"/>
+                                        <field name="to_stage" width="40"/>
+                                        <field name="action_type" width="40"/>
+                                        <field name="is_send_back" width="40" widget="boolean_toggle" readonly="True"
+                                               column_invisible="1"/>
+                                        <field name="send_back_note" width="40"/>
+                                    </list>
+
+                                </field>
+                            </page>
+                            <!--   approval history of money requisition(ends) -->
                         </notebook>
                     </sheet>
                 </form>
@@ -147,5 +165,20 @@
             </field>
         </record>
         <!--        multiple PR to Money/iou requisition(ends)-->
+
+        <!--        inherited purchase for money amonut insert from money requisition module-->
+        <record id="inherited_purchase_requisition_line_view" model="ir.ui.view">
+            <field name="name">purchase.requisition.inherited</field>
+            <field name="model">requisition.master</field>
+            <field name="inherit_id" ref="misl_requisition.requisition_master_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page/field[@name='product_service_req_id']//field[@name='remaining_qty']"
+                       position="after">
+                    <field name="money_amount"/>
+                    <field name="company_currency" column_invisible="1"/>
+                </xpath>
+            </field>
+        </record>
+        <!--        inherited purchase for money amonut insert from money requisition module(ends)-->
     </data>
 </odoo>
