@@ -60,7 +60,17 @@
                             invisible="holiday_type != 'employee' or state != 'validate' or employee_id == False"
                             widget="many2one_avatar_employee"
                     />
+
+                    <field
+                            name="holiday_type"
+                            groups="base.group_user"
+                            readonly="state in ['draft','confirm']"
+                    />
                 </xpath>
+
+<!--                <xpath expr="//field[@name='holiday_type']" position="after">-->
+<!--                    <attribute name = "readonly">'state' , 'in' ('draft','confirm')</attribute>-->
+<!--                </xpath>-->
 
             </field>
         </record>
@@ -79,7 +89,7 @@
                 </xpath>
 
                 <xpath expr="//field[@name='holiday_status_id']" position="attributes">
-                    <attribute name = "readonly">'state' , 'in' ('cancel','refuse', 'validate1', 'validate')</attribute>
+                    <attribute name="readonly">state in ('cancel','refuse', 'validate1', 'validate')</attribute>
                 </xpath>
                 <xpath expr="//field[@name='holiday_status_id']" position="before">
                     <field name="bridge"/>
