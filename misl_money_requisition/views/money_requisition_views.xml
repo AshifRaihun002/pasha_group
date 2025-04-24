@@ -34,8 +34,8 @@
                                 type="object"
                                 class="oe_highlight"/>
 
-                        <!--                        <button name="action_send_back" type="object" string="Send Back" class="btn-info"-->
-                        <!--                                invisible="is_approved == True or state in ('draft','cancel')"/>-->
+                        <button name="action_send_back" type="object" string="Send Back" class="btn-info"
+                                invisible="is_approved == True or state in ('draft','cancel')"/>
                         <button string="Cancel"
                                 invisible="state in  ('draft', 'cancel')"
                                 name="action_cancel"
@@ -111,6 +111,24 @@
                                     </list>
                                 </field>
                             </page>
+
+                            <!--   approval history of money requisition -->
+                            <page id="approval_tab" string="Approval History">
+                                <field name="money_requisition_approval_history_ids">
+                                    <list string="Approval History" no_open="1">
+                                        <field name="date" width="40"/>
+                                        <field name="user_id" width="30"/>
+                                        <field name="from_stage" width="30"/>
+                                        <field name="to_stage" width="40"/>
+                                        <field name="action_type" width="40"/>
+                                        <field name="is_send_back" width="40" widget="boolean_toggle" readonly="True"
+                                               column_invisible="1"/>
+                                        <field name="send_back_note" width="40"/>
+                                    </list>
+
+                                </field>
+                            </page>
+                            <!--   approval history of money requisition(ends) -->
                         </notebook>
                     </sheet>
                 </form>
