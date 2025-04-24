@@ -4,6 +4,7 @@ import datetime
 
 class EmployeeLeaveSummary(models.Model):
     _name = "employee.leave.summary"
+    _description = "Employee Leave Summary"
 
     leave_id = fields.Many2one('hr.leave', string="Leave")
     name = fields.Char(string="Name")

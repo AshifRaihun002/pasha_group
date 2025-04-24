@@ -26,10 +26,14 @@ class InhrtitHolidaysType(models.Model):
         ('manager', "By Employee's Approver"),
         ('both', "By Employee's Approver and Leave Officer")], default='hr', string='Leave Validation')
 
-    allocation_validation_type = fields.Selection([
-        ('no', 'No validation needed'),
-        ('officer', 'Approved by Leave Officer'),
-        ('set', "Set by Leave Officer")], default='officer', string='Approval')
+    allocation_validation_type = fields.Selection(
+        selection_add=[
+            ('no', 'No validation needed'),
+            ('officer', 'Approved by Leave Officer'),
+            ('set', "Set by Leave Officer")
+        ],default='officer', string='Approval'
+    )
+
 
     @api.constrains('name')
     def check_name(self):

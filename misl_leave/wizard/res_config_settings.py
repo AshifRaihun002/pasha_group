@@ -6,7 +6,7 @@ import datetime,calendar
 class InheritResConfig(models.TransientModel):
     _inherit = 'res.config.settings'
 
-    leave_fiscal_start_date = fields.Integer(String='Fiscal month starts at', config_parameter='misl_leave.start_date', default="1")
+    leave_fiscal_start_date = fields.Date(string='Fiscal month starts at', config_parameter='misl_leave.start_date', default="1")
     leave_fiscal_start_month =  fields.Selection(
         [('1', 'January'), ('2', 'February'), ('3', 'March'), ('4', 'April'),
          ('5', 'May'), ('6', 'June'), ('7', 'July'), ('8', 'August'),

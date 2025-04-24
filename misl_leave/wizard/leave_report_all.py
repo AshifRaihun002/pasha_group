@@ -4,6 +4,7 @@ from odoo.exceptions import ValidationError
 
 class LeaveReportAll(models.TransientModel):
     _name = "leave.report.all"
+    _description = "Leave Report All"
 
     def _get_default_company(self):
         return self.env.company.id

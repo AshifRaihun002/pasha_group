@@ -5,6 +5,7 @@ from odoo import api, fields, models
 
 class EmployeeWiseLeaveReport(models.TransientModel):
     _name = "employee.wise.leave.report"
+    _description = "Employee Wise Leave Report"
 
     def _get_default_company(self):
         return self.env.company.id

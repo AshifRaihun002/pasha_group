@@ -5,6 +5,7 @@ from odoo import models, fields, api, _
 
 class EmployeeReport(models.TransientModel):
     _name = 'employee.report'
+    _description = "Employee Attendance Report"
 
     def _get_default_company(self):
         return self.env.company.id

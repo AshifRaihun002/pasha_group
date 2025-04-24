@@ -30,12 +30,6 @@ class InheritHolidaysRequest(models.Model):
         string="Leave Type",
         required=True,
         readonly=False,
-        states={
-            "cancel": [("readonly", True)],
-            "refuse": [("readonly", True)],
-            "validate1": [("readonly", True)],
-            "validate": [("readonly", True)],
-        },
         domain=[
             "|",
             ("requires_allocation", "=", "no"),

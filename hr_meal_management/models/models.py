@@ -51,9 +51,10 @@ class FoodLog(models.Model):
                     log.food_amount = 0.0
             else:
                 log.food_amount = 0.0
-    @api.model
-    def create(self, vals):
-        record = super(FoodLog, self).create(vals)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        record = super(FoodLog, self).create(vals_list)
 
         # Trigger the consume action after creating the record
         record.action_consume()

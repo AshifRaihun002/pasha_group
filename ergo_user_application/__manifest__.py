@@ -33,4 +33,5 @@
         "views/movement_application.xml",
         # "views/shift_exchange_request.xml",
     ],
+"license": "LGPL-3",
 }
