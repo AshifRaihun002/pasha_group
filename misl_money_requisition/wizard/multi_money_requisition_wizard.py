@@ -85,9 +85,9 @@ class RequisitionWizard(models.TransientModel):
         # for line in requisition.product_service_req_id:
         for line in requisition.product_service_money_req_ids:
             actual_remaining = line.product_qty - sum(line.requisition_line_ids.filtered(
-                lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in (
-                'money')).mapped('product_qty'))
-            # actual_remaining = line.product_qty
+                # actual_remaining = line.product_qty - sum(line.product_service_money_req_ids.filtered(
+                lambda l: l.requisition_id.state != 'cancel' and l.iou_requisition_type in (
+                    'money',)).mapped('product_qty'))
 
             if actual_remaining == 0:
                 pass
@@ -99,7 +99,6 @@ class RequisitionWizard(models.TransientModel):
                     "requisition_id": requisition.id,  # Linking line to the correct requisition
 
                     "reason": line.reason,
-                    # "purpose": line.purpose,
                     "master_requisition_line_id": line._origin.id,
                     # "periodic_budget_qty": line.periodic_budget_qty,
                 })
@@ -125,7 +124,7 @@ class RequisitionWizard(models.TransientModel):
 
         money_requisition_model = self.env['money.requisition']
 
-        # Dictionary to track remaining quantities per master requisition line
+        # Dictionary to track remaining quantities per Purchase Master requisition line
         remaining_qty_map = {}
         for req in self.master_requisition_ids:
             for line in req.product_service_req_id:
