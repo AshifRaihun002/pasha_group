@@ -332,7 +332,7 @@ class InheritRequisitionProductSrvice(models.Model):
     company_currency = fields.Many2one("res.currency", string='Currency', compute="_compute_company_currency",
                                        compute_sudo=True)
     money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency',
-                                   default=0.0, requred=True)
+                                   default=0.0, required=True)
 
     @api.depends('company_id')
     def _compute_company_currency(self):
