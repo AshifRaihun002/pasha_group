@@ -11,9 +11,9 @@
                         <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">
                             SL No.
                         </th>
-                        <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">
-                            Items
-                        </th>
+<!--                        <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">-->
+<!--                            Items-->
+<!--                        </th>-->
                         <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">
                             Internal Reference
                         </th>
@@ -53,9 +53,9 @@
                                 <span style="font-size: 12px;" t-esc="i"/>
                                 <t t-set="i" t-value="i+1"/>
                             </td>
-                            <td style="border-width: 1px; border-color: black;">
-                                <span style="font-size: 12px;" t-field="l.product_id.var_desc2"/>
-                            </td>
+<!--                            <td style="border-width: 1px; border-color: black;">-->
+<!--                                <span style="font-size: 12px;" t-field="l.product_id.var_desc2"/>-->
+<!--                            </td>-->
                             <td style="border-width: 1px; border-color: black;">
                                 <span style="font-size: 12px;" t-field="l.default_code"/>
                             </td>
@@ -101,9 +101,9 @@
                         <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">
                             SL No.
                         </th>
-                        <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">
-                            Items
-                        </th>
+<!--                        <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">-->
+<!--                            Items-->
+<!--                        </th>-->
                         <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">
                             Internal Reference
                         </th>
@@ -152,9 +152,9 @@
                                 <span style="font-size: 12px;" t-esc="i"/>
                                 <t t-set="i" t-value="i+1"/>
                             </td>
-                            <td style="border-width: 1px; border-color: black;">
-                                <span style="font-size: 12px;" t-field="l.product_id.var_desc2"/>
-                            </td>
+<!--                            <td style="border-width: 1px; border-color: black;">-->
+<!--                                <span style="font-size: 12px;" t-field="l.product_id.var_desc2"/>-->
+<!--                            </td>-->
                             <td style="border-width: 1px; border-color: black;">
                                 <span style="font-size: 12px;" t-field="l.default_code"/>
                             </td>
@@ -210,9 +210,9 @@
                         <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">
                             SL No.
                         </th>
-                        <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">
-                            Items
-                        </th>
+<!--                        <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">-->
+<!--                            Items-->
+<!--                        </th>-->
                         <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">
                             Internal Reference
                         </th>
@@ -249,9 +249,9 @@
                                 <span style="font-size: 12px;" t-esc="i"/>
                                 <t t-set="i" t-value="i+1"/>
                             </td>
-                            <td style="border-width: 1px; border-color: black;">
-                                <span style="font-size: 12px;" t-field="l.product_id.var_desc2"/>
-                            </td>
+<!--                            <td style="border-width: 1px; border-color: black;">-->
+<!--                                <span style="font-size: 12px;" t-field="l.product_id.var_desc2"/>-->
+<!--                            </td>-->
                             <td style="border-width: 1px; border-color: black;">
                                 <span style="font-size: 12px;" t-field="l.default_code"/>
                             </td>
@@ -295,9 +295,9 @@
                         <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">
                             SL No.
                         </th>
-                        <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">
-                            Items
-                        </th>
+<!--                        <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">-->
+<!--                            Items-->
+<!--                        </th>-->
                         <th style="border-width: 1px; border-color: black;text-align: center; font-size: 12px;">
                             Internal Reference
                         </th>
@@ -331,9 +331,9 @@
                                 <span style="font-size: 12px;" t-esc="i"/>
                                 <t t-set="i" t-value="i+1"/>
                             </td>
-                            <td style="border-width: 1px; border-color: black;">
-                                <span style="font-size: 12px;" t-field="l.product_id.var_desc2"/>
-                            </td>
+<!--                            <td style="border-width: 1px; border-color: black;">-->
+<!--                                <span style="font-size: 12px;" t-field="l.product_id.var_desc2"/>-->
+<!--                            </td>-->
                             <td style="border-width: 1px; border-color: black;">
                                 <span style="font-size: 12px;" t-field="l.default_code"/>
                             </td>
