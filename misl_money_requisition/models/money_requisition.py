@@ -27,12 +27,12 @@ class MislMoneyRequisition(models.Model):
         default=AVAILABLE_PRIORITIES[0][0])
 
     indentor_name = fields.Many2one(
-        "res.users", string="Name of Indentor", default=lambda self: self.env.user, tracking=True)
+        "res.users", string="Name of Indentor", default=lambda self: self.env.user)
     employee_id = fields.Many2one(
         "requisition.master",
         "Employee",
         default=lambda self: self._default_employee(),
-        required=True, tracking=True
+        required=True,
     )
     company_id = fields.Many2one(
         "res.company",
@@ -40,7 +40,7 @@ class MislMoneyRequisition(models.Model):
         default=lambda self: self.env.company,
         index=True,
         readonly=True,
-        required=True, tracking=True
+        required=True,
     )
     #
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
@@ -61,7 +61,7 @@ class MislMoneyRequisition(models.Model):
         ],
         default="money",
         string="Requisition Type",
-        required=True, readonly=True, tracking=True
+        required=True, readonly=True,
     )
 
     #
@@ -113,7 +113,7 @@ class MislMoneyRequisition(models.Model):
         default="draft",
         readonly=True,
         required=True,
-        tracking=True,
+
     )
     is_approved = fields.Boolean(
         string="Is Approved",
@@ -123,18 +123,6 @@ class MislMoneyRequisition(models.Model):
     def confirm(self):
         for rec in self:
             rec.sudo().write({"state": "confirmed"})
-
-    # def _create_history_data(self, action_type, from_stage, to_stage, notes='', is_send_back=False):
-    #     self.env['approval.history'].create({
-    #         'action_type': action_type,
-    #         'from_stage': from_stage.id if from_stage else False,
-    #         'to_stage': to_stage.id if to_stage else False,
-    #         'requisition_id': self.id,
-    #         'user_id': self.env.user.id,
-    #         'date': fields.Datetime.now(),
-    #         'send_back_note': notes,
-    #         'is_send_back': is_send_back
-    #     })
 
     def approve(self):
         for approval_state in self:
@@ -219,6 +207,9 @@ class MislMoneyRequisition(models.Model):
     designation = fields.Char(string='Designation', related="employee_id.job_title")
     submitted_user = fields.Many2one('res.users', default=lambda self: self.env.user)
     date = fields.Datetime(string='Date')
+    product_service_money_req_ids = fields.One2many(
+        "money.requisition.product.line", "money_requisition_id", copy=True
+    )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -226,10 +217,6 @@ class MislMoneyRequisition(models.Model):
             sequence = '/'
             rec['name'] = self.env['ir.sequence'].next_by_code('money.requisition.sequence') or '/'
         return super(MislMoneyRequisition, self).create(vals_list)
-
-    product_service_money_req_ids = fields.One2many(
-        "money.requisition.product.line", "money_requisition_id", copy=True
-    )
 
     @api.onchange("purchase_requisition_reference_ids")
     def onchange_purchase_requisition_reference_ids(self):
@@ -281,6 +268,7 @@ class MislMoneyRequisition(models.Model):
 
 class MoneyRequisitionProductLine(models.Model):
     _name = 'money.requisition.product.line'
+    _description = 'Money Requisition Wizard Line'
 
     company_id = fields.Many2one(
         "res.company",
@@ -288,7 +276,7 @@ class MoneyRequisitionProductLine(models.Model):
         default=lambda self: self.env.company,
         index=True,
         readonly=True,
-        required=True, tracking=True
+        required=True,
     )
 
     money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition Master', ondelete='cascade')
@@ -318,7 +306,7 @@ class MoneyRequisitionProductLine(models.Model):
 
     company_currency = fields.Many2one("res.currency", string='Currency', compute="_compute_company_currency",
                                        compute_sudo=True)
-    money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency', tracking=True,
+    money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency',
                                    default=0.0)
 
     @api.depends('company_id')
@@ -339,11 +327,11 @@ class InheritRequisitionProductSrvice(models.Model):
         default=lambda self: self.env.company,
         index=True,
         readonly=True,
-        required=True, tracking=True
+        required=True,
     )
     company_currency = fields.Many2one("res.currency", string='Currency', compute="_compute_company_currency",
                                        compute_sudo=True)
-    money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency', tracking=True,
+    money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency',
                                    default=0.0, requred=True)
 
     @api.depends('company_id')

@@ -1054,7 +1054,7 @@ class RequisitionMain(models.Model):
             record["name"] = sequence
 
             if not record.get("product_service_req_id"):
-                raise UserError(_("You cannot create an empty requisition since it's already done.!"))
+                raise UserError(_("You cannot create an empty requisition!"))
             if record.get("requisition_type") == "purchase" and not self.env.user.has_group(
                     "misl_requisition.misl_requisition_purchase"
             ):
