@@ -7,7 +7,7 @@
             <field name="binding_model_id" ref="misl_rfq.model_requisition_master"/>
             <field name="state">code</field>
             <field name="code">
-                action = records.generate_rfq_with_multiple_requisition()
+                records.generate_rfq_with_multiple_requisition()
             </field>
         </record>
     </data>
