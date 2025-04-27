@@ -27,7 +27,7 @@
                                     <field name="product_id" width="30"
                                            readonly="parent.master_requisition_ids"
                                            context="{'show_attribute': True}" force_save="1"/>
-                                    <field name="master_requisition_line_id" width="30"
+                                    <field name="money_requisition_lines_id" width="30"
                                            options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
                                            string="Master Requisition" force_save="1"/>
 
@@ -38,6 +38,8 @@
                                            force_save="1"/>
                                     <field name="product_qty" width="35" string="Requesting Qty"
                                            column_invisible="parent.requisition_type == 'budget'"/>
+                                    <field name="money_amount" string="Money Amount" width="40"/>
+                                    <field name="company_currency" width="25" column_invisible="1"/>
                                     <field name="reason" string="Remarks" width="40"/>
                                 </list>
 
