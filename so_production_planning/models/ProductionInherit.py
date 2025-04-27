@@ -1,3 +1,5 @@
+from openpyxl.styles.builtins import total
+
 from odoo import models, fields, api
 
 class MrpProduction(models.Model):
@@ -5,16 +7,24 @@ class MrpProduction(models.Model):
 
     so_planning_id = fields.Many2one('so.production.planning', string='Production Planning')
     planning_line_ids = fields.One2many(
-        'so.production.planning.line',  # This is the correct model name
-        'mrp_id',  # This is the inverse name field in planning.line model
+        'so.production.planning.line',
+        'mrp_id',
         string='Planning Lines'
     )
+
     allowed_product_ids = fields.Many2many(
         'product.product',
         string='Allowed Products',
         compute='_compute_allowed_products',
         store=False
     )
+    daily_production_ids = fields.One2many(
+        'daily.production.line',
+        'mrp_id',
+        string='Daily Production Lines'
+    )
+
+    is_planned = fields.Boolean(default=False)
 
     @api.depends('so_planning_id')
     def _compute_allowed_products(self):
@@ -25,25 +35,30 @@ class MrpProduction(models.Model):
             else:
                 record.allowed_product_ids = self.env['product.product'].search([])
 
-    @api.onchange('so_planning_id')
-    def _onchange_so_planning_id(self):
+    @api.onchange('product_id')
+    def _onchange_so_product_id(self):
         self.planning_line_ids = False
+        total_qty = 0
         if self.so_planning_id:
             # Create new planning lines based on the selected planning
             lines = []
             for line in self.so_planning_id.planning_line_ids:
-                lines.append((0, 0, {
-                    'product_id': line.product_id.id,
-                    'target_quantity': line.target_quantity,
-                    'from_date': line.from_date,
-                    'to_date': line.to_date,
-                    'remarks': line.remarks,
-                    'planning_id': line.planning_id.id,
-                }))
+                if self.product_id == line.product_id:
+                    lines.append((0, 0, {
+                        'product_id': line.product_id.id,
+                        'target_quantity': line.target_quantity,
+                        'from_date': line.from_date,
+                        'to_date': line.to_date,
+                        'remarks': line.remarks,
+                        'planning_id': line.planning_id.id,
+                    }))
+                    total_qty += line.target_quantity
             self.planning_line_ids = lines
+            self.product_qty = total_qty
 
     def action_split_with_planning(self):
         self.ensure_one()
+        self.is_planned = True
         # Create standard split wizard
         wizard = self.env['mrp.production.split'].create({
             'production_id': self.id,
@@ -71,3 +86,15 @@ class MrpProduction(models.Model):
             'view_mode': 'form',
             'target': 'new',
         }
+
+
+class DailyProductionLine(models.Model):
+    _name = 'daily.production.line'
+    _description = 'Daily Production Lines'
+
+    mrp_id = fields.Many2one('mrp.production', string='MRP Reference', ondelete='cascade')
+
+    date = fields.Date(string='Date')
+    quantity = fields.Float(string='Quantity', required=True, default=0)
+    remarks = fields.Text(string='Remarks')
+

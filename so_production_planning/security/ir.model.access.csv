@@ -7,3 +7,9 @@ access_so_production_planning_line_manager,so.production.planning.line.manager,m
 
 access_so_production_planning_product_user,so.production.planning.product.user,model_so_production_planning_product,base.group_user,1,1,1,0
 access_so_production_planning_product_manager,so.production.planning.product.manager,model_so_production_planning_product,base.group_system,1,1,1,1
+
+access_production_planning_report_wizard,production.planning.report.wizard,model_production_planning_report_wizard,base.group_user,1,0,0,0
+access_production_planning_report_wizard_mrp,production.planning.report.wizard,model_production_planning_report_wizard,mrp.group_mrp_manager,1,1,1,0
+
+access_daily_production_line_user,so.production.planning.line.user,model_daily_production_line,base.group_user,1,1,1,0
+access_daily_production_line_manager,so.production.planning.line.manager,model_daily_production_line,base.group_system,1,1,1,1

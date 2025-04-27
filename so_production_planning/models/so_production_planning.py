@@ -97,6 +97,7 @@ class SOProductionPlanning(models.Model):
                     'product_id': sol.product_id.id,
                     'target_quantity': sol.product_uom_qty,
                     'from_date': self.date,
+                    'to_date': self.date,
                     'remarks': sol.name,
                 }))
                 product_lines.append((0, 0, {
@@ -118,9 +119,13 @@ class ProductionPlanningProduct(models.Model):
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', required=True)
 
 
+
+
 class SOProductionPlanningLine(models.Model):
     _name = 'so.production.planning.line'
     _description = 'Production Planning Line'
+
+    sequence = fields.Integer(string='Sequence', default=10)
 
     from_date = fields.Date(string='From Date')
     to_date = fields.Date(string='To Date')
@@ -145,3 +150,17 @@ class SOProductionPlanningLine(models.Model):
         required=True
     )
     remarks = fields.Text(string='Remarks')
+
+    allowed_product_ids = fields.Many2many(
+        'product.product',
+        compute='_compute_allowed_products',
+        string='Allowed Products'
+    )
+
+    @api.depends('planning_id')
+    def _compute_allowed_products(self):
+        for line in self:
+            if line.planning_id:
+                line.allowed_product_ids = line.planning_id.planned_product_ids.mapped('product_id')
+            else:
+                line.allowed_product_ids = False

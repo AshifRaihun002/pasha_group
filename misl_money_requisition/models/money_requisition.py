@@ -121,6 +121,50 @@ class MislMoneyRequisition(models.Model):
     )
     money_requisition_approval_history_ids = fields.One2many('money.requisition.approval.history', 'money_requisition_id', string='Approval History',
                                            readonly=True)
+    item_type = fields.Selection(
+        [
+            ("consu", "Product/Goods"),
+            ("service", "Service"),
+            ("manpower", "Manpower"),
+            ("money", "Money"),
+        ],
+        default="consu",
+        string="Item Type",
+        required=True, tracking=True
+    )
+
+
+    purchase_requisition_reference_ids = fields.Many2many(
+        'requisition.master',
+        'money_requisition_id',
+        'money_tab_id',
+        'money_req_line_id',
+        string='Purchase Requisitions'
+    )
+    money_requisition_domain_ids = fields.Binary(compute='_compute_money_requisition_domain_ids')
+
+    designation = fields.Char(string='Designation', related="employee_id.job_title")
+    submitted_user = fields.Many2one('res.users', default=lambda self: self.env.user)
+    date = fields.Datetime(string='Date')
+    product_service_money_req_ids = fields.One2many(
+        "money.requisition.product.line", "money_requisition_id", copy=True
+    )
+
+    @api.depends('iou_requisition_type')
+    def _compute_money_requisition_domain_ids(self):
+        for rec in self:
+            if rec.iou_requisition_type == 'money':
+                domain = [("requisition_type", "=", "purchase"),
+                          ("state", "=", "approved"),
+                          ("item_type", "in", ("consu", "service"))]
+            else:
+                domain = [("requisition_type", "=", "purchase"),
+                          ("state", "=", "approved"),
+                          ("item_type", "=", "consu")]
+
+            money_req_linked_ids = self.env['requisition.master'].search(domain).ids
+            rec.money_requisition_domain_ids = money_req_linked_ids
+
 
     def confirm(self):
         for rec in self:
@@ -242,20 +286,6 @@ class MislMoneyRequisition(models.Model):
     #                                                     domain="[('requisition_type','=','purchase')]",
     #                                                     ondelete='set null', required=False)
 
-    purchase_requisition_reference_ids = fields.Many2many(
-        'requisition.master',
-        'money_requisition_id',
-        'money_tab_id',
-        'money_req_line_id',
-        string='Purchase Requisitions'
-    )
-
-    designation = fields.Char(string='Designation', related="employee_id.job_title")
-    submitted_user = fields.Many2one('res.users', default=lambda self: self.env.user)
-    date = fields.Datetime(string='Date')
-    product_service_money_req_ids = fields.One2many(
-        "money.requisition.product.line", "money_requisition_id", copy=True
-    )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -280,6 +310,9 @@ class MislMoneyRequisition(models.Model):
     def _prepare_purchase_requisition_line_vals(self, rec):
         purchase_dict_list = []
         for line in rec.purchase_requisition_reference_ids.product_service_req_id:
+            print(".........line:",line)
+            # print(".........line_ids:",line.requisition_line_ids)
+
             actual_remaining = line.product_qty - sum(line.requisition_line_ids.filtered(
                 lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in (
                     'money')).mapped('product_qty'))
@@ -325,7 +358,7 @@ class MoneyRequisitionProductLine(models.Model):
         required=True,
     )
 
-    money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition Master', ondelete='cascade')
+    money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', ondelete='cascade')
 
     requisition_id = fields.Many2one('requisition.master', ondelete='cascade')
     master_requisition_line_id = fields.Many2one('requisition.product.service', string='Purchase Requisition Line Id',
