@@ -1,0 +1,12 @@
+<odoo>
+    <record id="action_production_planning_report" model="ir.actions.report">
+        <field name="name">Production Planning Report</field>
+        <field name="model">so.production.planning</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">so_production_planning.report_production_planning</field>
+        <field name="report_file">so_production_planning.report_production_planning</field>
+        <field name="print_report_name">'production_planning_report'</field>
+        <field name="binding_model_id" ref="model_so_production_planning"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

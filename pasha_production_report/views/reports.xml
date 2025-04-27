@@ -1,0 +1,11 @@
+<odoo>
+    <record id="action_daily_production_report" model="ir.actions.report">
+        <field name="name">Daily Production Report</field>
+        <field name="model">daily.production.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pasha_production_report.report_daily_production</field>
+        <field name="report_file">pasha_production_report.report_daily_production</field>
+        <field name="print_report_name">'daily_production_report'</field>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

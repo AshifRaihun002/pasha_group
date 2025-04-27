@@ -35,7 +35,6 @@ class RequisitionWizard(models.TransientModel):
         [
             ("consu", "Product/Goods"),
             ("service", "Service"),
-            ("manpower", "Manpower"),
             ("money", "Money"),
         ],
         default="consu",
@@ -49,7 +48,6 @@ class RequisitionWizard(models.TransientModel):
             ("use", "Master"),
             ("inventory", "Inventory"),
             ("purchase", "Purchase"),
-            ("recruit", "Manpower"),
             ("money", "Money"),
         ],
         default="money",

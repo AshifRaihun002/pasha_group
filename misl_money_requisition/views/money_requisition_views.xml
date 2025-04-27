@@ -80,10 +80,13 @@
 
                             <group>
                                 <field name="department_id" readonly="False"/>
+                                <field name="money_requisition_domain_ids" invisible="1"/>
                                 <!--                                <field name="purchase_requisition_reference_id" readonly="state in ['cancel', 'approved']"/>-->
                                 <field name="purchase_requisition_reference_ids"
-                                       readonly="state in ['cancel', 'approved']" widget="many2many_tags"/>
+                                       readonly="state in ['cancel', 'approved']" widget="many2many_tags"
+                                       domain="[('id', 'in', money_requisition_domain_ids)]"/>
                                 <field name="date"/>
+                                <field name="item_type" force_save="1" invisible="1" readonly="state != 'draft'"/>
                             </group>
                         </group>
 
@@ -99,7 +102,7 @@
                                                context="{'show_attribute': True}" force_save="1"
                                                options="{'no_create_edit': True, 'no_create':True}"/>
                                         <field name="master_requisition_line_id" optional="show" width="30"/>
-                                        <field name="default_code" optional="show" width="30"/>
+                                        <field name="default_code" optional="hide" width="30"/>
                                         <field name="product_qty" width="35" string="Requesting Qty"/>
                                         <field name="product_uom_id" width="15" string="UOM"/>
 

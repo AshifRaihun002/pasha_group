@@ -51,6 +51,40 @@ class RequisitionMain(models.Model):
         tracking=True, index=True, ondelete='restrict'
     )
 
+    master_requisition_linked_ids = fields.Many2many(
+        'requisition.master',
+        'requisition_master_rel',
+        'source_id',
+        'dest_id',
+        string='Master Requisitions'
+    )
+    master_requisition_linked_domain_ids = fields.Binary(compute='_compute_master_requisition_domain_linked_ids')
+
+    @api.depends('requisition_type')
+    def _compute_master_requisition_domain_linked_ids(self):
+        for rec in self:
+            if rec.requisition_type == 'purchase':
+                domain = [("requisition_type", "=", "use"),
+                          ("state", "=", "approved"),
+                          ("item_type", "in", ("consu", "service"))]
+
+            elif rec.requisition_type == 'inventory':
+                domain = [("requisition_type", "=", "use"),
+                          ("state", "=", "approved"),
+                          ("item_type", "in", ("consu", "service"))]
+
+            else:
+                domain = [("requisition_type", "=", "use"),
+                          ("state", "=", "approved"),
+                          ("item_type", "=", "consu")]
+
+            master_req_linked_ids = self.env['requisition.master'].search(domain).ids
+            rec.master_requisition_linked_domain_ids = master_req_linked_ids
+
+    requisition_master_rel = fields.Many2one('requisition.master', string='Money Requisition',
+                                             domain=[('requisition_type', 'in', ('purchase', 'inventory', 'money'))],
+                                             ondelete='restrict')
+
     requisition_line_ids = fields.One2many(
         "requisition.line", "requisition_id", string="Requisition Line"
     )
@@ -301,14 +335,6 @@ class RequisitionMain(models.Model):
     master_requisition_ids = fields.One2many('requisition.master', 'budget_requisition_id',
                                              string='Master Requisitions List',
                                              domain=[('requisition_type', '=', 'use')])
-
-    master_requisition_linked_ids = fields.Many2many(
-        'requisition.master',
-        'requisition_master_rel',
-        'source_id',
-        'dest_id',
-        string='Master Requisitions'
-    )
 
     master_requisition_count = fields.Integer(compute='compute_master_requisition_count',
                                               string='No. of Master Requisitions')
@@ -608,6 +634,57 @@ class RequisitionMain(models.Model):
                     rec.money_requisition_id = [(6, 0, [])]
                     rec.master_requisition = False
                     rec.requisition_type = req_type
+
+    # onchange master requisitions lined ids for many selection
+    def _prepare_linked_requisition_line_vals(self, rec):
+        line_dict_list = []
+        for requisition in rec.master_requisition_linked_ids:
+            for line in requisition.product_service_req_id:
+                print("...line............", line)
+                print("...purchase_line............", line.requisition_line_ids.filtered(
+                    lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')))
+                print("...mapped_............", line.requisition_line_ids.filtered(
+                    lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
+                ).mapped('product_qty'))
+
+                actual_remaining = line.product_qty - sum(
+                    line.requisition_line_ids.filtered(
+                        lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
+                    ).mapped('product_qty')
+                )
+                print('mapped_sum', sum(
+                    line.requisition_line_ids.filtered(
+                        lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
+                    ).mapped('product_qty')
+                ))
+
+                if actual_remaining > 0:
+                    line_dict_list.append({
+                        "product_id": line.product_id.id,
+                        "product_uom_id": line.product_uom_id.id,
+                        "product_qty": actual_remaining,
+                        "requisition_id": rec.id,
+                        "budget_qty": line.budget_qty,
+                        "received_qty": 0,
+                        "reason": line.reason,
+                        "purpose": line.purpose,
+                        "master_requisition_line_id": line.id,
+                        "periodic_budget_qty": line.periodic_budget_qty,
+                    })
+
+        return line_dict_list
+
+    @api.onchange("master_requisition_linked_ids")
+    def onchange_master_requisition_linked_ids(self):
+        for rec in self:
+            if rec.master_requisition_linked_ids:
+                line_dict_list = self._prepare_linked_requisition_line_vals(rec)
+                rec.product_service_req_id = [(6, 0, [])]
+                rec.product_service_req_id = [(0, 0, item) for item in line_dict_list]
+            else:
+                rec.product_service_req_id = [(6, 0, [])]
+
+    # onchange master requisitions lined ids for many selection(ends)
 
     @api.onchange('budget_requisition_id')
     def onchange_budget_requisition_id(self):

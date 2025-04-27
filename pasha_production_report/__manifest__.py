@@ -1,0 +1,23 @@
+{
+    'name': 'Pasha Production Report',
+    'version': '18.0.0.0',
+    'summary': 'Pasha Production Report',
+    'description': """
+        Create production report with detailed information of production.
+    """,
+    'author': 'Md Raihan Alam',
+    'website': 'https://mirinfosys.com',
+    'category': 'Manufacturing',
+    'depends': ['sale_management', 'mrp', 'so_production_planning'],
+    'data': [
+        'security/ir.model.access.csv',
+        'reports/daily_production_report.xml',
+        'views/reports.xml',
+        'wizards/daily_production_report_wizard.xml',
+        'views/menu_views.xml',
+
+    ],
+    'installable': True,
+    'license': 'LGPL-3',
+    'auto_install': False,
+}
