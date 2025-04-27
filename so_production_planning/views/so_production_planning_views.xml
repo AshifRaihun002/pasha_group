@@ -34,9 +34,14 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
                     <group>
                         <group>
-                            <field name="name" readonly="1"/>
+<!--                            <field name="name" readonly="1"/>-->
                             <field name="sale_order_id"/>
 
                         </group>
@@ -49,10 +54,11 @@
                     <notebook>
                         <page string="Planning Lines">
                             <field name="planning_line_ids">
-                                <list editable="bottom" draggable="true">
+                                <list editable="bottom" draggable="true" default_order="sequence">
+                                    <field name="sequence" widget="handle"/>
                                     <field name="from_date"/>
                                     <field name="to_date"/>
-                                    <field name="product_id"/>
+                                    <field name="product_id" domain="[('id', 'in', allowed_product_ids)]"/>
                                     <field name="target_quantity"/>
                                     <field name="remarks"/>
                                 </list>
