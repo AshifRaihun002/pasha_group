@@ -30,6 +30,7 @@
                                 <field name="total_price"/>
                                 <field name="vat_and_tax"/>
                                 <field name="payment_terms"/>
+                                <field name="purchase_requisition_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                             </group>
                         </group>
                         <notebook>
@@ -50,6 +51,8 @@
                                         <field name="qo_vat_tax"/>
                                         <field name="qo_partner_id"/>
                                         <field name="remarks"/>
+                                        <field name="purchase_requisition_id" column_invisible="1"/>
+                                        <field name="pr_line_id" column_invisible="1"/>
                                     </list>
                                 </field>
                             </page>

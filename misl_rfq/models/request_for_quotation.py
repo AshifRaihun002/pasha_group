@@ -148,10 +148,12 @@ class RequestForQuotation(models.Model):
             qo_lines.extend([(0, 0, {
                 'rfq_id': rfq.id,
                 'rfq_line_id': line.id,
+                'purchase_requisition_id': line.requisition_id.id,
+                'pr_line_id': line.requisition_line_id.id,
                 'product_id': line.product_id.id,
                 'specification': line.specification,
                 'quantity': line.product_uom_qty,
-                'uom_id': line.uom_id,
+                'uom_id': line.uom_id.id,
                 'unit_price': 0.0,
             }) for line in rfq.line_ids])
 
@@ -163,6 +165,7 @@ class RequestForQuotation(models.Model):
             'view_mode': 'form',
             'context': {
                 'default_rfq_id': self.id,
+                'default_purchase_requisition_ids': self.requisition_master_ids.ids,
                 'default_quotation_line_ids': qo_lines,
             }
         }

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {
-    "name": "PASA Purchase Requisition Report",
-    "summary": "PASA Purchase Requisition Report.",
-    "description": """PASA Purchase Requisition Report.
+    "name": "PASHA Purchase Requisition Report",
+    "summary": "PASHA Purchase Requisition Report.",
+    "description": """PASHA Purchase Requisition Report.
     """,
     "author": "Mehedi Khan",
     "website": "https://www.misl.com",
