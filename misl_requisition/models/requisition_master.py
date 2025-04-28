@@ -643,23 +643,12 @@ class RequisitionMain(models.Model):
         line_dict_list = []
         for requisition in rec.master_requisition_linked_ids:
             for line in requisition.product_service_req_id:
-                print("...line............", line)
-                print("...purchase_line............", line.requisition_line_ids.filtered(
-                    lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')))
-                print("...mapped_............", line.requisition_line_ids.filtered(
-                    lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
-                ).mapped('product_qty'))
-
                 actual_remaining = line.product_qty - sum(
                     line.requisition_line_ids.filtered(
                         lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
                     ).mapped('product_qty')
                 )
-                print('mapped_sum', sum(
-                    line.requisition_line_ids.filtered(
-                        lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
-                    ).mapped('product_qty')
-                ))
+
 
                 if actual_remaining > 0:
                     line_dict_list.append({

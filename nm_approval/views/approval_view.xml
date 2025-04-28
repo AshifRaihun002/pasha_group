@@ -10,6 +10,7 @@
                         <group>
                             <field name="name"/>
                             <field name="approval_type"/>
+                            <field name="company_id" readonly="True"/>
                         </group>
                     </group>
 
@@ -20,6 +21,7 @@
                                     <field name="sequence" widget="handle"/>
                                     <field name="name"/>
                                     <field name="user_ids" widget="many2many_tags" options="{'no_create': True, 'no_create_edit': True, 'no_open': True}"/>
+                                    <field name="company_id" readonly="True"/>
                                 </list>
                             </field>
                         </page>

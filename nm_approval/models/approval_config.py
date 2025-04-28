@@ -10,6 +10,12 @@ class ApprovalConfig(models.Model):
     approval_type = fields.Selection([('none', 'None')], string="Approval Type", required=True, tracking=True,
                                      help="Type of the Approval", default='none')
     approval_line_ids = fields.One2many('approval.line', 'config_id', string="Approval Lines")
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        default=lambda self: self.env.company,
+        required=True,
+    )
 
 
 class ApprovalLine(models.Model):
@@ -21,6 +27,13 @@ class ApprovalLine(models.Model):
     name = fields.Char(string="Approval Stage Name", required=True, help="Name of the Approval Stage")
     user_ids = fields.Many2many('res.users', string="Users", help="Users to be assigned for the Approval Stage")
     config_id = fields.Many2one('approval.config', string="Approval Config")
+
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        default=lambda self: self.env.company,
+        required=True,
+    )
 
     def is_initial(self):
         """Check if this line is the initial approval stage."""
