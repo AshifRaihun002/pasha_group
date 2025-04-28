@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {
-    "name": "PASA Quality Control",
-    "summary": "PASA Quality Control.",
-    "description": """PASA Quality Control.
+    "name": "PASHA Quality Control",
+    "summary": "PASHA Quality Control.",
+    "description": """PASHA Quality Control.
     """,
     "author": "Mehedi Khan",
     "website": "https://www.misl.com",

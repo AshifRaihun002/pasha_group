@@ -20,6 +20,7 @@ Long description of module's purpose
     # always loaded
     'data': [
         'security/ir.model.access.csv',
+        'security/approval_multi_company_security_groups.xml',
         'views/approval_view.xml',
     ],
     'license': 'LGPL-3',

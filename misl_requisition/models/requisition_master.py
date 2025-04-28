@@ -20,80 +20,14 @@ class RequisitionMain(models.Model):
     warehouse_id = fields.Many2one('stock.warehouse', 'Source-Location', store=True, ondelete='cascade',
                                    help='Default Warehouse ID', readonly=True)
 
-    # can_create_purchase_requisition = fields.Boolean(
-    #     compute="_compute_can_create_purchase_requisition",
-    #     store=False
-    # )
-    #
-    # @api.depends("state")
-    # def _compute_can_create_purchase_requisition(self):
-    #     for rec in self:
-    #         rec.can_create_purchase_requisition = rec.state == "approved"
-
-    # def action_create_purchase_requisition(self):
-    #     """Create Purchase Requisition from selected Requisitions"""
-    #     if all(state == 'approved' for state in self.mapped('state')):
-    #         purchase_requisition_model = self.env['requisition.master']
-    #         created_requisitions = []
-    #
-    #         for requisition in self:
-    #             if requisition.state == 'draft':
-    #                 continue  # Skip if not in draft state
-    #
-    #             purchase_requisition = purchase_requisition_model.create({
-    #                 'name': requisition.name,
-    #                 'state': 'draft',
-    #                 'employee_id': self.env.user.id,
-    #                 'company_id': requisition.company_id.id,
-    #                 'product_service_req_id': [(0, 0, {
-    #                     'product_id': line.product_id.id,
-    #                     'product_qty': line.product_qty,
-    #                     'product_uom_id': line.product_uom_id.id
-    #                 }) for line in requisition.product_service_req_id],
-    #             })
-    #             created_requisitions.append(purchase_requisition.id)
-    #
-    #         if created_requisitions:
-    #             return {
-    #                 'type': 'ir.actions.act_window',
-    #                 'name': 'Purchase Requisition',
-    #                 'res_model': 'requisition.master',
-    #                 'view_mode': 'form',
-    #                 'view_id': self.env.ref('misl_requisition.requisition_master_form').id,
-    #                 # 'res_id': created_requisitions[0] if len(created_requisitions) == 1 else False,
-    #                 'res_id': created_requisitions[0] if len(created_requisitions) >= 1 else False,
-    #                 'domain': [('id', 'in', created_requisitions)],
-    #                 'target': 'new',
-    #             }
-    #         else:
-    #             return {'type': 'ir.actions.client', 'tag': 'reload'}
-    #     else:
-    #         raise UserError(_("You can create purchase requisition only for Approved Requisitions only!"))
-
     def _default_employee(self):
         return self.env["hr.employee"].search(
             [("user_id", "=", self.env.user.id)], limit=1
         )
 
-    #
-    # def _get_default_operating_unit(self):
-    # user = self.env["res.users"].search([('user_id', '=', self.env.user.id)])
-
-    #     emp = self.env["hr.employee"].search(
-    #         [("user_id", "=", self.env.user.id)], limit=1
-    #     )
-    #     return emp.operating_unit_id if emp.operating_unit_id else False
-
     def _get_default_warehouse(self):
         for record in self:
             employee = self.env["hr.employee"].search([("user_id", "=", record.create_uid.id)], limit=1)
-            # if employee and employee.operating_unit_id:
-            #     # Find the warehouse linked to the employee's operating unit
-            #     warehouse = self.env["stock.warehouse"].search(
-            #         [("operating_unit_id", "=", employee.operating_unit_id.id)], limit=1
-            #     )
-            #     record.requesting_warehouse = warehouse.id if warehouse else False
-            #
 
             if employee:
                 warehouse = self.env["stock.warehouse"].search(
@@ -124,14 +58,39 @@ class RequisitionMain(models.Model):
         'dest_id',
         string='Master Requisitions'
     )
-    requisition_master_rel = fields.Many2one('requisition.master', string='Money Requisition',
-                                           domain=[('requisition_type', 'in', ('purchase','inventory', 'money'))], ondelete='restrict')
+    master_requisition_linked_domain_ids = fields.Binary(compute='_compute_master_requisition_domain_linked_ids')
+
+    @api.depends('requisition_type')
+    def _compute_master_requisition_domain_linked_ids(self):
+        for rec in self:
+            if rec.requisition_type == 'purchase':
+                domain = [("requisition_type", "=", "use"),
+                          ("state", "=", "approved"),
+                          ("item_type", "in", ("consu", "service"))]
+
+            elif rec.requisition_type == 'inventory':
+                domain = [("requisition_type", "=", "use"),
+                          ("state", "=", "approved"),
+                          ("item_type", "in", ("consu", "service"))]
+
+            else:
+                domain = [("requisition_type", "=", "use"),
+                          ("state", "=", "approved"),
+                          ("item_type", "=", "consu")]
+
+            master_req_linked_ids = self.env['requisition.master'].search(domain).ids
+            rec.master_requisition_linked_domain_ids = master_req_linked_ids
+
+    requisition_master_rel = fields.Many2one('requisition.master', string='Money-Requisition.',
+                                             domain=[('requisition_type', 'in', ('purchase', 'inventory', 'money'))],
+                                             ondelete='restrict')
 
     requisition_line_ids = fields.One2many(
         "requisition.line", "requisition_id", string="Requisition Line"
     )
     manpower_requisition_id = fields.One2many("requisition.manpower", "requisition_id")
-    money_requisition_id = fields.One2many("requisition.money", "requisition_id")
+    money_requisition_id = fields.One2many("requisition.money", "requisition_id",
+                                           string="Money-Requisition")
     product_service_req_id = fields.One2many(
         "requisition.product.service", "requisition_id", copy=True
     )
@@ -148,16 +107,6 @@ class RequisitionMain(models.Model):
         default=lambda self: self._default_employee(),
         required=True, tracking=True
     )
-    # emp_id = fields.Char(string='Employee ID', related='employee_id.emp_id', store=True)
-    # company_id = fields.Many2one(
-    #     "res.company",
-    #     "Company",
-    #     default=lambda self: self.env.company,
-    #     index=True,
-    #     readonly=True,
-    #     states={"draft": [("readonly", False)]},
-    #     required=True, tracking=True
-    # )
     company_id = fields.Many2one(
         "res.company",
         "Company",
@@ -166,9 +115,6 @@ class RequisitionMain(models.Model):
         readonly=True,
         required=True, tracking=True
     )
-    # operating_unit_id = fields.Many2one(
-    #     related="employee_id.operating_unit_id", string="Employee Operating Unit"
-    # )
     department_id = fields.Many2one(
         "hr.department", string="Department", related="employee_id.department_id"
     )
@@ -194,13 +140,6 @@ class RequisitionMain(models.Model):
         "Date Required", copy=False, index=True, default=fields.Datetime.now, tracking=True
     )
     description = fields.Text(string="Reason", tracking=True)
-
-    # requester_operating_unit = fields.Many2one(
-    #     "operating.unit",
-    #     string="Requesting Operating Unit",
-    #     required=True,
-    #     default=_get_default_operating_unit, tracking=True
-    # )
     requesting_warehouse = fields.Many2one(
         "stock.warehouse",
         string="Destination Warehouse",
@@ -215,21 +154,6 @@ class RequisitionMain(models.Model):
     total_amount = fields.Float(
         "Approved Amount", compute="_compute_total_amount", store=True
     )
-
-    # requisition_type = fields.Selection(
-    #     [
-    #         ('budget', "Budget"),
-    #         ("use", "Master"),
-    #         ("inventory", "Inventory"),
-    #         ("purchase", "Purchase"),
-    #         ("recruit", "Manpower"),
-    #         ("money", "Money"),
-    #     ],
-    #     default="use",
-    #     string="Requisition Type",
-    #     required=True, tracking=True
-    # )
-
     # comment-for-upgrade
     requisition_type = fields.Selection(
         [
@@ -262,6 +186,9 @@ class RequisitionMain(models.Model):
     )
 
     def action_open_requisition_wizard(self):
+        if any(requisition_type == 'purchase' for requisition_type in self.mapped('requisition_type')):
+            raise ValidationError("You can't Generate the Purchase Requisition, If selected items Requistion type are Purchase.")
+
         if not all(state == 'approved' for state in self.mapped('state')):
             raise UserError(_("You can create purchase requisitions only for Approved Requisitions!"))
         else:
@@ -301,9 +228,6 @@ class RequisitionMain(models.Model):
                 }
             }
 
-
-
-
     @api.model
     def _get_view(self, view_id=None, view_type='list', **options):
         arch, view = super()._get_view(view_id, view_type, **options)
@@ -318,22 +242,6 @@ class RequisitionMain(models.Model):
         string="Is Approved",
         default=False
     )
-
-    # stage_id = fields.Many2one(
-    #     "approval.line",
-    #     "Approval Stage",
-    #     copy=False,
-    #     tracking=True,
-    #     default=lambda self: self.env["approval.line"].search(
-    #         [("config_id.approval_type", "=", 'master_requisition'),
-    #          ],
-    #         order="sequence asc",
-    #         limit=1,
-    #     ),
-    # )
-    # ("approval_module", "=", 'misl_requisition')
-    # is_final = fields.Boolean(related="stage_id.final_stage")
-
     source_type = fields.Selection(
         [("none", "None"),
          ('budget', "Budget")], string="Source Type", default="none", tracking=True
@@ -346,12 +254,6 @@ class RequisitionMain(models.Model):
         copy=False,
         readonly=False,
     )
-    # create_po = fields.Boolean(related="stage_id.create_po")
-    # create_agreement = fields.Boolean(related="stage_id.create_agreement")
-    # create_internal_transfer = fields.Boolean(
-    #     related="stage_id.create_internal_transfer"
-    # )
-
     purchase_ids = fields.One2many(
         "purchase.order",
         "custom_requisition_id",
@@ -370,18 +272,23 @@ class RequisitionMain(models.Model):
     po_count = fields.Integer(compute="_compute_po_number", string="Number of Orders")
 
     # domain = lambda self: [('config_id.approval_type', '=', self.requisition_type)],
-    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage", compute="trigger_requisition_type",
-                                        store=True,
-                                        readonly=True, help="Current approval stage.")
+    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
+                                        domain="[('config_id.approval_type', '=', requisition_type), ('company_id', '=', company_id)]",
+                                        readonly=True, help="Current approval stage.",
+                                        default=lambda self: self.env["approval.line"].search(
+                                            [('config_id.approval_type', '=', self.requisition_type),
+                                             ('company_id', '=', self.env.company.id)],
+                                            order="sequence asc", limit=1)
+                                        )
 
-    @api.depends('requisition_type')
-    def trigger_requisition_type(self):
-        if self.requisition_type:
-            approval = self.env['approval.line'].search(
-                [('config_id.approval_type', '=', self.requisition_type)],
-                order="sequence asc", limit=1
-            )
-            self.approval_stage_id = approval
+    # @api.depends('requisition_type')
+    # def trigger_requisition_type(self):
+    #     if self.requisition_type:
+    #         approval = self.env['approval.line'].search(
+    #             [('config_id.approval_type', '=', self.requisition_type), ('company_id', '=', self.env.company.id)],
+    #             order="sequence asc", limit=1
+    #         )
+    #         self.approval_stage_id = approval
 
     transfer_ids = fields.One2many(
         "stock.picking", "custom_requisition_id", string="Transfer Ids"
@@ -417,28 +324,11 @@ class RequisitionMain(models.Model):
     money_requisition_count = fields.Integer(
         compute="_compute_money_requisition", string="No of Money Requisition"
     )
-    # user_can_approve = fields.Boolean(
-    #     "Can Approve",
-    #     default="False",
-    #     compute="_compute_user_can_approve",
-    # )
 
     agreement_count = fields.Integer(
         compute="_compute_agreement_number", string="Number of orders"
     )
-    # create_employee_transfer = fields.Boolean(
-    #     related="stage_id.create_employee_transfer"
-    # )
-    # approve_money = fields.Boolean(
-    #     related="next_stage_id.approve_money"
-    # )
-    # process_recruitment = fields.Boolean(related="stage_id.process_recruitment")
     recruitment_status = fields.Boolean(default=False)
-
-    # employee_transfer_ids = fields.One2many('misl.hr.transfer', 'requisition_id', string='Employee Transfers')
-    # employee_transfer_count = fields.Integer(
-    #     compute="_compute_employee_transfer", string="No. of Employee Transfers"
-    # )
 
     manpower_requisition_ids = fields.One2many(
         "requisition.master",
@@ -573,11 +463,6 @@ class RequisitionMain(models.Model):
         for requisition in self:
             requisition.po_count = len(requisition.purchase_ids)
 
-    # comment-for-upgrade
-    # def _compute_employee_transfer(self):
-    #     for requisition in self:
-    #         requisition.employee_transfer_count = len(requisition.employee_transfer_ids)
-
     def _compute_purchase_requisition(self):
         for requisition in self:
             # requisition.purchase_requisition_count = len(  requisition.purchase_requisition_ids
@@ -657,31 +542,6 @@ class RequisitionMain(models.Model):
 
             elif rec.requisition_type == 'money':
                 rec.item_type = 'money'
-
-    # this system of returning domain is depricated in version 16
-    # @api.onchange('requisition_type')
-    # def onchange_requisition_type(self):
-    #     self.ensure_one()
-    #     domain = []
-    #     if self.requisition_type == 'recruit':
-    #         domain = [("requisition_type", "=", "use"),
-    #                   ("state", "=", "approved"),
-    #                   ("item_type", "=", "manpower")]
-    #     elif self.requisition_type == 'purchase':
-    #         domain = [("requisition_type", "=", "use"),
-    #                   ("state", "=", "approved"),
-    #                   ("item_type", "in", ("consu", "service"))]
-    #
-    #     elif self.requisition_type == 'money':
-    #         domain = [("requisition_type", "=", "use"),
-    #                   ("state", "=", "approved"),
-    #                   ("item_type", "=", "money")]
-    #
-    #     else:
-    #         domain = [("requisition_type", "=", "use"),
-    #                   ("state", "=", "approved"),
-    #                   ("item_type", "=", "consu")]
-    #     return {'domain': {'master_requisition': domain}}
 
     def _compute_agreement_number(self):
         for requisition in self:
@@ -795,6 +655,7 @@ class RequisitionMain(models.Model):
                     ).mapped('product_qty')
                 )
 
+
                 if actual_remaining > 0:
                     line_dict_list.append({
                         "product_id": line.product_id.id,
@@ -820,6 +681,7 @@ class RequisitionMain(models.Model):
                 rec.product_service_req_id = [(0, 0, item) for item in line_dict_list]
             else:
                 rec.product_service_req_id = [(6, 0, [])]
+
     # onchange master requisitions lined ids for many selection(ends)
 
     @api.onchange('budget_requisition_id')
@@ -905,30 +767,6 @@ class RequisitionMain(models.Model):
                     if line.product_qty <= 0:
                         raise ValidationError("Requesting Quantity can not be Zero or negative")
 
-    # @api.constrains("requester_operating_unit", "budget_requisition_id", "master_requisition")
-    # def check_operating_unit(self):
-    #     for rec in self:
-    #         if rec.requisition_type == 'use' and rec.budget_requisition_id:
-    #             if rec.requester_operating_unit.id != rec.budget_requisition_id.requester_operating_unit.id:
-    #                 raise ValidationError(
-    #                     _('Budget operating unit and master requisition operating unit must be same.'))
-    #         if rec.requisition_type not in ('use', 'budget') and rec.master_requisition:
-    #             if rec.requester_operating_unit.id != rec.master_requisition.requester_operating_unit.id:
-    #                 raise ValidationError(
-    #                     _('Requesting operating unit and master requisition operating unit must be same.'))
-
-    # def _compute_user_can_approve(self):
-    #     for records in self:
-    #         if records.sudo().stage_id.self_approval:
-    #             if self.env.user in records.initiator_id:
-    #                 records.sudo().user_can_approve = True
-    #                 return
-    #         else:
-    #             if records.sudo().next_stage_id.restrict_department_employee:
-    #                 records.sudo().user_can_approve = records.sudo().stage_id.user_can_approve and self.env.user.employee_id.department_id == records.sudo().requester_department_id
-    #             else:
-    #                 records.sudo().user_can_approve = records.sudo().stage_id.user_can_approve
-
     def confirm(self):
         for records in self:
             records.sudo().write({"state": "confirmed"})
@@ -978,29 +816,6 @@ class RequisitionMain(models.Model):
                     'state': 'approved'
                 })
 
-            # history_data = {
-            #     'action_type': 'approval',
-            #     'from_stage': records.stage_id.id,
-            #     'to_stage': records.next_stage_id.id,
-            #     'requisition_id': records.id,
-            #     'user_id': self.env.user.id,
-            #     'date': fields.Datetime.now()
-            # }
-            # if not records.next_stage_id.final_stage:
-            #
-            #     res = records.write(  # noqa
-            #         {
-            #             "state": "confirmed",
-            #             "stage_id": records.next_stage_id,
-            #         }
-            #     )
-            # elif records.next_stage_id.final_stage:
-            #     vals = records.write(  # noqa
-            #         {"state": "approved", "stage_id": records.next_stage_id}
-            #     )
-            #
-            # self.env['approval.history'].create(history_data)
-
     def action_close(self):
         self.ensure_one()
         if self.state == 'approved':
@@ -1049,17 +864,6 @@ class RequisitionMain(models.Model):
                 raise ValidationError(
                     _("Requisition can only be set to draft from cancel stage")
                 )
-
-    # def unlink(self):
-    #     for req in self:
-    #         if req.state not in ('draft', 'cancel'):
-    #             raise ValidationError(
-    #                 _("Requisition can be deleted only in draft/cancel mode")
-    #             )
-    #     return super(RequisitionMain, self).unlink()
-
-    # def create_transfer(self):
-    #     pass
 
     def set_recruit(self):
         for job_line in self.manpower_requisition_id:

@@ -178,9 +178,9 @@
 
         <!-- Menu Item in po -->
         <!--        <menuitem id="menu_rfq" name="RFQ" parent="purchase.menu_purchase_root" sequence="2"/>-->
-<!--        <menuitem id="menu_request_for_quotation" name="Requests for Quotation"-->
-<!--                  parent="misl_rfq.menu_rfq"-->
-<!--                  action="action_request_for_quotation" sequence="15"/> -->
+        <!--        <menuitem id="menu_request_for_quotation" name="Requests for Quotation"-->
+        <!--                  parent="misl_rfq.menu_rfq"-->
+        <!--                  action="action_request_for_quotation" sequence="15"/> -->
 
     </data>
 </odoo>

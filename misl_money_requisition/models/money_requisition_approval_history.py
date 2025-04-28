@@ -7,7 +7,7 @@ class MoneyApprovalHistory(models.Model):
     _name = 'money.requisition.approval.history'
     _description = 'Money Requisition Approval History'
 
-    money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition Approval Id')
+    money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition Approval')
     date = fields.Datetime('Date')
     from_stage = fields.Many2one('approval.line', string="From Stage")
     to_stage = fields.Many2one('approval.line', string='To Stage')

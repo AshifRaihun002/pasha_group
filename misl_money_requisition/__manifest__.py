@@ -2,23 +2,23 @@
 {
     'name': "Money Requisition",
 
-    'summary': "Short (1 phrase/line) summary of the module's purpose",
+    'summary': "This module is used for Money Requisitions and approval purposes",
 
     'description': """
-Long description of module's purpose
+    With the help of this module for specific purchases the money requisition to the proper authority can be done. 
     """,
 
-    'author': "My Company",
-    'website': "https://www.yourcompany.com",
+    'author': "Mir Info Systems Ltd Team",
+    'website': "https://mirinfosys.com/",
 
     # Categories can be used to filter modules in modules listing
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '0.1',
+    'version': '18.0.0.0.3',
 
     # any module necessary for this one to work correctly
-    'depends': ['mail', 'base', 'misl_requisition'],
+    'depends': ['misl_requisition', 'account'],
 
     # always loaded
     'data': [
