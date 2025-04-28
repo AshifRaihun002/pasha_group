@@ -33,8 +33,8 @@
                                         <t t-esc="o.name"/>
                                     </h5>
                                 </div>
-                                <div class="col-6">
-                                    <h5>Priority Level:
+                                <div class="col-6 text-end">
+                                    <h5 class="text-end">Priority Level:
                                         <t t-esc="dict(o.fields_get(allfields=['priority'])['priority']['selection'])[o.priority]"/>
                                     </h5>
                                 </div>
