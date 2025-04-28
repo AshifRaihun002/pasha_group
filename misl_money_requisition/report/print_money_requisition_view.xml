@@ -77,12 +77,12 @@
                                     <tr>
                                         <th class="px-2">Sl. No.</th>
                                         <th class="px-2">Product</th>
-                                        <th class="px-2">Req. Qty</th>
+                                        <th class="px-2">Requested Qty</th>
                                         <th class="px-2">UoM</th>
-                                        <th class="px-2">Received</th>
-                                        <th class="px-2">Remaining</th>
-                                        <th class="px-2">Description</th>
-                                        <th class="px-2">Amount</th>
+<!--                                        <th class="px-2">Received</th>-->
+<!--                                        <th class="px-2">Remaining</th>-->
+                                        <th class="px-2">Purpose</th>
+                                        <th class="px-2">Money Amount</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -102,12 +102,12 @@
                                             <td class="px-2">
                                                 <t t-esc="l.product_uom_id.name"/>
                                             </td>
-                                            <td class="text-end px-2">
-                                                <t t-esc="l.received_qty"/>
-                                            </td>
-                                            <td class="text-end px-2">
-                                                <t t-esc="l.remaining_qty"/>
-                                            </td>
+<!--                                            <td class="text-end px-2">-->
+<!--                                                <t t-esc="l.received_qty"/>-->
+<!--                                            </td>-->
+<!--                                            <td class="text-end px-2">-->
+<!--                                                <t t-esc="l.remaining_qty"/>-->
+<!--                                            </td>-->
                                             <td class="text-end px-2">
                                                 <t t-esc="l.reason"/>
                                             </td>
