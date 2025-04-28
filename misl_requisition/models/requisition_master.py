@@ -89,7 +89,8 @@ class RequisitionMain(models.Model):
         "requisition.line", "requisition_id", string="Requisition Line"
     )
     manpower_requisition_id = fields.One2many("requisition.manpower", "requisition_id")
-    money_requisition_id = fields.One2many("requisition.money", "requisition_id")
+    money_requisition_id = fields.One2many("requisition.money", "requisition_id",
+                                           string="Money Requisition")
     product_service_req_id = fields.One2many(
         "requisition.product.service", "requisition_id", copy=True
     )
@@ -271,18 +272,23 @@ class RequisitionMain(models.Model):
     po_count = fields.Integer(compute="_compute_po_number", string="Number of Orders")
 
     # domain = lambda self: [('config_id.approval_type', '=', self.requisition_type)],
-    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage", compute="trigger_requisition_type",
-                                        store=True,
-                                        readonly=True, help="Current approval stage.")
+    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
+                                        domain="[('config_id.approval_type', '=', requisition_type), ('company_id', '=', company_id)]",
+                                        readonly=True, help="Current approval stage.",
+                                        default=lambda self: self.env["approval.line"].search(
+                                            [('config_id.approval_type', '=', self.requisition_type),
+                                             ('company_id', '=', self.env.company.id)],
+                                            order="sequence asc", limit=1)
+                                        )
 
-    @api.depends('requisition_type')
-    def trigger_requisition_type(self):
-        if self.requisition_type:
-            approval = self.env['approval.line'].search(
-                [('config_id.approval_type', '=', self.requisition_type)],
-                order="sequence asc", limit=1
-            )
-            self.approval_stage_id = approval
+    # @api.depends('requisition_type')
+    # def trigger_requisition_type(self):
+    #     if self.requisition_type:
+    #         approval = self.env['approval.line'].search(
+    #             [('config_id.approval_type', '=', self.requisition_type), ('company_id', '=', self.env.company.id)],
+    #             order="sequence asc", limit=1
+    #         )
+    #         self.approval_stage_id = approval
 
     transfer_ids = fields.One2many(
         "stock.picking", "custom_requisition_id", string="Transfer Ids"
