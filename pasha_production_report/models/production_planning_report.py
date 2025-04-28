@@ -4,10 +4,11 @@ from datetime import datetime, timedelta
 
 
 class ProductionPlanningReport(models.AbstractModel):
-    _name = 'report.so_production_planning.report_production_planning'
+    _name = 'report.pasha_production_report.report_production_planning'
     _description = 'Production Planning Report'
 
     def _get_report_values(self, docids=None, data=None):
+
         # Get data from wizard
         wizard_data = data.get('wizard_data', {}) if data else {}
         plan_ids = data.get('plan_ids', [])
@@ -35,6 +36,7 @@ class ProductionPlanningReport(models.AbstractModel):
         }
 
     def _prepare_report_data(self, plan_ids, product_ids, date_from, date_to):
+        print('*************************')
         plans = []
         for plan in self.env['so.production.planning'].browse(plan_ids):
             plan_data = {

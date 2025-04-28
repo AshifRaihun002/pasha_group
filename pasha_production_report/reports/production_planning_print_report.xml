@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="production_planning_print_report_preview">
+            <t t-call="web.html_container">
+                <t t-call="web.external_layout">
+
+                    <t t-if="not o" t-set="o" t-value="docs"/>
+                    <t t-set="style" t-value="'font-size: 14px;'"/>
+
+                    <div class="page" t-att-style="style">
+                        <style>
+                            table.table-bordered tr th, table.table-bordered tr td {
+                            border-color: #5e5b5b !important;
+                            }
+                        </style>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <h1 class="text-center mb-3" style="font-size: 28px;">
+                                    Production Planning
+                                </h1>
+                            </div>
+                        </div>
+
+                        <div class="row py-4">
+                            <div class="col-6">
+                                <strong>From:</strong>
+                                <strong t-esc="o.date_from.strftime('%d/%m/%Y')"/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>To:</strong>
+                                <strong t-esc="o.date_to.strftime('%d/%m/%Y')"/>
+                            </div>
+                        </div>
+
+
+                        <table t-attf-style="border-color: black; color: black; border: none;"
+                               class="mt-3 table table-bordered table-sm text-left">
+                            <thead style="background: transparent;" class="fw-bold">
+                                <tr>
+                                    <th>SL No.</th>
+
+                                </tr>
+                            </thead>
+                            <tbody class="repord_table_tbody text-left">
+<!--                                <t t-foreach="o.lines" t-as="line">-->
+<!--                                    <tr>-->
+<!--                                        <td class="text-center">-->
+<!--                                            <t t-esc="line.get('sn')"/>-->
+<!--                                        </td>-->
+<!--                                    </tr>-->
+<!--                                </t>-->
+                            </tbody>
+
+                            <tbody>
+<!--                                <t t-foreach="o.lines" t-as="line"/>-->
+<!--                                <tr>-->
+<!--                                    <td class="text-center">-->
+<!--                                         <t t-esc="sum(float(line.get('total_stock_qty') or 0.0) for line in o.lines)"/>-->
+<!--                                    </td>-->
+<!--                                </tr>-->
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+
+
+        <!-- excel report action -->
+<!--        <record id="production_planning_report_xls" model="ir.actions.report">-->
+<!--            <field name="name">Production Planning</field>-->
+<!--            <field name="model">inventory.statement.report.wizard</field>-->
+<!--            <field name="report_type">xlsx</field>-->
+<!--            <field name="report_name">pasha_production_planning.production_planning_report_xl</field>-->
+<!--            <field name="report_file">pasha_production_planning.production_planning_report_xl</field>-->
+<!--        </record>-->
+    </data>
+</odoo>

@@ -45,6 +45,32 @@ class SOProductionPlanning(models.Model):
         string='Planning Lines'
     )
 
+    mo_count = fields.Integer(
+        string='Manufacturing Orders',
+        compute='_compute_mo_count',
+        store=True
+    )
+
+    @api.depends('planning_line_ids.mrp_id')
+    def _compute_mo_count(self):
+        for planning in self:
+            # Get unique MOs from planning lines
+            mo_ids = planning.planning_line_ids.mapped('mrp_id').ids
+            planning.mo_count = len(set(mo_ids))
+
+    def action_view_mrp_orders(self):
+        self.ensure_one()
+        mo_ids = self.planning_line_ids.mapped('mrp_id').ids
+        return {
+            'name': 'Manufacturing Orders',
+            'type': 'ir.actions.act_window',
+            'res_model': 'mrp.production',
+            'view_mode': 'list,form',
+            'domain': [('id', 'in', mo_ids)],
+            'target': 'current',
+
+        }
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -82,6 +108,16 @@ class SOProductionPlanning(models.Model):
     #         'view_mode': 'list,form',
     #         'domain': [('id', 'in', mo_list)],
     #     }
+
+    def action_create_mo(self):
+        return {
+            'name': 'Select Products to Manufacture',
+            'type': 'ir.actions.act_window',
+            'res_model': 'mo.selection.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_planning_id': self.id},
+        }
 
     @api.onchange('sale_order_id')
     def _onchange_sale_order(self):
