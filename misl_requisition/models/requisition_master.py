@@ -147,7 +147,7 @@ class RequisitionMain(models.Model):
             master_req_linked_ids = self.env['requisition.master'].search(domain).ids
             rec.master_requisition_linked_domain_ids = master_req_linked_ids
 
-    requisition_master_rel = fields.Many2one('requisition.master', string='Money Requisition',
+    requisition_master_rel = fields.Many2one('requisition.master', string='Money-Requisition.',
                                              domain=[('requisition_type', 'in', ('purchase', 'inventory', 'money'))],
                                              ondelete='restrict')
 
@@ -156,7 +156,7 @@ class RequisitionMain(models.Model):
     )
     manpower_requisition_id = fields.One2many("requisition.manpower", "requisition_id")
     money_requisition_id = fields.One2many("requisition.money", "requisition_id",
-                                           string="Money Requisition")
+                                           string="Money-Requisition")
     product_service_req_id = fields.One2many(
         "requisition.product.service", "requisition_id", copy=True
     )

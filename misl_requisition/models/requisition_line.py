@@ -22,7 +22,7 @@ class RequisitionLine(models.Model):
     delivery_date = fields.Date(string='Receiving Date')
     reason = fields.Char(string='Reason')
     manpower_requisition_id = fields.Many2one('requisition.manpower', 'Manpower Requisition ID')
-    money_requisition_id = fields.Many2one('requisition.money', 'Money Requisition ID')
+    money_requisition_id = fields.Many2one('requisition.money', 'Money Requisition-ID')
     product_service_req_id = fields.Many2one('requisition.product.service', 'Prod/Serv Requisition ID')
     job_id = fields.Char(string="hr.job")
     no_of_employees = fields.Integer(string="No of Employees")

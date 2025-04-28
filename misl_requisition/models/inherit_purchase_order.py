@@ -13,7 +13,7 @@ class InheritPurchaseOrder(models.Model):
     master_requisition_id = fields.Many2one('requisition.master', string='Master Requisition',
                                             related='custom_requisition_id.master_requisition', store=True,
                                             ondelete='restrict')
-    money_requisition_id = fields.Many2one('requisition.master', string='Money Requisition',
+    money_requisition_id = fields.Many2one('requisition.master', string='Money-Requisition',
                                            domain=[('requisition_type', '=', 'money')], ondelete='restrict')
     is_po_agreement_id = fields.Boolean(compute='compute_po_agreement_id', store=True)
     is_custom_requisition_id = fields.Boolean(compute='compute_is_custom_requisition_id', store=True, default=False)
