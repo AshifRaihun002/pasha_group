@@ -45,12 +45,18 @@ class RequisitionMasterExt(models.Model):
 
     def generate_rfq_with_multiple_requisition(self):
         """Generate RFQ for multiple or single requisition"""
+        if any(requisition_type != 'purchase' for requisition_type in self.mapped('requisition_type')):
+            raise ValidationError("You can't Generate the RFQ, If selected items Requistion type are not Purchase.")
+
+        if not all(state == 'approved' for state in self.mapped('state')):
+            raise ValidationError(_("You can create purchase requisitions only for Approved Requisitions!"))
+
         # Prepare lines from all requisitions
-        rfq_lines = []
+        pr_lines = []
         for req in self:
             if req.requisition_type != 'purchase':
                 raise ValidationError("Generate the RFQ only when you're in the Purchase Requisition stage.")
-            rfq_lines.extend([(0, 0, {
+            pr_lines.extend([(0, 0, {
                 'requisition_id': req.id,
                 'requisition_line_id': line.id,
                 'product_id': line.product_id.id,
@@ -62,18 +68,17 @@ class RequisitionMasterExt(models.Model):
                 'remarks': line.reason,
                 'on_hand_qty': line.on_hand_qty,
             }) for line in req.product_service_req_id])
-        first_requisition = self[0]
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Generate RFQ Wizard'),
-            'res_model': 'request.for.quotation.wizard',
-            'target': 'current',
+            'name': _('Purchase Requisition Wizard'),
+            'res_model': 'purchase.requisition.wizard',
+            'target': 'new',
             'view_mode': 'form',
             'context': {
-                'default_requisition_master_id': first_requisition.id,
-                'default_requisition_master_ids': self.ids,
+                # 'default_requisition_master_id': first_requisition.id,
+                'default_purchase_requisition_ids': self.ids,
                 'default_company_id': self.company_id.id,
-                'default_purchase_requisition_ids': rfq_lines,
+                'default_pr_wizard_line_ids': pr_lines,
             }
         }
 

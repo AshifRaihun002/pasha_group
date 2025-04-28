@@ -185,6 +185,9 @@ class RequisitionMain(models.Model):
     )
 
     def action_open_requisition_wizard(self):
+        if any(requisition_type == 'purchase' for requisition_type in self.mapped('requisition_type')):
+            raise ValidationError("You can't Generate the Purchase Requisition, If selected items Requistion type are Purchase.")
+
         if not all(state == 'approved' for state in self.mapped('state')):
             raise UserError(_("You can create purchase requisitions only for Approved Requisitions!"))
         else:
