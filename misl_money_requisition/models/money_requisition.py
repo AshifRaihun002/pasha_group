@@ -44,10 +44,10 @@ class MislMoneyRequisition(models.Model):
     )
     #
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-                                        domain="[('config_id.approval_type', '=', 'money')]",
+                                        domain="[('config_id.approval_type', '=', 'money'), ('company_id', '=', company_id)]",
                                         readonly=True, help="Current approval stage.",
                                         default=lambda self: self.env["approval.line"].search(
-                                            [('config_id.approval_type', '=', 'money')],
+                                            [('config_id.approval_type', '=', 'money'), ('company_id', '=', self.env.company.id)],
                                             order="sequence asc", limit=1)
                                         )
 
