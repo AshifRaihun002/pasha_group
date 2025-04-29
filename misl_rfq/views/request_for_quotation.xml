@@ -98,7 +98,7 @@
                         <notebook>
                             <page string="RFQ Lines">
                                 <field name="line_ids">
-                                    <list editable="bottom" create="true" edit="true" delete="false">
+                                    <list editable="bottom" create="false" edit="true" delete="false">
                                         <field name="rfq_id" column_invisible="1"/>
                                         <field name="product_id" readonly="parent.state in ('done','close','cancel')"
                                                force_save="1"/>
