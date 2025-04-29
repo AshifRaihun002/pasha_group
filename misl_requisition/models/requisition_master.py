@@ -271,15 +271,17 @@ class RequisitionMain(models.Model):
     )
     po_count = fields.Integer(compute="_compute_po_number", string="Number of Orders")
 
-    # domain = lambda self: [('config_id.approval_type', '=', self.requisition_type)],
-    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-                                        domain="[('config_id.approval_type', '=', requisition_type), ('company_id', '=', company_id)]",
-                                        readonly=True, help="Current approval stage.",
-                                        default=lambda self: self.env["approval.line"].search(
-                                            [('config_id.approval_type', '=', self.requisition_type),
-                                             ('company_id', '=', self.env.company.id)],
-                                            order="sequence asc", limit=1)
-                                        )
+    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage", compute="trigger_requisition_type",
+                                        store=True, readonly=True, help="Current approval stage.")
+
+    @api.depends('requisition_type')
+    def trigger_requisition_type(self):
+        if self.requisition_type:
+            approval = self.env['approval.line'].search(
+                [('config_id.approval_type', '=', self.requisition_type)],
+                order="sequence asc", limit=1
+            )
+            self.approval_stage_id = approval
 
     # @api.depends('requisition_type')
     # def trigger_requisition_type(self):
@@ -795,7 +797,6 @@ class RequisitionMain(models.Model):
 
             self.ensure_one()
             current_stage = self.approval_stage_id
-            # print("....................current_stage", current_stage)
             next_stage = self.env['approval.line'].search([
                 ('config_id.approval_type', '=', self.requisition_type),
                 # ('config_id.approval_subtype', '=', self.purchase_requisition_type),
