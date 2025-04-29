@@ -58,7 +58,7 @@
                                 confirm="are you sure you want to adjust the IOU?"/>
                         <!--  adjusting amount()-->
 
-                        <field name="state" widget="statusbar"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed,cancel"/>
                         <field name="approval_stage_id" widget="statusbar"/>
                     </header>
 
@@ -220,7 +220,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//page/field[@name='product_service_req_id']//field[@name='remaining_qty']"
                        position="after">
-                    <field name="money_amount"/>
+                    <field name="money_amount" column_invisible="parent.requisition_type != 'purchase'"/>
                     <field name="company_currency" column_invisible="1"/>
                 </xpath>
             </field>
