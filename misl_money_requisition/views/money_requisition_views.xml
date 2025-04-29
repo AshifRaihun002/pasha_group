@@ -172,7 +172,7 @@
         </record>
         <!--        multiple PR to Money/iou requisition(ends)-->
 
-        <!--        inherited purchase for money amonut insert from money requisition module-->
+        <!--        inherited purchase for money amount insert from money requisition module-->
         <record id="inherited_purchase_requisition_line_view" model="ir.ui.view">
             <field name="name">purchase.requisition.inherited</field>
             <field name="model">requisition.master</field>
@@ -185,6 +185,6 @@
                 </xpath>
             </field>
         </record>
-        <!--        inherited purchase for money amonut insert from money requisition module(ends)-->
+        <!--        inherited purchase for money amount insert from money requisition module(ends)-->
     </data>
 </odoo>
