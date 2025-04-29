@@ -131,60 +131,7 @@ class MislMoneyRequisition(models.Model):
         if not self.adjustment_date:
             raise ValidationError(_("Please input the adjustment date first"))
 
-        # if self.state == 'disbursed':
-        #     lines = []
-        #     for expense_line in self.line_ids:
-        #         lines += [(0, 0, {
-        #             'name': "{}-{}-{}".format(self.name, self.employee_id.name, expense_line.remarks),
-        #             'account_id': expense_line.account_id.id,
-        #             'journal_id': self.iou_journal_id.id,
-        #             'date': expense_line.expense_date,
-        #             'debit': expense_line.expense_amount,
-        #             'credit': 0,
-        #
-        #         })]
-        #     #
-        #     # iou_credit = {
-        #     #     'name': "{}-{}-{}".format(self.name, self.employee_id.name, self.reason_of_iou or ''),
-        #     #     'account_id': self.iou_account_id.id,
-        #     #     'date': fields.Datetime.now(),
-        #     #     'debit': 0,
-        #     #     'credit': self.borrow_amount,
-        #     #     'analytic_distribution': {self.analytic_account_id.id: 100},
-        #     # }
-        #     #
-        #     # lines += [(0, 0, iou_credit)]
-        #     #
-        #     # payment_line = {
-        #     #     'name': 'IOU Adjustment-' + "{}-{}-{}".format(self.name, self.employee_id.name, self.reason_of_iou or ''),
-        #     #     'account_id': self.repayment_journal_id.default_account_id.id,
-        #     #     'date': fields.Date.context_today(self),
-        #     #     'debit': 0,
-        #     #     'credit': 0,
-        #     #     'analytic_distribution': {self.analytic_account_id.id: 100},
-        #     # }
-        #     # if self.borrow_amount < self.total_expense:
-        #     #     payment_line.update({'credit': self.total_expense - self.borrow_amount})
-        #     #     lines += [(0, 0, payment_line)]
-        #     #
-        #     # elif self.borrow_amount > self.total_expense:
-        #     #
-        #     #     payment_line.update({'debit': self.borrow_amount - self.total_expense})
-        #     #     lines += [(0, 0, payment_line)]
-        #     # elif self.borrow_amount == self.total_expense:
-        #     #     pass
-        #     #
-        #     move = self.env['account.move'].create({
-        #         'narration': self.name,
-        #         'ref': self.name,
-        #         'journal_id': self.iou_journal_id.id,
-        #         'date': self.adjustment_date,
-        #         'line_ids': lines
-        #     })
-        #     move.action_post()
-        #     # self.adjustment_move_id = move.id
-        #     # self.state = 'adjusted'
-        #     # self.remaining_amount = 0
+
 
     def _default_employee(self):
         return self.env["hr.employee"].search(
