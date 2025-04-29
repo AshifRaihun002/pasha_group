@@ -101,6 +101,7 @@ class RequestForQuotation(models.Model):
                 cs_lines.append((0, 0, {
                     'rfq_id': rfq.id,
                     'quotation_order_id': quotation.id,
+                    'requisition_master_ids': rfq.requisition_master_ids.ids,
                     'partner_id': quotation.partner_id.id,
                     'total_price': quotation.total_price,
                 }))
@@ -111,6 +112,7 @@ class RequestForQuotation(models.Model):
                 'user_id': self.env.user.id,
                 'date': fields.Date.context_today(self),
                 'company_id': rfq.company_id.id,
+                'requisition_master_ids': rfq.requisition_master_ids.ids,
                 'cs_line_ids': cs_lines,
             })
 

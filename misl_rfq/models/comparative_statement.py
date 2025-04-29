@@ -63,6 +63,7 @@ class ComparativeStatement(models.Model):
     )
     selected_partner_id = fields.Many2one("res.partner", string="Selected Vendor")
     purchase_order_id = fields.Many2one("purchase.order", string="Purchase Order")
+    requisition_master_ids = fields.Many2many('requisition.master', string="Requisition Master")
 
     def final_approved(self):
         for rec in self:
@@ -259,21 +260,16 @@ class ComparativeStatement(models.Model):
                 .sudo()
                 .create(
                     {
+                        "rfq_id": record.rfq_id.id,
                         "partner_id": record.partner_id.id,
                         "date_order": fields.Date.context_today(self),
                         "origin": record.quotation_order_id.name,
                         "qo_id": record.quotation_order_id.id,
-                        # 'payment_method': record.quotation_order_id.payment_method,
                         "vat_and_tax": record.quotation_order_id.vat_and_tax,
-                        # 'delivery_lead_time':record.quotation_order_id.delivery_lead_time,
-                        # 'loading':record.quotation_order_id.loading,
-                        # 'unloading':record.quotation_order_id.unloading,
-                        # 'transportation':record.quotation_order_id.transportation,
-                        # 'shipment_location':record.quotation_order_id.shipment_location,
-                        # 'warranty':record.quotation_order_id.warranty,
                         "payment_terms": record.quotation_order_id.payment_terms,
                         "custom_requisition_id": record.rfq_id.requisition_master_id.id,
-                        # 'requisition_master_ids': [(6, 0, record.rfq_id.requisition_master_ids.ids)],
+                        # Need to delete custom_requisition_id field if change in mr also PO.
+                        "requisition_master_ids": record.rfq_id.requisition_master_ids.ids,
                         "comparative_statement_id": self.id,
                         "company_id": self.company_id.id,
                         "order_line": [
@@ -286,6 +282,8 @@ class ComparativeStatement(models.Model):
                                     "product_qty": line.quantity,
                                     "price_unit": line.unit_price,
                                     "price_subtotal": line.price_subtotal,
+                                    "requisition_id": line.purchase_requisition_id.id,
+                                    "requisition_line_id": line.pr_line_id.id,
                                 },
                             )
                             for line in record.quotation_order_id.quotation_line_ids
@@ -403,6 +401,7 @@ class ComparativeStatementLine(models.Model):
         default="not_chosen",
         string="Status",
     )
+    requisition_master_ids = fields.Many2many('requisition.master', string="Requisition Master")
 
     def button_choose(self):
         for line in self:
