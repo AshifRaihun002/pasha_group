@@ -91,7 +91,6 @@ class ComparativeStatement(models.Model):
         for rec in self:
             if rec.state not in ("draft", "cancel"):
                 raise UserError(_("CS can only be deleted in draft and cancel stage!"))
-
         return super().unlink()
 
     @api.depends("cs_line_ids")
@@ -245,72 +244,25 @@ class ComparativeStatement(models.Model):
             "context": ctx,
         }
 
-    def button_create_purchase_order(self):
+    def create_purchase_order(self):
         self.ensure_one()
         if self.purchase_order_id and self.purchase_order_id.state != "cancel":
             raise UserError(_("Purchase order already created!"))
 
         selected_line = self.cs_line_ids.filtered(lambda l: l.status == "chosen")
-        for record in selected_line:
-            if not record.quotation_order_id or not record.partner_id:
-                raise UserError(_("Please select a vendor for approval!"))
 
-            purchase_order = (
-                self.env["purchase.order"]
-                .sudo()
-                .create(
-                    {
-                        "rfq_id": record.rfq_id.id,
-                        "partner_id": record.partner_id.id,
-                        "date_order": fields.Date.context_today(self),
-                        "origin": record.quotation_order_id.name,
-                        "qo_id": record.quotation_order_id.id,
-                        "vat_and_tax": record.quotation_order_id.vat_and_tax,
-                        "payment_terms": record.quotation_order_id.payment_terms,
-                        "custom_requisition_id": record.rfq_id.requisition_master_id.id,
-                        # Need to delete custom_requisition_id field if change in mr also PO.
-                        "requisition_master_ids": record.rfq_id.requisition_master_ids.ids,
-                        "comparative_statement_id": self.id,
-                        "company_id": self.company_id.id,
-                        "order_line": [
-                            (
-                                0,
-                                0,
-                                {
-                                    "product_id": line.product_id.id,
-                                    "product_uom": line.uom_id.id,
-                                    "product_qty": line.quantity,
-                                    "price_unit": line.unit_price,
-                                    "price_subtotal": line.price_subtotal,
-                                    "requisition_id": line.purchase_requisition_id.id,
-                                    "requisition_line_id": line.pr_line_id.id,
-                                },
-                            )
-                            for line in record.quotation_order_id.quotation_line_ids
-                        ],
-                    }
-                )
-            )
-
-            purchase_order.sudo().message_post(
-                body=_(
-                    "This purchase order has been created from the Comparative Statement: %(link)s",
-                    link=self._get_html_link(),
-                )
-            )
-
-            record.quotation_order_id.purchase_order_id = purchase_order.id
-            self.quotation_chosen = True
-            self.purchase_order_id = purchase_order.id
-
-            return {
-                "type": "ir.actions.act_window",
-                "name": _("Purchase Order"),
-                "view_mode": "form",
-                "res_model": "purchase.order",
-                "res_id": purchase_order.id,
-                "target": "current",
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Purchase Order Wizard'),
+            'res_model': 'purchase.order.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'context': {
+                'default_cs_id': self.id,
+                'default_cs_line_ids': selected_line.ids,
+                'default_company_id': self.company_id.id,
             }
+        }
 
     def button_view_purchase_order(self):
         self.ensure_one()

@@ -14,7 +14,7 @@
                             invisible="state in ('cancel', 'approved')"/>
                     <button name="action_compare_quotation_lines" type="object" string="Compare Product Lines"
                             class="btn-info"/>
-                    <button name="button_create_purchase_order" type="object" string="Create Purchase Order"
+                    <button name="create_purchase_order" type="object" string="Create Purchase Order"
                             class="btn-info" invisible="state != 'approved'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,approval_pending,approved"/>
                     <field name="approval_stage_id" widget="statusbar"/>

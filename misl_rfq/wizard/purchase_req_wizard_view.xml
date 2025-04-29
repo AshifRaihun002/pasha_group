@@ -9,7 +9,7 @@
                     <sheet>
                         <group>
                             <field name="purchase_requisition_ids" widget="many2many_tags" readonly="1" force_save="1"/>
-                            <field name="company_id"/>
+                            <field name="company_id" readonly="1" force_save="1"/>
                         </group>
                         <notebook>
                             <page string="PR Lines">

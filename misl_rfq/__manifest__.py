@@ -32,5 +32,6 @@
         'wizard/po_send_back.xml',
         'wizard/cs_send_back.xml',
         'wizard/purchase_req_wizard_view.xml',
+        'wizard/purchase_order_wizard_view.xml',
     ],
 }
