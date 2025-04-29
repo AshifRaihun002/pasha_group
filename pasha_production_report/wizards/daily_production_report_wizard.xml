@@ -6,10 +6,14 @@
         <form>
             <sheet>
                 <group>
-                    <field name="date_from"/>
-                    <field name="date_to"/>
-                    <field name="plan_ids" widget="many2many_tags"/>
-                    <field name="product_ids" widget="many2many_tags"/>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="plan_ids" widget="many2many_tags"/>
+                        <field name="product_ids" widget="many2many_tags"/>
+                    </group>
                 </group>
             </sheet>
             <footer>
