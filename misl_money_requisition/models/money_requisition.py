@@ -171,30 +171,30 @@ class MislMoneyRequisition(models.Model):
             rec.sudo().write({"state": "confirmed"})
 
     def approve(self):
-        for approval_state in self:
-            self.ensure_one()
-            current_stage = self.approval_stage_id
-            next_stage = self.env['approval.line'].search([
-                ('config_id.approval_type', '=', self.iou_requisition_type),
+        for rec in self:
+            rec.ensure_one()
+            current_stage = rec.approval_stage_id
+            next_stage = rec.env['approval.line'].search([
+                ('config_id.approval_type', '=', rec.iou_requisition_type),
                 ('sequence', '>', current_stage.sequence)
             ], order='sequence', limit=1)
 
-            if next_stage and self.env.user in current_stage.user_ids:
-                self._create_history_data('approval', current_stage, next_stage)
-                self.approval_stage_id = next_stage.id
-                self.state = 'confirmed'
-            elif next_stage and not self.env.user in current_stage.user_ids:
+            if next_stage and rec.env.user in current_stage.user_ids:
+                rec._create_history_data('approval', current_stage, next_stage)
+                rec.approval_stage_id = next_stage.id
+                rec.state = 'confirmed'
+            elif next_stage and not rec.env.user in current_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage!")
-            elif not next_stage and not self.env.user in current_stage.user_ids:
+            elif not next_stage and not rec.env.user in current_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
             else:
-                self._create_history_data('approval', current_stage, next_stage)
-                self.write({
+                rec._create_history_data('approval', current_stage, next_stage)
+                rec.write({
                     'is_approved': True,
                     'state': 'approved'
                 })
 
-    # sent back and history  data for money requisition:
+    # sent back and history data for money requisition:
 
     def _create_history_data(self, action_type, from_stage, to_stage, notes='', is_send_back=False):
         self.env['money.requisition.approval.history'].create({
@@ -247,10 +247,10 @@ class MislMoneyRequisition(models.Model):
                     'from_stage': record.approval_stage_id.id,
                     'to_stage': False,
                     'money_requisition_id': record.id,
-                    'user_id': self.env.user.id,
+                    'user_id': record.env.user.id,
                     'date': fields.Datetime.now()
                 }
-                self.env['money.requisition.approval.history'].create(history_data)
+                record.env['money.requisition.approval.history'].create(history_data)
             else:
                 raise ValidationError(_("This Requisition is already in Cancel Stage"))
 
@@ -263,11 +263,11 @@ class MislMoneyRequisition(models.Model):
                     'from_stage': record.approval_stage_id.id,
                     'to_stage': False,
                     'requisition_id': record.id,
-                    'user_id': self.env.user.id,
+                    'user_id': record.env.user.id,
                     'date': fields.Datetime.now()
                 }
 
-                new_stage_id = self.env["approval.line"].search(
+                new_stage_id = record.env["approval.line"].search(
                     [("approval_type", "=", self.iou_requisition_type)],
                     order="sequence asc",
                     limit=1,
@@ -275,7 +275,7 @@ class MislMoneyRequisition(models.Model):
                 # record.stage_id = new_stage_id.id
                 record.approval_stage_id = new_stage_id.id
                 history_data['to_stage'] = new_stage_id.id
-                self.env['money.requisition.approval.history'].create(history_data)
+                record.env['money.requisition.approval.history'].create(history_data)
 
             else:
                 raise ValidationError(

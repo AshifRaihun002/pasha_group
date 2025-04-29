@@ -129,7 +129,7 @@
                         <!--                        <field name="is_final" invisible="1"/>-->
                         <field name="state" widget="statusbar"/>
                         <field name="approval_stage_id"
-                               widget="statusbar" domain="[('approval_type', '=', requisition_type)]"/>
+                               widget="statusbar" domain="[('approval_type', '=', requisition_type),('company_id', '=', company_id)]"/>
                         <button string="Confirm"
                                 invisible="state != 'draft'"
                                 name="confirm"
