@@ -22,7 +22,6 @@
             <field name="arch" type="xml">
                 <form>
                     <header>
-
                         <button string="Confirm"
                                 invisible="state != 'draft'"
                                 name="confirm"
@@ -46,6 +45,18 @@
                                 invisible="state != 'cancel'"
                                 name="action_draft"
                                 type="object"/>
+
+                        <!--  iou disburse button -->
+                        <button string="Disburse" name="action_create_journal_entry" type="object" class="oe_highlight"
+                                invisible="state in ('confirmed','cancel','draft','disbursed', 'adjusted')"
+                                confirm="Are you sure you want to disburse this IOU?"/>
+                        <!--  iou disburse button(ends) -->
+
+                        <!--  adjusting amount(emp-acc)-->
+                        <button string="Adjust" name="action_adjust" type="object" class="oe_highlight"
+                                invisible="state not in ('disbursed')"
+                                confirm="are you sure you want to adjust the IOU?"/>
+                        <!--  adjusting amount()-->
 
                         <field name="state" widget="statusbar"/>
                         <field name="approval_stage_id" widget="statusbar"/>
@@ -71,7 +82,11 @@
                         <!--                        </header>-->
                         <group>
                             <group>
-                                <field name="employee_id" invisible="1"/>
+                                <field name="employee_id"/>
+                                <field name="iou_account_id" options="{'no_create': True, 'no_edit':True}"/>
+                                <field name="iou_journal_id" options="{'no_create': True, 'no_edit':True}"/>
+                                <field name="account_move_id" options="{'no_create': True, 'no_edit':True}"/>
+
                                 <field name="iou_requisition_type" force_save="1" readonly="True"/>
                                 <field name="indentor_name"/>
                                 <field name="designation"/>
@@ -87,6 +102,21 @@
                                        readonly="state in ['cancel', 'approved']" widget="many2many_tags"
                                        domain="[('id', 'in', money_requisition_domain_ids  or [])]"/>
                                 <field name="date"/>
+
+                                <field name="iou_total_money_amount"
+                                       readonly="state in ('adjusted','disbursed','cancel')"/>
+                                <field name="payment_journal_id" widget="many2one"
+                                       options="{'no_create': True, 'no_edit':True}"
+                                       readonly="state in ('adjusted','disbursed','cancel')"
+                                       domain="[('type', 'in', ('bank', 'cash'))]" force_save="1"/>
+                                <field name="reason_of_iou" widget="text"
+                                       readonly="state in ('done', 'disbursed', 'adjusted', 'cancel')"/>
+                                <field name="disbursed_date" widget="datetime"
+                                       readonly="state in ('done', 'disbursed', 'cancel', 'adjusted')"/>
+                                <field name="adjustment_date" readonly="state != 'disbursed'"/>
+
+                                <field name="adjustment_move_id" readonly="1" force_save="1" invisible="1"/>
+
                                 <field name="item_type" force_save="1" invisible="1" readonly="state != 'draft'"/>
                             </group>
                         </group>
@@ -131,10 +161,20 @@
                                                column_invisible="1"/>
                                         <field name="send_back_note" width="40"/>
                                     </list>
-
                                 </field>
                             </page>
                             <!--   approval history of money requisition(ends) -->
+
+<!--                            <page string="Adjustments of IOU">-->
+<!--                                <field name="line_ids" readonly="state in ('adjusted', 'cancel')">-->
+<!--                                    <tree create="False" edit="False" delete="false">-->
+<!--                                        <field name="account_id"/>-->
+<!--                                        <field name="expense_date"/>-->
+<!--                                        <field name="expense_amount"/>-->
+<!--                                        <field name="remarks"/>-->
+<!--                                    </tree>-->
+<!--                                </field>-->
+<!--                            </page>-->
                         </notebook>
                     </sheet>
                 </form>
