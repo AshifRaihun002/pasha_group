@@ -27,11 +27,10 @@ class RequisitionMasterExt(models.Model):
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.product_qty,
                 'uom_id': line.product_uom_id.id,
-                'received_qty': line.received_qty,
-                'remaining_qty': line.remaining_qty,
+                'unit_price': line.unit_price,
+                'price_subtotal': line.price_subtotal,
                 'specification': line.product_id.name,
                 'remarks': line.reason,
-                'on_hand_qty': line.on_hand_qty,
             }) for line in req.product_service_req_id])
         return {
             'type': 'ir.actions.act_window',
@@ -90,7 +89,7 @@ class RequisitionLineExt(models.Model):
     po_unit_price = fields.Float(string="PO Unit Price", default=0.0, compute='_get_po_unit_price')
     po_subtotal_price = fields.Float(string="PO Subtotal Price", default=0.0, compute='_get_po_subtotal_price')
 
-    @api.depends('product_qty', 'unit_price')
+    @api.onchange('product_qty', 'unit_price')
     def _compute_price_subtotal(self):
         for rec in self:
             if rec.product_qty and rec.unit_price:

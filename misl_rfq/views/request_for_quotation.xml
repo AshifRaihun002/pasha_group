@@ -108,13 +108,11 @@
                                                readonly="parent.state in ('done','close','cancel')" force_save="1"/>
                                         <field name="uom_id" readonly="parent.state in ('done','close','cancel')"
                                                force_save="1"/>
-                                        <field name="received_qty" optional="hide"
+                                        <field name="unit_price" optional="show"
                                                readonly="parent.state in ('done','close','cancel')" force_save="1"/>
-                                        <field name="remaining_qty" optional="hide"
+                                        <field name="price_subtotal" optional="hide"
                                                readonly="parent.state in ('done','close','cancel')" force_save="1"/>
                                         <field name="remarks" readonly="parent.state in ('done','close','cancel')"
-                                               force_save="1"/>
-                                        <field name="on_hand_qty" readonly="parent.state in ('done','close','cancel')"
                                                force_save="1"/>
                                         <field name="requisition_id" column_invisible="1"/>
                                         <field name="requisition_line_id" column_invisible="1"/>

@@ -74,37 +74,6 @@ class QuotationOrder(models.Model):
             if rec.state == 'confirm':
                 rec.state = 'approved'
 
-    @api.onchange('partner_id')
-    def _onchange_partner_id(self):
-        """
-        Update the unit price for all lines based on the selected vendor.
-        """
-        for line in self.quotation_line_ids:
-            if self.partner_id and line.product_id:
-                # Search for supplierinfo records for the selected product and vendor
-                supplierinfos = self.env['product.supplierinfo'].search([
-                    ('product_tmpl_id', '=', line.product_id.product_tmpl_id.id),
-                    ('partner_id', '=', self.partner_id.id)  # Filter for the selected vendor
-                ])
-                if supplierinfos:
-                    # Find the lowest price among the vendor-specific supplierinfos
-                    lowest_price = min(supplierinfos.mapped('price'))
-                    line.unit_price = lowest_price
-                else:
-                    line.unit_price = 0.0  # No price found for the vendor-product combination
-            elif line.product_id:
-                # If no vendor is selected, consider all vendors for the product and get the lowest price
-                supplierinfos = self.env['product.supplierinfo'].search([
-                    ('product_tmpl_id', '=', line.product_id.product_tmpl_id.id)
-                ])
-                if supplierinfos:
-                    lowest_price = min(supplierinfos.mapped('price'))
-                    line.unit_price = lowest_price
-                else:
-                    line.unit_price = 0.0
-            else:
-                line.unit_price = 0.0
-
 
 class QuotationOrderLine(models.Model):
     _name = 'quotation.order.line'
