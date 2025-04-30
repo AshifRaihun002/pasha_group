@@ -42,7 +42,7 @@ class MislMoneyRequisition(models.Model):
         required=True,
     )
 
-    iou_account_id = fields.Many2one('account.account', string="Iou Account", tracking=True, store=True)
+    iou_account_id = fields.Many2one(related="employee_id.employee_iou_account_id", string="Iou Account", tracking=True, store=True)
     iou_journal_id = fields.Many2one('account.journal', string='IOU Journal', domain="[('type', '=', 'general')]")
     account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', readonly=True)
     iou_total_money_amount = fields.Float(string='IOU Money Amount', compute="_compute_iou_total_amount", store=True)
