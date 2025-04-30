@@ -43,14 +43,14 @@ class MislMoneyRequisition(models.Model):
     )
 
     iou_account_id = fields.Many2one(related="employee_id.employee_iou_account_id", string="Iou Account", tracking=True, store=True)
-    iou_journal_id = fields.Many2one('account.journal', string='IOU Journal', domain="[('type', '=', 'general')]")
+    iou_journal_id = fields.Many2one('account.journal', string='IOU Journal', domain="[('type', '=', 'general')]", tracking=True)
     account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', readonly=True)
-    iou_total_money_amount = fields.Float(string='IOU Money Amount', compute="_compute_iou_total_amount", store=True)
+    iou_total_money_amount = fields.Float(string='IOU Money Amount', compute="_compute_iou_total_amount", store=True, tracking=True)
     remaining_amount = fields.Float(compute='_compute_remaining_amount', store=True)
-    total_expense = fields.Float(string='Total Expense', compute='_compute_total_expense')
+    total_expense = fields.Float(string='Total Expense', compute='_compute_total_expense', tracking=True,)
 
 
-    disbursed_date = fields.Date(string='Disbursed Date', readonly=False, default=fields.Date.today)
+    disbursed_date = fields.Date(string='Disbursed Date', readonly=False, tracking=True, default=fields.Date.today)
 
     adjustment_date = fields.Date(string='Adjustment Date', tracking=True)
     adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
@@ -167,7 +167,7 @@ class MislMoneyRequisition(models.Model):
         )
 
     department_id = fields.Many2one(
-        "hr.department", string="Department", related="employee_id.department_id"
+        "hr.department", string="Department", related="employee_id.department_id", tracking=True,
     )
     state = fields.Selection(
         [
