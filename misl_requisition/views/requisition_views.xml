@@ -381,15 +381,15 @@
 
                                         <field name="received_qty" width="30"
                                                string="Received Qty" readonly="1"
-                                               column_invisible="parent.requisition_type == 'inventory'"/>
+                                               column_invisible="parent.requisition_type == 'inventory'" optional="hide"/>
                                         <field name="received_qty" width="30"
                                                string="Transferred Qty" readonly="1"
-                                               column_invisible="parent.requisition_type != 'inventory'"/>
+                                               column_invisible="parent.requisition_type != 'inventory'" optional="hide"/>
 
 
                                         <field name="remaining_qty" string="Remaining Qty" width="35"
                                                force_save="1" readonly="1"
-                                               column_invisible="parent.requisition_type == 'budget'"/>
+                                               column_invisible="parent.requisition_type == 'budget'" optional="hide"/>
 
                                         <!--                                        <field name="qty_in_hand" string="Quantity In Hand" width="35"-->
                                         <!--                                               force_save="1" readonly="1"-->
