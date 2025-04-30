@@ -101,6 +101,7 @@ class RequestForQuotation(models.Model):
                 cs_lines.append((0, 0, {
                     'rfq_id': rfq.id,
                     'quotation_order_id': quotation.id,
+                    'requisition_master_ids': rfq.requisition_master_ids.ids,
                     'partner_id': quotation.partner_id.id,
                     'total_price': quotation.total_price,
                 }))
@@ -111,6 +112,7 @@ class RequestForQuotation(models.Model):
                 'user_id': self.env.user.id,
                 'date': fields.Date.context_today(self),
                 'company_id': rfq.company_id.id,
+                'requisition_master_ids': rfq.requisition_master_ids.ids,
                 'cs_line_ids': cs_lines,
             })
 
@@ -154,7 +156,7 @@ class RequestForQuotation(models.Model):
                 'specification': line.specification,
                 'quantity': line.product_uom_qty,
                 'uom_id': line.uom_id.id,
-                'unit_price': 0.0,
+                'unit_price': line.unit_price,
             }) for line in rfq.line_ids])
 
         return {
@@ -327,10 +329,15 @@ class RequestForQuotationLine(models.Model):
     product_id = fields.Many2one(comodel_name='product.product', string='Product', required=True, ondelete='restrict')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     uom_id = fields.Many2one(comodel_name='uom.uom', string='Unit of Measure', store=True)
-    received_qty = fields.Float(string='Received Quantity')
-    remaining_qty = fields.Float(string='Remaining Quantity')
+    unit_price = fields.Float(string="Unit Price", default=1.0)
+    price_subtotal = fields.Float(string="Subtotal", compute='_compute_price_subtotal')
     remarks = fields.Text(string='Remarks', translate=True)
     specification = fields.Text(string='Specification')
-    on_hand_qty = fields.Float(string='On Hand Quantity (Project)', digits='Product Unit of Measure')
     requisition_id = fields.Many2one('requisition.master')
     requisition_line_id = fields.Many2one('requisition.product.service')
+
+    @api.onchange('product_uom_qty', 'unit_price')
+    def _compute_price_subtotal(self):
+        for rec in self:
+            if rec.product_uom_qty and rec.unit_price:
+                rec.price_subtotal = rec.product_uom_qty * rec.unit_price

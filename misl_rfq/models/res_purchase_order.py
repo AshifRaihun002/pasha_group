@@ -25,7 +25,7 @@ class InheritPurchaseOrder(models.Model):
         [('including', 'Including'), ('excluding', 'Excluding')], string="VAT and Tax", tracking=True)
     payment_terms = fields.Text(string="Payment Term")
     requisition_master_ids = fields.Many2many(
-        'requisition.master', related='custom_requisition_id.master_requisition_linked_ids')
+        'requisition.master', related='rfq_id.requisition_master_ids')
     comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")
     company_person_id = fields.Many2one('hr.employee', string='Company Contract Person')
     company_approver_id = fields.Many2one('hr.employee', string='Company Approver Person')
@@ -160,6 +160,8 @@ class PurchaseOrderLineExt(models.Model):
         'request.for.quotation', string='RFQ ID',
         compute='compute_rfq_and_rfq_line'
     )
+    requisition_id = fields.Many2one('requisition.master')
+    requisition_line_id = fields.Many2one('requisition.product.service')
 
     @api.depends('order_id.rfq_id')
     def compute_rfq_and_rfq_line(self):
