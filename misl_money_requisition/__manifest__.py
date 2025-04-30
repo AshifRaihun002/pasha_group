@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 {
     'name': "Money Requisition",
 
@@ -23,9 +22,9 @@
     # always loaded
     'data': [
         "security/ir.model.access.csv",
+        'security/money_requisition_security.xml',
         'data/money_requisition_sequences.xml',
         'data/expenses_config.xml',
-
         'views/money_requisition_views.xml',
         'views/money_requisition_menues.xml',
         'report/print_money_requisition_view.xml',

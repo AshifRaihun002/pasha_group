@@ -1,4 +1,5 @@
-from odoo import models, fields, api, _
+from odoo import models, fields
+
 
 class InheritedApprovalConfig(models.Model):
     _inherit = 'approval.config'

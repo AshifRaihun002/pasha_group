@@ -6,7 +6,7 @@ from odoo.exceptions import UserError, ValidationError
 class MislMoneyRequisition(models.Model):
     _name = 'money.requisition'
     _inherit = ["mail.thread", "mail.activity.mixin"]
-    _description = 'Requisition Line'
+    _description = 'Money Requisition'
     _order = 'id desc'
     _rec_name = "name"
 

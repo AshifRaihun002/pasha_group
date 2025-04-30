@@ -83,5 +83,11 @@
             <field name="implied_ids" eval="[(4, ref('misl_requisition_admin'))]"/>
         </record>
 
+        <record model="ir.rule" id="master_requisition_comp_rule">
+        <field name="name">Requisition multi-company</field>
+        <field name="model_id" ref="model_requisition_master"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
     </data>
 </odoo>
