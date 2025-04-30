@@ -71,7 +71,7 @@ class RequisitionMasterExt(models.Model):
             'target': 'current',
             'view_mode': 'form',
             'context': {
-                'default_custom_requisition_id': self.id,
+                'default_requisition_master_ids': self.ids,
                 # 'default_requisition_master_ids': self.master_requisition_linked_ids.ids
             }
         }
