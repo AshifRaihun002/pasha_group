@@ -400,13 +400,6 @@ class MislMoneyRequisition(models.Model):
                 )
         return purchase_dict_list
 
-    # value2 = fields.Float(compute="_value_pc", store=True)
-
-    # @api.depends('value')
-    # def _value_pc(self):
-    #     for record in self:
-    #         record.value2 = float(record.value) / 100
-
 
 class InheritedProductServiceLine(models.Model):
     _inherit = 'requisition.product.service'
