@@ -20,6 +20,7 @@
                 </header>
 
                 <xpath expr="//field[@name='custom_requisition_id']" position="after">
+                    <field name="rfq_id" readonly="1" force_save="1"/>
                     <field name="requisition_master_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                     <field name="qo_id" readonly="1" force_save="1"/>
                     <field name="comparative_statement_id" readonly="1" force_save="1"/>
@@ -29,6 +30,12 @@
 
                 <xpath expr="//field[@name='partner_ref']" position="after">
                     <field name="approval_config_id"/>
+                </xpath>
+
+                <xpath expr="//notebook/page[1]/field[@name='order_line']/list/field[@name='price_subtotal']"
+                       position="after">
+                    <field name="requisition_id" column_invisible="1"/>
+                    <field name="requisition_line_id" column_invisible="1"/>
                 </xpath>
 
                 <xpath expr="//notebook" position="inside">

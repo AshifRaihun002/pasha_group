@@ -29,11 +29,10 @@ class RFQWizard(models.TransientModel):
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.product_uom_qty,
                 'uom_id': line.uom_id.id,
-                'received_qty': line.received_qty,
-                'remaining_qty': line.remaining_qty,
+                'unit_price': line.unit_price,
+                'price_subtotal': line.price_subtotal,
                 'specification': line.product_id.name,
                 'remarks': line.remarks,
-                'on_hand_qty': line.on_hand_qty,
             }) for line in req.pr_wizard_line_ids])
 
         return {
@@ -67,10 +66,16 @@ class RFQWizardLine(models.TransientModel):
     uom_id = fields.Many2one(
         comodel_name="uom.uom", string="Unit of Measure", store=True
     )
-    received_qty = fields.Float(string="Received Quantity")
-    remaining_qty = fields.Float(string="Remaining Quantity")
+    unit_price = fields.Float(string="Unit Price", default=1.0)
+    price_subtotal = fields.Float(string="Subtotal", compute='_compute_price_subtotal')
     remarks = fields.Text(string="Remarks")
     specification = fields.Text(string="Specification")
     on_hand_qty = fields.Float(
         string="On Hand Quantity (Project)", digits="Product Unit of Measure"
     )
+
+    @api.onchange('product_uom_qty', 'unit_price')
+    def _compute_price_subtotal(self):
+        for rec in self:
+            if rec.product_uom_qty and rec.unit_price:
+                rec.price_subtotal = rec.product_uom_qty * rec.unit_price
