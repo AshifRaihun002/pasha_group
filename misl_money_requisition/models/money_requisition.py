@@ -45,7 +45,11 @@ class MislMoneyRequisition(models.Model):
     iou_account_id = fields.Many2one('account.account', string="Iou Account", tracking=True, store=True)
     iou_journal_id = fields.Many2one('account.journal', string='IOU Journal', domain="[('type', '=', 'general')]")
     account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', readonly=True)
-    iou_total_money_amount = fields.Float(string='IOU Amount')
+    iou_total_money_amount = fields.Float(string='IOU Money Amount', compute="_compute_iou_total_amount", store=True)
+    remaining_amount = fields.Float(compute='_compute_remaining_amount', store=True)
+    total_expense = fields.Float(string='Total Expense', compute='_compute_total_expense')
+
+
     disbursed_date = fields.Date(string='Disbursed Date', readonly=False, default=fields.Date.today)
 
     adjustment_date = fields.Date(string='Adjustment Date', tracking=True)
@@ -55,10 +59,10 @@ class MislMoneyRequisition(models.Model):
     #
     payment_journal_id = fields.Many2one('account.journal', string='Payment Journal',
                                          domain="[('type', 'in', ('bank', 'cash'))]")
-    # line_ids = fields.One2many(
-    #     comodel_name='employee.iou.account.line', inverse_name='iou_id',
-    #     string="IOU Line", copy=True, auto_join=True, tracking=True
-    # )
+    line_ids = fields.One2many(
+        comodel_name='employee.iou.account.line', inverse_name='iou_id',
+        string="IOU Line", copy=True, auto_join=True, tracking=True
+    )
 
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
                                         domain="[('config_id.approval_type', '=', 'money'), ('company_id', '=', company_id)]",
@@ -82,6 +86,30 @@ class MislMoneyRequisition(models.Model):
         required=True, readonly=True,
     )
 
+    # total iou line money amount:
+    @api.depends('product_service_money_req_ids.money_amount')
+    def _compute_iou_total_amount(self):
+        for rec in self:
+            if rec.product_service_money_req_ids:
+                rec.iou_total_money_amount = sum(rec.product_service_money_req_ids.mapped('money_amount'))
+            else:
+                rec.iou_total_money_amount = 0
+
+    # expense calculation:
+    @api.depends('line_ids', 'line_ids.account_id', 'line_ids.expense_amount')
+    def _compute_total_expense(self):
+        for record in self:
+            record.total_expense = sum(record.line_ids.mapped('expense_amount'))
+
+    # remaining money amount calculation for Pasha from expense
+    @api.depends('iou_total_money_amount', 'total_expense', 'state')
+    def _compute_remaining_amount(self):
+        for record in self:
+            if record.state == 'adjusted':
+                record.remaining_amount = 0
+            else:
+                record.remaining_amount = record.iou_total_money_amount - record.total_expense
+
     # iou disburse functionality button for money requisition
     def action_create_journal_entry(self):
         for iou in self:
@@ -92,7 +120,7 @@ class MislMoneyRequisition(models.Model):
             move_vals = {
                 'ref': iou.name,
                 'date': iou.disbursed_date,
-                'journal_id': iou.iou_journal_id.id,  # Payment journal
+                'journal_id': iou.iou_journal_id.id,
 
                 'line_ids': [
                     # Debit entry for the Loan Account
@@ -552,15 +580,20 @@ class InheritMasterRequisition(models.Model):
             }
 
 
-# class EmployeeIouAccountLine(models.Model):
-#     _name = 'employee.iou.account.line'
-#     _description = 'Employee Iou Accounting Line'
-#
-#     account_id = fields.Many2one('account.account', string='Expense Account')
-#     expense_date = fields.Date(string='Expense Date')
-#     expense_amount = fields.Float(string='Expense Money Amount')
-#     remarks = fields.Text(string='Remarks')
-#     iou_id = fields.Many2one(
-#         comodel_name='money.requisition', ondelete='cascade',
-#         required=True, index=True, copy=False, tracking=True
-#     )
+class EmployeeIouAccountLine(models.Model):
+    _name = 'employee.iou.account.line'
+    _description = 'Employee Iou Accounting Line'
+
+    account_id = fields.Many2one('account.account', string='Expense Account')
+    expense_date = fields.Date(string='Expense Date')
+    expense_amount = fields.Float(string='Expense Money Amount')
+    remarks = fields.Text(string='Remarks')
+    iou_id = fields.Many2one(
+        comodel_name='money.requisition', ondelete='cascade',
+        required=True, index=True, copy=False, tracking=True
+    )
+
+class InheritedHrEmployee(models.Model):
+    _inherit = "hr.employee"
+    _description = "Inherited Hr Employee for Employee Charts of Account"
+    employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account')
