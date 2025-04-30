@@ -582,6 +582,7 @@ class InheritMasterRequisition(models.Model):
 
 class EmployeeIouAccountLine(models.Model):
     _name = 'employee.iou.account.line'
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Employee Iou Accounting Line'
 
     account_id = fields.Many2one('account.account', string='Expense Account')
