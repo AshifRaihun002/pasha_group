@@ -15,6 +15,7 @@
 
     'data': [
         'security/ir.model.access.csv',
+        'security/multi_company_security_rules.xml',
 
         'data/requisition_master_action.xml',
         'data/purchase_requisition_seq.xml',
