@@ -1,5 +1,4 @@
-from email.policy import default
-
+from datetime import datetime
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 
@@ -7,7 +6,7 @@ from odoo.exceptions import UserError, ValidationError
 class MislMoneyRequisition(models.Model):
     _name = 'money.requisition'
     _inherit = ["mail.thread", "mail.activity.mixin"]
-    _description = 'Requisition Line'
+    _description = 'Money Requisition'
     _order = 'id desc'
     _rec_name = "name"
 
@@ -29,7 +28,7 @@ class MislMoneyRequisition(models.Model):
     indentor_name = fields.Many2one(
         "res.users", string="Name of Indentor", default=lambda self: self.env.user)
     employee_id = fields.Many2one(
-        "requisition.master",
+        'hr.employee',
         "Employee",
         default=lambda self: self._default_employee(),
         required=True,
@@ -42,12 +41,31 @@ class MislMoneyRequisition(models.Model):
         readonly=True,
         required=True,
     )
+
+    iou_account_id = fields.Many2one('account.account', string="Iou Account", tracking=True, store=True)
+    iou_journal_id = fields.Many2one('account.journal', string='IOU Journal', domain="[('type', '=', 'general')]")
+    account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', readonly=True)
+    iou_total_money_amount = fields.Float(string='IOU Amount')
+    disbursed_date = fields.Date(string='Disbursed Date', readonly=False, default=fields.Date.today)
+
+    adjustment_date = fields.Date(string='Adjustment Date', tracking=True)
+    adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
+    reason_of_iou = fields.Text(string='Iou Reason', required=True, tracking=True)
+
     #
+    payment_journal_id = fields.Many2one('account.journal', string='Payment Journal',
+                                         domain="[('type', 'in', ('bank', 'cash'))]")
+    # line_ids = fields.One2many(
+    #     comodel_name='employee.iou.account.line', inverse_name='iou_id',
+    #     string="IOU Line", copy=True, auto_join=True, tracking=True
+    # )
+
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
                                         domain="[('config_id.approval_type', '=', 'money'), ('company_id', '=', company_id)]",
                                         readonly=True, help="Current approval stage.",
                                         default=lambda self: self.env["approval.line"].search(
-                                            [('config_id.approval_type', '=', 'money'), ('company_id', '=', self.env.company.id)],
+                                            [('config_id.approval_type', '=', 'money'),
+                                             ('company_id', '=', self.env.company.id)],
                                             order="sequence asc", limit=1)
                                         )
 
@@ -64,33 +82,56 @@ class MislMoneyRequisition(models.Model):
         required=True, readonly=True,
     )
 
-    #
-    # @api.depends('iou_requisition_type')
-    # def trigger_money_requisition_type(self):
-    #     if self.iou_requisition_type:
-    #         approval = self.env['approval.line'].search(
-    #             [('config_id.approval_type', '=', self.iou_requisition_type)],
-    #             order="sequence asc",
-    #             limit=1
-    #         )
-    #         self.approval_stage_id = approval
-    #     else:
-    #         self.approval_stage_id = False
+    # iou disburse functionality button for money requisition
+    def action_create_journal_entry(self):
+        for iou in self:
+            if not iou.iou_account_id or not iou.payment_journal_id or not iou.iou_journal_id:
+                raise UserError(_('Please select both IOU Account and Payment Journal to create journal entries.'))
 
-    # for multiple to avoid singleton error:
+            # Prepare the journal entry values
+            move_vals = {
+                'ref': iou.name,
+                'date': iou.disbursed_date,
+                'journal_id': iou.iou_journal_id.id,  # Payment journal
 
-    # @api.depends('iou_requisition_type')
-    # def trigger_money_requisition_type(self):
-    #     for rec in self:
-    #         if rec.iou_requisition_type:
-    #             approval = self.env['approval.line'].search(
-    #                 [('config_id.approval_type', '=', rec.iou_requisition_type)],
-    #                 order="sequence asc",
-    #                 limit=1
-    #             )
-    #             rec.approval_stage_id = approval
-    #         else:
-    #             rec.approval_stage_id = False
+                'line_ids': [
+                    # Debit entry for the Loan Account
+                    (0, 0, {
+                        'account_id': iou.iou_account_id.id,
+                        'name': "{}-{}-{}".format(iou.name, iou.employee_id.name, iou.reason_of_iou),
+                        'debit': iou.iou_total_money_amount,
+                        'credit': 0.0,
+                    }),
+
+                    # Credit entry for the Payment Journal
+                    (0, 0, {
+                        'account_id': iou.payment_journal_id.default_account_id.id,
+                        'name': "{}-{}-{}".format(iou.name, iou.employee_id.name, iou.reason_of_iou, ''),
+                        'credit': iou.iou_total_money_amount,  # Credit pay(bank/cash)
+                        'debit': 0.0,
+                    }
+                     )
+                ]
+
+            }
+
+            # # Create the account move (journal entry)
+            move = self.env['account.move'].create(move_vals)
+            move.action_post()
+
+            # # Store the created journal entry in the loan record
+            iou.account_move_id = move.id
+
+            # # Optionally, update the loan state to reflect the creation of the journal entry
+            iou.state = 'disbursed'
+            iou.disbursed_date = datetime.today()
+
+    # adjustment of money_amount from employee-linked account
+    def action_adjust(self):
+        if not self.adjustment_date:
+            raise ValidationError(_("Please input the adjustment date first"))
+
+
 
     def _default_employee(self):
         return self.env["hr.employee"].search(
@@ -106,6 +147,8 @@ class MislMoneyRequisition(models.Model):
             ("confirmed", "Approval Pending"),
             ("approved", "Approved"),
             ('closed', "Closed"),
+            ('disbursed', "Disbursed"),
+            ('adjusted', 'Adjusted'),
             ("cancel", "Cancelled"),
         ],
         string="Status",
@@ -119,8 +162,9 @@ class MislMoneyRequisition(models.Model):
         string="Is Approved",
         default=False
     )
-    money_requisition_approval_history_ids = fields.One2many('money.requisition.approval.history', 'money_requisition_id', string='Approval History',
-                                           readonly=True)
+    money_requisition_approval_history_ids = fields.One2many('money.requisition.approval.history',
+                                                             'money_requisition_id', string='Approval History',
+                                                             readonly=True)
     item_type = fields.Selection(
         [
             ("consu", "Product/Goods"),
@@ -132,7 +176,6 @@ class MislMoneyRequisition(models.Model):
         string="Item Type",
         required=True, tracking=True
     )
-
 
     purchase_requisition_reference_ids = fields.Many2many(
         'requisition.master',
@@ -165,36 +208,35 @@ class MislMoneyRequisition(models.Model):
             money_req_linked_ids = self.env['requisition.master'].search(domain).ids
             rec.money_requisition_domain_ids = money_req_linked_ids
 
-
     def confirm(self):
         for rec in self:
             rec.sudo().write({"state": "confirmed"})
 
     def approve(self):
-        for approval_state in self:
-            self.ensure_one()
-            current_stage = self.approval_stage_id
-            next_stage = self.env['approval.line'].search([
-                ('config_id.approval_type', '=', self.iou_requisition_type),
+        for rec in self:
+            rec.ensure_one()
+            current_stage = rec.approval_stage_id
+            next_stage = rec.env['approval.line'].search([
+                ('config_id.approval_type', '=', rec.iou_requisition_type),
                 ('sequence', '>', current_stage.sequence)
             ], order='sequence', limit=1)
 
-            if next_stage and self.env.user in current_stage.user_ids:
-                self._create_history_data('approval', current_stage, next_stage)
-                self.approval_stage_id = next_stage.id
-                self.state = 'confirmed'
-            elif next_stage and not self.env.user in current_stage.user_ids:
+            if next_stage and rec.env.user in current_stage.user_ids:
+                rec._create_history_data('approval', current_stage, next_stage)
+                rec.approval_stage_id = next_stage.id
+                rec.state = 'confirmed'
+            elif next_stage and not rec.env.user in current_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage!")
-            elif not next_stage and not self.env.user in current_stage.user_ids:
+            elif not next_stage and not rec.env.user in current_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
             else:
-                self._create_history_data('approval', current_stage, next_stage)
-                self.write({
+                rec._create_history_data('approval', current_stage, next_stage)
+                rec.write({
                     'is_approved': True,
                     'state': 'approved'
                 })
 
-    # sent back and history  data for money requisition:
+    # sent back and history data for money requisition:
 
     def _create_history_data(self, action_type, from_stage, to_stage, notes='', is_send_back=False):
         self.env['money.requisition.approval.history'].create({
@@ -247,10 +289,10 @@ class MislMoneyRequisition(models.Model):
                     'from_stage': record.approval_stage_id.id,
                     'to_stage': False,
                     'money_requisition_id': record.id,
-                    'user_id': self.env.user.id,
+                    'user_id': record.env.user.id,
                     'date': fields.Datetime.now()
                 }
-                self.env['money.requisition.approval.history'].create(history_data)
+                record.env['money.requisition.approval.history'].create(history_data)
             else:
                 raise ValidationError(_("This Requisition is already in Cancel Stage"))
 
@@ -263,11 +305,11 @@ class MislMoneyRequisition(models.Model):
                     'from_stage': record.approval_stage_id.id,
                     'to_stage': False,
                     'requisition_id': record.id,
-                    'user_id': self.env.user.id,
+                    'user_id': record.env.user.id,
                     'date': fields.Datetime.now()
                 }
 
-                new_stage_id = self.env["approval.line"].search(
+                new_stage_id = record.env["approval.line"].search(
                     [("approval_type", "=", self.iou_requisition_type)],
                     order="sequence asc",
                     limit=1,
@@ -275,13 +317,12 @@ class MislMoneyRequisition(models.Model):
                 # record.stage_id = new_stage_id.id
                 record.approval_stage_id = new_stage_id.id
                 history_data['to_stage'] = new_stage_id.id
-                self.env['money.requisition.approval.history'].create(history_data)
+                record.env['money.requisition.approval.history'].create(history_data)
 
             else:
                 raise ValidationError(
                     _("Requisition can only be set to draft from cancel stage")
                 )
-
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -344,8 +385,8 @@ class InheritedProductServiceLine(models.Model):
     _description = 'Product Service Inherited Line'
 
     money_money_requisition_line_ids = fields.One2many('money.requisition.product.line', 'money_requisition_lines_id',
-                                           string='Requisition Lines',
-                                           help='Requisition Line Ids that belongs to a master requisition line')
+                                                       string='Requisition Lines',
+                                                       help='Requisition Line Ids that belongs to a master requisition line')
 
 
 class MoneyRequisitionProductLine(models.Model):
@@ -381,16 +422,17 @@ class MoneyRequisitionProductLine(models.Model):
     reason = fields.Char(string="Reason")
     purpose = fields.Char('Purpose')
 
-    master_requisition_line_remaining_qty = fields.Float(string='Available Quantity', compute='_compute_master_requisition_remaining_qty')
-
+    master_requisition_line_remaining_qty = fields.Float(string='Available Quantity',
+                                                         compute='_compute_master_requisition_remaining_qty')
 
     @api.depends('money_requisition_lines_id')
     def _compute_master_requisition_remaining_qty(self):
         for line in self:
             if line.money_requisition_lines_id:
-                already_requisitioned_qty = sum(line.money_requisition_lines_id.money_money_requisition_line_ids.filtered(
-                    lambda l: l.requisition_id.state not in ['cancel']
-                ).mapped('product_qty'))
+                already_requisitioned_qty = sum(
+                    line.money_requisition_lines_id.money_money_requisition_line_ids.filtered(
+                        lambda l: l.requisition_id.state not in ['cancel']
+                    ).mapped('product_qty'))
 
                 line.master_requisition_line_remaining_qty = line.money_requisition_lines_id.product_qty - already_requisitioned_qty
             else:
@@ -407,9 +449,11 @@ class MoneyRequisitionProductLine(models.Model):
                 line.reason = line.money_requisition_lines_id.reason
                 line.purpose = line.money_requisition_lines_id.purpose
 
-                already_requisitioned_qty = sum(line.money_requisition_lines_id.money_money_requisition_line_ids.filtered(
-                    lambda l: l.requisition_id.state not in ['cancel'] and l.money_requisition_id.iou_requisition_type == 'money'
-                ).mapped('product_qty'))
+                already_requisitioned_qty = sum(
+                    line.money_requisition_lines_id.money_money_requisition_line_ids.filtered(
+                        lambda l: l.requisition_id.state not in [
+                            'cancel'] and l.money_requisition_id.iou_requisition_type == 'money'
+                    ).mapped('product_qty'))
 
                 available_qty = line.money_requisition_lines_id.product_qty - already_requisitioned_qty
                 if available_qty < 0:
@@ -421,17 +465,18 @@ class MoneyRequisitionProductLine(models.Model):
     def _check_product_qty_not_exceed(self):
         for line in self:
             if line.money_requisition_lines_id:
-                already_requisitioned_qty = sum(line.money_requisition_lines_id.money_money_requisition_line_ids.filtered(
-                    lambda l: l.requisition_id.state not in ['cancel'] and l.money_requisition_id.iou_requisition_type == 'money'
-                    and  l.id != line.id
-                ).mapped('product_qty'))
+                already_requisitioned_qty = sum(
+                    line.money_requisition_lines_id.money_money_requisition_line_ids.filtered(
+                        lambda l: l.requisition_id.state not in [
+                            'cancel'] and l.money_requisition_id.iou_requisition_type == 'money'
+                                  and l.id != line.id
+                    ).mapped('product_qty'))
 
                 available_qty = line.money_requisition_lines_id.product_qty - already_requisitioned_qty
 
                 if line.product_qty > available_qty:
                     raise ValidationError(
                         _("You cannot request more than the available quantity (%.2f) for the selected requisition line!") % available_qty)
-
 
     @api.depends('product_qty', 'received_qty')
     def _compute_remaining_qty(self):
@@ -505,3 +550,17 @@ class InheritMasterRequisition(models.Model):
                     'default_requisition_type': "money",
                 }
             }
+
+
+# class EmployeeIouAccountLine(models.Model):
+#     _name = 'employee.iou.account.line'
+#     _description = 'Employee Iou Accounting Line'
+#
+#     account_id = fields.Many2one('account.account', string='Expense Account')
+#     expense_date = fields.Date(string='Expense Date')
+#     expense_amount = fields.Float(string='Expense Money Amount')
+#     remarks = fields.Text(string='Remarks')
+#     iou_id = fields.Many2one(
+#         comodel_name='money.requisition', ondelete='cascade',
+#         required=True, index=True, copy=False, tracking=True
+#     )

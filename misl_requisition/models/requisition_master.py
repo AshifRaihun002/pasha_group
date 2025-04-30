@@ -278,8 +278,8 @@ class RequisitionMain(models.Model):
     def trigger_requisition_type(self):
         if self.requisition_type:
             approval = self.env['approval.line'].search(
-                [('config_id.approval_type', '=', self.requisition_type)],
-                order="sequence asc", limit=1
+                [('config_id.approval_type', '=', self.requisition_type), ('company_id', '=', self.env.company.id)],
+                order="sequence asc", limit=1,
             )
             self.approval_stage_id = approval
 
@@ -788,31 +788,31 @@ class RequisitionMain(models.Model):
         })
 
     def approve(self):
-        for records in self:
+        for rec in self:
             # if records.item_type == 'money':
             #     if any(state not in ('approved', 'refused') for state in
             #            records.money_requisition_id.mapped('line_state')) and records.approve_money:
             #         raise ValidationError(_('Before Approving the Requisition, You must approve/refuse every'
             #                                 ' expense line'))
 
-            self.ensure_one()
-            current_stage = self.approval_stage_id
-            next_stage = self.env['approval.line'].search([
-                ('config_id.approval_type', '=', self.requisition_type),
+            rec.ensure_one()
+            current_stage = rec.approval_stage_id
+            next_stage = rec.env['approval.line'].search([
+                ('config_id.approval_type', '=', rec.requisition_type),('company_id', '=', rec.env.company.id),
                 # ('config_id.approval_subtype', '=', self.purchase_requisition_type),
                 ('sequence', '>', current_stage.sequence)
             ], order='sequence', limit=1)
-            if next_stage and self.env.user in current_stage.user_ids:
-                self._create_history_data('approval', current_stage, next_stage)
-                self.approval_stage_id = next_stage.id
-                self.state = 'confirmed'
-            elif next_stage and not self.env.user in current_stage.user_ids:
+            if next_stage and rec.env.user in current_stage.user_ids:
+                rec._create_history_data('approval', current_stage, next_stage)
+                rec.approval_stage_id = next_stage.id
+                rec.state = 'confirmed'
+            elif next_stage and not rec.env.user in current_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
-            elif not next_stage and not self.env.user in current_stage.user_ids:
+            elif not next_stage and not rec.env.user in current_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
             else:
-                self._create_history_data('approval', current_stage, next_stage)
-                self.write({
+                rec._create_history_data('approval', current_stage, next_stage)
+                rec.write({
                     'is_approved': True,
                     'state': 'approved'
                 })
@@ -831,10 +831,10 @@ class RequisitionMain(models.Model):
                     'from_stage': record.approval_stage_id.id,
                     'to_stage': False,
                     'requisition_id': record.id,
-                    'user_id': self.env.user.id,
+                    'user_id': record.env.user.id,
                     'date': fields.Datetime.now()
                 }
-                self.env['approval.history'].create(history_data)
+                record.env['approval.history'].create(history_data)
             else:
                 raise ValidationError(_("This Requisition is already in Cancel Stage"))
 

@@ -1,7 +1,5 @@
 from odoo import models, fields, api, _
-from odoo.api import readonly
 from odoo.exceptions import UserError
-from odoo.exceptions import ValidationError
 
 
 class RequisitionWizard(models.TransientModel):
@@ -126,10 +124,12 @@ class RequisitionWizard(models.TransientModel):
         remaining_qty_map = {}
         for req in self.master_requisition_ids:
             for line in req.product_service_req_id:
-            # for line in req.product_service_money_req_ids:
+                # for line in req.product_service_money_req_ids:
                 total_requested_qty = sum(
                     line.money_money_requisition_line_ids.filtered(
-                        lambda l: l.requisition_id.state != 'cancel' and l.money_requisition_id.iou_requisition_type  in ('money')
+                        lambda
+                            l: l.requisition_id.state != 'cancel' and l.money_requisition_id.iou_requisition_type in (
+                            'money')
                     ).mapped('product_qty')
                 )
                 remaining_qty = line.product_qty - total_requested_qty
