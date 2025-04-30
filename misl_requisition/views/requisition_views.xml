@@ -276,7 +276,7 @@
                                 <field name="item_type" force_save="1" invisible="1" readonly="state != 'draft'"/>
                                 <!--    -->
                                 <!--                                <field name="requester_operating_unit" options="{'no_create_edit': True, 'no_open': True, 'no_create':True}" readonly="state !=  'draft'"/>-->
-                                <field name="requesting_warehouse" readonly="1" invisible="1"/>
+                                <field name="requesting_warehouse" readonly="1" invisible="1" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
                                 <field name="requester_department_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                        readonly="state !=  'draft'"/>
@@ -284,7 +284,7 @@
                                 <field name="date_required" required="1"
                                        readonly="state in ('approved', 'closed', 'cancel')"/>
                                 <field name="requesting_warehouse" required="1"
-                                       readonly="state in ('approved', 'closed', 'cancel')"/>
+                                       readonly="state in ('approved', 'closed', 'cancel')" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
                             </group>
 
                         </group>
