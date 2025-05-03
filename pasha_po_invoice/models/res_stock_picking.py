@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-from odoo import models, api
+from odoo import models, api, _
+from odoo.exceptions import UserError
 
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
@@ -11,6 +12,19 @@ class StockPicking(models.Model):
         for picking in self:
             if picking.state != 'done' or picking.picking_type_code != 'incoming':
                 continue
+
+            # Check if already invoiced (based on invoice_origin)
+            already_invoiced = AccountMove.search([
+                ('move_type', '=', 'in_invoice'),
+                ('invoice_origin', '=', picking.name),
+                ('state', '!=', 'cancel'),
+            ], limit=1)
+
+            if already_invoiced:
+                raise UserError(_(
+                    "An invoice has already been created for picking %s."
+                ) % picking.name)
+            # end check invoice
 
             partner = picking.partner_id
             purchase_lines = picking.move_ids.mapped('purchase_line_id').filtered(
