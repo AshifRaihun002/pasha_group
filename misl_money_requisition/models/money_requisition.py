@@ -1,4 +1,6 @@
 from datetime import datetime
+from email.policy import default
+
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 
@@ -44,7 +46,7 @@ class MislMoneyRequisition(models.Model):
 
     iou_account_id = fields.Many2one(related="employee_id.employee_iou_account_id", string="Iou Account", tracking=True, store=True)
     iou_journal_id = fields.Many2one('account.journal', string='IOU Journal', domain="[('type', '=', 'general')]", tracking=True)
-    account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', readonly=True)
+    account_move_id = fields.Many2one('account.move', string='IOU Journal Entry')
     iou_total_money_amount = fields.Float(string='IOU Money Amount', compute="_compute_iou_total_amount", store=True, tracking=True)
     remaining_amount = fields.Float(compute='_compute_remaining_amount', store=True)
     total_expense = fields.Float(string='Total Expense', compute='_compute_total_expense', tracking=True,)
@@ -54,7 +56,7 @@ class MislMoneyRequisition(models.Model):
 
     adjustment_date = fields.Date(string='Adjustment Date', tracking=True)
     adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
-    reason_of_iou = fields.Text(string='Iou Reason', required=True, tracking=True)
+    reason_of_iou = fields.Text(string='Iou Reason',  tracking=True)
 
     #
     payment_journal_id = fields.Many2one('account.journal', string='Payment Journal',
@@ -157,7 +159,7 @@ class MislMoneyRequisition(models.Model):
     # adjustment of money_amount from employee-linked account
     def action_adjust(self):
         if not self.adjustment_date:
-            raise ValidationError(_("Please input the adjustment date first"))
+            raise ValidationError(_("Please Input the Adjustment Date First"))
 
 
 
@@ -220,6 +222,7 @@ class MislMoneyRequisition(models.Model):
     product_service_money_req_ids = fields.One2many(
         "money.requisition.product.line", "money_requisition_id", copy=True
     )
+
 
     @api.depends('iou_requisition_type')
     def _compute_money_requisition_domain_ids(self):
@@ -591,3 +594,30 @@ class InheritedHrEmployee(models.Model):
     _inherit = "hr.employee"
     _description = "Inherited Hr Employee for Employee Charts of Account"
     employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account')
+
+
+class InheritedPurchaseOrder(models.Model):
+    _inherit = 'purchase.order'
+    _description = "Inherited Purchase Order for Money Requisition Reference"
+
+    requisition_master_ids = fields.Many2many('requisition.master', string='Master Requisitions')
+
+    all_money_requisition_ids = fields.Many2many(
+        'money.requisition',
+        string='Money Requisitions',
+        compute='_compute_all_money_requisition_ids',
+        store=False,
+        domain=[('state', '=', 'disbursed')]
+    )
+
+    @api.depends('requisition_master_ids')
+    def _compute_all_money_requisition_ids(self):
+        for rec in self:
+            if rec.requisition_master_ids:
+                money_reqs = self.env['money.requisition'].search([
+                    ('purchase_requisition_reference_ids', 'in', rec.requisition_master_ids.ids),
+                    ('state', '=', 'disbursed')
+                ])
+                rec.all_money_requisition_ids = money_reqs
+            else:
+                rec.all_money_requisition_ids = False
