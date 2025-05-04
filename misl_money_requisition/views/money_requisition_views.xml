@@ -113,8 +113,9 @@
                                        readonly="state in ('done', 'disbursed', 'adjusted', 'cancel')"/>
                                 <field name="iou_total_money_amount"
                                        readonly="state in ('adjusted','disbursed','cancel')"/>
-                                <field name="remaining_amount"/>
 
+                                <field name="total_expense"/>
+                                <field name="remaining_amount"/>
                                 <field name="iou_journal_id" options="{'no_create': True, 'no_edit':True}"/>
                                 <field name="disbursed_date" widget="datetime"
                                        readonly="state in ('done', 'disbursed', 'cancel', 'adjusted')"/>
@@ -248,5 +249,19 @@
             </field>
         </record>
         <!--        inherited hr employee for umployee iou chart of account(ends)-->
+
+        <!--        inherited po-->
+        <record id="inherited_purchase_order_form_view" model="ir.ui.view">
+            <field name="name">purchase.order.inherit.form.view</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="misl_rfq.purchase_order_form_view_inherit"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='requisition_master_ids']" position="after">
+                    <field name="all_money_requisition_ids" string="Money Requisitions" widget="many2many_tags"  force_save="1"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!--        inherited po(ends)-->
     </data>
 </odoo>
