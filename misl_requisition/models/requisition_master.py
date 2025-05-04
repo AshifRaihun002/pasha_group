@@ -228,15 +228,6 @@ class RequisitionMain(models.Model):
                 }
             }
 
-    @api.model
-    def _get_view(self, view_id=None, view_type='list', **options):
-        arch, view = super()._get_view(view_id, view_type, **options)
-        if view_type == 'list':
-            # Locate the server action using XPath
-            if action_node := arch.xpath("""//action[@id="action_generate_purchase_order"]"""):
-                # Dynamically set the 'invisible' attribute based on your condition
-                action_node[0].set('invisible', '1')
-        return arch, view
 
     is_approved = fields.Boolean(
         string="Is Approved",
