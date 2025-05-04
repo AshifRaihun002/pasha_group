@@ -27,29 +27,26 @@ class StockPicking(models.Model):
             # end check invoice
 
             partner = picking.partner_id
-            purchase_lines = picking.move_ids.mapped('purchase_line_id').filtered(
-                lambda l: l.qty_invoiced < l.qty_received
-            )
-
-            if not purchase_lines:
-                continue
 
             # Create empty invoice first (to pass as context to _prepare_account_move_line)
             invoice = AccountMove.create({
                 'move_type': 'in_invoice',
                 'partner_id': partner.id,
                 'invoice_origin': picking.name,
+                'picking_ids': self.ids,
             })
 
             invoice_lines = []
-            for po_line in purchase_lines:
-                qty_to_invoice = po_line.qty_received - po_line.qty_invoiced
-                if qty_to_invoice <= 0:
-                    continue
 
-                # Get prepared line and override quantity
-                line_vals = po_line._prepare_account_move_line(move=invoice)
-                line_vals['quantity'] = qty_to_invoice
+            product_qty = {mv.product_id.id: 0 for mv in self.move_ids}
+            purchase_line_ids = self.move_ids.mapped('purchase_line_id.id')
+            for mv in self.move_ids:
+                product_qty[mv.product_id.id] += mv.quantity
+
+            for product in product_qty:
+                purchase_line = self.env['purchase.order.line'].sudo().search([('product_id', '=', product), ('id', 'in', purchase_line_ids)])
+                line_vals = purchase_line._prepare_account_move_line(move=invoice)
+                line_vals['quantity'] = product_qty[product]
                 invoice_lines.append((0, 0, line_vals))
 
             if invoice_lines:
