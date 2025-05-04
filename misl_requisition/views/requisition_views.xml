@@ -536,18 +536,6 @@
                 </list>
             </field>
         </record>
-
-
-        <record id="action_generate_purchase_order" model="ir.actions.server">
-            <field name="name">Generate Multi Purchase Requisition</field>
-            <field name="model_id" ref="misl_requisition.model_requisition_master"/>
-            <field name="binding_model_id" ref="misl_requisition.model_requisition_master"/>
-            <field name="state">code</field>
-            <field name="code">
-                action = records.action_open_requisition_wizard()
-            </field>
-        </record>
-
         <record id="requisition_master_list_only_master" model="ir.ui.view">
             <field name="name">requisition.master.list.only.master</field>
             <field name="model">requisition.master</field>

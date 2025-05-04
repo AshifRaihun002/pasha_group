@@ -159,7 +159,7 @@ class MislMoneyRequisition(models.Model):
     # adjustment of money_amount from employee-linked account
     def action_adjust(self):
         if not self.adjustment_date:
-            raise ValidationError(_("Please input the adjustment date first"))
+            raise ValidationError(_("Please Input the Adjustment Date First"))
 
 
 
