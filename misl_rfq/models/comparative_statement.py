@@ -53,7 +53,6 @@ class ComparativeStatement(models.Model):
     lowest_bidder_id = fields.Many2one(
         "res.partner",
         string="Lowest Bidder",
-        readonly=True,
         compute="_compute_lowest_bidder",
     )
     lowest_bidding_price = fields.Float(
@@ -96,14 +95,7 @@ class ComparativeStatement(models.Model):
     @api.depends("cs_line_ids")
     def _compute_lowest_bidding_price(self):
         for cs in self:
-            total_prices = [
-                line.total_price for line in cs.cs_line_ids if line.status == "chosen"
-            ]
-            # total_prices = cs.cs_line_ids.mapped('total_price')
-            if total_prices:
-                cs.lowest_bidding_price = min(total_prices)
-            else:
-                cs.lowest_bidding_price = 0.0
+            cs.lowest_bidding_price = min(cs.cs_line_ids.mapped("total_price"))
 
     @api.depends("cs_line_ids")
     def _compute_lowest_bidder(self):
@@ -112,7 +104,8 @@ class ComparativeStatement(models.Model):
             lowest_bidding_price_line = cs.cs_line_ids.filtered(
                 lambda line: line.total_price == lowest_bidding_price
             )
-            cs.lowest_bidder_id = lowest_bidding_price_line.partner_id.id
+            cs.lowest_bidder_id = lowest_bidding_price_line[:1].partner_id.id if len(
+                lowest_bidding_price_line) > 1 else lowest_bidding_price_line.partner_id.id
 
     def _log_approval_history(self, from_stage, to_stage, notes=""):
         self.env["cs.approval.history"].sudo().create(
@@ -358,7 +351,9 @@ class ComparativeStatementLine(models.Model):
     def button_choose(self):
         for line in self:
             line.status = "chosen"
+            line.comparative_statement_id._apply_selected_vendor()
 
     def button_unselect(self):
         for line in self:
             line.status = "not_chosen"
+            line.comparative_statement_id.selected_partner_id = False
