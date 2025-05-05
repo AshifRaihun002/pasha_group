@@ -157,12 +157,14 @@ class RequisitionWizard(models.TransientModel):
         purchase_requisition = purchase_requisition_model.create({
             'name': 'Merged Purchase Requisition',
             'state': 'draft',
-            'employee_id': self.env.user.id,
+            'initiator_id': self.env.user.id,
+            'employee_id': self.env["hr.employee"].search([("user_id", "=", self.env.user.id)], limit=1).id,
             'company_id': self.master_requisition_ids[0].company_id.id,
             "requisition_type": self.requisition_type,
             'master_requisition_linked_ids': self.master_requisition_ids,
             'product_service_req_id': [(0, 0, line) for line in all_lines],
         })
+        print('purchase_requisition', purchase_requisition)
 
         return {
             'type': 'ir.actions.act_window',
