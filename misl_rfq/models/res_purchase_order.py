@@ -25,7 +25,7 @@ class InheritPurchaseOrder(models.Model):
         [('including', 'Including'), ('excluding', 'Excluding')], string="VAT and Tax", tracking=True)
     payment_terms = fields.Text(string="Payment Term")
     requisition_master_ids = fields.Many2many(
-        'requisition.master', related='rfq_id.requisition_master_ids')
+        'requisition.master', related='rfq_id.requisition_master_ids', string="Purchase Requisition")
     comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")
     company_person_id = fields.Many2one('hr.employee', string='Company Contract Person')
     company_approver_id = fields.Many2one('hr.employee', string='Company Approver Person')

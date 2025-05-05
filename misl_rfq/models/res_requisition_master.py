@@ -64,6 +64,21 @@ class RequisitionMasterExt(models.Model):
         }
 
     def action_for_generate_quotation_po(self):
+        po_line = []
+        for req in self:
+            if req.requisition_type != 'purchase':
+                raise ValidationError("Generate the PO only when you're in the Purchase Requisition.")
+
+            po_line.extend([(0, 0, {
+                'requisition_id': req.id,
+                'requisition_line_id': line.id,
+                'product_id': line.product_id.id,
+                'product_qty': line.product_qty,
+                'product_uom': line.product_uom_id.id,
+                'price_unit': line.unit_price,
+                'price_subtotal': line.price_subtotal
+            }) for line in req.product_service_req_id])
+
         return {
             'type': 'ir.actions.act_window',
             'name': _('Generate PO'),
@@ -72,7 +87,7 @@ class RequisitionMasterExt(models.Model):
             'view_mode': 'form',
             'context': {
                 'default_requisition_master_ids': self.ids,
-                # 'default_requisition_master_ids': self.master_requisition_linked_ids.ids
+                "default_order_line": po_line,
             }
         }
 
