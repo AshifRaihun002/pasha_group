@@ -39,6 +39,7 @@
             <list>
                 <field name="name"/>
                 <field name="approval_type"/>
+                <field name="company_id"/>
             </list>
         </field>
     </record>
