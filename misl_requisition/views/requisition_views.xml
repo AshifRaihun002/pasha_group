@@ -407,7 +407,7 @@
                                                 type="object"
                                                 string="Check Availability"
                                                 column_invisible="parent.requisition_type not in ('use', 'inventory') or parent.item_type != 'consu'"
-                                                class="oe_highlight" groups="stock.group_stock_manager" width="40"/>
+                                                class="oe_highlight mx-auto" groups="stock.group_stock_manager" width="75"/>
                                     </list>
 
                                 </field>
