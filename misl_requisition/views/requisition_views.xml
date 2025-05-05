@@ -592,30 +592,30 @@
                         <t t-name="card">
                             <div t-attf-class="oe_kanban_color_#{kanban_getcolor(record.color.raw_value)} oe_kanban_card oe_kanban_global_click mb-3">
 
-                                <div t-if="record.state.value == 'Draft'" class="smile_ribbon up mr-3"
+                                <div t-if="record.state.value == 'Draft'" class="smile_ribbon up me-3"
                                      style="--color: #FFAF33">
                                     <div class="content">
-                                        <i class="fa fa-pencil-square-o ml-2 mr-2 text-white text-bold" title="Draft"/>
+                                        <i class="fa fa-pencil-square-o ms-2 me-2 text-white text-bold" title="Draft"/>
                                     </div>
                                 </div>
-                                <div t-if="record.state.value == 'Approval Pending'" class="smile_ribbon up mr-3">
+                                <div t-if="record.state.value == 'Approval Pending'" class="smile_ribbon up me-3">
                                     <div class="content">
-                                        <i class="fa fa-clock-o ml-2 mr-2 text-white text-bolder"
+                                        <i class="fa fa-clock-o ms-2 me-2 text-white text-bolder"
                                            title="Approval Pending"/>
                                     </div>
                                 </div>
 
-                                <div t-if="record.state.value == 'Approved'" class="smile_ribbon up mr-3"
+                                <div t-if="record.state.value == 'Approved'" class="smile_ribbon up me-3"
                                      style="--color: #57c443;">
                                     <div class="content">
-                                        <i class="fa fa-check ml-2 mr-2 text-white text-bolder" title="Approved"/>
+                                        <i class="fa fa-check ms-2 me-2 text-white text-bolder" title="Approved"/>
                                     </div>
                                 </div>
 
-                                <div t-if="record.state.value == 'Cancelled'" class="smile_ribbon up mr-3"
+                                <div t-if="record.state.value == 'Cancelled'" class="smile_ribbon up me-3"
                                      style="--color: #FF0000;">
                                     <div class="content">
-                                        <i class="fa fa-times ml-2 mr-2 text-white text-bolder" title="Cancelled"/>
+                                        <i class="fa fa-times ms-2 me-2 text-white text-bolder" title="Cancelled"/>
                                     </div>
                                 </div>
 
@@ -631,7 +631,7 @@
                                         <t t-if="widget.editable">
                                             <li>
                                                 <a type="edit">
-                                                    <i class="fa fa-pencil ml-2 mr-2" title="Edit"/>
+                                                    <i class="fa fa-pencil ms-2 me-2" title="Edit"/>
                                                     Edit
                                                 </a>
                                             </li>
@@ -639,7 +639,7 @@
                                         <t t-if="widget.deletable">
                                             <li>
                                                 <a type="delete">
-                                                    <i class="fa fa-trash ml-2 mr-2" title="Delete"/>
+                                                    <i class="fa fa-trash ms-2 me-2" title="Delete"/>
                                                     Delete
                                                 </a>
                                             </li>
@@ -664,13 +664,13 @@
                                     <div class="o_kanban_record_bottom">
                                         <div class="oe_kanban_bottom_left" title="Requisitioner">
                                             <span t-if="record.employee_id">
-                                                <i class="fa fa-user mr-2" title="Employee"/>
+                                                <i class="fa fa-user me-2" title="Employee"/>
                                                 <field name="employee_id"/>
                                             </span>
                                         </div>
                                         <div class="oe_kanban_bottom_right" title="Requisition Type">
                                             <t t-if="record.requisition_type">
-                                                <i class="fa fa-bars mr-2 text-success" title="Requisition Type"/>
+                                                <i class="fa fa-bars me-2 text-success" title="Requisition Type"/>
                                                 <span>
                                                     <field name="requisition_type"/>
                                                 </span>
@@ -698,7 +698,7 @@
                                         <div class="oe_kanban_bottom_right" title="Item">
                                             <t t-if="record.item_type">
                                                 <i
-                                                        class="fa fa-file-text mt-2 mr-2"
+                                                        class="fa fa-file-text mt-2 me-2"
                                                         title="Item"
                                                 />
                                                 <span class="mt-2">
@@ -719,7 +719,7 @@
                                         <div class="oe_kanban_bottom_right" title="Requisition Date">
                                             <t t-if="record.date_required">
                                                 <i
-                                                        class="fa fa-calendar-times-o mr-2 text-danger"
+                                                        class="fa fa-calendar-times-o me-2 text-danger"
                                                         title="Date Required"
                                                 />
                                                 <span class="mt-2">
@@ -740,7 +740,7 @@
                                         <div class="oe_kanban_bottom_right" title="Requisition Date">
                                             <t t-if="record.requisition_date">
                                                 <i
-                                                        class="fa fa-calendar-check-o mr-2"
+                                                        class="fa fa-calendar-check-o me-2"
                                                         title="Requisition Date"
                                                 />
                                                 <span class="mt-2">
