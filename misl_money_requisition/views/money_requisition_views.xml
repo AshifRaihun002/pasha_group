@@ -267,8 +267,8 @@
             <field name="inherit_id" ref="misl_rfq.purchase_order_form_view_inherit"/>
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='requisition_master_ids']" position="after">
-                    <field name="all_money_requisition_id" string="Money Requisitions"
-                           force_save="1"/>
+                    <field name="all_money_requisitions_ids" string="Money Requisitions"
+                           force_save="1" widget="many2many_tags"/>
                 </xpath>
             </field>
         </record>

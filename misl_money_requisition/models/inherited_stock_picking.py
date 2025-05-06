@@ -13,7 +13,7 @@ class StockPicking(models.Model):
 
     def _compute_money_requisition_ids(self):
         for rec in self:
-            if rec.purchase_id and rec.purchase_id.all_money_requisition_id:
-                rec.money_requisitions_ids = rec.purchase_id.all_money_requisition_id
+            if rec.purchase_id and rec.purchase_id.all_money_requisitions_ids:
+                rec.money_requisitions_ids = rec.purchase_id.all_money_requisitions_ids
             else:
                 rec.money_requisitions_ids = False

@@ -6,7 +6,7 @@ class InheritedAccountMove(models.Model):
     _inherit = 'account.move'
     _description = 'Inherited Account Move for Money Requisition appearance on Billing Form View'
 
-    all_money_requisition_id = fields.Many2one(
+    all_money_requisitions_ids = fields.Many2many(
         'money.requisition',
         string='Money Requisitions',
         compute='_compute_money_req_to_bill',
@@ -17,12 +17,12 @@ class InheritedAccountMove(models.Model):
 
     def _compute_money_req_to_bill(self):
         for rec in self:
-            rec.all_money_requisition_id = self.env['money.requisition'].browse([])
+            rec.all_money_requisitions_ids = self.env['money.requisition'].browse([])
 
             if rec.invoice_origin:
                 po_id = self.env['purchase.order'].search([('name', '=', rec.invoice_origin)], limit=1)
-                if po_id and po_id.all_money_requisition_id:
-                    rec.all_money_requisition_id = po_id.all_money_requisition_id
+                if po_id and po_id.all_money_requisitions_ids:
+                    rec.all_money_requisitions_ids = po_id.all_money_requisitions_ids
 
 
     # adjustment of bill for disbursed amount
@@ -34,13 +34,15 @@ class InheritedAccountMove(models.Model):
             if bill.payment_state in ('paid',):
                 raise UserError(_('This bill is already fully paid.'))
 
-            if not bill.all_money_requisition_id:
+            if not bill.all_money_requisitions_ids:
                 raise UserError(_('Please link this bill to a Money Requisition before adjusting.'))
 
-            requisition = bill.all_money_requisition_id
-
-            if requisition.state != 'disbursed':
+            # Fix singleton issue here
+            requisition = bill.all_money_requisitions_ids.filtered(lambda r: r.state == 'disbursed')
+            if not requisition:
                 raise UserError(_('Only disbursed money requisitions can be adjusted.'))
+
+            requisition = requisition[0]  # Pick first disbursed requisition
 
             total_to_adjust = requisition.iou_total_money_amount
             total_adjusted = requisition.total_expense
@@ -65,17 +67,15 @@ class InheritedAccountMove(models.Model):
             adjustment_move_vals = {
                 'ref': f"{requisition.name} - Adjustment for Bill {bill.name}",
                 'date': fields.Date.today(),
-                # Use IOU Journal(pasha)
                 'journal_id': requisition.iou_journal_id.id,
+                'move_type': 'entry',
                 'line_ids': [
-                    # Credit IOU Account (reduce IOU balance)
                     (0, 0, {
                         'account_id': requisition.iou_account_id.id,
                         'name': f'Adjustment for {bill.name}',
                         'credit': adjust_amount,
                         'debit': 0.0,
                     }),
-                    # Debit Payment Journal's account (reverse expense payment)
                     (0, 0, {
                         'account_id': requisition.payment_journal_id.default_account_id.id,
                         'name': f'Adjustment for {bill.name}',
@@ -88,14 +88,10 @@ class InheritedAccountMove(models.Model):
             adjustment_move = self.env['account.move'].create(adjustment_move_vals)
             adjustment_move.action_post()
 
-            # Link adjustment move to money requisition (optional: store last adj move)
             requisition.adjustment_move_id = adjustment_move.id
-
-            # Update total expense & remaining balance
             requisition.total_expense += adjust_amount
             requisition.remaining_amount = total_to_adjust - requisition.total_expense
 
-            # If fully adjusted, mark as adjusted
             if requisition.remaining_amount <= 0:
                 requisition.state = 'adjusted'
                 requisition.adjustment_date = fields.Date.today()

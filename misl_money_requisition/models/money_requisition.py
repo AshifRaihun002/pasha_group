@@ -45,11 +45,12 @@ class MislMoneyRequisition(models.Model):
         required=True,
     )
 
+
+    iou_journal_id = fields.Many2one(related="employee_id.employee_iou_journal_id", string='IOU Journal',
+                                     domain="[('type', 'in', ('general', 'purchase'))]", tracking=True, required=True)
     iou_account_id = fields.Many2one(related="employee_id.employee_iou_account_id",
                                      string="Iou Account", tracking=True, store=True)
-    iou_journal_id = fields.Many2one(related="employee_id.employee_iou_journal_id", string='IOU Journal',
-                                     domain="[('type', 'in', 'general', 'purchase')]", tracking=True, required=True)
-    account_move_id = fields.Many2one('account.move', string='IOU Journal Entry')
+    account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', readonly=True)
     iou_total_money_amount = fields.Float(string='IOU Money Amount',
                                           compute="_compute_iou_total_amount", store=True, tracking=True)
     remaining_amount = fields.Float(compute='_compute_remaining_amount', store=True)
@@ -119,8 +120,10 @@ class MislMoneyRequisition(models.Model):
     # iou disburse functionality button for money requisition
     def action_create_journal_entry(self):
         for iou in self:
-            if not iou.iou_account_id or not iou.payment_journal_id or not iou.iou_journal_id:
-                raise UserError(_('Please select both IOU Account and Payment Journal to create journal entries.'))
+            # if not iou.iou_account_id or not iou.payment_journal_id or not iou.iou_journal_id:
+            if not iou.payment_journal_id or not iou.iou_journal_id:
+                # raise UserError(_('Please select both IOU Account and Payment Journal to create journal entries.'))
+                raise UserError(_('Please select both IOU Journal and Payment Journal to create journal entries.'))
 
             # Prepare the journal entry values
             move_vals = {
@@ -131,7 +134,8 @@ class MislMoneyRequisition(models.Model):
                 'line_ids': [
                     # Debit entry for the Loan Account
                     (0, 0, {
-                        'account_id': iou.iou_account_id.id,
+                        # 'account_id': iou.iou_account_id.id,
+                        'account_id': iou.iou_journal_id.id,
                         'name': "{}-{}-{}".format(iou.name, iou.employee_id.name, iou.reason_of_iou),
                         'debit': iou.iou_total_money_amount,
                         'credit': 0.0,
@@ -574,6 +578,9 @@ class InheritMasterRequisition(models.Model):
                 'context': {
                     'default_initiator_id': self.initiator_id,
                     'default_requisition_ids': self.ids,
+                    'default_purchase_requisition_type': self.mapped('purchase_requisition_type')[0]
+                                                        if (all(p_tye == self.mapped('purchase_requisition_type')[0] for p_tye in self.mapped('purchase_requisition_type')))
+                                                        else '',
                     'default_warehouse_id': self.warehouse_id,
                     'default_requesting_warehouse': self.requesting_warehouse,
                     'default_requisition_type': "money",
@@ -599,7 +606,8 @@ class InheritedHrEmployee(models.Model):
     _inherit = "hr.employee"
     _description = "Inherited Hr Employee for Employee Charts of Account"
     employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account')
-    employee_iou_journal_id = fields.Many2one('account.journal', string='Employee IOU Journal')
+    employee_iou_journal_id = fields.Many2one('account.journal',
+                                              string='Employee IOU Journal', domain=[('is_cash_purchase', '=', True)])
 
 
 class InheritedPurchaseOrder(models.Model):
@@ -608,22 +616,22 @@ class InheritedPurchaseOrder(models.Model):
 
     requisition_master_ids = fields.Many2many('requisition.master', string='Master Requisitions')
 
-    all_money_requisition_id = fields.Many2one(
+    all_money_requisitions_ids = fields.Many2many(
         'money.requisition',
         string='Money Requisitions',
-        compute='_compute_all_money_requisition_id',
+        compute='_compute_all_money_requisitions_ids',
         store=False,
         domain=[('state', '=', 'disbursed')]
     )
 
     @api.depends('requisition_master_ids')
-    def _compute_all_money_requisition_id(self):
+    def _compute_all_money_requisitions_ids(self):
         for rec in self:
             if rec.requisition_master_ids:
                 money_reqs = self.env['money.requisition'].search([
                     ('purchase_requisition_reference_ids', 'in', rec.requisition_master_ids.ids),
                     ('state', '=', 'disbursed')
                 ])
-                rec.all_money_requisition_id = money_reqs
+                rec.all_money_requisitions_ids = money_reqs
             else:
-                rec.all_money_requisition_id = False
+                rec.all_money_requisitions_ids = False

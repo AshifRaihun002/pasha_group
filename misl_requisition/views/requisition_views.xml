@@ -129,7 +129,8 @@
                         <!--                        <field name="is_final" invisible="1"/>-->
                         <field name="state" widget="statusbar"/>
                         <field name="approval_stage_id"
-                               widget="statusbar" domain="[('approval_type', '=', requisition_type),('company_id', '=', company_id)]"/>
+                               widget="statusbar"
+                               domain="[('approval_type', '=', requisition_type),('company_id', '=', company_id)]"/>
                         <button string="Confirm"
                                 invisible="state != 'draft'"
                                 name="confirm"
@@ -252,21 +253,17 @@
                                        force_save="1" invisible="1"/>
                                 <field name="master_requisition_domain_ids" invisible="1"/>
                                 <field name="master_requisition_linked_domain_ids" invisible="1"/>
-
-<!--                                <field name="master_requisition_linked_ids"-->
-<!--                                       invisible="not master_requisition_linked_ids" widget="many2many_tags"-->
-<!--                                       readonly="True"-->
-<!--                                />-->
                                 <field name="master_requisition_linked_ids"
                                        domain="[('id', 'in', master_requisition_linked_domain_ids)]"
                                        invisible="requisition_type in ('use')" widget="many2many_tags"
                                 />
+                                <field name="purchase_requisition_type" invisible="requisition_type not in ('purchase')"/>
 
-<!--                                <field name="master_requisition" options="{'no_create_edit': True, 'no_create':True}"-->
-<!--                                       invisible="requisition_type in ('use', 'budget') or  master_requisition_linked_ids"-->
-<!--                                       readonly="state !=  'draft'"-->
-<!--                                       context="{'search_view_ref': 'misl_requisition.requisition_master_search'}"-->
-<!--                                       domain="[('id', 'in', master_requisition_domain_ids)]"/>-->
+                                <!--                                <field name="master_requisition" options="{'no_create_edit': True, 'no_create':True}"-->
+                                <!--                                       invisible="requisition_type in ('use', 'budget') or  master_requisition_linked_ids"-->
+                                <!--                                       readonly="state !=  'draft'"-->
+                                <!--                                       context="{'search_view_ref': 'misl_requisition.requisition_master_search'}"-->
+                                <!--                                       domain="[('id', 'in', master_requisition_domain_ids)]"/>-->
                                 <field name="master_requisition" options="{'no_create_edit': True, 'no_create':True}"
                                        readonly="state !=  'draft'"
                                        context="{'search_view_ref': 'misl_requisition.requisition_master_search'}"
@@ -276,7 +273,8 @@
                                 <field name="item_type" force_save="1" invisible="1" readonly="state != 'draft'"/>
                                 <!--    -->
                                 <!--                                <field name="requester_operating_unit" options="{'no_create_edit': True, 'no_open': True, 'no_create':True}" readonly="state !=  'draft'"/>-->
-                                <field name="requesting_warehouse" readonly="1" invisible="1" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
+                                <field name="requesting_warehouse" readonly="1" invisible="1"
+                                       options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
                                 <field name="requester_department_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                        readonly="state !=  'draft'"/>
@@ -284,7 +282,8 @@
                                 <field name="date_required" required="1"
                                        readonly="state in ('approved', 'closed', 'cancel')"/>
                                 <field name="requesting_warehouse" required="1"
-                                       readonly="state in ('approved', 'closed', 'cancel')" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
+                                       readonly="state in ('approved', 'closed', 'cancel')"
+                                       options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
                             </group>
 
                         </group>
@@ -381,10 +380,12 @@
 
                                         <field name="received_qty" width="30"
                                                string="Received Qty" readonly="1"
-                                               column_invisible="parent.requisition_type == 'inventory'" optional="hide"/>
+                                               column_invisible="parent.requisition_type == 'inventory'"
+                                               optional="hide"/>
                                         <field name="received_qty" width="30"
                                                string="Transferred Qty" readonly="1"
-                                               column_invisible="parent.requisition_type != 'inventory'" optional="hide"/>
+                                               column_invisible="parent.requisition_type != 'inventory'"
+                                               optional="hide"/>
 
 
                                         <field name="remaining_qty" string="Remaining Qty" width="35"
@@ -407,7 +408,8 @@
                                                 type="object"
                                                 string="Check Availability"
                                                 column_invisible="parent.requisition_type not in ('use', 'inventory') or parent.item_type != 'consu'"
-                                                class="oe_highlight mx-auto" groups="stock.group_stock_manager" width="75"/>
+                                                class="oe_highlight mx-auto" groups="stock.group_stock_manager"
+                                                width="75"/>
                                     </list>
 
                                 </field>
@@ -492,7 +494,8 @@
                                         <field name="from_stage" width="30"/>
                                         <field name="to_stage" width="40"/>
                                         <field name="action_type" width="40"/>
-                                        <field name="is_send_back" width="40" widget="boolean_toggle" readonly="True" column_invisible="1"/>
+                                        <field name="is_send_back" width="40" widget="boolean_toggle" readonly="True"
+                                               column_invisible="1"/>
                                         <field name="send_back_note" width="40"/>
                                     </list>
 
@@ -516,10 +519,10 @@
             <field name="arch" type="xml">
                 <list string="Requisition List" multi_edit="1">
                     <header>
-<!--                        <button name="action_open_money_requisition_wizard"-->
-<!--                                string="Create Money Requisition"-->
-<!--                                type="object"-->
-<!--                                class="oe_highlight"/>-->
+                        <!--                        <button name="action_open_money_requisition_wizard"-->
+                        <!--                                string="Create Money Requisition"-->
+                        <!--                                type="object"-->
+                        <!--                                class="oe_highlight"/>-->
                     </header>
                     <field name="name"/>
                     <field name="requisition_type"/>
