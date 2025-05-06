@@ -47,8 +47,8 @@ class RequestForQuotation(models.Model):
     )
     recommender = fields.Many2one(string='Recommender', comodel_name='res.users', store=True)
     approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
-    requisition_master_id = fields.Many2one('requisition.master', string='Requisition Master')
-    requisition_master_ids = fields.Many2many('requisition.master', string="Requisition Master IDs")
+    requisition_master_id = fields.Many2one('requisition.master', string='Purchase Requisition')
+    requisition_master_ids = fields.Many2many('requisition.master', string="Purchase Requisition IDs")
     po_count = fields.Integer(string='PO count', default=0, compute='compute_po_count')
 
     quotation_count = fields.Integer(compute='_compute_quotation_count')

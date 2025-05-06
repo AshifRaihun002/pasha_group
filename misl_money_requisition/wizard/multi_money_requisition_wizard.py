@@ -27,6 +27,14 @@ class RequisitionWizard(models.TransientModel):
         domain=[('state', '=', 'approved')],
         default=lambda self: self.env.context.get('default_requisition_ids', [])
     )
+    purchase_requisition_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Type",
+        default=lambda self: self.env.context.get('default_purchase_requisition_type', ''),
+        tracking=True
+    )
 
     # master requisition fields:
     item_type = fields.Selection(

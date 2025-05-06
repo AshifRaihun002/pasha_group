@@ -28,7 +28,7 @@ class QuotationOrder(models.Model):
     payment_terms = fields.Text(string="Payment Terms")
     purchase_order_id = fields.Many2one('purchase.order', string="Purchase Order")
     terms_and_condition = fields.Html(string='Terms & Condition')
-    purchase_requisition_ids = fields.Many2many('requisition.master', string="Requisition Master")
+    purchase_requisition_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
 
     def unlink(self):
         for rec in self:
@@ -94,7 +94,7 @@ class QuotationOrderLine(models.Model):
     qo_vat_tax = fields.Selection(related='quotation_id.vat_and_tax', string="VAT and Tax")
     qo_partner_id = fields.Many2one('res.partner', related='quotation_id.partner_id', string="Vendor")
     remarks = fields.Text(string="Remarks")
-    purchase_requisition_id = fields.Many2one('requisition.master', string="Requisition Master")
+    purchase_requisition_id = fields.Many2one('requisition.master', string="Purchase Requisition")
     pr_line_id = fields.Many2one('requisition.product.service')
 
     @api.depends('quantity', 'unit_price')
