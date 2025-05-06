@@ -2,6 +2,7 @@ from datetime import datetime
 from email.policy import default
 
 from odoo import models, fields, api, _
+from odoo.api import readonly
 from odoo.exceptions import UserError, ValidationError
 
 
@@ -44,12 +45,15 @@ class MislMoneyRequisition(models.Model):
         required=True,
     )
 
-    iou_account_id = fields.Many2one(related="employee_id.employee_iou_account_id", string="Iou Account", tracking=True, store=True)
-    iou_journal_id = fields.Many2one('account.journal', string='IOU Journal', domain="[('type', '=', 'general')]", tracking=True)
+    iou_account_id = fields.Many2one(related="employee_id.employee_iou_account_id",
+                                     string="Iou Account", tracking=True, store=True)
+    iou_journal_id = fields.Many2one(related="employee_id.employee_iou_journal_id", string='IOU Journal',
+                                     domain="[('type', 'in', 'general', 'purchase')]", tracking=True, required=True)
     account_move_id = fields.Many2one('account.move', string='IOU Journal Entry')
-    iou_total_money_amount = fields.Float(string='IOU Money Amount', compute="_compute_iou_total_amount", store=True, tracking=True)
+    iou_total_money_amount = fields.Float(string='IOU Money Amount',
+                                          compute="_compute_iou_total_amount", store=True, tracking=True)
     remaining_amount = fields.Float(compute='_compute_remaining_amount', store=True)
-    total_expense = fields.Float(string='Total Expense', compute='_compute_total_expense', tracking=True,)
+    total_expense = fields.Float(string='Total Expense', compute='_compute_total_expense', tracking=True)
 
 
     disbursed_date = fields.Date(string='Disbursed Date', readonly=False, tracking=True, default=fields.Date.today)
@@ -394,6 +398,7 @@ class MislMoneyRequisition(models.Model):
 
                         "received_qty": 0,
                         # "money_amount": self.product_service_money_req_ids.money_amount,
+                        "price_subtotal": line.price_subtotal,
                         "money_amount": line.money_amount,
                         "reason": line.reason,
                         "purpose": line.purpose,
@@ -448,6 +453,11 @@ class MoneyRequisitionProductLine(models.Model):
 
     master_requisition_line_remaining_qty = fields.Float(string='Available Quantity',
                                                          compute='_compute_master_requisition_remaining_qty')
+    company_currency = fields.Many2one("res.currency", string='Currency', compute="_compute_company_currency",
+                                       compute_sudo=True)
+    money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency',
+                                   default=0.0)
+    price_subtotal = fields.Float(string="Subtotal")
 
     @api.depends('money_requisition_lines_id')
     def _compute_master_requisition_remaining_qty(self):
@@ -506,11 +516,6 @@ class MoneyRequisitionProductLine(models.Model):
     def _compute_remaining_qty(self):
         for rec in self:
             rec.remaining_qty = rec.product_qty - rec.received_qty
-
-    company_currency = fields.Many2one("res.currency", string='Currency', compute="_compute_company_currency",
-                                       compute_sudo=True)
-    money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency',
-                                   default=0.0)
 
     @api.depends('company_id')
     def _compute_company_currency(self):
@@ -594,6 +599,7 @@ class InheritedHrEmployee(models.Model):
     _inherit = "hr.employee"
     _description = "Inherited Hr Employee for Employee Charts of Account"
     employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account')
+    employee_iou_journal_id = fields.Many2one('account.journal', string='Employee IOU Journal')
 
 
 class InheritedPurchaseOrder(models.Model):
@@ -602,22 +608,22 @@ class InheritedPurchaseOrder(models.Model):
 
     requisition_master_ids = fields.Many2many('requisition.master', string='Master Requisitions')
 
-    all_money_requisition_ids = fields.Many2many(
+    all_money_requisition_id = fields.Many2one(
         'money.requisition',
         string='Money Requisitions',
-        compute='_compute_all_money_requisition_ids',
+        compute='_compute_all_money_requisition_id',
         store=False,
         domain=[('state', '=', 'disbursed')]
     )
 
     @api.depends('requisition_master_ids')
-    def _compute_all_money_requisition_ids(self):
+    def _compute_all_money_requisition_id(self):
         for rec in self:
             if rec.requisition_master_ids:
                 money_reqs = self.env['money.requisition'].search([
                     ('purchase_requisition_reference_ids', 'in', rec.requisition_master_ids.ids),
                     ('state', '=', 'disbursed')
                 ])
-                rec.all_money_requisition_ids = money_reqs
+                rec.all_money_requisition_id = money_reqs
             else:
-                rec.all_money_requisition_ids = False
+                rec.all_money_requisition_id = False
