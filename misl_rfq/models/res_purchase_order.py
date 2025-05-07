@@ -40,7 +40,7 @@ class InheritPurchaseOrder(models.Model):
             ('cash_purchase', 'Cash Purchase'),
             ('credit_purchase', 'Credit Purchase')
         ], string="Purchase Payment Type",
-        default="cash_purchase", required=True, tracking=True
+        default="cash_purchase", required=True
     )
 
 
