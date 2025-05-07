@@ -256,7 +256,7 @@ class MislMoneyRequisition(models.Model):
             rec.ensure_one()
             current_stage = rec.approval_stage_id
             next_stage = rec.env['approval.line'].search([
-                ('config_id.approval_type', '=', rec.iou_requisition_type),
+                ('config_id.approval_type', '=', rec.iou_requisition_type),('company_id', '=', rec.company_id.id),
                 ('sequence', '>', current_stage.sequence)
             ], order='sequence', limit=1)
 
