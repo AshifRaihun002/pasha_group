@@ -45,7 +45,6 @@ class MislMoneyRequisition(models.Model):
         required=True,
     )
 
-
     iou_journal_id = fields.Many2one(related="employee_id.employee_iou_journal_id", string='IOU Journal',
                                      domain="[('type', 'in', ('general', 'purchase'))]", tracking=True, required=True)
     iou_account_id = fields.Many2one(related="employee_id.employee_iou_account_id",
@@ -54,22 +53,17 @@ class MislMoneyRequisition(models.Model):
     iou_total_money_amount = fields.Float(string='IOU Money Amount',
                                           compute="_compute_iou_total_amount", store=True, tracking=True)
     remaining_amount = fields.Float(compute='_compute_remaining_amount', store=True)
-    total_expense = fields.Float(string='Total Expense', compute='_compute_total_expense', tracking=True)
-
+    adjusted_amount = fields.Float(string='Adjusted Amount', compute='_compute_adjusted_amount', tracking=True)
 
     disbursed_date = fields.Date(string='Disbursed Date', readonly=False, tracking=True, default=fields.Date.today)
 
     adjustment_date = fields.Date(string='Adjustment Date', tracking=True)
     adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
-    reason_of_iou = fields.Text(string='Iou Reason',  tracking=True)
+    reason_of_iou = fields.Text(string='Iou Reason', tracking=True)
 
     #
     payment_journal_id = fields.Many2one('account.journal', string='Payment Journal',
                                          domain="[('type', 'in', ('bank', 'cash'))]")
-    line_ids = fields.One2many(
-        comodel_name='employee.iou.account.line', inverse_name='iou_id',
-        string="IOU Line", copy=True, auto_join=True, tracking=True
-    )
 
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
                                         domain="[('config_id.approval_type', '=', 'money'), ('company_id', '=', company_id)]",
@@ -80,42 +74,36 @@ class MislMoneyRequisition(models.Model):
                                             order="sequence asc", limit=1)
                                         )
 
-    # approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-    #                                     compute="trigger_money_requisition_type", store=True, readonly=True,
-    #                                     help="Current approval stage.")
 
-    iou_requisition_type = fields.Selection(
-        [
-            ("money", "Money"),
-        ],
-        default="money",
-        string="Requisition Type",
-        required=True, readonly=True,
+    adjustment_line_ids = fields.One2many(
+        'money.requisition.adjustment.line',
+        'money_requisition_id',
+        string='Adjustment History'
     )
 
     # total iou line money amount:
-    @api.depends('product_service_money_req_ids.money_amount')
+    @api.depends('product_service_money_req_ids.price_subtotal')
     def _compute_iou_total_amount(self):
         for rec in self:
             if rec.product_service_money_req_ids:
-                rec.iou_total_money_amount = sum(rec.product_service_money_req_ids.mapped('money_amount'))
+                rec.iou_total_money_amount = sum(rec.product_service_money_req_ids.mapped('price_subtotal'))
             else:
                 rec.iou_total_money_amount = 0
 
     # expense calculation:
-    @api.depends('line_ids', 'line_ids.account_id', 'line_ids.expense_amount')
-    def _compute_total_expense(self):
+    @api.depends('adjustment_line_ids', 'adjustment_line_ids.adjusted_amount')
+    def _compute_adjusted_amount(self):
         for record in self:
-            record.total_expense = sum(record.line_ids.mapped('expense_amount'))
+            record.adjusted_amount = sum(record.adjustment_line_ids.mapped('adjusted_amount'))
 
     # remaining money amount calculation for Pasha from expense
-    @api.depends('iou_total_money_amount', 'total_expense', 'state')
+    @api.depends('iou_total_money_amount', 'adjusted_amount', 'state')
     def _compute_remaining_amount(self):
         for record in self:
             if record.state == 'adjusted':
                 record.remaining_amount = 0
             else:
-                record.remaining_amount = record.iou_total_money_amount - record.total_expense
+                record.remaining_amount = record.iou_total_money_amount - record.adjusted_amount
 
     # iou disburse functionality button for money requisition
     def action_create_journal_entry(self):
@@ -135,7 +123,7 @@ class MislMoneyRequisition(models.Model):
                     # Debit entry for the Loan Account
                     (0, 0, {
                         # 'account_id': iou.iou_account_id.id,
-                        'account_id': iou.iou_journal_id.id,
+                        'account_id': iou.iou_journal_id.default_account_id.id,
                         'name': "{}-{}-{}".format(iou.name, iou.employee_id.name, iou.reason_of_iou),
                         'debit': iou.iou_total_money_amount,
                         'credit': 0.0,
@@ -168,8 +156,6 @@ class MislMoneyRequisition(models.Model):
     def action_adjust(self):
         if not self.adjustment_date:
             raise ValidationError(_("Please Input the Adjustment Date First"))
-
-
 
     def _default_employee(self):
         return self.env["hr.employee"].search(
@@ -222,7 +208,6 @@ class MislMoneyRequisition(models.Model):
         'money_req_line_id',
         string='Purchase Requisitions'
     )
-    money_requisition_domain_ids = fields.Binary(compute='_compute_money_requisition_domain_ids')
 
     designation = fields.Char(string='Designation', related="employee_id.job_title")
     submitted_user = fields.Many2one('res.users', default=lambda self: self.env.user)
@@ -230,22 +215,6 @@ class MislMoneyRequisition(models.Model):
     product_service_money_req_ids = fields.One2many(
         "money.requisition.product.line", "money_requisition_id", copy=True
     )
-
-
-    @api.depends('iou_requisition_type')
-    def _compute_money_requisition_domain_ids(self):
-        for rec in self:
-            if rec.iou_requisition_type == 'money':
-                domain = [("requisition_type", "=", "purchase"),
-                          ("state", "=", "approved"),
-                          ("item_type", "in", ("consu", "service"))]
-            else:
-                domain = [("requisition_type", "=", "purchase"),
-                          ("state", "=", "approved"),
-                          ("item_type", "=", "consu")]
-
-            money_req_linked_ids = self.env['requisition.master'].search(domain).ids
-            rec.money_requisition_domain_ids = money_req_linked_ids
 
     def confirm(self):
         for rec in self:
@@ -256,7 +225,7 @@ class MislMoneyRequisition(models.Model):
             rec.ensure_one()
             current_stage = rec.approval_stage_id
             next_stage = rec.env['approval.line'].search([
-                ('config_id.approval_type', '=', rec.iou_requisition_type),
+                ('config_id.approval_type', '=', 'money'),
                 ('sequence', '>', current_stage.sequence)
             ], order='sequence', limit=1)
 
@@ -305,7 +274,7 @@ class MislMoneyRequisition(models.Model):
         self.ensure_one()
         current_stage = self.approval_stage_id
         previous_stage = self.env['approval.line'].search([
-            ('config_id.approval_type', '=', self.iou_requisition_type),
+            ('config_id.approval_type', '=', 'money'),
             ('sequence', '<', current_stage.sequence)
         ], order='sequence DESC', limit=1)
         if not previous_stage:
@@ -349,7 +318,7 @@ class MislMoneyRequisition(models.Model):
                 }
 
                 new_stage_id = record.env["approval.line"].search(
-                    [("approval_type", "=", self.iou_requisition_type)],
+                    [("approval_type", "=", 'money')],
                     order="sequence asc",
                     limit=1,
                 )
@@ -388,8 +357,7 @@ class MislMoneyRequisition(models.Model):
         for line in rec.purchase_requisition_reference_ids.product_service_req_id:
 
             actual_remaining = line.product_qty - sum(line.money_money_requisition_line_ids.filtered(
-                lambda l: l.requisition_id.state != 'cancel' and l.money_requisition_id.iou_requisition_type in (
-                    'money')).mapped('product_qty'))
+                lambda l: l.requisition_id.state != 'cancel').mapped('product_qty'))
             if actual_remaining == 0:
                 pass
             else:
@@ -401,9 +369,6 @@ class MislMoneyRequisition(models.Model):
                         "requisition_id": rec.id,
 
                         "received_qty": 0,
-                        # "money_amount": self.product_service_money_req_ids.money_amount,
-                        "price_subtotal": line.price_subtotal,
-                        "money_amount": line.money_amount,
                         "reason": line.reason,
                         "purpose": line.purpose,
                         "money_requisition_lines_id": line.id,
@@ -411,6 +376,17 @@ class MislMoneyRequisition(models.Model):
                     }
                 )
         return purchase_dict_list
+
+
+class MoneyRequisitionAdjustmentLine(models.Model):
+    _name = 'money.requisition.adjustment.line'
+    _description = 'Money Requisition Adjustment History Line'
+
+    money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', ondelete='cascade')
+    bill_id = fields.Many2one('account.move', string='Bill')
+    adjusted_amount = fields.Monetary(string='Adjusted Amount')
+    date = fields.Datetime(string='Date', default=fields.Datetime.now)
+    currency_id = fields.Many2one('res.currency', string='Currency')
 
 
 class InheritedProductServiceLine(models.Model):
@@ -448,33 +424,20 @@ class MoneyRequisitionProductLine(models.Model):
     product_qty = fields.Float('Requesting Quantity', digits='Product Unit of Measure', default=1, required=True)
     product_uom_id = fields.Many2one('uom.uom', string='UoM', required=True)
 
-    received_qty = fields.Float('Receive Qty', digits='Product Unit of Measure', default=0.0)
-    remaining_qty = fields.Float('Remaining Quantity', digits='Product Unit of Measure',
-                                 compute='_compute_remaining_qty', store=True)
-
     reason = fields.Char(string="Reason")
     purpose = fields.Char('Purpose')
 
-    master_requisition_line_remaining_qty = fields.Float(string='Available Quantity',
-                                                         compute='_compute_master_requisition_remaining_qty')
     company_currency = fields.Many2one("res.currency", string='Currency', compute="_compute_company_currency",
                                        compute_sudo=True)
-    money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency',
-                                   default=0.0)
-    price_subtotal = fields.Float(string="Subtotal")
+    price_unit = fields.Float('Price Unit')
+    # money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency',
+    #                                default=0.0)
+    price_subtotal = fields.Float(string="Subtotal", compute='_compute_price_subtotal', store=True)
 
-    @api.depends('money_requisition_lines_id')
-    def _compute_master_requisition_remaining_qty(self):
-        for line in self:
-            if line.money_requisition_lines_id:
-                already_requisitioned_qty = sum(
-                    line.money_requisition_lines_id.money_money_requisition_line_ids.filtered(
-                        lambda l: l.requisition_id.state not in ['cancel']
-                    ).mapped('product_qty'))
-
-                line.master_requisition_line_remaining_qty = line.money_requisition_lines_id.product_qty - already_requisitioned_qty
-            else:
-                line.master_requisition_line_remaining_qty = 0.0
+    @api.depends('product_qty', 'price_unit')
+    def _compute_price_subtotal(self):
+        for mrl in self:
+            mrl.price_subtotal = mrl.price_unit * mrl.product_qty
 
     @api.onchange('money_requisition_lines_id')
     def _onchange_money_requisition_lines_id(self):
@@ -483,15 +446,13 @@ class MoneyRequisitionProductLine(models.Model):
                 # Auto-fetch the actual remaining qty
                 line.product_id = line.money_requisition_lines_id.product_id
                 line.product_uom_id = line.money_requisition_lines_id.product_uom_id
-                line.money_amount = line.money_requisition_lines_id.money_amount
                 line.reason = line.money_requisition_lines_id.reason
                 line.purpose = line.money_requisition_lines_id.purpose
 
                 already_requisitioned_qty = sum(
                     line.money_requisition_lines_id.money_money_requisition_line_ids.filtered(
                         lambda l: l.requisition_id.state not in [
-                            'cancel'] and l.money_requisition_id.iou_requisition_type == 'money'
-                    ).mapped('product_qty'))
+                            'cancel']).mapped('product_qty'))
 
                 available_qty = line.money_requisition_lines_id.product_qty - already_requisitioned_qty
                 if available_qty < 0:
@@ -506,8 +467,7 @@ class MoneyRequisitionProductLine(models.Model):
                 already_requisitioned_qty = sum(
                     line.money_requisition_lines_id.money_money_requisition_line_ids.filtered(
                         lambda l: l.requisition_id.state not in [
-                            'cancel'] and l.money_requisition_id.iou_requisition_type == 'money'
-                                  and l.id != line.id
+                            'cancel'] and l.id != line.id
                     ).mapped('product_qty'))
 
                 available_qty = line.money_requisition_lines_id.product_qty - already_requisitioned_qty
@@ -516,11 +476,6 @@ class MoneyRequisitionProductLine(models.Model):
                     raise ValidationError(
                         _("You cannot request more than the available quantity (%.2f) for the selected requisition line!") % available_qty)
 
-    @api.depends('product_qty', 'received_qty')
-    def _compute_remaining_qty(self):
-        for rec in self:
-            rec.remaining_qty = rec.product_qty - rec.received_qty
-
     @api.depends('company_id')
     def _compute_company_currency(self):
         for lead_money in self:
@@ -528,40 +483,10 @@ class MoneyRequisitionProductLine(models.Model):
                 lead_money.company_currency = self.env.company.currency_id
             else:
                 lead_money.company_currency = lead_money.company_id.currency_id
-
-
-class InheritRequisitionProductSrvice(models.Model):
-    _inherit = 'requisition.product.service'
-
-    company_id = fields.Many2one(
-        "res.company",
-        "Company",
-        default=lambda self: self.env.company,
-        index=True,
-        readonly=True,
-        required=True,
-    )
-    company_currency = fields.Many2one("res.currency", string='Currency', compute="_compute_company_currency",
-                                       compute_sudo=True)
-    money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency',
-                                   default=0.0, required=True)
-
-    @api.depends('company_id')
-    def _compute_company_currency(self):
-        for lead_money in self:
-            if not lead_money.company_id:
-                lead_money.company_currency = self.env.company.currency_id
-            else:
-                lead_money.company_currency = lead_money.company_id.currency_id
-
 
 class InheritMasterRequisition(models.Model):
     _inherit = 'requisition.master'
 
-    requisition_type = fields.Selection(
-        selection_add=[('money', 'Money Requisition')],
-        ondelete={'money': 'set default'}
-    )
 
     # multiple pr to money req : to wizard view:
     def action_open_money_requisition_wizard(self):
@@ -579,28 +504,15 @@ class InheritMasterRequisition(models.Model):
                     'default_initiator_id': self.initiator_id,
                     'default_requisition_ids': self.ids,
                     'default_purchase_requisition_type': self.mapped('purchase_requisition_type')[0]
-                                                        if (all(p_tye == self.mapped('purchase_requisition_type')[0] for p_tye in self.mapped('purchase_requisition_type')))
-                                                        else '',
+                    if (all(p_tye == self.mapped('purchase_requisition_type')[0] for p_tye in
+                            self.mapped('purchase_requisition_type')))
+                    else '',
                     'default_warehouse_id': self.warehouse_id,
                     'default_requesting_warehouse': self.requesting_warehouse,
                     'default_requisition_type': "money",
                 }
             }
 
-
-class EmployeeIouAccountLine(models.Model):
-    _name = 'employee.iou.account.line'
-    _inherit = ["mail.thread", "mail.activity.mixin"]
-    _description = 'Employee Iou Accounting Line'
-
-    account_id = fields.Many2one('account.account', string='Expense Account')
-    expense_date = fields.Date(string='Expense Date')
-    expense_amount = fields.Float(string='Expense Money Amount')
-    remarks = fields.Text(string='Remarks')
-    iou_id = fields.Many2one(
-        comodel_name='money.requisition', ondelete='cascade',
-        required=True, index=True, copy=False, tracking=True
-    )
 
 class InheritedHrEmployee(models.Model):
     _inherit = "hr.employee"

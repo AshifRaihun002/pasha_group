@@ -6,22 +6,14 @@ class RequisitionWizard(models.TransientModel):
     _name = 'multi.money.requisition.wizard'
     _description = 'Multi Money Requisition'
 
-    products_service_line_ids = fields.One2many(
+    line_ids = fields.One2many(
         "money.req.wizard.line", "requisition_id", copy=True
     )
 
-    warehouse_id = fields.Many2one('stock.warehouse', 'Source-Location',
-                                   default=lambda self: self.env.context.get('default_warehouse_id', False))
-
-    requesting_warehouse = fields.Many2one(
-        "stock.warehouse",
-        string="Destination Warehouse",
-        default=lambda self: self.env.context.get('default_requesting_warehouse', False)
-    )
     initiator_id = fields.Many2one(
         "res.users", string="Creator", default=lambda self: self.env.user, readonly=True)
 
-    master_requisition_ids = fields.Many2many(
+    purchase_requisition_ids = fields.Many2many(
         'requisition.master',
         string="Selected Requisitions",
         domain=[('state', '=', 'approved')],
@@ -35,53 +27,32 @@ class RequisitionWizard(models.TransientModel):
         default=lambda self: self.env.context.get('default_purchase_requisition_type', ''),
         tracking=True
     )
+    total_amount = fields.Float("Total Amount", compute='_compute_total_amount')
 
-    # master requisition fields:
-    item_type = fields.Selection(
-        [
-            ("consu", "Product/Goods"),
-            ("service", "Service"),
-            ("money", "Money"),
-        ],
-        default="consu",
-        string="Item Type",
-        required=True
-    )
+    @api.depends("line_ids", "line_ids.money_amount")
+    def _compute_total_amount(self):
+        for rec in self:
+            rec.total_amount = sum(line.money_amount for line in rec.line_ids)
 
-    requisition_type = fields.Selection(
-        [
-            ('budget', "Budget"),
-            ("use", "Master"),
-            ("inventory", "Inventory"),
-            ("purchase", "Purchase"),
-            ("money", "Money"),
-        ],
-        default="money",
-        string="Requisition Type",
-        required=True
-    )
 
     # prod lines get and added as loaded from mr:
 
-    @api.onchange("master_requisition_ids")
-    def onchange_master_requisition_ids(self):
+    @api.onchange("purchase_requisition_ids")
+    def onchange_purchase_requisition_ids(self):
         for rec in self:
-            if rec.requisition_type != "purchase" and rec.item_type in ("consu", "service"):
-                req_type = rec.requisition_type
-                if rec.master_requisition_ids:
-                    # Prepare line values for all selected requisitions
-                    line_dict_list = []
-                    for requisition in rec.master_requisition_ids:
-                        line_dict_list.extend(self._prepare_requisition_line_vals(requisition))
+            if rec.purchase_requisition_ids:
+                # Prepare line values for all selected requisitions
+                line_dict_list = []
+                for requisition in rec.purchase_requisition_ids:
+                    line_dict_list.extend(self._prepare_requisition_line_vals(requisition))
 
-                    # Clear previous lines and add new ones
-                    rec.products_service_line_ids = [(6, 0, [])]
-                    rec.products_service_line_ids = [(0, 0, line) for line in line_dict_list]
+                # Clear previous lines and add new ones
+                rec.line_ids = [(6, 0, [])]
+                rec.line_ids = [(0, 0, line) for line in line_dict_list]
 
-                else:
-                    rec.products_service_line_ids = [(6, 0, [])]
-                    rec.master_requisition_ids = False
-                    rec.requisition_type = req_type
+            else:
+                rec.line_ids = [(6, 0, [])]
+                rec.purchase_requisition_ids = False
 
     def _prepare_requisition_line_vals(self, requisition):
         """Prepares line values for the wizard based on selected requisitions."""
@@ -101,7 +72,7 @@ class RequisitionWizard(models.TransientModel):
                     "product_uom_id": line.product_uom_id.id,
                     "product_qty": actual_remaining,
                     "requisition_id": requisition.id,  # Linking line to the correct requisition
-                    "money_amount": line.money_amount,
+                    "price_unit": line.unit_price,
                     "reason": line.reason,
                     "money_requisition_lines_id": line._origin.id,
                     # "periodic_budget_qty": line.periodic_budget_qty,
@@ -123,14 +94,14 @@ class RequisitionWizard(models.TransientModel):
     # money requisition creation passed from purchase requisitions:
     def action_create_money_requisition(self):
         """Create a single/Multi Money Requisition using only remaining quantities from Purchase Requisition."""
-        if not self.master_requisition_ids:
+        if not self.purchase_requisition_ids:
             raise UserError(_("No requisitions selected!"))
 
         money_requisition_model = self.env['money.requisition']
 
         # Dictionary to track remaining quantities per Purchase Master requisition line
         remaining_qty_map = {}
-        for req in self.master_requisition_ids:
+        for req in self.purchase_requisition_ids:
             for line in req.product_service_req_id:
                 # for line in req.product_service_money_req_ids:
                 total_requested_qty = sum(
@@ -144,14 +115,14 @@ class RequisitionWizard(models.TransientModel):
                 remaining_qty_map[line.id] = remaining_qty
 
         all_lines = []
-        for line in self.products_service_line_ids:
+        for line in self.line_ids:
             if remaining_qty > 0:
                 all_lines.append({
                     'product_id': line.product_id.id,
                     'product_qty': line.product_qty,
                     'product_uom_id': line.product_uom_id.id,
                     'reason': line.reason,
-                    "money_amount": line.money_amount,
+                    'price_unit': line.price_unit,
                     'money_requisition_lines_id': line.money_requisition_lines_id.id
                 })
 
@@ -163,11 +134,8 @@ class RequisitionWizard(models.TransientModel):
             'name': 'Merged Money Requisition',
             'state': 'draft',
             'employee_id': self.env.user.id,
-            'company_id': self.master_requisition_ids[0].company_id.id,
-            "iou_requisition_type": self.requisition_type,
-            # 'master_requisition_linked_ids': self.master_requisition_ids,
-            'purchase_requisition_reference_ids': self.master_requisition_ids,
-            # 'product_service_req_id': [(0, 0, line) for line in all_lines],
+            'company_id': self.purchase_requisition_ids[0].company_id.id,
+            'purchase_requisition_reference_ids': self.purchase_requisition_ids,
             'product_service_money_req_ids': [(0, 0, line) for line in all_lines],
         })
 
@@ -206,8 +174,9 @@ class ProdServWizardLine(models.TransientModel):
     )
     company_currency = fields.Many2one("res.currency", string='Currency', compute="_compute_company_currency",
                                        compute_sudo=True)
-    money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency',
-                                   default=0.0, required=True)
+    money_amount = fields.Monetary('Subtotal', currency_field='company_currency',
+                                   default=0.0, required=True, compute='_compute_money_amount')
+    price_unit = fields.Float('Unit Price')
 
     @api.depends('company_id')
     def _compute_company_currency(self):
@@ -216,3 +185,10 @@ class ProdServWizardLine(models.TransientModel):
                 lead_money.company_currency = self.env.company.currency_id
             else:
                 lead_money.company_currency = lead_money.company_id.currency_id
+
+    @api.depends('price_unit', 'product_qty')
+    def _compute_money_amount(self):
+        for rec in self:
+            rec.money_amount = rec.price_unit * rec.product_qty
+
+
