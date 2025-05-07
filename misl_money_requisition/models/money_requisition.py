@@ -53,7 +53,7 @@ class MislMoneyRequisition(models.Model):
     iou_total_money_amount = fields.Float(string='IOU Money Amount',
                                           compute="_compute_iou_total_amount", store=True, tracking=True)
     remaining_amount = fields.Float(compute='_compute_remaining_amount', store=True)
-    adjusted_amount = fields.Float(string='Adjusted Amount', compute='_compute_adjusted_amount', tracking=True)
+    adjusted_amount = fields.Float(string='Adjusted Amount', compute='_compute_adjusted_amount', tracking=True, store=True)
 
     disbursed_date = fields.Date(string='Disbursed Date', readonly=False, tracking=True, default=fields.Date.today)
 
@@ -100,7 +100,7 @@ class MislMoneyRequisition(models.Model):
     @api.depends('iou_total_money_amount', 'adjusted_amount', 'state')
     def _compute_remaining_amount(self):
         for record in self:
-            if record.state == 'adjusted':
+            if record.state != 'disbursed':
                 record.remaining_amount = 0
             else:
                 record.remaining_amount = record.iou_total_money_amount - record.adjusted_amount

@@ -1,4 +1,5 @@
 from odoo import api, models, fields, _
+from odoo.exceptions import UserError
 
 
 class InheritedAccountPayRegister(models.TransientModel):
@@ -83,25 +84,18 @@ class InheritedAccountPayRegister(models.TransientModel):
                 # Decide how much to adjust from this requisition
                 adjust_amount = min(requisition_remaining, remaining_to_adjust)
 
-                # Update requisition fields for adjustment
-                requisition.total_expense += adjust_amount
-                requisition.remaining_amount -= adjust_amount
-
                 # Optional: mark this requisition as adjusted if fully consumed
-                if requisition.remaining_amount <= 0:
-                    requisition.state = 'adjusted'
-                    requisition.adjustment_date = fields.Date.today()
 
                 self.env['money.requisition.adjustment.line'].create({
-                    'money_requisition_line_id': requisition.id,
+                    'money_requisition_id': requisition.id,
                     'bill_id': self._context.get('active_id'),  # bill/account.move
                     'adjusted_amount': adjust_amount,
+                    'date': fields.Date.today()
                 })
+
+                # code to make the state of money requisition if remaining amount is 0
 
                 remaining_to_adjust -= adjust_amount  # Deduct from remaining bill amount
 
-            # After loop, remaining_to_adjust should be zero
-            if remaining_to_adjust > 0:
-                raise UserError(_("Adjustment failed: could not fully allocate the bill amount."))
 
         return res
