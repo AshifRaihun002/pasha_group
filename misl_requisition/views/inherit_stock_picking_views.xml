@@ -10,6 +10,10 @@
                 <field name="requisition_line_id" column_invisible="1"/>
             </xpath>
 
+            <xpath expr="//field[@name='picking_type_id']" position="attributes">
+                <attribute name="invisible">is_internal</attribute>
+            </xpath>
+
 
 <!--            <xpath expr="//notebook/page[2]/field[@name='move_ids_without_package']" position="attributes">-->
 <!--                <attribute name="attrs">{'readonly': [('custom_requisition_id.requisition_type', '=', 'consumption')]}-->

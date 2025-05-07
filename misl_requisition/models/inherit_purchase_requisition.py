@@ -106,7 +106,7 @@ class InheritPurchaseRequisition(models.Model):
                 rec.schedule_date = False
                 rec.line_ids = [(6, 0, [])]
                 rec.warehouse_id = False
-                rec.picking_type_id = False
+                # rec.picking_type_id = False
                 #
                 #rec.operating_unit_id = False
 

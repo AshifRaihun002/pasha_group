@@ -1,18 +1,9 @@
-from email.policy import default
-
 from odoo import api, models, fields, _
-from odoo.exceptions import UserError
 
 
 class InheritedAccountPayRegister(models.TransientModel):
     _inherit = 'account.payment.register'
 
-    # all_money_requisitions_ids = fields.Many2many(
-    #     'money.requisition',
-    #     string='Money Requisitions',
-    #     compute='_compute_money_req_to_pay',
-    #     store=False
-    # )
     all_money_requisitions_ids = fields.Many2many(
         'money.requisition',
         string='Money Requisitions',

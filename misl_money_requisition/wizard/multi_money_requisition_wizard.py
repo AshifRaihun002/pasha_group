@@ -25,7 +25,6 @@ class RequisitionWizard(models.TransientModel):
             ('credit_purchase', 'Credit Purchase')
         ], string="Purchase Type",
         default=lambda self: self.env.context.get('default_purchase_requisition_type', ''),
-        tracking=True
     )
     total_amount = fields.Float("Total Amount", compute='_compute_total_amount')
 
