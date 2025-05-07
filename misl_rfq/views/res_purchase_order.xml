@@ -19,17 +19,15 @@
                     <field name="is_user_approver" invisible="1"/>
                 </header>
 
-                <xpath expr="//field[@name='custom_requisition_id']" position="after">
+                <xpath expr="//field[@name='partner_ref']" position="after">
+                    <field name="approval_config_id"/>
+                    <field name="purchase_payment_type"/>
                     <field name="rfq_id" readonly="1" force_save="1"/>
                     <field name="requisition_master_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                     <field name="qo_id" readonly="1" force_save="1"/>
                     <field name="comparative_statement_id" readonly="1" force_save="1"/>
                     <field name="vat_and_tax"/>
                     <field name="payment_terms"/>
-                </xpath>
-
-                <xpath expr="//field[@name='partner_ref']" position="after">
-                    <field name="approval_config_id"/>
                 </xpath>
 
                 <xpath expr="//notebook/page[1]/field[@name='order_line']/list/field[@name='price_subtotal']"

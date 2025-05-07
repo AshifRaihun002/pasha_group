@@ -11,7 +11,7 @@ class RequisitionMasterExt(models.Model):
     def generate_rfq_with_multiple_requisition(self):
         """Generate RFQ for multiple or single requisition"""
         if any(requisition_type != 'purchase' for requisition_type in self.mapped('requisition_type')):
-            raise ValidationError("You can't Generate the RFQ, If selected items Requistion type are not Purchase.")
+            raise ValidationError("RFQ can't generate against Master Requisition.")
 
         if not all(state == 'approved' for state in self.mapped('state')):
             raise ValidationError(_("You can create purchase requisitions only for Approved Requisitions!"))
@@ -20,7 +20,7 @@ class RequisitionMasterExt(models.Model):
         pr_lines = []
         for req in self:
             if req.requisition_type != 'purchase':
-                raise ValidationError("Generate the RFQ only when you're in the Purchase Requisition stage.")
+                raise ValidationError("RFQ can't generate without Purchase Requisition.")
             pr_lines.extend([(0, 0, {
                 'requisition_id': req.id,
                 'requisition_line_id': line.id,
@@ -32,6 +32,8 @@ class RequisitionMasterExt(models.Model):
                 'specification': line.product_id.name,
                 'remarks': line.reason,
             }) for line in req.product_service_req_id])
+
+        purchase_payment_type = self.mapped('purchase_requisition_type')
         return {
             'type': 'ir.actions.act_window',
             'name': _('Purchase Requisition Wizard'),
@@ -42,6 +44,8 @@ class RequisitionMasterExt(models.Model):
                 # 'default_requisition_master_id': first_requisition.id,
                 'default_purchase_requisition_ids': self.ids,
                 'default_company_id': self.company_id.id,
+                "default_purchase_payment_type": purchase_payment_type[0] if all(p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
+                "default_is_pp_type_change": False if all(p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
                 'default_pr_wizard_line_ids': pr_lines,
             }
         }
@@ -87,6 +91,7 @@ class RequisitionMasterExt(models.Model):
             'view_mode': 'form',
             'context': {
                 'default_requisition_master_ids': self.ids,
+                "default_purchase_payment_type": self.purchase_requisition_type,
                 "default_order_line": po_line,
             }
         }

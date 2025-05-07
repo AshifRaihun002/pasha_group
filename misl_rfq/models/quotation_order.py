@@ -29,6 +29,13 @@ class QuotationOrder(models.Model):
     purchase_order_id = fields.Many2one('purchase.order', string="Purchase Order")
     terms_and_condition = fields.Html(string='Terms & Condition')
     purchase_requisition_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
+    purchase_payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Payment Type",
+        default="cash_purchase", required=True, tracking=True
+    )
 
     def unlink(self):
         for rec in self:
@@ -92,7 +99,7 @@ class QuotationOrderLine(models.Model):
     # qo_payment_method = fields.Selection(related='quotation_id.payment_method', string="Payment Method")
     qo_payment_terms = fields.Text(related='quotation_id.payment_terms', string="Payment Terms")
     qo_vat_tax = fields.Selection(related='quotation_id.vat_and_tax', string="VAT and Tax")
-    qo_partner_id = fields.Many2one('res.partner', related='quotation_id.partner_id', string="Vendor")
+    qo_partner_id = fields.Many2one('res.partner', related='quotation_id.partner_id', string="QO Vendor")
     remarks = fields.Text(string="Remarks")
     purchase_requisition_id = fields.Many2one('requisition.master', string="Purchase Requisition")
     pr_line_id = fields.Many2one('requisition.product.service')
