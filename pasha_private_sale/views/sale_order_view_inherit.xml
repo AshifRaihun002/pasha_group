@@ -18,6 +18,10 @@
                     <field name="is_outside_manufacture" widget="boolean_toggle"/>
                     <field name="name_of_outside_manufacture"/>
                 </xpath>
+
+                <xpath expr="//button[@name='action_quotation_send']" position="after">
+                    <button name="action_log_negotiation" type="object" string="Log Negotiation"/>
+                </xpath>
             </field>
         </record>
     </data>
