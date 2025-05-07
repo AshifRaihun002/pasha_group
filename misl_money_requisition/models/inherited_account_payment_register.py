@@ -16,7 +16,6 @@ class InheritedAccountPayRegister(models.TransientModel):
         related="all_money_requisitions_ids.iou_journal_id",
         string='IOU Journal',
         domain="[('type', 'in', ('general', 'purchase'))]",
-        tracking=True,
         required=False,
     )
 

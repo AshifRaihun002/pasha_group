@@ -80,12 +80,12 @@ class InheritPurchaseOrder(models.Model):
     #             }
     #         }
 
-    @api.onchange('project_receiver_name')
-    def _onchange_project_receiver_name(self):
-        if self.project_receiver_name:
-            self.project_receiver_contact = self.project_receiver_name.work_phone  # Assuming 'work_phone' is the contact field in hr.employee
-        else:
-            self.project_receiver_contact = ''
+    # @api.onchange('project_receiver_name')
+    # def _onchange_project_receiver_name(self):
+    #     if self.project_receiver_name:
+    #         self.project_receiver_contact = self.project_receiver_name.work_phone  # Assuming 'work_phone' is the contact field in hr.employee
+    #     else:
+    #         self.project_receiver_contact = ''
 
 
 class InheritPurchaseOrderLine(models.Model):
