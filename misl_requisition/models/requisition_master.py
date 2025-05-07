@@ -20,6 +20,29 @@ class RequisitionMain(models.Model):
     warehouse_id = fields.Many2one('stock.warehouse', 'Source-Location', store=True, ondelete='cascade',
                                    help='Default Warehouse ID', readonly=True)
 
+    name = fields.Char(string="Requisition ID", copy=False, default=False)
+    master_requisition = fields.Many2one(
+        "requisition.master",
+        string="Master Requisition",
+        tracking=True, index=True, ondelete='restrict'
+    )
+
+    master_requisition_linked_ids = fields.Many2many(
+        'requisition.master',
+        'requisition_master_rel',
+        'source_id',
+        'dest_id',
+        string='Master Requisitions'
+    )
+    master_requisition_linked_domain_ids = fields.Binary(compute='_compute_master_requisition_domain_linked_ids')
+    purchase_requisition_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Type",
+        default="cash_purchase", required=True, tracking=True
+    )
+
     def _default_employee(self):
         return self.env["hr.employee"].search(
             [("user_id", "=", self.env.user.id)], limit=1
@@ -43,22 +66,6 @@ class RequisitionMain(models.Model):
             [("user_id", "=", self.env.user.id)], limit=1
         )
         return emp.department_id if emp.department_id else False
-
-    name = fields.Char(string="Requisition ID", copy=False, default=False)
-    master_requisition = fields.Many2one(
-        "requisition.master",
-        string="Master Requisition",
-        tracking=True, index=True, ondelete='restrict'
-    )
-
-    master_requisition_linked_ids = fields.Many2many(
-        'requisition.master',
-        'requisition_master_rel',
-        'source_id',
-        'dest_id',
-        string='Master Requisitions'
-    )
-    master_requisition_linked_domain_ids = fields.Binary(compute='_compute_master_requisition_domain_linked_ids')
 
     @api.depends('requisition_type')
     def _compute_master_requisition_domain_linked_ids(self):
@@ -187,7 +194,7 @@ class RequisitionMain(models.Model):
 
     def action_open_requisition_wizard(self):
         if any(requisition_type == 'purchase' for requisition_type in self.mapped('requisition_type')):
-            raise ValidationError("You can't Generate the Purchase Requisition, If selected items Requistion type are Purchase.")
+            raise ValidationError("You can't Generate the Purchase Requisition, If selected items Requisition type are Purchase.")
 
         if not all(state == 'approved' for state in self.mapped('state')):
             raise UserError(_("You can create purchase requisitions only for Approved Requisitions!"))
@@ -227,7 +234,6 @@ class RequisitionMain(models.Model):
                     'default_requisition_type': "inventory",
                 }
             }
-
 
     is_approved = fields.Boolean(
         string="Is Approved",
@@ -648,7 +654,6 @@ class RequisitionMain(models.Model):
                     ).mapped('product_qty')
                 )
 
-
                 if actual_remaining > 0:
                     line_dict_list.append({
                         "product_id": line.product_id.id,
@@ -789,7 +794,7 @@ class RequisitionMain(models.Model):
             rec.ensure_one()
             current_stage = rec.approval_stage_id
             next_stage = rec.env['approval.line'].search([
-                ('config_id.approval_type', '=', rec.requisition_type),('company_id', '=', rec.env.company.id),
+                ('config_id.approval_type', '=', rec.requisition_type), ('company_id', '=', rec.env.company.id),
                 # ('config_id.approval_subtype', '=', self.purchase_requisition_type),
                 ('sequence', '>', current_stage.sequence)
             ], order='sequence', limit=1)

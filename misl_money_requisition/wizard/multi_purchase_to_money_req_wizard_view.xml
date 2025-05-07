@@ -13,9 +13,12 @@
                             <field name="master_requisition_ids" widget="many2many_tags"/>
                         </group>
                         <group>
-                            <field name="requesting_warehouse" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
+                            <field name="requesting_warehouse"
+                                   options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
+                                   invisible="1"/>
                             <field name="requisition_type" readonly="True"/>
-                            <field name="item_type"/>
+                            <field name="purchase_requisition_type"/>
+                            <field name="item_type" invisible="1"/>
                         </group>
                     </group>
                     <notebook>
