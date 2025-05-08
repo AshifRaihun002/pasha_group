@@ -60,6 +60,13 @@ class ComparativeStatement(models.Model):
         readonly=True,
         compute="_compute_lowest_bidding_price",
     )
+    purchase_payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Payment Type",
+        default="cash_purchase", required=True
+    )
     selected_partner_id = fields.Many2one("res.partner", string="Selected Vendor")
     purchase_order_id = fields.Many2one("purchase.order", string="Purchase Order")
     requisition_master_ids = fields.Many2many('requisition.master', string="Requisition Master")
@@ -243,7 +250,7 @@ class ComparativeStatement(models.Model):
             raise UserError(_("Purchase order already created!"))
 
         selected_line = self.cs_line_ids.filtered(lambda l: l.status == "chosen")
-
+        purchase_payment_type = self.mapped('purchase_payment_type')
         return {
             'type': 'ir.actions.act_window',
             'name': _('Purchase Order Wizard'),
@@ -254,6 +261,10 @@ class ComparativeStatement(models.Model):
                 'default_cs_id': self.id,
                 'default_cs_line_ids': selected_line.ids,
                 'default_company_id': self.company_id.id,
+                "default_purchase_payment_type": purchase_payment_type[0] if all(
+                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
+                "default_is_pp_type_change": False if all(
+                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
             }
         }
 

@@ -41,6 +41,7 @@
                             <field name="company_id"/>
                             <field name="rfq_id"/>
                             <field name="quotation_chosen" invisible="True"/>
+                            <field name="purchase_payment_type" readonly="1" force_save="1"/>
                         </group>
                         <group string="Lowest Bid">
                             <field name="lowest_bidder_id"/>

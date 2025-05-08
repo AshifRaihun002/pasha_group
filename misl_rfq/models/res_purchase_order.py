@@ -35,6 +35,14 @@ class InheritPurchaseOrder(models.Model):
     email_top_body = fields.Html("Email Body")
     email_bottom_body = fields.Html("Email Body Bottom Part")
     general_terms = fields.Html("General Terms")
+    purchase_payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Payment Type",
+        default="cash_purchase", required=True
+    )
+
 
     def total_amount_inwords(self):
         self.ensure_one()
@@ -167,3 +175,15 @@ class PurchaseOrderLineExt(models.Model):
     def compute_rfq_and_rfq_line(self):
         for rec in self:
             rec.rfq_id = rec.order_id.rfq_id.id
+
+    """NOTE:: Need to fix this """
+    # def _compute_price_unit_and_date_planned_and_name(self):
+    #     res = super()._compute_price_unit_and_date_planned_and_name()
+    #     for line in self:
+    #         if line.order_id.comparative_statement_id:
+    #             for qo_line in line.order_id.quotation_order_id.quotation_line_ids:
+    #                 line.price_unit = qo_line.unit_price
+    #         elif line.requisition_id:
+    #             line.price_unit = line.requisition_line_id.unit_price
+    #
+    #     return res
