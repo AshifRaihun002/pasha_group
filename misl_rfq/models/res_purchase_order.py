@@ -25,7 +25,7 @@ class InheritPurchaseOrder(models.Model):
         [('including', 'Including'), ('excluding', 'Excluding')], string="VAT and Tax", tracking=True)
     payment_terms = fields.Text(string="Payment Term")
     requisition_master_ids = fields.Many2many(
-        'requisition.master', related='rfq_id.requisition_master_ids', string="Purchase Requisition")
+        'requisition.master', string="Purchase Requisition", store=True)
     comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")
     company_person_id = fields.Many2one('hr.employee', string='Company Contract Person')
     company_approver_id = fields.Many2one('hr.employee', string='Company Approver Person')
@@ -43,6 +43,10 @@ class InheritPurchaseOrder(models.Model):
         default="cash_purchase", required=True
     )
 
+    @api.onchange('rfq_id')
+    def _onchange_rfq_id(self):
+        if self.rfq_id:
+            self.requisition_master_ids = [(6, 0, self.rfq_id.requisition_master_ids.ids)]
 
     def total_amount_inwords(self):
         self.ensure_one()
