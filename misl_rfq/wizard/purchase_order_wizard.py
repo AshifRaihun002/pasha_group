@@ -14,6 +14,18 @@ class POWizard(models.TransientModel):
         default=lambda self: self.env.company,
         index=True,
     )
+    purchase_payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Payment Type",
+        default="cash_purchase", required=True
+    )
+    is_pp_type_change = fields.Boolean(
+        string="Is Purchase Payment Type default",
+        default=True,
+        help="""If select multiple PR items purchase_payment_type can change.
+        else purchase_payment_type field will be readonly.""")
 
     def generate_po(self):
         self.ensure_one()
@@ -46,6 +58,7 @@ class POWizard(models.TransientModel):
                 "default_partner_id": self.cs_line_ids.partner_id.id,
                 "default_origin": self.cs_line_ids.quotation_order_id.name,
                 "default_qo_id": self.cs_line_ids.quotation_order_id.id,
+                "default_purchase_payment_type": self.purchase_payment_type,
                 "default_vat_and_tax": self.cs_line_ids.quotation_order_id.vat_and_tax,
                 "default_payment_terms": self.cs_line_ids.quotation_order_id.payment_terms,
                 "default_requisition_master_ids": self.cs_line_ids.rfq_id.requisition_master_ids.ids,

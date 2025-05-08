@@ -20,17 +20,31 @@
                         <field string="RFQ" name="rfq_count" widget="statinfo"
                                invisible="requisition_type!='purchase'"/>
                     </button>
+                    <button string="PO" class="oe_stat_button" type="object" icon="fa-file-text"
+                            name="get_action_po" invisible="requisition_type!='purchase'">
+                        <field string="PO" name="po_count" widget="statinfo"
+                               invisible="requisition_type!='purchase'"/>
+                    </button>
                 </xpath>
 
-                <xpath expr="//notebook/page[1]/field[@name='product_service_req_id']/list/field[@name='product_qty']"
-                       position="after">
+                <xpath expr="//notebook/page[1]/field[@name='product_service_req_id']/list/field[@name='purpose']"
+                       position="before">
+                    <field name="last_vendor_id" column_invisible="parent.requisition_type not in ('purchase')"
+                           optional="hide"/>
+                    <field name="last_cs_id" column_invisible="parent.requisition_type not in ('purchase')"
+                           optional="hide"/>
+                    <field name="po_unit_price" column_invisible="parent.requisition_type not in ('purchase')"
+                           optional="hide"/>
+                    <field name="product_qty" width="35" string="Requesting Qty" readonly="parent.state == 'approved'"
+                           column_invisible="parent.requisition_type == 'budget'"/>
                     <field name="unit_price" column_invisible="parent.requisition_type not in ('purchase')"/>
                     <field name="price_subtotal" column_invisible="parent.requisition_type not in ('purchase')"/>
-                    <field name="last_vendor_id" column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
-                    <field name="last_cs_id" column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
-                    <field name="po_unit_price" column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
-                    <field name="po_subtotal_price" column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
+
                 </xpath>
+                <xpath expr="//notebook/page[1]/field[@name='product_service_req_id']/list/field[@name='product_qty']"
+                       position="replace">
+                </xpath>
+
 
             </field>
         </record>

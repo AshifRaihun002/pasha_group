@@ -560,7 +560,6 @@ class InheritedPurchaseOrder(models.Model):
     _inherit = 'purchase.order'
     _description = "Inherited Purchase Order for Money Requisition Reference"
 
-    requisition_master_ids = fields.Many2many('requisition.master', string='Store Requisitions')
 
     all_money_requisitions_ids = fields.Many2many(
         'money.requisition',

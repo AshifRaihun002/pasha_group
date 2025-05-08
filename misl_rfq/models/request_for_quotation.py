@@ -47,13 +47,19 @@ class RequestForQuotation(models.Model):
     )
     recommender = fields.Many2one(string='Recommender', comodel_name='res.users', store=True)
     approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
-    requisition_master_id = fields.Many2one('requisition.master', string='Purchase Requisition')
     requisition_master_ids = fields.Many2many('requisition.master', string="Purchase Requisition IDs")
     po_count = fields.Integer(string='PO count', default=0, compute='compute_po_count')
 
     quotation_count = fields.Integer(compute='_compute_quotation_count')
     quotation_order_ids = fields.One2many('quotation.order', 'rfq_id', string="Quotation Orders")
     comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")
+    purchase_payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Payment Type",
+        default="cash_purchase", required=True
+    )
 
     def button_view_cs(self):
         self.ensure_one()
@@ -113,6 +119,7 @@ class RequestForQuotation(models.Model):
                 'date': fields.Date.context_today(self),
                 'company_id': rfq.company_id.id,
                 'requisition_master_ids': rfq.requisition_master_ids.ids,
+                "purchase_payment_type": rfq.purchase_payment_type,
                 'cs_line_ids': cs_lines,
             })
 
@@ -168,6 +175,7 @@ class RequestForQuotation(models.Model):
             'context': {
                 'default_rfq_id': self.id,
                 'default_purchase_requisition_ids': self.requisition_master_ids.ids,
+                "default_purchase_payment_type": self.purchase_payment_type,
                 'default_quotation_line_ids': qo_lines,
             }
         }
