@@ -93,7 +93,7 @@
         </template>
 
 
-        <!--  ########################## MASTER REQUISITION TABLE ###################################  -->
+        <!--  ########################## Store Requisition TABLE ###################################  -->
         <template id="master_requisition_table_layout">
             <table class="table table-bordered table-sm" style="border: 1px solid black;">
                 <thead>

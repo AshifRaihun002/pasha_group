@@ -395,7 +395,7 @@ class InheritedProductServiceLine(models.Model):
 
     money_money_requisition_line_ids = fields.One2many('money.requisition.product.line', 'money_requisition_lines_id',
                                                        string='Requisition Lines',
-                                                       help='Requisition Line Ids that belongs to a master requisition line')
+                                                       help='Requisition Line Ids that belongs to a Store Requisition line')
 
 
 class MoneyRequisitionProductLine(models.Model):
@@ -526,7 +526,7 @@ class InheritedPurchaseOrder(models.Model):
     _inherit = 'purchase.order'
     _description = "Inherited Purchase Order for Money Requisition Reference"
 
-    requisition_master_ids = fields.Many2many('requisition.master', string='Master Requisitions')
+    requisition_master_ids = fields.Many2many('requisition.master', string='Store Requisitions')
 
     all_money_requisitions_ids = fields.Many2many(
         'money.requisition',

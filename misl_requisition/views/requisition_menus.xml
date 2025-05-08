@@ -11,7 +11,7 @@
 
         <menuitem name="All Requisitions" id="requisition_master_menu" action="action_requisition_master"
                   sequence='10' parent="requisition_sidebar_menu" groups="misl_requisition_all"/>
-        <menuitem name="Master Requisition" id="requisition_master_type" action="action_requisition_master_type"
+        <menuitem name="Store Requisition" id="requisition_master_type" action="action_requisition_master_type"
                   sequence="1" parent="requisition_sidebar_menu" groups="misl_requisition_master"/>
         <menuitem name="Purchase Requisition" id="requisition_purchase_type"
                   action="action_requisition_purchase_list_menu_action" sequence="2" parent="requisition_sidebar_menu"

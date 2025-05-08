@@ -141,7 +141,7 @@ class RequisitionMasterExt(models.Model):
 
 
 class RequisitionLineExt(models.Model):
-    """This mode used for Master Requisition line."""
+    """This mode used for Store Requisition line."""
     _inherit = "requisition.product.service"
 
     unit_price = fields.Float(string="Unit Price", default=1.0)
