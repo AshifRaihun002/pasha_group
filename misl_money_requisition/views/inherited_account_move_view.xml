@@ -6,29 +6,10 @@
             <field name="inherit_id" ref="account.view_move_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='invoice_date']" position="after">
-                    <field name="invoice_origin"/>
+                    <field name="invoice_origin" invisible="1"/>
                     <field name="all_money_requisitions_ids" invisible="not all_money_requisitions_ids" widget="many2many_tags"/>
                     <field name="purchase_requisition_type"/>
-
-                    <field name="x_iou_adjusted" readonly="1"/>
-                    <field name="x_iou_adjusted_amount" readonly="1"/>
                 </xpath>
-
-
-<!--                <xpath expr="//form/header" position="inside">-->
-<!--                    <button name="action_adjust_bil" id="account_adjust_bill_btn"-->
-<!--                            type="object" class="btn-outline-success"-->
-<!--                            invisible="(-->
-<!--                                    state != 'posted'-->
-<!--                                    or payment_state not in ('not_paid', 'partial', 'in_payment')-->
-<!--                                    or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')-->
-<!--                                    or invoice_has_outstanding-->
-<!--                                    and not all_money_requisitions_ids-->
-<!--                                )"-->
-<!--                            context="{'dont_redirect_to_payments': True, 'display_account_trust': True}"-->
-<!--                            string="Adjust Bill's Amount" data-hotkey="a"-->
-<!--                            groups="account.group_account_invoice"/>-->
-<!--                </xpath>-->
             </field>
         </record>
 
