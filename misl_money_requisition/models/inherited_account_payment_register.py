@@ -93,7 +93,11 @@ class InheritedAccountPayRegister(models.TransientModel):
                     'date': fields.Date.today()
                 })
 
-                # code to make the state of money requisition if remaining amount is 0
+                # remaining 0: state(Pasha-MR) closed
+                if requisition.remaining_amount <= 0:
+                    requisition.remaining_amount = 0  # force zero (avoid negative)
+                    requisition.state = 'closed'
+                    requisition.adjustment_date = fields.Date.today()
 
                 remaining_to_adjust -= adjust_amount  # Deduct from remaining bill amount
 
