@@ -144,36 +144,44 @@ class RequisitionLineExt(models.Model):
     """This mode used for Store Requisition line."""
     _inherit = "requisition.product.service"
 
-    unit_price = fields.Float(string="Unit Price", default=1.0)
+    unit_price = fields.Float(string="Unit Price")
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_price_subtotal')
-    last_vendor_id = fields.Many2one('res.partner', string='Vendor', compute='_get_po_last_vendor_id')
-    last_cs_id = fields.Many2one('comparative.statement', string="CS",
-                                 compute='_get_po_last_cs_id')
-    po_unit_price = fields.Float(string="Last PO Unit Price", default=0.0, compute='_get_po_unit_price', store=True)
+    last_vendor_id = fields.Many2one('res.partner', string='Last PO Vendor', compute='_get_po_last_vendor_id', store=True)
+    last_cs_id = fields.Many2one('comparative.statement', string=" Last PO CS",
+                                 compute='_get_po_last_cs_id', store=True)
+    po_unit_price = fields.Float(string="Last PO Unit Price", compute='_get_po_unit_price', store=True)
 
-    @api.onchange('product_qty', 'unit_price')
+    @api.depends('product_qty', 'unit_price')
     def _compute_price_subtotal(self):
         for rec in self:
-            if rec.product_qty and rec.unit_price:
-                rec.price_subtotal = rec.product_qty * rec.unit_price
+            rec.price_subtotal = rec.product_qty * rec.unit_price
 
-    def _get_last_po_line_obj(self, req_line_id):
+    def _get_last_po_line_obj(self, product_id):
         """Get Purchase Order line object filter by Purchase Requisition line id."""
         po_obj = self.env['purchase.order.line'].search(
-            [('company_id', '=', self.env.company.id), ('state', '=', 'done')], order='id desc', limit=1)
+            [('product_id', '=', product_id), ('company_id', '=', self.env.company.id), ('state', '=', 'done')], order='id desc', limit=1)
         return po_obj
 
+    @api.depends('product_id')
     def _get_po_last_vendor_id(self):
         for rec in self:
-            po_obj = self._get_last_po_line_obj(rec.id)
+            po_obj = self._get_last_po_line_obj(rec.product_id.id)
             rec.last_vendor_id = po_obj.order_id.partner_id.id
 
+    @api.depends('product_id')
     def _get_po_last_cs_id(self):
         for rec in self:
-            po_obj = self._get_last_po_line_obj(rec.id)
+            po_obj = self._get_last_po_line_obj(rec.product_id.id)
             rec.last_cs_id = po_obj.order_id.comparative_statement_id.id
 
+    @api.depends('product_id')
     def _get_po_unit_price(self):
         for rec in self:
-            po_obj = self._get_last_po_line_obj(rec.id)
+            po_obj = self._get_last_po_line_obj(rec.product_id.id)
             rec.po_unit_price = po_obj.price_unit
+
+    @api.onchange('po_unit_price')
+    def _get_unit_price(self):
+        for rec in self:
+            po_obj = self._get_last_po_line_obj(rec.product_id.id)
+            rec.unit_price = po_obj.price_unit
