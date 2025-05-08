@@ -34,6 +34,7 @@
         'report/print_money_requisition_view.xml',
         'wizard/multi_purchase_to_money_req_wizard_view.xml',
         'wizard/sent_back_money_wizard_view.xml',
+        'wizard/payment_return_jounal_wizard_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

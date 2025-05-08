@@ -36,31 +36,6 @@ class InheritedAccountPayRegister(models.TransientModel):
             journals = journals.filtered(lambda r: r.is_cash_purchase)
         return journals
 
-    def action_adjust_bill(self):
-        for bill in self:
-            total_money_amount = sum(bill.all_money_requisitions_ids.mapped('remaining_amount'))
-            total_adjusted = bill.amount
-            remaining_to_adjust = total_money_amount - total_adjusted
-
-            if remaining_to_adjust <= 0:
-                raise UserError(_('No remaining amount left to adjust from this IOU.'))
-
-            bill_amount = bill.amount_residual
-            adjust_amount = min(bill_amount, remaining_to_adjust)
-
-            if adjust_amount <= 0:
-                raise UserError(_('Adjustment amount cannot be zero.'))
-
-
-            requisition = bill.all_money_requisitions_ids.filtered(lambda r: r.state == 'disbursed')
-            requisition = requisition[0]  # Pick first disbursed requisition
-
-            requisition.total_expense += adjust_amount
-            requisition.remaining_amount = total_money_amount - requisition.total_expense
-
-            if requisition.remaining_amount <= 0:
-                requisition.state = 'adjusted'
-                requisition.adjustment_date = fields.Date.today()
 
     def action_create_payments(self):
         res = super(InheritedAccountPayRegister, self).action_create_payments()
@@ -85,12 +60,15 @@ class InheritedAccountPayRegister(models.TransientModel):
                 adjust_amount = min(requisition_remaining, remaining_to_adjust)
 
                 # Optional: mark this requisition as adjusted if fully consumed
-
                 self.env['money.requisition.adjustment.line'].create({
                     'money_requisition_id': requisition.id,
                     'bill_id': self._context.get('active_id'),  # bill/account.move
                     'adjusted_amount': adjust_amount,
                     'date': fields.Date.today()
+                })
+
+                self.env['money.requisition'].write({
+                    'state': 'adjusted',
                 })
 
                 # remaining 0: state(Pasha-MR) closed
