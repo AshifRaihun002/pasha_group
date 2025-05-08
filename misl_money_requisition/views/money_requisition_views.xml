@@ -88,14 +88,13 @@
                                 <field name="employee_id"/>
                                 <field name="iou_journal_id" options="{'no_create': True, 'no_edit':True}"
                                        readonly="True"/>
-                                <field name="iou_account_id" options="{'no_create': True, 'no_edit':True}"/>
+                                <!--                                <field name="iou_account_id" options="{'no_create': True, 'no_edit':True}"/>-->
                                 <field name="payment_journal_id" widget="many2one"
                                        options="{'no_create': True, 'no_edit':True}"
                                        readonly="state in ('adjusted','disbursed','cancel')"
                                        domain="[('type', 'in', ('bank', 'cash'))]" force_save="1"/>
                                 <field name="account_move_id" options="{'no_create': True, 'no_edit':True}"/>
 
-                                <field name="iou_requisition_type" force_save="1" readonly="True"/>
                                 <field name="indentor_name"/>
                                 <field name="designation"/>
                                 <field name="submitted_user"/>
@@ -104,11 +103,9 @@
                             <group>
                                 <field name="company_id"/>
                                 <field name="department_id" readonly="False"/>
-                                <field name="money_requisition_domain_ids" invisible="1"/>
-                                <!--                                <field name="purchase_requisition_reference_id" readonly="state in ['cancel', 'approved']"/>-->
                                 <field name="purchase_requisition_reference_ids"
                                        readonly="state in ['cancel', 'approved']" widget="many2many_tags"
-                                       domain="[('id', 'in', money_requisition_domain_ids  or [])]"/>
+                                       domain="[('requisition_type', '=', 'purchase'), ('state', '=', 'approved')]"/>
                                 <field name="date"/>
 
                                 <field name="reason_of_iou" widget="text"
@@ -116,7 +113,7 @@
                                 <field name="iou_total_money_amount"
                                        readonly="state in ('adjusted','disbursed','cancel')"/>
 
-                                <field name="total_expense"/>
+                                <field name="adjusted_amount"/>
                                 <field name="remaining_amount"
                                        invisible="state not in ('approved', 'disbursed', 'closed', 'adjusted')"/>
                                 <field name="disbursed_date" widget="datetime"
@@ -125,7 +122,6 @@
                                 <field name="adjustment_date" readonly="state != 'disbursed'"/>
 
                                 <field name="adjustment_move_id" readonly="1" force_save="1" invisible="1"/>
-
                                 <field name="item_type" force_save="1" invisible="1" readonly="state != 'draft'"/>
                             </group>
                         </group>
@@ -143,17 +139,13 @@
                                                options="{'no_create_edit': True, 'no_create':True}"/>
                                         <field name="money_requisition_lines_id" optional="show" width="30"/>
                                         <field name="default_code" optional="hide" width="30"/>
-                                        <field name="master_requisition_line_remaining_qty" optional="show"
-                                               string="Available Remaining Qty" width="30"/>
-                                        <field name="product_qty" width="35" string="Requesting Qty"/>
                                         <field name="product_uom_id" width="15" string="UOM"/>
+                                        <field name="product_qty" width="35" string="Requesting Qty"/>
+                                        <field name="price_unit"/>
                                         <field name="price_subtotal" optional="show"
                                                readonly="parent.state in ('done','close','cancel')" force_save="1"/>
 
-                                        <field name="received_qty" width="30" string="Received Quantity"/>
-                                        <field name="remaining_qty" width="30" string="Remaining Quantity"/>
                                         <field name="reason" string="Remarks" width="25" optional="show"/>
-                                        <field name="money_amount" width="45" widget='monetary' sum="Total Money"/>
                                         <field name="company_currency" width="25" column_invisible="1"/>
                                     </list>
                                 </field>
@@ -176,16 +168,28 @@
                             </page>
                             <!--   approval history of money requisition(ends) -->
 
-                            <page string="Adjustments of IOU">
-                                <field name="line_ids" readonly="state in ('adjusted', 'cancel')">
-                                    <list create="False" edit="False" delete="false">
-                                        <field name="account_id"/>
-                                        <field name="expense_date"/>
-                                        <field name="expense_amount"/>
-                                        <field name="remarks"/>
+                            <!--                            adjustment history from pay-->
+                            <page string="IOU Adjustments">
+                                <field name="adjustment_line_ids">
+                                    <list>
+                                        <field name="bill_id" string="Bill No" width="20"/>
+                                        <field name="date" string="Date Time" width="30"/>
+                                        <field name="adjusted_amount" string="Adjusted Amount" width="40"/>
                                     </list>
                                 </field>
                             </page>
+                            <!--                            adjustment history from pay(ends)-->
+
+<!--                            <page string="Adjustments of IOU">-->
+<!--                                <field name="line_ids" readonly="state in ('adjusted', 'cancel')">-->
+<!--                                    <list create="False" edit="False" delete="false">-->
+<!--                                        <field name="account_id"/>-->
+<!--                                        <field name="expense_date"/>-->
+<!--                                        <field name="expense_amount"/>-->
+<!--                                        <field name="remarks"/>-->
+<!--                                    </list>-->
+<!--                                </field>-->
+<!--                            </page>-->
                         </notebook>
                     </sheet>
                     <chatter/>
@@ -198,9 +202,6 @@
             <field name="type">ir.actions.act_window</field>
             <field name="res_model">money.requisition</field>
             <field name="view_mode">list,kanban,form</field>
-            <!--            <field name="search_view_id" ref="requisition_master_search"/>-->
-            <!--            <field name="domain">[('iou_requisition_type', '=', 'money')]</field>-->
-            <field name="context">{"default_iou_requisition_type":"money"}</field>
         </record>
 
         <!--        multiple PR to Money/iou requisition-->
@@ -225,19 +226,19 @@
         <!--        multiple PR to Money/iou requisition(ends)-->
 
         <!--        inherited purchase for money amount insert from money requisition module-->
-        <record id="inherited_purchase_requisition_line_view" model="ir.ui.view">
-            <field name="name">purchase.requisition.inherited</field>
-            <field name="model">requisition.master</field>
-            <field name="inherit_id" ref="misl_requisition.requisition_master_form"/>
-            <field name="arch" type="xml">
-                <xpath expr="//page/field[@name='product_service_req_id']//field[@name='remaining_qty']"
-                       position="after">
-                    <field name="money_amount" column_invisible="parent.requisition_type != 'purchase'"
-                           optional="hide"/>
-                    <field name="company_currency" column_invisible="1"/>
-                </xpath>
-            </field>
-        </record>
+<!--        <record id="inherited_purchase_requisition_line_view" model="ir.ui.view">-->
+<!--            <field name="name">purchase.requisition.inherited</field>-->
+<!--            <field name="model">requisition.master</field>-->
+<!--            <field name="inherit_id" ref="misl_requisition.requisition_master_form"/>-->
+<!--            <field name="arch" type="xml">-->
+<!--                <xpath expr="//page/field[@name='product_service_req_id']//field[@name='remaining_qty']"-->
+<!--                       position="after">-->
+<!--                    <field name="money_amount" column_invisible="parent.requisition_type != 'purchase'"-->
+<!--                           optional="hide"/>-->
+<!--                    <field name="company_currency" column_invisible="1"/>-->
+<!--                </xpath>-->
+<!--            </field>-->
+<!--        </record>-->
         <!--        inherited purchase for money amount insert from money requisition module(ends)-->
 
         <!--        inherited hr employee for umployee iou chart of account-->
@@ -248,9 +249,9 @@
             <field name="arch" type="xml">
                 <xpath expr="//page[@name='hr_settings']" position="inside">
                     <group name="employee_accounting" string="Employee IOU Accounting">
-                        <group>
-                            <field name="employee_iou_account_id"/>
-                        </group>
+                        <!--                        <group>-->
+                        <!--                            <field name="employee_iou_account_id"/>-->
+                        <!--                        </group>-->
                         <group>
                             <field name="employee_iou_journal_id"/>
                         </group>

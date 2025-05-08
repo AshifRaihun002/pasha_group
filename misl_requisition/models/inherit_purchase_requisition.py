@@ -10,7 +10,7 @@ class InheritPurchaseRequisition(models.Model):
     custom_requisition_id = fields.Many2one('requisition.master', string="Purchase Requisition", ondelete='restrict')
     #
     #operating_unit_id = fields.Many2one('operating.unit', string="Operating Unit")
-    master_requisition_id = fields.Many2one('requisition.master', string='Master Requisition',
+    master_requisition_id = fields.Many2one('requisition.master', string='Store Requisition',
                                             related='custom_requisition_id.master_requisition')
     is_join_venture = fields.Boolean('Is Join Venture')
     join_venture_id = fields.Many2one('res.company', string='Join Venture',

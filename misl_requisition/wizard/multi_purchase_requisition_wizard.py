@@ -30,7 +30,7 @@ class RequisitionWizard(models.TransientModel):
         default=lambda self: self.env.context.get('default_requisition_ids', [])
     )
 
-    # master requisition fields:
+    # Store Requisition fields:
     item_type = fields.Selection(
         [
             ("consu", "Product/Goods"),
@@ -127,7 +127,7 @@ class RequisitionWizard(models.TransientModel):
 
         purchase_requisition_model = self.env['requisition.master']
 
-        # Dictionary to track remaining quantities per master requisition line
+        # Dictionary to track remaining quantities per Store Requisition line
         remaining_qty_map = {}
         for req in self.master_requisition_ids:
             for line in req.product_service_req_id:
@@ -178,15 +178,15 @@ class RequisitionWizard(models.TransientModel):
             'tag': 'reload'
         }
 
-    # inventory requisition creation passed from master requisitions:
+    # inventory requisition creation passed from Store Requisitions:
     def action_create_inventory_requisition(self):
-        """Create a single/multi Purchase Requisition using only remaining quantities from Master Requisition."""
+        """Create a single/multi Purchase Requisition using only remaining quantities from Store Requisition."""
         if not self.master_requisition_ids:
             raise UserError(_("No requisitions selected!"))
 
         purchase_requisition_model = self.env['requisition.master']
 
-        # Dictionary to track remaining quantities per master requisition line
+        # Dictionary to track remaining quantities per Store Requisition line
         remaining_qty_map = {}
         for req in self.master_requisition_ids:
             for line in req.product_service_req_id:
@@ -243,7 +243,7 @@ class ProdServWizardLine(models.TransientModel):
     requisition_id = fields.Many2one('multi.purchase.requisition.wizard', ondelete='cascade')
     product_id = fields.Many2one('product.product', 'Item', required=True)
     default_code = fields.Char(related='product_id.default_code', string="Internal Reference")
-    master_requisition_line_id = fields.Many2one('requisition.product.service', 'Master Requisition Line')
+    master_requisition_line_id = fields.Many2one('requisition.product.service', 'Store Requisition Line')
     product_qty = fields.Float('Requesting Quantity', digits='Product Unit of Measure', default=1, required=True)
     product_uom_id = fields.Many2one('uom.uom', string='UoM', required=True)
     reason = fields.Char(string="Reason")

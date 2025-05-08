@@ -28,7 +28,7 @@
 <!--                            </t>-->
                             <t t-if="o.master_requisition">
                                 <div>
-                                    <span style="padding-left: 7px; font-weight:bold;">Master Requisition:</span>
+                                    <span style="padding-left: 7px; font-weight:bold;">Store Requisition:</span>
                                     <span style="padding-left: 4px; font-weight:bold;"
                                           t-esc="o.master_requisition.name"/>
                                 </div>
@@ -297,7 +297,7 @@
 
 
                             <t t-if="o.requisition_type=='use'">
-                                MASTER REQUISITION SLIP
+                                STORE REQUISITION SLIP
                             </t>
 
                             <t t-if="o.requisition_type=='purchase'">
@@ -341,7 +341,7 @@
                 <!--                        </t>-->
                 <!--                        <t t-if="o.master_requisition">-->
                 <!--                            <div>-->
-                <!--                                <span style="padding-left: 7px; font-weight:bold;">Master Requisition:</span>-->
+                <!--                                <span style="padding-left: 7px; font-weight:bold;">Store Requisition:</span>-->
                 <!--                                <span style="padding-left: 4px; font-weight:bold;" t-esc="o.master_requisition.name"/>-->
                 <!--                            </div>-->
                 <!--                        </t>-->
