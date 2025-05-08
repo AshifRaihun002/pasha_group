@@ -395,7 +395,7 @@ class InheritedProductServiceLine(models.Model):
 
     money_money_requisition_line_ids = fields.One2many('money.requisition.product.line', 'money_requisition_lines_id',
                                                        string='Requisition Lines',
-                                                       help='Requisition Line Ids that belongs to a master requisition line')
+                                                       help='Requisition Line Ids that belongs to a Store Requisition line')
 
 
 class MoneyRequisitionProductLine(models.Model):

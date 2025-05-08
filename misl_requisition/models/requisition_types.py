@@ -50,14 +50,14 @@ class ProductServiceRequisition(models.Model):
     purchase_line_ids = fields.One2many('purchase.order.line', 'custom_requisition_line_id', string='Purchase lines')
     move_ids = fields.One2many('stock.move', 'requisition_line_id', string='Stock Moves')
     #
-    #master_requisition_operating_unit_id = fields.Many2one('operating.unit', related='requisition_id.requester_operating_unit', string='Master Requisition Operating Unit')
+    #master_requisition_operating_unit_id = fields.Many2one('operating.unit', related='requisition_id.requester_operating_unit', string='Store Requisition Operating Unit')
 
     #
-    # master_requisition_line_id = fields.Many2one('requisition.product.service', string='Master Requisition Line Id',domain="[('product_id', '=', product_id), ('requisition_type', '=', 'use'), ('requisition_id.state', 'in', ('approved', 'closed')), ('qty_in_hand', '>', 0), ('requisition_id.requester_operating_unit', '=', master_requisition_operating_unit_id)]")
-    master_requisition_line_id = fields.Many2one('requisition.product.service', string='Master Requisition Line Id',domain="[('product_id', '=', product_id), ('requisition_type', '=', 'use'), ('requisition_id.state', 'in', ('approved', 'closed')), ('qty_in_hand', '>', 0)]")
+    # master_requisition_line_id = fields.Many2one('requisition.product.service', string='Store Requisition Line Id',domain="[('product_id', '=', product_id), ('requisition_type', '=', 'use'), ('requisition_id.state', 'in', ('approved', 'closed')), ('qty_in_hand', '>', 0), ('requisition_id.requester_operating_unit', '=', master_requisition_operating_unit_id)]")
+    master_requisition_line_id = fields.Many2one('requisition.product.service', string='Store Requisition Line Id',domain="[('product_id', '=', product_id), ('requisition_type', '=', 'use'), ('requisition_id.state', 'in', ('approved', 'closed')), ('qty_in_hand', '>', 0)]")
     requisition_line_ids = fields.One2many('requisition.product.service', 'master_requisition_line_id',
                                            string='Requisition Line Ids',
-                                           help='Requisition Line Ids that belongs to a master requisition line id')
+                                           help='Requisition Line Ids that belongs to a Store Requisition line id')
     budget_requisition_line_id = fields.Many2one('requisition.product.service', string='Budget Requisition Line Id')
     budget_requisition_line_ids = fields.One2many('requisition.product.service', 'budget_requisition_line_id',
                                                   string='Budget Requisition Line Ids')
@@ -68,7 +68,7 @@ class ProductServiceRequisition(models.Model):
     money_requisition_line_ids = fields.One2many('requisition.money', 'master_requisition_product_line_id',
                                                  string='Money Requisition Lines')
     # on_hand_qty = fields.Float(string='On Hand Quantity (Project)', digits='Product Unit of Measure', compute="_get_project_on_hand_qty")
-    on_hand_qty = fields.Float(string='On Hand Quantity (Project)', digits='Product Unit of Measure', compute="_get_project_on_hand_qty", store=True)
+    on_hand_qty = fields.Float(string='On Hand Quantity', digits='Product Unit of Measure', compute="_get_project_on_hand_qty", store=True)
     #
     overall_received_qty = fields.Float(string='Overall Received Quantity (Project)', digits='Product Unit of Measure', compute="_get_overall_received_qty")
 
@@ -132,7 +132,7 @@ class ProductServiceRequisition(models.Model):
                 if round(line.product_qty, 5) > round(actual_remaining, 5):
                     raise ValidationError(
                         _(
-                            "The whole quantity of requisition line can't be greater than the remaining quantity of the master requisition line."
+                            "The whole quantity of requisition line can't be greater than the remaining quantity of the Store Requisition line."
                         )
                     )
 
@@ -407,9 +407,9 @@ class MoneyRequisition(models.Model):
     # expense_type = fields.Char(string='Expense Sector', required=True)
     reason = fields.Char(string="Reason")
     purpose = fields.Char('Purpose', required=True)
-    master_requisition_line_id = fields.Many2one('requisition.money', 'Master Requisition Line') # master requisition line ID that is money type
+    master_requisition_line_id = fields.Many2one('requisition.money', 'Store Requisition Line') # Store Requisition line ID that is money type
     master_requisition_product_line_id = fields.Many2one('requisition.product.service',
-                                                         string='Product Master Requisition Line') # master requisition line ID that is Product type
+                                                         string='Product Store Requisition Line') # Store Requisition line ID that is Product type
     master_requisition_line_ids = fields.One2many('requisition.money', 'master_requisition_line_id', string='Lines')
     received_money = fields.Float(string='Received Money', compute='_compute_received_money', store=True)
     remaining_amount = fields.Float(string='Remaining Amount', compute='_compute_remaining_amount', store=True)

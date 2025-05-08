@@ -98,7 +98,7 @@ class RequisitionWizard(models.TransientModel):
 
         money_requisition_model = self.env['money.requisition']
 
-        # Dictionary to track remaining quantities per Purchase Master requisition line
+        # Dictionary to track remaining quantities per Purchase Store Requisition line
         remaining_qty_map = {}
         for req in self.purchase_requisition_ids:
             for line in req.product_service_req_id:
@@ -159,7 +159,7 @@ class ProdServWizardLine(models.TransientModel):
     requisition_id = fields.Many2one('multi.money.requisition.wizard', ondelete='cascade')
     product_id = fields.Many2one('product.product', 'Item', required=True)
     default_code = fields.Char(related='product_id.default_code', string="Internal Reference")
-    money_requisition_lines_id = fields.Many2one('requisition.product.service', 'Master Requisition Line')
+    money_requisition_lines_id = fields.Many2one('requisition.product.service', 'Store Requisition Line')
     product_qty = fields.Float('Requesting Quantity', digits='Product Unit of Measure', default=1, required=True)
     product_uom_id = fields.Many2one('uom.uom', string='UoM', required=True)
     reason = fields.Char(string="Reason")
