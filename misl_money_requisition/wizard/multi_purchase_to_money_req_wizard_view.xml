@@ -9,39 +9,33 @@
                     <group>
                         <group>
                             <field name="initiator_id" invisible="1"/>
-                            <field name="warehouse_id" invisible="requisition_type not in ['money']"/>
-                            <field name="master_requisition_ids" widget="many2many_tags"/>
+                            <field name="purchase_requisition_ids" widget="many2many_tags"/>
+                            <field name="total_amount"/>
                         </group>
                         <group>
-                            <field name="requesting_warehouse"
-                                   options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
-                                   invisible="1"/>
-                            <field name="requisition_type" readonly="True"/>
                             <field name="purchase_requisition_type"/>
-                            <field name="item_type" invisible="1"/>
                         </group>
+
                     </group>
                     <notebook>
-                        <page id="money_requi_tab_product" string="Product Details"
-                              invisible=" not item_type or item_type not in ('consu','service')">
-                            <field name="products_service_line_ids">
-                                <list string="Requisition Lines" editable="bottom">
-                                    <!--                                    <field name="parent.requisition_type"/>-->
+                        <page id="money_requi_tab_product" string="Product Details">
+                            <field name="line_ids">
+                                <list string="Requisition Lines" editable="bottom" create="0">
 
                                     <field name="product_id" width="30"
-                                           readonly="parent.master_requisition_ids"
+                                           readonly="1"
                                            context="{'show_attribute': True}" force_save="1"/>
                                     <field name="money_requisition_lines_id" width="30"
                                            options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
-                                           string="Master Requisition" force_save="1"/>
+                                           string="Store Requisition" force_save="1"/>
 
                                     <field name="default_code" optional="show" width="30"/>
                                     <field name="product_uom_id"
                                            options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                            width="20" readonly="1"
                                            force_save="1"/>
-                                    <field name="product_qty" width="35" string="Requesting Qty"
-                                           column_invisible="parent.requisition_type == 'budget'"/>
+                                    <field name="product_qty" width="35" string="Requesting Qty"/>
+                                    <field name="price_unit"/>
                                     <field name="money_amount" string="Money Amount" width="40"/>
                                     <field name="company_currency" width="25" column_invisible="1"/>
                                     <field name="reason" string="Remarks" width="40"/>
@@ -58,7 +52,7 @@
                     <button name="action_create_money_requisition"
                             string="Confirm to Money Requisition"
                             type="object"
-                            class="oe_highlight" invisible="requisition_type != 'money'"/>
+                            class="oe_highlight"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

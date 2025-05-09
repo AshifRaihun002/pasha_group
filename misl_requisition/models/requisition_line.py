@@ -12,7 +12,7 @@ class RequisitionLine(models.Model):
         default=lambda self: self.env['ir.sequence'].next_by_code('requisition.line'),
         readonly=True, store=True
     )
-    requisition_id = fields.Many2one('requisition.master', string='Master Requisition', index=True, ondelete='cascade')
+    requisition_id = fields.Many2one('requisition.master', string='Store Requisition', index=True, ondelete='cascade')
     requisition_reference = fields.Char(related="requisition_id.name")
     product_id = fields.Many2one('product.product', 'Item')
     requisition_type = fields.Selection(related='requisition_id.requisition_type', string='Requisition Type')

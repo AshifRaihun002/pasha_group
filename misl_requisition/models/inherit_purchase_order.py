@@ -10,7 +10,7 @@ class InheritPurchaseOrder(models.Model):
 
     #coometn-for-upgrade
     # operating_unit_id = fields.Many2one('operating.unit', string="Operating Unit")
-    master_requisition_id = fields.Many2one('requisition.master', string='Master Requisition',
+    master_requisition_id = fields.Many2one('requisition.master', string='Store Requisition',
                                             related='custom_requisition_id.master_requisition', store=True,
                                             ondelete='restrict')
     money_requisition_id = fields.Many2one('requisition.master', string='Money-Requisition',

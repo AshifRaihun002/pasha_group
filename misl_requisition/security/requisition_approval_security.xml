@@ -32,7 +32,7 @@
         </record>
 
         <record id="misl_requisition_master" model="res.groups">
-            <field name="name">Master Requisition</field>
+            <field name="name">Store Requisition</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
         </record>
 
