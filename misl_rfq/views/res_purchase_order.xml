@@ -15,7 +15,7 @@
                 </xpath>
 
                 <xpath expr="//form/header/button[@name='print_quotation']" position="replace">
-
+                    <!-- Hide default Button Print RFQ -->
                 </xpath>
 
                 <xpath expr="//header/button[@name='button_confirm']" position="after">
