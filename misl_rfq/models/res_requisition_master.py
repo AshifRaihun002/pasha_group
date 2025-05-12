@@ -51,17 +51,15 @@ class RequisitionMasterExt(models.Model):
 
     def generate_rfq_with_multiple_requisition(self):
         """Generate RFQ for multiple or single requisition"""
-        if any(requisition_type != 'purchase' for requisition_type in self.mapped('requisition_type')):
+        if all(requisition_type != 'purchase' for requisition_type in self.mapped('requisition_type')):
             raise ValidationError("RFQ can't generate against Master Requisition.")
 
         if not all(state == 'approved' for state in self.mapped('state')):
-            raise ValidationError(_("You can create purchase requisitions only for Approved Requisitions!"))
+            raise ValidationError(_("You can create purchase requisitions only for Approved state!"))
 
         # Prepare lines from all requisitions
         pr_lines = []
         for req in self:
-            if req.requisition_type != 'purchase':
-                raise ValidationError("RFQ can't generate without Purchase Requisition.")
             pr_lines.extend([(0, 0, {
                 'requisition_id': req.id,
                 'requisition_line_id': line.id,
@@ -84,7 +82,7 @@ class RequisitionMasterExt(models.Model):
             'context': {
                 # 'default_requisition_master_id': first_requisition.id,
                 'default_purchase_requisition_ids': self.ids,
-                'default_company_id': self.company_id.id,
+                # 'default_company_id': self.env.user.company_id.id,
                 "default_purchase_payment_type": purchase_payment_type[0] if all(
                     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
                 "default_is_pp_type_change": False if all(
@@ -111,11 +109,15 @@ class RequisitionMasterExt(models.Model):
         }
 
     def action_for_generate_quotation_po(self):
+        """Generate PO From Purchase Requisition."""
+        if all(requisition_type != 'purchase' for requisition_type in self.mapped('requisition_type')):
+            raise ValidationError("RFQ can't generate against Master Requisition.")
+
+        if not all(state == 'approved' for state in self.mapped('state')):
+            raise ValidationError(_("You can create purchase requisitions only for Approved state."))
+
         po_line = []
         for req in self:
-            if req.requisition_type != 'purchase':
-                raise ValidationError("Generate the PO only when you're in the Purchase Requisition.")
-
             po_line.extend([(0, 0, {
                 'requisition_id': req.id,
                 'requisition_line_id': line.id,
@@ -125,17 +127,20 @@ class RequisitionMasterExt(models.Model):
                 'price_unit': line.unit_price,
                 'price_subtotal': line.price_subtotal
             }) for line in req.product_service_req_id])
-
+        purchase_payment_type = self.mapped('purchase_requisition_type')
         return {
             'type': 'ir.actions.act_window',
             'name': _('Generate PO'),
-            'res_model': 'purchase.order',
-            'target': 'current',
+            'res_model': 'res.purchase.order.wizard',
+            'target': 'new',
             'view_mode': 'form',
             'context': {
-                'default_requisition_master_ids': self.ids,
-                "default_purchase_payment_type": self.purchase_requisition_type,
-                "default_order_line": po_line,
+                'default_purchase_requisition_ids': self.ids,
+                "default_purchase_payment_type": purchase_payment_type[0] if all(
+                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
+                "default_is_pp_type_change": False if all(
+                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
+                "default_po_wizard_line_ids": po_line,
             }
         }
 

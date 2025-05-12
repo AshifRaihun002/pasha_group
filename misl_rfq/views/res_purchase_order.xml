@@ -14,6 +14,10 @@
                     <attribute name="invisible">state in ('draft','purchase','done','sent', 'cancel')</attribute>
                 </xpath>
 
+                <xpath expr="//form/header/button[@name='print_quotation']" position="replace">
+
+                </xpath>
+
                 <xpath expr="//header/button[@name='button_confirm']" position="after">
                     <button name="approve_po" type="object" string="Approve" class="oe_highlight btn-info"
                             invisible="state in ('purchase','done','cancel') or not is_user_approver"/>
