@@ -53,11 +53,13 @@ class MislMoneyRequisition(models.Model):
     iou_total_money_amount = fields.Float(string='IOU Money Amount',
                                           compute="_compute_iou_total_amount", store=True, tracking=True)
     remaining_amount = fields.Float(compute='_compute_remaining_amount', store=True)
-    adjusted_amount = fields.Float(string='Adjusted Amount', compute='_compute_adjusted_amount', tracking=True, store=True)
+    adjusted_amount = fields.Float(string='Adjusted Amount', compute='_compute_adjusted_amount', tracking=True,
+                                   store=True)
 
     disbursed_date = fields.Date(string='Disbursed Date', readonly=False, tracking=True, default=fields.Date.today)
 
-    adjustment_date = fields.Date(string='Adjustment Date', tracking=True)
+    returned_date = fields.Date(string='Returned Date', tracking=True, readonly=True)
+
     adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
     reason_of_iou = fields.Text(string='Iou Reason', tracking=True)
 
@@ -73,7 +75,6 @@ class MislMoneyRequisition(models.Model):
                                              ('company_id', '=', self.env.company.id)],
                                             order="sequence asc", limit=1)
                                         )
-
 
     adjustment_line_ids = fields.One2many(
         'money.requisition.adjustment.line',
@@ -152,10 +153,23 @@ class MislMoneyRequisition(models.Model):
             iou.state = 'disbursed'
             iou.disbursed_date = datetime.today()
 
-    # adjustment of money_amount from employee-linked account
-    def action_adjust(self):
-        if not self.adjustment_date:
-            raise ValidationError(_("Please Input the Adjustment Date First"))
+    # Remaining Amount of money_amount from employee-linked account
+    def action_register_return_remaining(self):
+
+        return {
+            'name': _('Return Remaining Payment Amount'),
+            'res_model': 'payment.return.journal.wizard',
+            'view_mode': 'form',
+            'views': [[False, 'form']],
+            'context': {
+                'default_money_requisition_id': self.id,
+                # Pass more defaults if needed
+            },
+            'target': 'new',
+            'type': 'ir.actions.act_window',
+        }
+
+    # triggering to action_return_remaining in wizard
 
     def _default_employee(self):
         return self.env["hr.employee"].search(
@@ -170,9 +184,9 @@ class MislMoneyRequisition(models.Model):
             ("draft", "Draft"),
             ("confirmed", "Approval Pending"),
             ("approved", "Approved"),
-            ('closed', "Closed"),
             ('disbursed', "Disbursed"),
             ('adjusted', 'Adjusted'),
+            ('closed', "Closed"),
             ("cancel", "Cancelled"),
         ],
         string="Status",
@@ -339,6 +353,21 @@ class MislMoneyRequisition(models.Model):
             rec['name'] = self.env['ir.sequence'].next_by_code('money.requisition.sequence') or '/'
         return super(MislMoneyRequisition, self).create(vals_list)
 
+
+    # making default name sequence with money amount combination for pasha
+
+    # def name_get(self):
+    #     res = []
+    #     for rec in self:
+    #         display_name = f"{rec.name} #{int(rec.remaining_amount)}"
+    #         res.append((rec.id, display_name))
+    #     return res
+    #
+
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = f"{rec.name} #{int(rec.remaining_amount)} ৳"
+
     @api.onchange("purchase_requisition_reference_ids")
     def onchange_purchase_requisition_reference_ids(self):
         for rec in self:
@@ -368,7 +397,7 @@ class MislMoneyRequisition(models.Model):
                         "product_qty": actual_remaining,
                         "requisition_id": rec.id,
 
-                        "received_qty": 0,
+                        # "received_qty": 0,
                         "reason": line.reason,
                         "purpose": line.purpose,
                         "money_requisition_lines_id": line.id,
@@ -422,7 +451,7 @@ class MoneyRequisitionProductLine(models.Model):
                                  domain="['|', ('type', '=', 'consu'), ('type', '=', 'service')]", required=True)
     default_code = fields.Char(related='product_id.default_code', string="Internal Reference")
     product_qty = fields.Float('Requesting Quantity', digits='Product Unit of Measure', default=1, required=True)
-    product_uom_id = fields.Many2one('uom.uom', string='UoM', required=True)
+    product_uom_id = fields.Many2one('uom.uom', string='UoM', required=True, default='Units')
 
     reason = fields.Char(string="Reason")
     purpose = fields.Char('Purpose')
@@ -433,6 +462,11 @@ class MoneyRequisitionProductLine(models.Model):
     # money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency',
     #                                default=0.0)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_price_subtotal', store=True)
+
+    @api.onchange('product_id')
+    def onchange_product_id(self):
+        for rec in self:
+            rec.product_uom_id = rec.product_id.uom_id.id if rec.product_id else False
 
     @api.depends('product_qty', 'price_unit')
     def _compute_price_subtotal(self):
@@ -484,9 +518,9 @@ class MoneyRequisitionProductLine(models.Model):
             else:
                 lead_money.company_currency = lead_money.company_id.currency_id
 
+
 class InheritMasterRequisition(models.Model):
     _inherit = 'requisition.master'
-
 
     # multiple pr to money req : to wizard view:
     def action_open_money_requisition_wizard(self):
