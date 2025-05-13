@@ -16,13 +16,13 @@
                         <notebook>
                             <page string="CS Lines">
                                 <field name="cs_line_ids">
-                                    <list editable="bottom" create="false" edit="true">
-                                        <field name="rfq_id"/>
-                                        <field name="requisition_master_ids" widget="many2many_tags"/>
-                                        <field name="quotation_order_id"/>
-                                        <field name="partner_id"/>
-                                        <field name="total_price"/>
-                                        <field name="status" widget="badge" decoration-success="status == 'chosen'"/>
+                                    <list editable="bottom" create="false" edit="false" no_open="true">
+                                        <field name="rfq_id" readonly="1" force_save="1"/>
+                                        <field name="requisition_master_ids" widget="many2many_tags" readonly="1" force_save="1"/>
+                                        <field name="quotation_order_id" readonly="1" force_save="1"/>
+                                        <field name="partner_id" readonly="1" force_save="1"/>
+                                        <field name="total_price" readonly="1" force_save="1"/>
+                                        <field name="status" widget="badge" decoration-success="status == 'chosen'" readonly="1" force_save="1"/>
                                     </list>
                                 </field>
                             </page>

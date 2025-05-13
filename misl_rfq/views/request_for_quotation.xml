@@ -24,8 +24,6 @@
             <field name="arch" type="xml">
                 <form string="Request for Quotation" readonly="state in ('done', 'cancel', 'closed')">
                     <header>
-                        <field name="stage_id"
-                               widget="statusbar"/>
                         <button string="Approve"
                                 name="approve_rfq"
                                 type="object"
@@ -41,7 +39,7 @@
                         <button name="button_generate_cs" string="Generate Comparative Statement" type="object"
                                 invisible="state != 'done'" class="btn-outline-success"/>
 
-                        <button string="Quotation Submit" class="btn btn-primary"
+                        <button string="Submit Quotation" class="btn btn-primary"
                                 name="action_for_generate_quotation_order" type="object"
                                 invisible="state in ('draft', 'approval_pending', 'cancel', 'closed')"/>
 
@@ -54,6 +52,8 @@
 
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,approval_pending,receive,done" readonly="1"/>
+                        <field name="stage_id"
+                               widget="statusbar"/>
                     </header>
                     <sheet readonly="state == 'done'" force_save="1">
                         <div class="oe_button_box" name="button_box">
@@ -129,6 +129,7 @@
                             </page>
                         </notebook>
                     </sheet>
+                <chatter/>
                 </form>
             </field>
         </record>
