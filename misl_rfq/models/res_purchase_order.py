@@ -180,7 +180,7 @@ class PurchaseOrderLineExt(models.Model):
         for rec in self:
             rec.rfq_id = rec.order_id.rfq_id.id
 
-    @api.onchange('order_id.qo_id')
+    @api.depends('order_id.qo_id')
     def _compute_price_unit_and_date_planned_and_name(self):
         res = super()._compute_price_unit_and_date_planned_and_name()
         for line in self:
