@@ -20,6 +20,29 @@ class RequisitionMain(models.Model):
     warehouse_id = fields.Many2one('stock.warehouse', 'Source-Location', store=True, ondelete='cascade',
                                    help='Default Warehouse ID', readonly=True)
 
+    name = fields.Char(string="Requisition ID", copy=False, default=False)
+    master_requisition = fields.Many2one(
+        "requisition.master",
+        string="Store Requisition",
+        tracking=True, index=True, ondelete='restrict'
+    )
+
+    master_requisition_linked_ids = fields.Many2many(
+        'requisition.master',
+        'requisition_master_rel',
+        'source_id',
+        'dest_id',
+        string='Store Requisitions'
+    )
+    master_requisition_linked_domain_ids = fields.Binary(compute='_compute_master_requisition_domain_linked_ids')
+    purchase_requisition_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Type",
+        default="cash_purchase", required=True, tracking=True
+    )
+
     def _default_employee(self):
         return self.env["hr.employee"].search(
             [("user_id", "=", self.env.user.id)], limit=1
@@ -43,22 +66,6 @@ class RequisitionMain(models.Model):
             [("user_id", "=", self.env.user.id)], limit=1
         )
         return emp.department_id if emp.department_id else False
-
-    name = fields.Char(string="Requisition ID", copy=False, default=False)
-    master_requisition = fields.Many2one(
-        "requisition.master",
-        string="Master Requisition",
-        tracking=True, index=True, ondelete='restrict'
-    )
-
-    master_requisition_linked_ids = fields.Many2many(
-        'requisition.master',
-        'requisition_master_rel',
-        'source_id',
-        'dest_id',
-        string='Master Requisitions'
-    )
-    master_requisition_linked_domain_ids = fields.Binary(compute='_compute_master_requisition_domain_linked_ids')
 
     @api.depends('requisition_type')
     def _compute_master_requisition_domain_linked_ids(self):
@@ -187,7 +194,7 @@ class RequisitionMain(models.Model):
 
     def action_open_requisition_wizard(self):
         if any(requisition_type == 'purchase' for requisition_type in self.mapped('requisition_type')):
-            raise ValidationError("You can't Generate the Purchase Requisition, If selected items Requistion type are Purchase.")
+            raise ValidationError("You can't Generate the Purchase Requisition, If selected items Requisition type are Purchase.")
 
         if not all(state == 'approved' for state in self.mapped('state')):
             raise UserError(_("You can create purchase requisitions only for Approved Requisitions!"))
@@ -227,16 +234,6 @@ class RequisitionMain(models.Model):
                     'default_requisition_type': "inventory",
                 }
             }
-
-    @api.model
-    def _get_view(self, view_id=None, view_type='list', **options):
-        arch, view = super()._get_view(view_id, view_type, **options)
-        if view_type == 'list':
-            # Locate the server action using XPath
-            if action_node := arch.xpath("""//action[@id="action_generate_purchase_order"]"""):
-                # Dynamically set the 'invisible' attribute based on your condition
-                action_node[0].set('invisible', '1')
-        return arch, view
 
     is_approved = fields.Boolean(
         string="Is Approved",
@@ -344,11 +341,11 @@ class RequisitionMain(models.Model):
     budget_requisition_id = fields.Many2one('requisition.master', string='Budget', ondelete='restrict',
                                             domain=[('requisition_type', '=', 'budget')])
     master_requisition_ids = fields.One2many('requisition.master', 'budget_requisition_id',
-                                             string='Master Requisitions List',
+                                             string='Store Requisitions List',
                                              domain=[('requisition_type', '=', 'use')])
 
     master_requisition_count = fields.Integer(compute='compute_master_requisition_count',
-                                              string='No. of Master Requisitions')
+                                              string='No. of Store Requisitions')
     color = fields.Integer(string="Color Index", help="Color")
     is_fully_received = fields.Boolean(string='Is Fully Received', compute='compute_is_fully_received')
     approval_history_ids = fields.One2many('approval.history', 'requisition_id', string='Approval History',
@@ -511,7 +508,7 @@ class RequisitionMain(models.Model):
     def action_requisition_master_list_counted(self):
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Master Requisition'),
+            'name': _('Store Requisition'),
             'res_model': 'requisition.master',
             'target': 'current',
             'view_mode': 'list,form',
@@ -646,7 +643,7 @@ class RequisitionMain(models.Model):
                     rec.master_requisition = False
                     rec.requisition_type = req_type
 
-    # onchange master requisitions lined ids for many selection
+    # onchange Store Requisitions lined ids for many selection
     def _prepare_linked_requisition_line_vals(self, rec):
         line_dict_list = []
         for requisition in rec.master_requisition_linked_ids:
@@ -656,7 +653,6 @@ class RequisitionMain(models.Model):
                         lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
                     ).mapped('product_qty')
                 )
-
 
                 if actual_remaining > 0:
                     line_dict_list.append({
@@ -684,7 +680,7 @@ class RequisitionMain(models.Model):
             else:
                 rec.product_service_req_id = [(6, 0, [])]
 
-    # onchange master requisitions lined ids for many selection(ends)
+    # onchange Store Requisitions lined ids for many selection(ends)
 
     @api.onchange('budget_requisition_id')
     def onchange_budget_requisition_id(self):
@@ -798,7 +794,7 @@ class RequisitionMain(models.Model):
             rec.ensure_one()
             current_stage = rec.approval_stage_id
             next_stage = rec.env['approval.line'].search([
-                ('config_id.approval_type', '=', rec.requisition_type),('company_id', '=', rec.env.company.id),
+                ('config_id.approval_type', '=', rec.requisition_type), ('company_id', '=', rec.env.company.id),
                 # ('config_id.approval_subtype', '=', self.purchase_requisition_type),
                 ('sequence', '>', current_stage.sequence)
             ], order='sequence', limit=1)
@@ -909,7 +905,7 @@ class RequisitionMain(models.Model):
             if record.get("requisition_type") == "use" and not self.env.user.has_group(
                     "misl_requisition.misl_requisition_master"
             ):
-                raise UserError(_("You dont have access to create Master Requisition"))
+                raise UserError(_("You dont have access to create Store Requisition"))
             if record.get("requisition_type") == "inventory" and not self.env.user.has_group(
                     "misl_requisition.misl_requisition_inventory"
             ):

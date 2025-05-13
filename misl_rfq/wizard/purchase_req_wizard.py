@@ -17,6 +17,18 @@ class RFQWizard(models.TransientModel):
         default=lambda self: self.env.company,
         index=True,
     )
+    purchase_payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Payment Type",
+        default="cash_purchase", required=True
+    )
+    is_pp_type_change = fields.Boolean(
+        string="Is Purchase Payment Type default",
+        default=True,
+        help="""If select multiple PR items purchase_payment_type can change.
+        else purchase_payment_type field will be readonly.""")
 
     def generate_rfq(self):
         """Generate RFQ Wizard action"""
@@ -43,6 +55,7 @@ class RFQWizard(models.TransientModel):
             'view_mode': 'form',
             'context': {
                 'default_requisition_master_ids': self.purchase_requisition_ids.ids,
+                "default_purchase_payment_type": self.purchase_payment_type,
                 'default_company_id': self.company_id.id,
                 'default_line_ids': rfq_lines,
             }
@@ -67,7 +80,7 @@ class RFQWizardLine(models.TransientModel):
         comodel_name="uom.uom", string="Unit of Measure", store=True
     )
     unit_price = fields.Float(string="Unit Price", default=1.0)
-    price_subtotal = fields.Float(string="Subtotal", compute='_compute_price_subtotal')
+    price_subtotal = fields.Float(string="Subtotal")
     remarks = fields.Text(string="Remarks")
     specification = fields.Text(string="Specification")
     on_hand_qty = fields.Float(

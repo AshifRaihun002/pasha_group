@@ -2,8 +2,8 @@
 <odoo>
     <data>
         <!-- Wizard Form View -->
-        <record id="view_production_planning_wizard_form" model="ir.ui.view">
-            <field name="name">production.planning.report.wizard.form</field>
+        <record id="view_production_planning_print_wizard_form" model="ir.ui.view">
+            <field name="name">production.planning.print.report.wizard.form</field>
             <field name="model">production.planning.print.report.wizard</field>
             <field name="arch" type="xml">
                 <form>

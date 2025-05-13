@@ -10,7 +10,7 @@ class InheritPurchaseOrder(models.Model):
 
     #coometn-for-upgrade
     # operating_unit_id = fields.Many2one('operating.unit', string="Operating Unit")
-    master_requisition_id = fields.Many2one('requisition.master', string='Master Requisition',
+    master_requisition_id = fields.Many2one('requisition.master', string='Store Requisition',
                                             related='custom_requisition_id.master_requisition', store=True,
                                             ondelete='restrict')
     money_requisition_id = fields.Many2one('requisition.master', string='Money-Requisition',
@@ -80,12 +80,12 @@ class InheritPurchaseOrder(models.Model):
     #             }
     #         }
 
-    @api.onchange('project_receiver_name')
-    def _onchange_project_receiver_name(self):
-        if self.project_receiver_name:
-            self.project_receiver_contact = self.project_receiver_name.work_phone  # Assuming 'work_phone' is the contact field in hr.employee
-        else:
-            self.project_receiver_contact = ''
+    # @api.onchange('project_receiver_name')
+    # def _onchange_project_receiver_name(self):
+    #     if self.project_receiver_name:
+    #         self.project_receiver_contact = self.project_receiver_name.work_phone  # Assuming 'work_phone' is the contact field in hr.employee
+    #     else:
+    #         self.project_receiver_contact = ''
 
 
 class InheritPurchaseOrderLine(models.Model):

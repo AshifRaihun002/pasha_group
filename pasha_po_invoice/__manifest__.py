@@ -8,12 +8,15 @@
     "website": "https://www.misl.com",
     # for the full list
     "category": "invoice",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     # any module necessary for this one to work correctly
-    "depends": ["pasha_qc"],
+    "depends": ["base", "pasha_qc", "account", "accountant"],
     # always loaded
     "data": [
+        "security/ir.model.access.csv",
         "data/stock_picking_create_invoice_action.xml",
+        "wizard/sent_back_invoice_wizard_view.xml",
+        "views/res_account_move_view.xml",
     ],
     "license": "LGPL-3",
 }

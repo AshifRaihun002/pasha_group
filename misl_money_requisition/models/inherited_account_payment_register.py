@@ -1,0 +1,83 @@
+from odoo import api, models, fields, _
+from odoo.exceptions import UserError
+
+
+class InheritedAccountPayRegister(models.TransientModel):
+    _inherit = 'account.payment.register'
+
+    all_money_requisitions_ids = fields.Many2many(
+        'money.requisition',
+        string='Money Requisitions',
+    )
+    remaining_money_amount = fields.Integer(string='Total Remaining Money Amount',
+                                            compute='_compute_remaining_money_amount',
+                                            store=True)
+
+    iou_journal_id = fields.Many2one(
+        related="all_money_requisitions_ids.iou_journal_id",
+        string='IOU Journal',
+        domain="[('type', 'in', ('general', 'purchase'))]",
+        required=True,
+    )
+
+    @api.depends('all_money_requisitions_ids.remaining_amount')
+    def _compute_remaining_money_amount(self):
+        for rec in self:
+            rec.remaining_money_amount = sum(rec.all_money_requisitions_ids.mapped('remaining_amount'))
+
+    @api.model
+    def _get_batch_available_journals(self, batch_result):
+        journals = super(InheritedAccountPayRegister, self)._get_batch_available_journals(batch_result)
+
+        active_id = self.env.context.get('active_id')
+        move_id = self.env['account.move'].browse(active_id)
+        purchase_requisition_type = move_id.purchase_requisition_type
+        if purchase_requisition_type == 'cash_purchase':
+            journals = journals.filtered(lambda r: r.is_cash_purchase)
+        return journals
+
+
+    def action_create_payments(self):
+        res = super(InheritedAccountPayRegister, self).action_create_payments()
+        for bill in self:
+            if sum(bill.all_money_requisitions_ids.mapped('remaining_amount')) < bill.amount:
+                raise UserError(_("Bill Amount Can't  be greater than the Remaining Amount of Money Requisitions"))
+
+            total_bill_amount = bill.amount
+
+            remaining_to_adjust = total_bill_amount
+
+            for requisition in bill.all_money_requisitions_ids.sorted(lambda r: r.id):
+                if remaining_to_adjust <= 0:
+                    break
+
+                requisition_remaining = requisition.remaining_amount
+
+                if requisition_remaining <= 0:
+                    continue
+
+                # Decide how much to adjust from this requisition
+                adjust_amount = min(requisition_remaining, remaining_to_adjust)
+
+                # Optional: mark this requisition as adjusted if fully consumed
+                self.env['money.requisition.adjustment.line'].create({
+                    'money_requisition_id': requisition.id,
+                    'bill_id': self._context.get('active_id'),  # bill/account.move
+                    'adjusted_amount': adjust_amount,
+                    'date': fields.Date.today()
+                })
+
+                self.env['money.requisition'].write({
+                    'state': 'adjusted',
+                })
+
+                # remaining 0: state(Pasha-MR) closed
+                if requisition.remaining_amount <= 0:
+                    requisition.remaining_amount = 0  # force zero (avoid negative)
+                    requisition.state = 'closed'
+                    requisition.adjustment_date = fields.Date.today()
+
+                remaining_to_adjust -= adjust_amount  # Deduct from remaining bill amount
+
+
+        return res

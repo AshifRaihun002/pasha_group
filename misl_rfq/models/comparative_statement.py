@@ -53,13 +53,19 @@ class ComparativeStatement(models.Model):
     lowest_bidder_id = fields.Many2one(
         "res.partner",
         string="Lowest Bidder",
-        readonly=True,
         compute="_compute_lowest_bidder",
     )
     lowest_bidding_price = fields.Float(
         string="Lowest Bidding Price",
         readonly=True,
         compute="_compute_lowest_bidding_price",
+    )
+    purchase_payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Payment Type",
+        default="cash_purchase", required=True
     )
     selected_partner_id = fields.Many2one("res.partner", string="Selected Vendor")
     purchase_order_id = fields.Many2one("purchase.order", string="Purchase Order")
@@ -96,14 +102,7 @@ class ComparativeStatement(models.Model):
     @api.depends("cs_line_ids")
     def _compute_lowest_bidding_price(self):
         for cs in self:
-            total_prices = [
-                line.total_price for line in cs.cs_line_ids if line.status == "chosen"
-            ]
-            # total_prices = cs.cs_line_ids.mapped('total_price')
-            if total_prices:
-                cs.lowest_bidding_price = min(total_prices)
-            else:
-                cs.lowest_bidding_price = 0.0
+            cs.lowest_bidding_price = min(cs.cs_line_ids.mapped("total_price"))
 
     @api.depends("cs_line_ids")
     def _compute_lowest_bidder(self):
@@ -112,7 +111,8 @@ class ComparativeStatement(models.Model):
             lowest_bidding_price_line = cs.cs_line_ids.filtered(
                 lambda line: line.total_price == lowest_bidding_price
             )
-            cs.lowest_bidder_id = lowest_bidding_price_line.partner_id.id
+            cs.lowest_bidder_id = lowest_bidding_price_line[:1].partner_id.id if len(
+                lowest_bidding_price_line) > 1 else lowest_bidding_price_line.partner_id.id
 
     def _log_approval_history(self, from_stage, to_stage, notes=""):
         self.env["cs.approval.history"].sudo().create(
@@ -250,7 +250,7 @@ class ComparativeStatement(models.Model):
             raise UserError(_("Purchase order already created!"))
 
         selected_line = self.cs_line_ids.filtered(lambda l: l.status == "chosen")
-
+        purchase_payment_type = self.mapped('purchase_payment_type')
         return {
             'type': 'ir.actions.act_window',
             'name': _('Purchase Order Wizard'),
@@ -261,6 +261,10 @@ class ComparativeStatement(models.Model):
                 'default_cs_id': self.id,
                 'default_cs_line_ids': selected_line.ids,
                 'default_company_id': self.company_id.id,
+                "default_purchase_payment_type": purchase_payment_type[0] if all(
+                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
+                "default_is_pp_type_change": False if all(
+                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
             }
         }
 
@@ -358,7 +362,9 @@ class ComparativeStatementLine(models.Model):
     def button_choose(self):
         for line in self:
             line.status = "chosen"
+            line.comparative_statement_id._apply_selected_vendor()
 
     def button_unselect(self):
         for line in self:
             line.status = "not_chosen"
+            line.comparative_statement_id.selected_partner_id = False

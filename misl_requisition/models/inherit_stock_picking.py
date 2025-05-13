@@ -72,7 +72,7 @@ class StockPicking(models.Model):
                 requisition = rec.custom_requisition_id
                 #rec.picking_type_id = requisition.requester_operating_unit.warehouse_id.int_type_id.id
 
-                rec.picking_type_id = requisition.warehouse_id.int_type_id.id
+                # rec.picking_type_id = requisition.warehouse_id.int_type_id.id
                 rec.origin = requisition.name
                 rec.is_internal = True if requisition.requisition_type == 'inventory' else False
 
@@ -108,7 +108,7 @@ class StockPicking(models.Model):
             else:
                 rec.custom_requisition_id = False
                 rec.move_ids_without_package = [(6, 0, [])]
-                rec.picking_type_id = False
+                # rec.picking_type_id = False
                 rec.origin = None
                 rec.location_dest_id = False
                 rec.location_id = False
@@ -147,3 +147,12 @@ class StockPicking(models.Model):
                 record.approved_time = fields.Datetime.now()
             else:
                 record.approved_by_id = False
+
+    @api.model
+    def default_get(self, fields):
+        res = super().default_get(fields)
+        if res.get('is_internal'):
+            res['picking_type_id'] = self.env['stock.picking.type'].search(
+                [('code', '=', 'internal'), ('company_id', '=', self.env.company.id)], limit=1).id
+
+        return res
