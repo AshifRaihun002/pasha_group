@@ -122,18 +122,18 @@
                                                 <t t-esc="l.reason"/>
                                             </td>
                                             <td class="text-end px-2">
-                                                <t t-esc="l.money_amount"/> 
+                                                <t t-esc="l.price_subtotal"/> 
                                                 <t t-esc="l.company_currency.symbol"/>
                                             </td>
                                             <!-- accumulate -->
-                                            <t t-set="total_amt" t-value="total_amt + l.money_amount"/>
+                                            <t t-set="total_amt" t-value="total_amt + l.price_subtotal"/>
                                         </tr>
                                     </t>
                                 </tbody>
                                 <tfoot>
                                     <tr>
                                         <!-- colspan = number of cols before Amount -->
-                                        <td colspan="7" class="text-end">
+                                        <td colspan="5" class="text-end">
                                             <strong>Total:</strong>
                                         </td>
                                         <td class="text-end px-2">

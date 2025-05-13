@@ -15,7 +15,7 @@ class ProductServiceRequisition(models.Model):
         # requisition_line_ids = fields.One2many('requisition.line','product_service_req_id', string='Requisition Line')
 
     requisition_id = fields.Many2one('requisition.master', ondelete='cascade')
-    master_requisition_id = fields.Many2one('requisition.master', related='master_requisition_line_id.requisition_id', string='Requisition.')
+    master_requisition_id = fields.Many2one('requisition.master', related='master_requisition_line_id.requisition_id', string='Store Requisition Ref')
     requisition_reference = fields.Char(related="requisition_id.name")
 
     #

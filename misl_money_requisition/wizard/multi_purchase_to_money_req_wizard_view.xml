@@ -10,7 +10,7 @@
                         <group>
                             <field name="initiator_id" invisible="1"/>
                             <field name="purchase_requisition_ids" widget="many2many_tags"/>
-                            <field name="total_amount"/>
+                            <field name="total_amount" readonly="False"/>
                         </group>
                         <group>
                             <field name="purchase_requisition_type"/>
