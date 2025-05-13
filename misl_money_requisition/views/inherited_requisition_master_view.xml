@@ -1,0 +1,18 @@
+<odoo>
+    <data>
+        <!-- Smart Button: Trac Money Requisition For Pasha From Related PR -->
+        <record id="inherited_purchase_requisition_form_views" model="ir.ui.view">
+            <field name="name">inherit.requisition.form.views</field>
+            <field name="model">requisition.master</field>
+            <field name="inherit_id" ref="misl_requisition.requisition_master_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form/header" position="inside">
+                    <button string="Create Money Requisitions" type="object" class="btn-outline-success"
+                            name="create_money_requisition"
+                            invisible="state not in('approved') or requisition_type != 'purchase'"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
+

@@ -1,5 +1,3 @@
-from email.policy import default
-
 from odoo import models, fields
 
 
@@ -23,5 +21,5 @@ class MoneyApprovalHistory(models.Model):
     )
     is_send_back = fields.Boolean(string='Is Send Back', default=True)
     send_back_note = fields.Char(string='Send Back Note')
-    requisition_id = fields.Many2one('requisition.master', string='Master Requisition', ondelete='cascade')
+    requisition_id = fields.Many2one('requisition.master', string='Store Requisition', ondelete='cascade')
 

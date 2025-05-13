@@ -129,7 +129,8 @@
                         <!--                        <field name="is_final" invisible="1"/>-->
                         <field name="state" widget="statusbar"/>
                         <field name="approval_stage_id"
-                               widget="statusbar" domain="[('approval_type', '=', requisition_type)]"/>
+                               widget="statusbar"
+                               domain="[('approval_type', '=', requisition_type),('company_id', '=', company_id)]"/>
                         <button string="Confirm"
                                 invisible="state != 'draft'"
                                 name="confirm"
@@ -252,21 +253,17 @@
                                        force_save="1" invisible="1"/>
                                 <field name="master_requisition_domain_ids" invisible="1"/>
                                 <field name="master_requisition_linked_domain_ids" invisible="1"/>
-
-<!--                                <field name="master_requisition_linked_ids"-->
-<!--                                       invisible="not master_requisition_linked_ids" widget="many2many_tags"-->
-<!--                                       readonly="True"-->
-<!--                                />-->
                                 <field name="master_requisition_linked_ids"
                                        domain="[('id', 'in', master_requisition_linked_domain_ids)]"
                                        invisible="requisition_type in ('use')" widget="many2many_tags"
                                 />
+                                <field name="purchase_requisition_type" invisible="requisition_type not in ('purchase')"/>
 
-<!--                                <field name="master_requisition" options="{'no_create_edit': True, 'no_create':True}"-->
-<!--                                       invisible="requisition_type in ('use', 'budget') or  master_requisition_linked_ids"-->
-<!--                                       readonly="state !=  'draft'"-->
-<!--                                       context="{'search_view_ref': 'misl_requisition.requisition_master_search'}"-->
-<!--                                       domain="[('id', 'in', master_requisition_domain_ids)]"/>-->
+                                <!--                                <field name="master_requisition" options="{'no_create_edit': True, 'no_create':True}"-->
+                                <!--                                       invisible="requisition_type in ('use', 'budget') or  master_requisition_linked_ids"-->
+                                <!--                                       readonly="state !=  'draft'"-->
+                                <!--                                       context="{'search_view_ref': 'misl_requisition.requisition_master_search'}"-->
+                                <!--                                       domain="[('id', 'in', master_requisition_domain_ids)]"/>-->
                                 <field name="master_requisition" options="{'no_create_edit': True, 'no_create':True}"
                                        readonly="state !=  'draft'"
                                        context="{'search_view_ref': 'misl_requisition.requisition_master_search'}"
@@ -276,7 +273,8 @@
                                 <field name="item_type" force_save="1" invisible="1" readonly="state != 'draft'"/>
                                 <!--    -->
                                 <!--                                <field name="requester_operating_unit" options="{'no_create_edit': True, 'no_open': True, 'no_create':True}" readonly="state !=  'draft'"/>-->
-                                <field name="requesting_warehouse" readonly="1" invisible="1"/>
+                                <field name="requesting_warehouse" readonly="1" invisible="1"
+                                       options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
                                 <field name="requester_department_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                        readonly="state !=  'draft'"/>
@@ -284,7 +282,8 @@
                                 <field name="date_required" required="1"
                                        readonly="state in ('approved', 'closed', 'cancel')"/>
                                 <field name="requesting_warehouse" required="1"
-                                       readonly="state in ('approved', 'closed', 'cancel')"/>
+                                       readonly="state in ('approved', 'closed', 'cancel')"
+                                       options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
                             </group>
 
                         </group>
@@ -347,7 +346,7 @@
                                                options="{'no_create_edit': True, 'no_create':True}"/>
                                         <field name="master_requisition_line_id" width="30"
                                                options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
-                                               string="Master Requisition" force_save="1" column_invisible="1"/>
+                                               string="Store Requisition" force_save="1" column_invisible="1"/>
                                         <field name="master_requisition_id"
                                                column_invisible="parent.requisition_type == 'use'" width="30"/>
 
@@ -375,21 +374,23 @@
                                         <!--                                               string="PO Qty"-->
                                         <!--                                               attrs="{'invisible': ['|',('requisition_type', '!=', 'purchase'),('requisition_type', '=', 'use')]}"-->
                                         <!--                                               readonly="1"/>-->
-                                        <field name="purchase_order_qty" width="40" force_save="1" optional="show"
+                                        <field name="purchase_order_qty" width="40" force_save="1" optional="hide"
                                                column_invisible="parent.requisition_type not in ('purchase')"
                                                string="PO Qty"/>
 
                                         <field name="received_qty" width="30"
                                                string="Received Qty" readonly="1"
-                                               column_invisible="parent.requisition_type == 'inventory'"/>
+                                               column_invisible="parent.requisition_type == 'inventory'"
+                                               optional="hide"/>
                                         <field name="received_qty" width="30"
                                                string="Transferred Qty" readonly="1"
-                                               column_invisible="parent.requisition_type != 'inventory'"/>
+                                               column_invisible="parent.requisition_type != 'inventory'"
+                                               optional="hide"/>
 
 
                                         <field name="remaining_qty" string="Remaining Qty" width="35"
                                                force_save="1" readonly="1"
-                                               column_invisible="parent.requisition_type == 'budget'"/>
+                                               column_invisible="parent.requisition_type == 'budget'" optional="hide"/>
 
                                         <!--                                        <field name="qty_in_hand" string="Quantity In Hand" width="35"-->
                                         <!--                                               force_save="1" readonly="1"-->
@@ -400,14 +401,15 @@
                                         <field name="budget_requisition_line_id" column_invisible="1"/>
                                         <field name="on_hand_qty"
                                                column_invisible="parent.requisition_type not in ['use']"/>
-                                        <field name="overall_received_qty" string="Total Received Qty(Project)"
+                                        <field name="overall_received_qty" string="Total Received Qty"
                                                optional="show"
                                                column_invisible="parent.requisition_type not in ['use']"/>
                                         <button name="action_open_quants"
                                                 type="object"
                                                 string="Check Availability"
                                                 column_invisible="parent.requisition_type not in ('use', 'inventory') or parent.item_type != 'consu'"
-                                                class="oe_highlight" groups="stock.group_stock_manager" width="40"/>
+                                                class="oe_highlight mx-auto" groups="stock.group_stock_manager"
+                                                width="75"/>
                                     </list>
 
                                 </field>
@@ -492,7 +494,8 @@
                                         <field name="from_stage" width="30"/>
                                         <field name="to_stage" width="40"/>
                                         <field name="action_type" width="40"/>
-                                        <field name="is_send_back" width="40" widget="boolean_toggle" readonly="True" column_invisible="1"/>
+                                        <field name="is_send_back" width="40" widget="boolean_toggle" readonly="True"
+                                               column_invisible="1"/>
                                         <field name="send_back_note" width="40"/>
                                     </list>
 
@@ -516,10 +519,10 @@
             <field name="arch" type="xml">
                 <list string="Requisition List" multi_edit="1">
                     <header>
-<!--                        <button name="action_open_money_requisition_wizard"-->
-<!--                                string="Create Money Requisition"-->
-<!--                                type="object"-->
-<!--                                class="oe_highlight"/>-->
+                        <!--                        <button name="action_open_money_requisition_wizard"-->
+                        <!--                                string="Create Money Requisition"-->
+                        <!--                                type="object"-->
+                        <!--                                class="oe_highlight"/>-->
                     </header>
                     <field name="name"/>
                     <field name="requisition_type"/>
@@ -536,18 +539,6 @@
                 </list>
             </field>
         </record>
-
-
-        <record id="action_generate_purchase_order" model="ir.actions.server">
-            <field name="name">Generate Multi Purchase Requisition</field>
-            <field name="model_id" ref="misl_requisition.model_requisition_master"/>
-            <field name="binding_model_id" ref="misl_requisition.model_requisition_master"/>
-            <field name="state">code</field>
-            <field name="code">
-                action = records.action_open_requisition_wizard()
-            </field>
-        </record>
-
         <record id="requisition_master_list_only_master" model="ir.ui.view">
             <field name="name">requisition.master.list.only.master</field>
             <field name="model">requisition.master</field>
@@ -604,30 +595,30 @@
                         <t t-name="card">
                             <div t-attf-class="oe_kanban_color_#{kanban_getcolor(record.color.raw_value)} oe_kanban_card oe_kanban_global_click mb-3">
 
-                                <div t-if="record.state.value == 'Draft'" class="smile_ribbon up mr-3"
+                                <div t-if="record.state.value == 'Draft'" class="smile_ribbon up me-3"
                                      style="--color: #FFAF33">
                                     <div class="content">
-                                        <i class="fa fa-pencil-square-o ml-2 mr-2 text-white text-bold" title="Draft"/>
+                                        <i class="fa fa-pencil-square-o ms-2 me-2 text-white text-bold" title="Draft"/>
                                     </div>
                                 </div>
-                                <div t-if="record.state.value == 'Approval Pending'" class="smile_ribbon up mr-3">
+                                <div t-if="record.state.value == 'Approval Pending'" class="smile_ribbon up me-3">
                                     <div class="content">
-                                        <i class="fa fa-clock-o ml-2 mr-2 text-white text-bolder"
+                                        <i class="fa fa-clock-o ms-2 me-2 text-white text-bolder"
                                            title="Approval Pending"/>
                                     </div>
                                 </div>
 
-                                <div t-if="record.state.value == 'Approved'" class="smile_ribbon up mr-3"
+                                <div t-if="record.state.value == 'Approved'" class="smile_ribbon up me-3"
                                      style="--color: #57c443;">
                                     <div class="content">
-                                        <i class="fa fa-check ml-2 mr-2 text-white text-bolder" title="Approved"/>
+                                        <i class="fa fa-check ms-2 me-2 text-white text-bolder" title="Approved"/>
                                     </div>
                                 </div>
 
-                                <div t-if="record.state.value == 'Cancelled'" class="smile_ribbon up mr-3"
+                                <div t-if="record.state.value == 'Cancelled'" class="smile_ribbon up me-3"
                                      style="--color: #FF0000;">
                                     <div class="content">
-                                        <i class="fa fa-times ml-2 mr-2 text-white text-bolder" title="Cancelled"/>
+                                        <i class="fa fa-times ms-2 me-2 text-white text-bolder" title="Cancelled"/>
                                     </div>
                                 </div>
 
@@ -643,7 +634,7 @@
                                         <t t-if="widget.editable">
                                             <li>
                                                 <a type="edit">
-                                                    <i class="fa fa-pencil ml-2 mr-2" title="Edit"/>
+                                                    <i class="fa fa-pencil ms-2 me-2" title="Edit"/>
                                                     Edit
                                                 </a>
                                             </li>
@@ -651,7 +642,7 @@
                                         <t t-if="widget.deletable">
                                             <li>
                                                 <a type="delete">
-                                                    <i class="fa fa-trash ml-2 mr-2" title="Delete"/>
+                                                    <i class="fa fa-trash ms-2 me-2" title="Delete"/>
                                                     Delete
                                                 </a>
                                             </li>
@@ -676,13 +667,13 @@
                                     <div class="o_kanban_record_bottom">
                                         <div class="oe_kanban_bottom_left" title="Requisitioner">
                                             <span t-if="record.employee_id">
-                                                <i class="fa fa-user mr-2" title="Employee"/>
+                                                <i class="fa fa-user me-2" title="Employee"/>
                                                 <field name="employee_id"/>
                                             </span>
                                         </div>
                                         <div class="oe_kanban_bottom_right" title="Requisition Type">
                                             <t t-if="record.requisition_type">
-                                                <i class="fa fa-bars mr-2 text-success" title="Requisition Type"/>
+                                                <i class="fa fa-bars me-2 text-success" title="Requisition Type"/>
                                                 <span>
                                                     <field name="requisition_type"/>
                                                 </span>
@@ -710,7 +701,7 @@
                                         <div class="oe_kanban_bottom_right" title="Item">
                                             <t t-if="record.item_type">
                                                 <i
-                                                        class="fa fa-file-text mt-2 mr-2"
+                                                        class="fa fa-file-text mt-2 me-2"
                                                         title="Item"
                                                 />
                                                 <span class="mt-2">
@@ -731,7 +722,7 @@
                                         <div class="oe_kanban_bottom_right" title="Requisition Date">
                                             <t t-if="record.date_required">
                                                 <i
-                                                        class="fa fa-calendar-times-o mr-2 text-danger"
+                                                        class="fa fa-calendar-times-o me-2 text-danger"
                                                         title="Date Required"
                                                 />
                                                 <span class="mt-2">
@@ -752,7 +743,7 @@
                                         <div class="oe_kanban_bottom_right" title="Requisition Date">
                                             <t t-if="record.requisition_date">
                                                 <i
-                                                        class="fa fa-calendar-check-o mr-2"
+                                                        class="fa fa-calendar-check-o me-2"
                                                         title="Requisition Date"
                                                 />
                                                 <span class="mt-2">
@@ -818,7 +809,7 @@
         </record>
 
         <record model="ir.actions.act_window" id="action_requisition_master_type">
-            <field name="name">Master Requisition</field>
+            <field name="name">Store Requisition</field>
             <field name="type">ir.actions.act_window</field>
             <field name="res_model">requisition.master</field>
             <field name="view_mode">list,form,kanban</field>
@@ -968,7 +959,7 @@
         </record>
 
         <record model="ir.actions.act_window" id="action_requisition_master_list">
-            <field name="name">Master Requisition</field>
+            <field name="name">Store Requisition</field>
             <field name="type">ir.actions.act_window</field>
             <field name="res_model">requisition.master</field>
             <field name="view_mode">list,form</field>
@@ -1075,7 +1066,7 @@
                             invisible="master_requisition_count == 0 and requisition_type != 'budget'">
                         <div class="o_field_widget o_stat_info px-2">
                             <field name="master_requisition_count" widget="statinfo" nolabel="1"/>
-                            <span class="o_stat_text">Master Requisitions</span>
+                            <span class="o_stat_text">Store Requisitions</span>
                             <!--                            <span class="o_stat_text">Requisitions</span>-->
                         </div>
                         <!--                        <field name="manpower_requisition_count" widget="statinfo" string="Manpower Requisitions"/>-->

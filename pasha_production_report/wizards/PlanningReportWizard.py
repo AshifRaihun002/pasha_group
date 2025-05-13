@@ -15,7 +15,7 @@ class ProductionPlanningReportWizard(models.TransientModel):
         self.ensure_one()
         return {
             'type': 'ir.actions.report',
-            'report_name': 'so_production_planning.report_production_planning',
+            'report_name': 'pasha_production_report.report_production_planning',
             'report_type': 'qweb-pdf',
             'data': {
                 'wizard_data': self.read()[0],

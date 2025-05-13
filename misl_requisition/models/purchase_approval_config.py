@@ -4,7 +4,7 @@ class InheritApprovalConfig(models.Model):
     _inherit = 'approval.config'
 
     approval_type = fields.Selection(
-        selection_add = [('use', 'Master Requisition'), ('purchase', 'Purchase Requisition'),('inventory', 'Inventory Requisition')],
+        selection_add = [('use', 'Store Requisition'), ('purchase', 'Purchase Requisition'),('inventory', 'Inventory Requisition')],
         ondelete={'use': 'set default', 'purchase': 'set default', 'inventory': 'set default'}
     )
 

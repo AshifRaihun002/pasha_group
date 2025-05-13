@@ -53,7 +53,6 @@ class ComparativeStatement(models.Model):
     lowest_bidder_id = fields.Many2one(
         "res.partner",
         string="Lowest Bidder",
-        readonly=True,
         compute="_compute_lowest_bidder",
     )
     lowest_bidding_price = fields.Float(
@@ -61,8 +60,16 @@ class ComparativeStatement(models.Model):
         readonly=True,
         compute="_compute_lowest_bidding_price",
     )
+    purchase_payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Payment Type",
+        default="cash_purchase", required=True
+    )
     selected_partner_id = fields.Many2one("res.partner", string="Selected Vendor")
     purchase_order_id = fields.Many2one("purchase.order", string="Purchase Order")
+    requisition_master_ids = fields.Many2many('requisition.master', string="Requisition Master")
 
     def final_approved(self):
         for rec in self:
@@ -90,20 +97,12 @@ class ComparativeStatement(models.Model):
         for rec in self:
             if rec.state not in ("draft", "cancel"):
                 raise UserError(_("CS can only be deleted in draft and cancel stage!"))
-
         return super().unlink()
 
     @api.depends("cs_line_ids")
     def _compute_lowest_bidding_price(self):
         for cs in self:
-            total_prices = [
-                line.total_price for line in cs.cs_line_ids if line.status == "chosen"
-            ]
-            # total_prices = cs.cs_line_ids.mapped('total_price')
-            if total_prices:
-                cs.lowest_bidding_price = min(total_prices)
-            else:
-                cs.lowest_bidding_price = 0.0
+            cs.lowest_bidding_price = min(cs.cs_line_ids.mapped("total_price"))
 
     @api.depends("cs_line_ids")
     def _compute_lowest_bidder(self):
@@ -112,7 +111,8 @@ class ComparativeStatement(models.Model):
             lowest_bidding_price_line = cs.cs_line_ids.filtered(
                 lambda line: line.total_price == lowest_bidding_price
             )
-            cs.lowest_bidder_id = lowest_bidding_price_line.partner_id.id
+            cs.lowest_bidder_id = lowest_bidding_price_line[:1].partner_id.id if len(
+                lowest_bidding_price_line) > 1 else lowest_bidding_price_line.partner_id.id
 
     def _log_approval_history(self, from_stage, to_stage, notes=""):
         self.env["cs.approval.history"].sudo().create(
@@ -244,75 +244,29 @@ class ComparativeStatement(models.Model):
             "context": ctx,
         }
 
-    def button_create_purchase_order(self):
+    def create_purchase_order(self):
         self.ensure_one()
         if self.purchase_order_id and self.purchase_order_id.state != "cancel":
             raise UserError(_("Purchase order already created!"))
 
         selected_line = self.cs_line_ids.filtered(lambda l: l.status == "chosen")
-        for record in selected_line:
-            if not record.quotation_order_id or not record.partner_id:
-                raise UserError(_("Please select a vendor for approval!"))
-
-            purchase_order = (
-                self.env["purchase.order"]
-                .sudo()
-                .create(
-                    {
-                        "partner_id": record.partner_id.id,
-                        "date_order": fields.Date.context_today(self),
-                        "origin": record.quotation_order_id.name,
-                        "qo_id": record.quotation_order_id.id,
-                        # 'payment_method': record.quotation_order_id.payment_method,
-                        "vat_and_tax": record.quotation_order_id.vat_and_tax,
-                        # 'delivery_lead_time':record.quotation_order_id.delivery_lead_time,
-                        # 'loading':record.quotation_order_id.loading,
-                        # 'unloading':record.quotation_order_id.unloading,
-                        # 'transportation':record.quotation_order_id.transportation,
-                        # 'shipment_location':record.quotation_order_id.shipment_location,
-                        # 'warranty':record.quotation_order_id.warranty,
-                        "payment_terms": record.quotation_order_id.payment_terms,
-                        "custom_requisition_id": record.rfq_id.requisition_master_id.id,
-                        # 'requisition_master_ids': [(6, 0, record.rfq_id.requisition_master_ids.ids)],
-                        "comparative_statement_id": self.id,
-                        "company_id": self.company_id.id,
-                        "order_line": [
-                            (
-                                0,
-                                0,
-                                {
-                                    "product_id": line.product_id.id,
-                                    "product_uom": line.uom_id.id,
-                                    "product_qty": line.quantity,
-                                    "price_unit": line.unit_price,
-                                    "price_subtotal": line.price_subtotal,
-                                },
-                            )
-                            for line in record.quotation_order_id.quotation_line_ids
-                        ],
-                    }
-                )
-            )
-
-            purchase_order.sudo().message_post(
-                body=_(
-                    "This purchase order has been created from the Comparative Statement: %(link)s",
-                    link=self._get_html_link(),
-                )
-            )
-
-            record.quotation_order_id.purchase_order_id = purchase_order.id
-            self.quotation_chosen = True
-            self.purchase_order_id = purchase_order.id
-
-            return {
-                "type": "ir.actions.act_window",
-                "name": _("Purchase Order"),
-                "view_mode": "form",
-                "res_model": "purchase.order",
-                "res_id": purchase_order.id,
-                "target": "current",
+        purchase_payment_type = self.mapped('purchase_payment_type')
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Purchase Order Wizard'),
+            'res_model': 'purchase.order.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'context': {
+                'default_cs_id': self.id,
+                'default_cs_line_ids': selected_line.ids,
+                'default_company_id': self.company_id.id,
+                "default_purchase_payment_type": purchase_payment_type[0] if all(
+                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
+                "default_is_pp_type_change": False if all(
+                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
             }
+        }
 
     def button_view_purchase_order(self):
         self.ensure_one()
@@ -403,11 +357,14 @@ class ComparativeStatementLine(models.Model):
         default="not_chosen",
         string="Status",
     )
+    requisition_master_ids = fields.Many2many('requisition.master', string="Requisition Master")
 
     def button_choose(self):
         for line in self:
             line.status = "chosen"
+            line.comparative_statement_id._apply_selected_vendor()
 
     def button_unselect(self):
         for line in self:
             line.status = "not_chosen"
+            line.comparative_statement_id.selected_partner_id = False

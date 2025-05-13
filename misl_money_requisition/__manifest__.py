@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 {
     'name': "Money Requisition",
 
@@ -15,22 +14,28 @@
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '0.2',
+    'version': '18.0.1.0.5',
 
     # any module necessary for this one to work correctly
-    'depends': ['misl_requisition'],
+    'depends': ['misl_requisition', 'account', 'misl_rfq'],
 
     # always loaded
     'data': [
         "security/ir.model.access.csv",
+        'security/money_requisition_security.xml',
         'data/money_requisition_sequences.xml',
         'data/expenses_config.xml',
-
         'views/money_requisition_views.xml',
         'views/money_requisition_menues.xml',
+        'views/inherited_stock_picking_view.xml',
+        'views/inherited_account_move_view.xml',
+        'views/inherited_account_payment_register_view.xml',
+        'views/inherited_account_journal_view.xml',
+        'views/inherited_requisition_master_view.xml',
         'report/print_money_requisition_view.xml',
         'wizard/multi_purchase_to_money_req_wizard_view.xml',
         'wizard/sent_back_money_wizard_view.xml',
+        'wizard/payment_return_jounal_wizard_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

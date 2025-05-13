@@ -84,12 +84,12 @@
                             <field name="initiator"/>
                             <field name="is_user_approver"/>
                             <field name="department_name" readonly="true" force_save="1"/>
-                            <field name="approval_config_id" readonly="state != 'draft'" required="1"/>
+                            <field name="approval_config_id" readonly="state != 'draft'" force_save="1" required="1"/>
                             <field name="company_id"/>
+                            <field name="purchase_payment_type" readonly="1" force_save="1"/>
                         </group>
                         <group>
                             <field name="requisition_date" readonly="1" force_save="1"/>
-                            <field name="requisition_master_id" readonly="1" force_save="1"/>
                             <field name="requisition_master_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                         </group>
                         <group readonly="state in ('done', 'cancel', 'closed')">
@@ -98,7 +98,7 @@
                         <notebook>
                             <page string="RFQ Lines">
                                 <field name="line_ids">
-                                    <list editable="bottom" create="true" edit="true" delete="false">
+                                    <list editable="bottom" create="false" edit="true" delete="false">
                                         <field name="rfq_id" column_invisible="1"/>
                                         <field name="product_id" readonly="parent.state in ('done','close','cancel')"
                                                force_save="1"/>
@@ -108,13 +108,11 @@
                                                readonly="parent.state in ('done','close','cancel')" force_save="1"/>
                                         <field name="uom_id" readonly="parent.state in ('done','close','cancel')"
                                                force_save="1"/>
-                                        <field name="received_qty" optional="hide"
+                                        <field name="unit_price" optional="show"
                                                readonly="parent.state in ('done','close','cancel')" force_save="1"/>
-                                        <field name="remaining_qty" optional="hide"
+                                        <field name="price_subtotal" optional="hide"
                                                readonly="parent.state in ('done','close','cancel')" force_save="1"/>
                                         <field name="remarks" readonly="parent.state in ('done','close','cancel')"
-                                               force_save="1"/>
-                                        <field name="on_hand_qty" readonly="parent.state in ('done','close','cancel')"
                                                force_save="1"/>
                                         <field name="requisition_id" column_invisible="1"/>
                                         <field name="requisition_line_id" column_invisible="1"/>
@@ -178,9 +176,9 @@
 
         <!-- Menu Item in po -->
         <!--        <menuitem id="menu_rfq" name="RFQ" parent="purchase.menu_purchase_root" sequence="2"/>-->
-<!--        <menuitem id="menu_request_for_quotation" name="Requests for Quotation"-->
-<!--                  parent="misl_rfq.menu_rfq"-->
-<!--                  action="action_request_for_quotation" sequence="15"/> -->
+        <!--        <menuitem id="menu_request_for_quotation" name="Requests for Quotation"-->
+        <!--                  parent="misl_rfq.menu_rfq"-->
+        <!--                  action="action_request_for_quotation" sequence="15"/> -->
 
     </data>
 </odoo>

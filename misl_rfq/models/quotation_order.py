@@ -21,10 +21,6 @@ class QuotationOrder(models.Model):
     rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation", readonly=True)
     partner_id = fields.Many2one('res.partner', string="Vendor")
     total_price = fields.Float(string="Total Price", compute='_compute_total_price', store=True)
-    # payment_method = fields.Selection(
-    #     [('cod', 'Cash on Delivery'), ('full_advance', 'Full Advance'), ('others', 'Others')],
-    #     string="Payment Method", tracking=True
-    # )
     vat_and_tax = fields.Selection(
         [('including', 'Including'), ('excluding', 'Excluding')],
         string="VAT and Tax", tracking=True
@@ -32,6 +28,14 @@ class QuotationOrder(models.Model):
     payment_terms = fields.Text(string="Payment Terms")
     purchase_order_id = fields.Many2one('purchase.order', string="Purchase Order")
     terms_and_condition = fields.Html(string='Terms & Condition')
+    purchase_requisition_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
+    purchase_payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Payment Type",
+        default="cash_purchase", required=True
+    )
 
     def unlink(self):
         for rec in self:
@@ -77,37 +81,6 @@ class QuotationOrder(models.Model):
             if rec.state == 'confirm':
                 rec.state = 'approved'
 
-    @api.onchange('partner_id')
-    def _onchange_partner_id(self):
-        """
-        Update the unit price for all lines based on the selected vendor.
-        """
-        for line in self.quotation_line_ids:
-            if self.partner_id and line.product_id:
-                # Search for supplierinfo records for the selected product and vendor
-                supplierinfos = self.env['product.supplierinfo'].search([
-                    ('product_tmpl_id', '=', line.product_id.product_tmpl_id.id),
-                    ('partner_id', '=', self.partner_id.id)  # Filter for the selected vendor
-                ])
-                if supplierinfos:
-                    # Find the lowest price among the vendor-specific supplierinfos
-                    lowest_price = min(supplierinfos.mapped('price'))
-                    line.unit_price = lowest_price
-                else:
-                    line.unit_price = 0.0  # No price found for the vendor-product combination
-            elif line.product_id:
-                # If no vendor is selected, consider all vendors for the product and get the lowest price
-                supplierinfos = self.env['product.supplierinfo'].search([
-                    ('product_tmpl_id', '=', line.product_id.product_tmpl_id.id)
-                ])
-                if supplierinfos:
-                    lowest_price = min(supplierinfos.mapped('price'))
-                    line.unit_price = lowest_price
-                else:
-                    line.unit_price = 0.0
-            else:
-                line.unit_price = 0.0
-
 
 class QuotationOrderLine(models.Model):
     _name = 'quotation.order.line'
@@ -126,14 +99,10 @@ class QuotationOrderLine(models.Model):
     # qo_payment_method = fields.Selection(related='quotation_id.payment_method', string="Payment Method")
     qo_payment_terms = fields.Text(related='quotation_id.payment_terms', string="Payment Terms")
     qo_vat_tax = fields.Selection(related='quotation_id.vat_and_tax', string="VAT and Tax")
-    # qo_delivery_lead_time = fields.Selection(related='quotation_id.delivery_lead_time', string="Delivery Lead Time")
-    # qo_loading = fields.Selection(related='quotation_id.loading', string="Loading")
-    # qo_unloading = fields.Selection(related='quotation_id.unloading', string="Unloading")
-    # qo_transportation = fields.Selection(related='quotation_id.transportation', string="Transportation")
-    # qo_shipment_location = fields.Char(related='quotation_id.shipment_location', string="Shipment Location")
-    # qo_warranty = fields.Selection(related='quotation_id.warranty', string="Warranty")
-    qo_partner_id = fields.Many2one('res.partner', related='quotation_id.partner_id', string="Vendor")
+    qo_partner_id = fields.Many2one('res.partner', related='quotation_id.partner_id', string="QO Vendor")
     remarks = fields.Text(string="Remarks")
+    purchase_requisition_id = fields.Many2one('requisition.master', string="Purchase Requisition")
+    pr_line_id = fields.Many2one('requisition.product.service')
 
     @api.depends('quantity', 'unit_price')
     def _compute_price_subtotal(self):

@@ -2,7 +2,7 @@
 {
     'name': 'MISL RFQ',
 
-    'version': '18.0.1.0.3',
+    'version': '18.0.1.0.8',
 
     'category': 'Purchase',
     'summary': 'Requisition For Quotation',
@@ -15,6 +15,7 @@
 
     'data': [
         'security/ir.model.access.csv',
+        'security/multi_company_security_rules.xml',
 
         'data/requisition_master_action.xml',
         'data/purchase_requisition_seq.xml',
@@ -31,5 +32,7 @@
         'wizard/rfq_send_back.xml',
         'wizard/po_send_back.xml',
         'wizard/cs_send_back.xml',
+        'wizard/purchase_req_wizard_view.xml',
+        'wizard/purchase_order_wizard_view.xml',
     ],
 }

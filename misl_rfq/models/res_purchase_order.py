@@ -25,7 +25,7 @@ class InheritPurchaseOrder(models.Model):
         [('including', 'Including'), ('excluding', 'Excluding')], string="VAT and Tax", tracking=True)
     payment_terms = fields.Text(string="Payment Term")
     requisition_master_ids = fields.Many2many(
-        'requisition.master', related='custom_requisition_id.master_requisition_linked_ids')
+        'requisition.master', string="Purchase Requisition", store=True)
     comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")
     company_person_id = fields.Many2one('hr.employee', string='Company Contract Person')
     company_approver_id = fields.Many2one('hr.employee', string='Company Approver Person')
@@ -35,6 +35,18 @@ class InheritPurchaseOrder(models.Model):
     email_top_body = fields.Html("Email Body")
     email_bottom_body = fields.Html("Email Body Bottom Part")
     general_terms = fields.Html("General Terms")
+    purchase_payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Payment Type",
+        default="cash_purchase", required=True
+    )
+
+    @api.onchange('rfq_id')
+    def _onchange_rfq_id(self):
+        if self.rfq_id:
+            self.requisition_master_ids = [(6, 0, self.rfq_id.requisition_master_ids.ids)]
 
     def total_amount_inwords(self):
         self.ensure_one()
@@ -160,8 +172,22 @@ class PurchaseOrderLineExt(models.Model):
         'request.for.quotation', string='RFQ ID',
         compute='compute_rfq_and_rfq_line'
     )
+    requisition_id = fields.Many2one('requisition.master')
+    requisition_line_id = fields.Many2one('requisition.product.service')
 
     @api.depends('order_id.rfq_id')
     def compute_rfq_and_rfq_line(self):
         for rec in self:
             rec.rfq_id = rec.order_id.rfq_id.id
+
+    """NOTE:: Need to fix this """
+    # def _compute_price_unit_and_date_planned_and_name(self):
+    #     res = super()._compute_price_unit_and_date_planned_and_name()
+    #     for line in self:
+    #         if line.order_id.comparative_statement_id:
+    #             for qo_line in line.order_id.quotation_order_id.quotation_line_ids:
+    #                 line.price_unit = qo_line.unit_price
+    #         elif line.requisition_id:
+    #             line.price_unit = line.requisition_line_id.unit_price
+    #
+    #     return res

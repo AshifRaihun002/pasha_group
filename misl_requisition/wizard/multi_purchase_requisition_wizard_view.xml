@@ -12,9 +12,9 @@
                             <field name="master_requisition_ids" widget="many2many_tags"/>
                         </group>
                         <group>
-                            <field name="requesting_warehouse"/>
-                            <field name="requisition_type" readonly="True"/>
-                            <field name="item_type"/>
+                            <field name="requesting_warehouse" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
+                            <field name="requisition_type" readonly="True" invisible="1"/>
+                            <field name="item_type" invisible="1"/>
                         </group>
                     </group>
                     <notebook>
@@ -30,7 +30,7 @@
                                            context="{'show_attribute': True}" force_save="1"/>
                                     <field name="master_requisition_line_id" width="30"
                                            options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
-                                           string="Master Requisition" force_save="1"/>
+                                           string="Store Requisition" force_save="1"/>
 
                                     <field name="default_code" optional="show" width="30"/>
                                     <field name="product_uom_id"

@@ -10,14 +10,12 @@
     'category': 'Manufacturing',
     'depends': ['base', 'sale_management', 'mrp'],
     'data': [
-        'security/so_production_planning_groups.xml',
+        'security/groups.xml',
         'security/ir.model.access.csv',
         'data/sequence_data.xml',
         'views/so_production_planning_views.xml',
         'views/mrp_production_views.xml',
-        'reports/production_planning_report.xml',
-        'views/reports.xml',
-        'wizards/planning_report_wizard.xml',
+        'wizards/mo_selection_wizard.xml',
         'views/menu_views.xml',
 
     ],

@@ -32,7 +32,7 @@
         </record>
 
         <record id="misl_requisition_master" model="res.groups">
-            <field name="name">Master Requisition</field>
+            <field name="name">Store Requisition</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
         </record>
 
@@ -82,6 +82,12 @@
         <record id="base.group_system" model="res.groups">
             <field name="implied_ids" eval="[(4, ref('misl_requisition_admin'))]"/>
         </record>
+
+        <record model="ir.rule" id="master_requisition_comp_rule">
+        <field name="name">Requisition multi-company</field>
+        <field name="model_id" ref="model_requisition_master"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 
     </data>
 </odoo>
