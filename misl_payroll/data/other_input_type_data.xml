@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="input_addition_pay" model="hr.payslip.input.type">
+        <field name="name">Addition Rule</field>
+        <field name="code">ADDITION</field>
+        <field name="country_id" ref="base.bd"/>
+        <field name="struct_ids" eval="[(4, ref('l10n_bd_hr_payroll.hr_payroll_structure_bd_employee_salary'))]"/>
+    </record>
+
+    <record id="input_deduction_pay" model="hr.payslip.input.type">
+        <field name="name">Deduction Rule</field>
+        <field name="code">DEDUCTION</field>
+        <field name="country_id" ref="base.bd"/>
+        <field name="struct_ids" eval="[(4, ref('l10n_bd_hr_payroll.hr_payroll_structure_bd_employee_salary'))]"/>
+    </record>
+
+    <record id ="input_mobile_bill" model="hr.payslip.input.type">
+        <field name="name">Mobile Bill Rule</field>
+        <field name="code">MOB</field>
+        <field name="country_id" ref="base.bd"/>
+        <field name="struct_ids" eval="[(4, ref('l10n_bd_hr_payroll.hr_payroll_structure_bd_employee_salary'))]"/>
+    </record>
+
+    <record id ="input_bonus_employee" model="hr.payslip.input.type">
+        <field name="name">Employee Bonus</field>
+        <field name="code">SBR</field>
+        <field name="country_id" ref="base.bd"/>
+        <field name="struct_ids" eval="[(4, ref('l10n_bd_hr_payroll.hr_payroll_structure_bd_employee_salary'))]"/>
+    </record>
+
+
+</odoo>

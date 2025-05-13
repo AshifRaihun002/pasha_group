@@ -76,7 +76,7 @@ class AttendanceReport(models.TransientModel):
         default=lambda s: s.env.user.employee_id,
         help="Select employees if you want to generate report for specific employee otherwise report generated for employees.",
     )
-    printed_at = fields.Datetime("Report Time", default=datetime.now(), readonly=True)
+    printed_at = fields.Datetime(string="Report At", default=datetime.now(), readonly=True)
     group_by = fields.Selection(
         [("month", "Month"), ("employee", "Employee")],
         string="Page By",

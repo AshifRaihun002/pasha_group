@@ -272,36 +272,43 @@ class OperatingUnit(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if vals_list.get('type') == 'lpc' and not self.env.context.get('lpc'):
-            raise ValidationError(
-                _('You can not create a LPC Type Operating Unit Manually. It will be automatically created when a company is created'))
+        created_units = []
 
-        if not vals_list.get("name") or vals_list.get("partner_id"):
-            self.clear_caches()
-            return super(OperatingUnit, self).create(vals_list)
-        partner = self.env["res.partner"].create(
-            {
-                "name": vals_list["name"],
-                "is_company": True,
-                "image_1920": vals_list.get("logo"),
-                "email": vals_list.get("email"),
-                "phone": vals_list.get("phone"),
-                "website": vals_list.get("website"),
-                "vat": vals_list.get("vat"),
-                "country_id": vals_list.get("country_id"),
-            }
-        )
-        # partner.flush()
-        vals_list["partner_id"] = partner.id
-        self.clear_caches()
-        operating_unit = super(OperatingUnit, self).create(vals_list)
-        self.env.user.write({"operating_unit_ids": [Command.link(operating_unit.id)]})
+        for vals in vals_list:
+            if vals.get('type') == 'lpc' and not self.env.context.get('lpc'):
+                raise ValidationError(
+                    _('You cannot create a LPC Type Operating Unit manually. It will be automatically created when a company is created.')
+                )
 
-        if vals_list.get("currency_id"):
-            currency = self.env["res.currency"].browse(vals_list["currency_id"])
-            if not currency.active:
-                currency.write({"active": True})
-        return operating_unit
+        for vals in vals_list:
+            if not vals.get("name") or vals.get("partner_id"):
+                self.clear_caches()
+                ou = super(OperatingUnit, self).create(vals)
+                created_units.append(ou)
+            else:
+                partner = self.env["res.partner"].create({
+                    "name": vals["name"],
+                    "is_company": True,
+                    "image_1920": vals.get("logo"),
+                    "email": vals.get("email"),
+                    "phone": vals.get("phone"),
+                    "website": vals.get("website"),
+                    "vat": vals.get("vat"),
+                    "country_id": vals.get("country_id"),
+                })
+                vals["partner_id"] = partner.id
+                self.clear_caches()
+                ou = super(OperatingUnit, self).create(vals)
+                self.env.user.write({"operating_unit_ids": [Command.link(ou.id) for ou in created_units]})
+
+                if vals.get("currency_id"):
+                    currency = self.env["res.currency"].browse(vals["currency_id"])
+                    if not currency.active:
+                        currency.write({"active": True})
+
+                created_units.append(ou)
+
+        return sum(created_units, self.browse())
 
     def write(self, values):
         self.clear_caches()

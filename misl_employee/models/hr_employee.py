@@ -287,10 +287,11 @@ class HrEmployee(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not vals_list.get("emp_id"):
-            vals_list["emp_id"] = (
-                self.sudo().env["ir.sequence"].next_by_code("employee.sequence")
-            )
+        for vals in vals_list:
+            if not vals.get("emp_id"):
+                vals["emp_id"] = (
+                    self.sudo().env["ir.sequence"].next_by_code("employee.sequence")
+                )
         return super(HrEmployee, self).create(vals_list)
 
     def assign_leave_manager(self):

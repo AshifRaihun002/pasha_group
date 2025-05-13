@@ -4,7 +4,7 @@
         <record model="ir.actions.server" id="action_dept_head_approval">
             <field name="name">Head Approval</field>
             <field name="model_id" ref="model_hr_leave"/>
-            <field name="binding_model_id" ref="model_hr_leave"/>
+            <field name="binding_model_id" ref="hr_holidays.model_hr_leave"/>
             <field name="state">code</field>
             <field name="code">
                 if records:

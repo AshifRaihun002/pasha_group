@@ -183,29 +183,29 @@ class HrContract(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         res = super(HrContract, self).create(vals_list)
-        if vals_list.get("resource_calendar_id"):
-            res.employee_id.resource_calendar_id = res.resource_calendar_id
-        if res.employee_id:
-            res.job_id = res.employee_id.job_id
-            res.designation = res.employee_id.job_title
-            res.employee_id.bank_name = res.bank.name
-            # res.employee_id.bank_branch_name = res.bank_branch_name.name
-            # res.bank_name = res.employee_id.bank.bank_name
-            # res.bank_branch_name = res.employee_id.bank_branch_name.name
+        for contract, vals in zip(res, vals_list):
+            if vals.get("resource_calendar_id"):
+                contract.employee_id.resource_calendar_id = contract.resource_calendar_id
+
+            if contract.employee_id:
+                contract.job_id = contract.employee_id.job_id
+                contract.designation = contract.employee_id.job_title
+                contract.employee_id.bank_name = contract.bank.name
+                # If you want to include branch name also, uncomment below
+                # contract.employee_id.bank_branch_name = contract.bank_branch_name.name
         return res
 
-    # noinspection DuplicatedCode
     def write(self, values):
         res = super(HrContract, self).write(values)
-        if values.get('bank'):
-            self.employee_id.bank_name = self.bank.name
-        if values.get('bank_branch_name'):
-            self.employee_id.bank_branch_name = self.bank_branch_name.name
-        if values.get("job_status"):
-            self.employee_id.job_status = self.job_status
-
-        if values.get("resource_calendar_id"):
-            self.employee_id.resource_calendar_id = self.resource_calendar_id.id
+        for contract in self:
+            if values.get('bank') and contract.employee_id and contract.bank:
+                contract.employee_id.bank_name = contract.bank.name
+            if values.get('bank_branch_name') and contract.employee_id and contract.bank_branch_name:
+                contract.employee_id.bank_branch_name = contract.bank_branch_name.name
+            if values.get('job_status') and contract.employee_id:
+                contract.employee_id.job_status = contract.job_status
+            if values.get('resource_calendar_id') and contract.employee_id and contract.resource_calendar_id:
+                contract.employee_id.resource_calendar_id = contract.resource_calendar_id.id
         return res
 
     @api.depends("state", "company_id")

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <data noupdate="1">
+      <record id="loan_rule" model="hr.salary.rule">
+        <field name="name">Loan Rule</field>
+        <field name="category_id" ref="hr_payroll.DED"/>
+        <field name="code">LOAN</field>
+        <field name="amount_python_compute">result = inputs.LOAN and - (inputs.LOAN.amount)</field>
+        <field name="amount_select">code</field>
+        <field name="struct_id" ref="hr_payroll.default_structure"/>
+      </record>
+
+      <record id="salary_rule_input" model="hr.rule.input">
+        <field name="code">LOAN</field>
+        <field name="name">Loan Rule</field>
+        <field name="input_id" ref="loan_rule"/>
+      </record>
+  </data>
+</odoo>

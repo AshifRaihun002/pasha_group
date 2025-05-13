@@ -107,6 +107,13 @@ class MislAttendance(models.Model):
     )
     active = fields.Boolean(related="employee_id.active", store=True)
 
+    overtime_approve = fields.Boolean(string="Approved OT", default=False)
+
+    def approve_ot(self):
+        for record in self:
+            if record.overtime > 0:  # Ensure there's overtime before approving
+                record.overtime_approve = True
+
     @api.constrains('check_in', 'check_out')
     def _check_validity_check_in_check_out(self):
         """ verifies if check_in is earlier than check_out. """
@@ -511,7 +518,6 @@ class MislAttendance(models.Model):
             self.env.cr.commit()
 
             self.env.cache.clear()
-            self.flush()
             _logger.info(f"{len(ids)} attendances are created/updated")
         except Exception as e:
             self.env.cr.rollback()

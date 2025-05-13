@@ -8,7 +8,7 @@
     "author": "Mir Info Systems Ltd.",
     "website": "https://www.mirinfosys.com",
     "category": "Human Resources/Report",
-    "version": "0.1",
+    "version": "18.0.1.1.0",
     "depends": ["misl_attendance", "ergo_user_application"],
     # always loaded
     "data": [

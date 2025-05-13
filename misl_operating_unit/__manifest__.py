@@ -32,7 +32,6 @@
         "web.assets_backend": [
             "misl_operating_unit/static/src/js/companies_list.js",
             "misl_operating_unit/static/src/scss/companies_tree.scss",
-            "misl_operating_unit/static/img/**/*.png",
         ],
         "web.assets_qweb": [
             "misl_operating_unit/static/src/xml/companies_tree.xml",

@@ -18,11 +18,13 @@ class InheritHrEmployeeBase(models.AbstractModel):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if vals_list.get('parent_id', False):
-            manager = self.env['hr.employee'].browse(vals_list['parent_id']).user_id
-            approver_group = self.env.ref('hr_holidays.group_hr_holidays_responsible', raise_if_not_found=False)
-            if approver_group and manager:
-                approver_group.sudo().write({'users': [(4, manager.id)]})
+
+        for vals in vals_list:
+            if vals.get('parent_id', False):
+                manager = self.env['hr.employee'].browse(vals['parent_id']).user_id
+                approver_group = self.env.ref('hr_holidays.group_hr_holidays_responsible', raise_if_not_found=False)
+                if approver_group and manager:
+                    approver_group.sudo().write({'users': [(4, manager.id)]})
         return super(InheritHrEmployeeBase, self).create(vals_list)
 
     def write(self, values):
