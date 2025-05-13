@@ -190,5 +190,6 @@ class PurchaseOrderLineExt(models.Model):
                         line.price_unit = qo_line.unit_price
             elif not line.order_id.qo_id and line.requisition_id:
                 line.price_unit = line.requisition_line_id.unit_price
-
+            else:
+                line.price_unit = 0.0
         return res
