@@ -15,7 +15,7 @@ class RequisitionMasterExt(models.Model):
         for rec in self:
             po_lines = self.env['purchase.order.line'].search([
                 ('product_id', 'in', rec.product_service_money_req_ids.mapped('product_id').ids),
-                ('requisition_id', '=', rec.id),
+                # ('requisition_id', '=', rec.id),
                 ('company_id', '=', rec.env.company.id),
                 ('state', '=', 'done')
             ])

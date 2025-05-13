@@ -180,14 +180,15 @@ class PurchaseOrderLineExt(models.Model):
         for rec in self:
             rec.rfq_id = rec.order_id.rfq_id.id
 
-    """NOTE:: Need to fix this """
-    # def _compute_price_unit_and_date_planned_and_name(self):
-    #     res = super()._compute_price_unit_and_date_planned_and_name()
-    #     for line in self:
-    #         if line.order_id.comparative_statement_id:
-    #             for qo_line in line.order_id.quotation_order_id.quotation_line_ids:
-    #                 line.price_unit = qo_line.unit_price
-    #         elif line.requisition_id:
-    #             line.price_unit = line.requisition_line_id.unit_price
-    #
-    #     return res
+    @api.onchange('order_id.qo_id')
+    def _compute_price_unit_and_date_planned_and_name(self):
+        res = super()._compute_price_unit_and_date_planned_and_name()
+        for line in self:
+            if line.order_id.qo_id and line.requisition_id:
+                for qo_line in line.order_id.quotation_order_id.quotation_line_ids:
+                    if qo_line.product_id == line.product_id and qo_line.pr_line_id == line.requisition_line_id:
+                        line.price_unit = qo_line.unit_price
+            elif not line.order_id.qo_id and line.requisition_id:
+                line.price_unit = line.requisition_line_id.unit_price
+
+        return res
