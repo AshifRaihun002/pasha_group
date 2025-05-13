@@ -57,35 +57,38 @@ class Company(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not vals_list.get("logo"):
-            vals_list["logo"] = self._get_default_favicon()
-        if not vals_list.get("name") or vals_list.get("partner_id"):
-            self.clear_caches()
-            return super(Company, self).create(vals_list)
-        partner = self.env["res.partner"].create(
-            {
-                "name": vals_list["name"],
+        for vals in vals_list:
+            if not vals.get("logo"):
+                vals["logo"] = self._get_default_favicon()
+
+            if not vals.get("name") or vals.get("partner_id"):
+                continue
+
+            partner = self.env["res.partner"].create({
+                "name": vals["name"],
                 "is_company": True,
                 "is_joint_venture": (self.company_type == "joint_venture"),
-                "image_1920": vals_list.get("logo"),
-                "email": vals_list.get("email"),
-                "phone": vals_list.get("phone"),
-                "website": vals_list.get("website"),
-                "vat": vals_list.get("vat"),
-                "country_id": vals_list.get("country_id"),
-            }
-        )
-        # compute stored fields, for example address dependent fields
-        partner.flush()
-        vals_list["partner_id"] = partner.id
-        self.clear_caches()
-        company = super(Company, self).create(vals_list)
-        # The write is made on the user to set it automatically in the multi company group.
-        self.env.user.write({"company_ids": [Command.link(company.id)]})
+                "image_1920": vals.get("logo"),
+                "email": vals.get("email"),
+                "phone": vals.get("phone"),
+                "website": vals.get("website"),
+                "vat": vals.get("vat"),
+                "country_id": vals.get("country_id"),
+            })
 
-        # Make sure that the selected currency is enabled
-        if vals_list.get("currency_id"):
-            currency = self.env["res.currency"].browse(vals_list["currency_id"])
-            if not currency.active:
-                currency.write({"active": True})
-        return company
+            partner.flush()
+            vals["partner_id"] = partner.id
+
+        self.clear_caches()
+        companies = super().create(vals_list)
+
+        for company, vals in zip(companies, vals_list):
+            self.env.user.write({"company_ids": [Command.link(company.id)]})
+
+            currency_id = vals.get("currency_id")
+            if currency_id:
+                currency = self.env["res.currency"].browse(currency_id)
+                if not currency.active:
+                    currency.write({"active": True})
+
+        return companies
