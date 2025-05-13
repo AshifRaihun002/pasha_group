@@ -91,7 +91,6 @@ class RequisitionWizard(models.TransientModel):
             actual_remaining = line.product_qty - sum(line.requisition_line_ids.filtered(
                 lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in (
                 'purchase', 'inventory')).mapped('product_qty'))
-            # actual_remaining = line.product_qty
 
             if actual_remaining == 0:
                 pass

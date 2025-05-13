@@ -60,8 +60,8 @@ class RequisitionWizard(models.TransientModel):
         for line in requisition.product_service_money_req_ids:
             actual_remaining = line.product_qty - sum(line.money_money_requisition_line_ids.filtered(
                 # actual_remaining = line.product_qty - sum(line.product_service_money_req_ids.filtered(
-                lambda l: l.requisition_id.state != 'cancel' and l.money_requisition_id.iou_requisition_type in (
-                    'money',)).mapped('product_qty'))
+                # lambda l: l.requisition_id.state != 'cancel' and l.money_requisition_id.iou_requisition_type in ('money',)).mapped('product_qty'))
+                lambda l: l.requisition_id.state != 'cancel').mapped('product_qty'))
 
             if actual_remaining == 0:
                 pass
@@ -106,10 +106,8 @@ class RequisitionWizard(models.TransientModel):
                 total_requested_qty = sum(
                     line.money_money_requisition_line_ids.filtered(
                         lambda
-                            l: l.requisition_id.state != 'cancel' and l.money_requisition_id.iou_requisition_type in (
-                            'money')
-                    ).mapped('product_qty')
-                )
+                            # l: l.requisition_id.state != 'cancel' and l.money_requisition_id.iou_requisition_type in ('money')).mapped('product_qty'))
+                            l: l.requisition_id.state != 'cancel').mapped('product_qty'))
                 remaining_qty = line.product_qty - total_requested_qty
                 remaining_qty_map[line.id] = remaining_qty
 
@@ -146,7 +144,7 @@ class RequisitionWizard(models.TransientModel):
             'res_id': money_requisition.id,
             'view_id': self.env.ref('misl_money_requisition.money_requisition_master_form').id,
             # 'domain': [('id', '=', money_requisition.id), ('requisition_type', '=', 'money')],
-            'domain': [('id', '=', money_requisition.id), ('iou_requisition_type', '=', 'money')],
+            'domain': [('id', '=', money_requisition.id)],
             'target': 'main',
             'tag': 'reload'
         }

@@ -374,7 +374,7 @@
                                         <!--                                               string="PO Qty"-->
                                         <!--                                               attrs="{'invisible': ['|',('requisition_type', '!=', 'purchase'),('requisition_type', '=', 'use')]}"-->
                                         <!--                                               readonly="1"/>-->
-                                        <field name="purchase_order_qty" width="40" force_save="1" optional="show"
+                                        <field name="purchase_order_qty" width="40" force_save="1" optional="hide"
                                                column_invisible="parent.requisition_type not in ('purchase')"
                                                string="PO Qty"/>
 

@@ -173,8 +173,20 @@ class MislMoneyRequisition(models.Model):
 
     def _default_employee(self):
         return self.env["hr.employee"].search(
-            [("user_id", "=", self.env.user.id)], limit=1
+            [('company_id', '=', self.env.company.id)], limit=1
         )
+
+    @api.onchange('company_id')
+    def _onchange_company_id_clear_employee(self):
+        if self.employee_id and self.employee_id.company_id != self.company_id:
+            self.employee_id = False
+        else:
+            employee = self.env['hr.employee'].search([
+                ('user_id', '=', self.env.user.id),
+                ('company_id', '=', self.company_id.id)
+            ], limit=1)
+            if employee:
+                self.employee_id = employee
 
     department_id = fields.Many2one(
         "hr.department", string="Department", related="employee_id.department_id", tracking=True,
@@ -353,7 +365,6 @@ class MislMoneyRequisition(models.Model):
             rec['name'] = self.env['ir.sequence'].next_by_code('money.requisition.sequence') or '/'
         return super(MislMoneyRequisition, self).create(vals_list)
 
-
     # making default name sequence with money amount combination for pasha
 
     # def name_get(self):
@@ -522,6 +533,10 @@ class MoneyRequisitionProductLine(models.Model):
 class InheritMasterRequisition(models.Model):
     _inherit = 'requisition.master'
 
+    money_requisition_count = fields.Integer(
+        compute="_compute_money_requisition", string="No of Money Requisition"
+    )
+
     # multiple pr to money req : to wizard view:
     def action_open_money_requisition_wizard(self):
         if not all(state == 'approved' for state in self.mapped('state')):
@@ -547,6 +562,92 @@ class InheritMasterRequisition(models.Model):
                 }
             }
 
+    # Smart Button Function: Trac Money Requisition For Pasha From Related PR
+    def _compute_money_requisition(self):
+        for requisition in self:
+            requisition.money_requisition_count = self.env['money.requisition'].sudo().search_count([
+                ('purchase_requisition_reference_ids', 'in', requisition.id)
+            ])
+
+    def action_track_mr_ref(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Money Requisitions',
+            'view_mode': 'list,form',
+            'res_model': 'money.requisition',
+            'domain': [('purchase_requisition_reference_ids', 'in', self.id)],
+            'context': "{'create': False}"
+        }
+
+
+    # inherited PR fromMR (Function to create : For Money Requisition Creation)
+
+    def create_money_requisition(self):
+        if not self.product_service_req_id:
+            raise UserError(_("No requisition Lines Found!"))
+
+        # if not self.purchase_requisition_ids:
+        #     raise UserError(_("No linked Purchase Requisitions found to derive Company!"))
+
+        money_requisition_model = self.env['money.requisition']
+
+        remaining_qty_map = {}
+        for line in self.product_service_req_id:
+            total_requested_qty = sum(
+                line.money_money_requisition_line_ids.filtered(
+                    lambda l: l.requisition_id.state != 'cancel').mapped('product_qty'))
+            remaining_qty = line.product_qty - total_requested_qty
+            remaining_qty_map[line.id] = remaining_qty
+
+        all_lines = []
+        for line in self.product_service_req_id:
+            remaining_qty = remaining_qty_map.get(line.id, 0)
+            if remaining_qty > 0:
+                all_lines.append({
+                    'product_id': line.product_id.id,
+                    'product_qty': remaining_qty,
+                    'product_uom_id': line.product_uom_id.id,
+                    'reason': line.reason,
+                    'price_unit': line.unit_price,
+                    'money_requisition_lines_id': line.id
+                })
+
+        if not all_lines:
+            raise UserError(_("No remaining quantity is available for the selected requisition lines."))
+
+        # Auto-derive PRs based on product lines or warehouse
+        linked_prs = self.env['requisition.master'].search([
+            ('warehouse_id', '=', self.warehouse_id.id),
+            ('state', '=', 'approved'),
+            ('requisition_type', '=', 'purchase'),
+            ('id', '=', self.id)
+        ])
+
+        if not linked_prs:
+            raise UserError(_("No approved Purchase Requisitions found for this warehouse."))
+
+        money_requisition = money_requisition_model.create({
+            'name': 'Money Requisition',
+            'state': 'draft',
+            'employee_id': self.env.user.id,
+            'company_id': linked_prs[0].company_id.id,
+            'purchase_requisition_reference_ids': [(6, 0, linked_prs.ids)],
+            'product_service_money_req_ids': [(0, 0, line) for line in all_lines],
+        })
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Money Requisition',
+            'res_model': 'money.requisition',
+            'view_mode': 'form',
+            'res_id': money_requisition.id,
+            'view_id': self.env.ref('misl_money_requisition.money_requisition_master_form').id,
+            'domain': [('id', '=', money_requisition.id)],
+            'target': 'main',
+            'tag': 'reload'
+        }
+
 
 class InheritedHrEmployee(models.Model):
     _inherit = "hr.employee"
@@ -559,7 +660,6 @@ class InheritedHrEmployee(models.Model):
 class InheritedPurchaseOrder(models.Model):
     _inherit = 'purchase.order'
     _description = "Inherited Purchase Order for Money Requisition Reference"
-
 
     all_money_requisitions_ids = fields.Many2many(
         'money.requisition',
