@@ -6,6 +6,31 @@
             <field name="model">purchase.order</field>
             <field name="inherit_id" ref="purchase.purchase_order_form"/>
             <field name="arch" type="xml">
+                <xpath expr="//field[@name='partner_id']" position="attributes">
+                    <attribute name="readonly">state in ('purchase','done','cancel')</attribute>
+                    <attribute name="force_save">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='partner_ref']" position="attributes">
+                    <attribute name="readonly">state in ('purchase','done','cancel')</attribute>
+                    <attribute name="force_save">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='project_id']" position="attributes">
+                    <attribute name="readonly">state in ('purchase','done','cancel')</attribute>
+                    <attribute name="force_save">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='user_id']" position="attributes">
+                    <attribute name="readonly">state in ('purchase','done','cancel')</attribute>
+                    <attribute name="force_save">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='origin']" position="attributes">
+                    <attribute name="readonly">state in ('purchase','done','cancel')</attribute>
+                    <attribute name="force_save">1</attribute>
+                </xpath>
+
                 <xpath expr="//button[@name='button_confirm'][1]" position="attributes">
                     <attribute name="invisible">state in ('draft','purchase','done','sent', 'cancel')</attribute>
                 </xpath>
@@ -31,14 +56,14 @@
                 </header>
 
                 <xpath expr="//field[@name='partner_ref']" position="after">
-                    <field name="approval_config_id"/>
-                    <field name="purchase_payment_type"/>
+                    <field name="approval_config_id" readonly="state not in ['draft', 'sent', 'to approve']" force_save="1"/>
+                    <field name="purchase_payment_type" readonly="state not in ['draft', 'sent', 'to approve']" force_save="1"/>
                     <field name="rfq_id" readonly="1" force_save="1"/>
                     <field name="requisition_master_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                     <field name="qo_id" readonly="1" force_save="1"/>
                     <field name="comparative_statement_id" readonly="1" force_save="1"/>
-                    <field name="vat_and_tax"/>
-                    <field name="payment_terms"/>
+                    <field name="vat_and_tax" readonly="state not in ['draft', 'sent', 'to approve']" force_save="1"/>
+                    <field name="payment_terms" readonly="state not in ['draft', 'sent', 'to approve']" force_save="1"/>
                 </xpath>
 
                 <xpath expr="//notebook/page[1]/field[@name='order_line']/list/field[@name='product_id']"
@@ -51,16 +76,16 @@
                     <page string="Additional Information">
                         <group>
                             <group>
-                                <field name="company_person_id"/>
-                                <field name="company_approver_id"/>
-                                <field name="company_responsible_person_ids" widget="many2many_tags"/>
-                                <field name="vendor_contact_person_id"/>
-                                <field name="email_subject"/>
-                                <field name="email_top_body"/>
-                                <field name="email_bottom_body"/>
+                                <field name="company_person_id" readonly="state in ('purchase','done','cancel')" force_save="1"/>
+                                <field name="company_approver_id" readonly="state in ('purchase','done','cancel')" force_save="1"/>
+                                <field name="company_responsible_person_ids" widget="many2many_tags" readonly="state in ('purchase','done','cancel')" force_save="1"/>
+                                <field name="vendor_contact_person_id" readonly="state in ('purchase','done','cancel')" force_save="1"/>
+                                <field name="email_subject" readonly="state in ('purchase','done','cancel')" force_save="1"/>
+                                <field name="email_top_body" readonly="state in ('purchase','done','cancel')" force_save="1"/>
+                                <field name="email_bottom_body" readonly="state in ('purchase','done','cancel')" force_save="1"/>
                             </group>
                             <group>
-                                <field name="general_terms"/>
+                                <field name="general_terms" readonly="state in ('purchase','done','cancel')" force_save="1"/>
                             </group>
                         </group>
                     </page>
