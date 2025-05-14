@@ -27,7 +27,7 @@
                     </button>
                 </xpath>
 
-                <xpath expr="//notebook/page[1]/field[@name='product_service_req_id']/list/field[@name='purpose']"
+                <xpath expr="//notebook/page[1]/field[@name='product_service_req_id']/list/field[@name='reason']"
                        position="before">
                     <field name="last_vendor_id" column_invisible="parent.requisition_type not in ('purchase')"
                            optional="hide"/>

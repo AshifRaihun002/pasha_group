@@ -1,6 +1,5 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.exceptions import UserError
 
 RECEIVING_STATUS = [
     ('full_pending', 'Fully Pending'),
@@ -89,7 +88,7 @@ class RequisitionMain(models.Model):
             rec.master_requisition_linked_domain_ids = master_req_linked_ids
 
     requisition_master_rel = fields.Many2one('requisition.master', string='Money-Requisition.',
-                                             domain=[('requisition_type', 'in', ('purchase', 'inventory', 'money'))],
+                                             domain=[('requisition_type', 'in', ('purchase', 'inventory'))],
                                              ondelete='restrict')
 
     requisition_line_ids = fields.One2many(
@@ -153,6 +152,37 @@ class RequisitionMain(models.Model):
         required=True,
         compute=lambda self: self._get_default_warehouse(), tracking=True
     )
+
+    location_id = fields.Many2one(
+        "stock.location",
+        string="Location",
+        required=True,
+        domain="[('id', 'in', allowed_location_ids)]",
+    )
+
+    allowed_location_ids = fields.Many2many(
+        "stock.location",
+        compute="_compute_allowed_locations",
+        store=False,
+    )
+
+    @api.depends('requesting_warehouse')
+    def _compute_allowed_locations(self):
+        for rec in self:
+            if rec.requesting_warehouse:
+                rec.allowed_location_ids = self.env['stock.location'].search([
+                    ('id', 'child_of', rec.requesting_warehouse.view_location_id.id),
+                    ('usage', '=', 'internal')
+                ])
+            else:
+                rec.allowed_location_ids = self.env['stock.location'].browse([])
+
+    @api.onchange('requesting_warehouse')
+    def _onchange_requesting_warehouse(self):
+        for rec in self:
+            if rec.requesting_warehouse:
+                rec.location_id = rec.requesting_warehouse.lot_stock_id  # default stock location
+
     requester_department_id = fields.Many2one('hr.department', string='Requesting Department',
                                               default=_get_default_department, tracking=True)
     requested_amount = fields.Float(
@@ -318,7 +348,6 @@ class RequisitionMain(models.Model):
         "requisition.master",
         "master_requisition",
         string="Money Requisitions",
-        domain=[("requisition_type", "=", "money")],
     )
     money_requisition_count = fields.Integer(
         compute="_compute_money_requisition", string="No of Money Requisition"
@@ -333,7 +362,6 @@ class RequisitionMain(models.Model):
         "requisition.master",
         "master_requisition",
         string="Manpower Requisitions",
-        domain=[("requisition_type", "=", "recruit")],
     )
     manpower_requisition_count = fields.Integer(
         compute="_compute_manpower_requisition", string="No of Purchase Requisitions"
@@ -400,19 +428,10 @@ class RequisitionMain(models.Model):
     @api.depends('requisition_type')
     def _compute_master_requisition_domain_ids(self):
         for rec in self:
-            if rec.requisition_type == 'recruit':
-                domain = [("requisition_type", "=", "use"),
-                          ("state", "=", "approved"),
-                          ("item_type", "=", "manpower")]
-            elif rec.requisition_type == 'purchase':
+            if rec.requisition_type == 'purchase':
                 domain = [("requisition_type", "=", "use"),
                           ("state", "=", "approved"),
                           ("item_type", "in", ("consu", "service"))]
-
-            elif rec.requisition_type == 'money':
-                domain = [("requisition_type", "=", "use"),
-                          ("state", "=", "approved"),
-                          ("item_type", "in", ("money", "consu", "service"))]
 
             else:
                 domain = [("requisition_type", "=", "use"),
@@ -534,13 +553,9 @@ class RequisitionMain(models.Model):
             # rec.stage_id = (
             #     self.env["approval.config"].search(domain_approval_conf, limit=1).id
             # )
-            if rec.requisition_type == "recruit":
-                rec.item_type = "manpower"
-            elif rec.requisition_type in ("inventory", "purchase"):
+            if rec.requisition_type in ("inventory", "purchase"):
                 rec.item_type = "consu"
 
-            elif rec.requisition_type == 'money':
-                rec.item_type = 'money'
 
     def _compute_agreement_number(self):
         for requisition in self:
@@ -822,6 +837,7 @@ class RequisitionMain(models.Model):
         for record in self:
             if not record.state == "cancel":
                 record.state = "cancel"
+                record.is_approved = False
                 history_data = {
                     'action_type': 'cancel',
                     'from_stage': record.approval_stage_id.id,
