@@ -105,8 +105,7 @@
                                 <field name="indentor_name"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"/>
-                                <field name="designation"
-                                       readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"/>
+                                <field name="designation"/>
                                 <field name="submitted_user"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"
