@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form View -->
+        <record id="tender_floating_form_view" model="ir.ui.view">
+            <field name="name">tender.floating.form</field>
+            <field name="model">tender.floating</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_publish" string="Publish" type="object" class="btn-primary" invisible="state in ('published','cancel')"/>
+                        <button name="action_cancel" string="Cancel" type="object" class="btn-danger" invisible="state in ('published','cancel')"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,published"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <field name="name"/>
+                            <field name="pe_name"/>
+                            <field name="bid_package_no"/>
+                            <field name="product_id"/>
+                            <field name="uom_id"/>
+                            <field name="quantity"/>
+                            <field name="currency_id"/>
+                        </group>
+                        <group>
+                            <field name="source_of_fund"/>
+                            <field name="estimated_unit_cost"/>
+                            <field name="estimated_total_cost"/>
+                            <field name="actual_est_unit_price"/>
+                            <field name="actual_est_total_price"/>
+                            <field name="submission_datetime"/>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- List View -->
+        <record id="tender_floating_list" model="ir.ui.view">
+            <field name="name">tender.floating.list</field>
+            <field name="model">tender.floating</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name"/>
+                    <field name="company_id"/>
+                    <field name="pe_name"/>
+                    <field name="bid_package_no"/>
+                    <field name="product_id"/>
+                    <field name="quantity"/>
+                    <field name="currency_id"/>
+                    <field name="state"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="tender_floating_act_window" model="ir.actions.act_window">
+            <field name="name">Tender Floating</field>
+            <field name="res_model">tender.floating</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <menuitem name="Tender" id="tender_main_menu" web_icon="pasha_tender,static/description/icon.png"/>
+        <menuitem name="Tender Floating" id="tender_floating_menu" parent="pasha_tender.tender_main_menu"
+                  action="tender_floating_act_window"/>
+
+    </data>
+</odoo>
