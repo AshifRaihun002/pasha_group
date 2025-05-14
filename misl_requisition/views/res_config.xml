@@ -82,6 +82,19 @@
                         </div>
                     </div>
 
+                    <div class="col-6 o_setting_box"
+                         title="Inventory Requisition Module">
+                        <div class="o_setting_left_pane">
+                            <field name="visible_inventory_requisition"/>
+                        </div>
+                        <div class="o_setting_right_pane">
+                            <label for="visible_inventory_requisition"/>
+                            <div class="text-muted">
+                                Activate/Deactivate Inventory Requisition
+                            </div>
+                        </div>
+                    </div>
+
                 </xpath>
             </field>
         </record>

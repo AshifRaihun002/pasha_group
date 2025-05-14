@@ -8,6 +8,10 @@
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
 
+            <xpath expr="//form/header/button[@name='action_post'][last()]" position="replace">
+                <!-- invisible for custom approval -->
+            </xpath>
+
             <xpath expr="//header" position="inside">
                 <!-- Approve button -->
                 <button name="approve_invoice" type="object" string="Approve" class="oe_highlight"
@@ -34,7 +38,7 @@
             <xpath expr="//field[@name='ref']" position="after">
                 <field name="is_user_approver" invisible="1"/>
                 <field name="approval_config_id" readonly="state != 'draft'" required="move_type =='in_invoice'"
-                       string="Approval TOA:" invisible="move_type !='in_invoice'"/>
+                       invisible="move_type !='in_invoice'"/>
                 <field name="picking_ids" widget="many2many_tags" invisible="move_type != 'in_invoice'" readonly="1"
                        force_save="1"/>
             </xpath>
