@@ -156,7 +156,6 @@ class RequisitionMain(models.Model):
     location_id = fields.Many2one(
         "stock.location",
         string="Location",
-        required=True,
         domain="[('id', 'in', allowed_location_ids)]",
     )
 
@@ -177,11 +176,11 @@ class RequisitionMain(models.Model):
             else:
                 rec.allowed_location_ids = self.env['stock.location'].browse([])
 
-    @api.onchange('requesting_warehouse')
-    def _onchange_requesting_warehouse(self):
-        for rec in self:
-            if rec.requesting_warehouse:
-                rec.location_id = rec.requesting_warehouse.lot_stock_id  # default stock location
+    # @api.onchange('requesting_warehouse')
+    # def _onchange_requesting_warehouse(self):
+    #     for rec in self:
+    #         if rec.requesting_warehouse:
+    #             rec.location_id = rec.requesting_warehouse.lot_stock_id  # default stock location
 
     requester_department_id = fields.Many2one('hr.department', string='Requesting Department',
                                               default=_get_default_department, tracking=True)
