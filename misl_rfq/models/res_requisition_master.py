@@ -150,13 +150,13 @@ class RequisitionLineExt(models.Model):
     _inherit = "requisition.product.service"
 
     unit_price = fields.Float(string="Unit Price")
-    price_subtotal = fields.Float(string="Subtotal", compute='_compute_price_subtotal')
+    price_subtotal = fields.Float(string="Subtotal")
     last_vendor_id = fields.Many2one('res.partner', string='Last PO Vendor', compute='_get_po_last_vendor_id', store=True)
     last_cs_id = fields.Many2one('comparative.statement', string=" Last PO CS",
                                  compute='_get_po_last_cs_id', store=True)
     po_unit_price = fields.Float(string="Last PO Unit Price", compute='_get_po_unit_price', store=True)
 
-    @api.depends('product_qty', 'unit_price')
+    @api.onchange('product_qty', 'unit_price')
     def _compute_price_subtotal(self):
         for rec in self:
             rec.price_subtotal = rec.product_qty * rec.unit_price

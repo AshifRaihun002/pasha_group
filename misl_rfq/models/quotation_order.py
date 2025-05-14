@@ -93,7 +93,6 @@ class QuotationOrderLine(models.Model):
     unit_price = fields.Float(string="Unit Price", default=1.0)
     price_subtotal = fields.Float(string="Price Subtotal", compute='_compute_price_subtotal', store=True)
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string="UoM")
-    partner_ids = fields.Many2many('res.partner', string="Vendors")
     rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation", readonly=True)
     rfq_line_id = fields.Many2one('request.for.quotation.line', string="RFQ Line", readonly=True)
     # qo_payment_method = fields.Selection(related='quotation_id.payment_method', string="Payment Method")
