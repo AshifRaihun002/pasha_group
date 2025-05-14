@@ -46,7 +46,11 @@ class MislMoneyRequisition(models.Model):
     )
 
     iou_journal_id = fields.Many2one(related="employee_id.employee_iou_journal_id", string='IOU Journal',
-                                     domain="[('type', 'in', ('general', 'purchase'))]", tracking=True, required=True)
+                                     domain="[('type', 'in', ('general', 'purchase'))]",
+                                     help='This journal from HR Employee->Setting Tab->'
+                                          'Employee IOU Accounting:'
+                                          'Selection of Available Journal',
+                                     tracking=True, required=True)
     iou_account_id = fields.Many2one(related="employee_id.employee_iou_account_id",
                                      string="Iou Account", tracking=True, store=True)
     account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', readonly=True)
@@ -237,7 +241,7 @@ class MislMoneyRequisition(models.Model):
 
     designation = fields.Char(string='Designation', related="employee_id.job_title")
     submitted_user = fields.Many2one('res.users', default=lambda self: self.env.user)
-    date = fields.Datetime(string='Date')
+    date = fields.Datetime(string='Date', default=lambda self: fields.Datetime.now(), help='Money Requisition Creation Date')
     product_service_money_req_ids = fields.One2many(
         "money.requisition.product.line", "money_requisition_id", copy=True
     )
@@ -377,7 +381,7 @@ class MislMoneyRequisition(models.Model):
 
     def _compute_display_name(self):
         for rec in self:
-            rec.display_name = f"{rec.name} #{int(rec.remaining_amount)} ৳"
+            rec.display_name = f"{rec.name} ({int(rec.remaining_amount)} ৳)"
 
     @api.onchange("purchase_requisition_reference_ids")
     def onchange_purchase_requisition_reference_ids(self):
