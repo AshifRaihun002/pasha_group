@@ -45,7 +45,6 @@
                                         <field name="unit_price"/>
                                         <field name="price_subtotal"/>
                                         <field name="uom_id"/>
-                                        <field name="partner_ids"/>
                                         <field name="rfq_id" column_invisible="1"/>
                                         <field name="rfq_line_id" column_invisible="1"/>
                                         <field name="qo_payment_terms"/>
