@@ -61,7 +61,7 @@ class MislMoneyRequisition(models.Model):
     returned_date = fields.Date(string='Returned Date', tracking=True, readonly=True)
 
     adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
-    reason_of_iou = fields.Text(string='Iou Reason', tracking=True)
+    reason_of_iou = fields.Text(string='IOU Reason', tracking=True)
 
     #
     payment_journal_id = fields.Many2one('account.journal', string='Payment Journal',
@@ -440,7 +440,7 @@ class InheritedProductServiceLine(models.Model):
 
 class MoneyRequisitionProductLine(models.Model):
     _name = 'money.requisition.product.line'
-    _description = 'Money Requisition Wizard Line'
+    _description = 'Money Requisition Product Line'
 
     company_id = fields.Many2one(
         "res.company",
@@ -454,7 +454,7 @@ class MoneyRequisitionProductLine(models.Model):
     money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', ondelete='cascade')
 
     requisition_id = fields.Many2one('requisition.master', ondelete='cascade')
-    money_requisition_lines_id = fields.Many2one('requisition.product.service', string='Purchase Requisition Line Id',
+    money_requisition_lines_id = fields.Many2one('requisition.product.service', string='Purchase Requisition Ref',
                                                  domain="[('product_id', '=', product_id), ('requisition_type', '=', 'money'), ('requisition_id.state', 'in', ('approved', 'closed')), ('qty_in_hand', '>', 0)]")
 
     expense_configuration_id = fields.Many2one('expenses.config', string='Expense')
@@ -469,7 +469,7 @@ class MoneyRequisitionProductLine(models.Model):
 
     company_currency = fields.Many2one("res.currency", string='Currency', compute="_compute_company_currency",
                                        compute_sudo=True)
-    price_unit = fields.Float('Price Unit')
+    price_unit = fields.Float('Unit Price')
     # money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency',
     #                                default=0.0)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_price_subtotal', store=True)

@@ -95,7 +95,7 @@
                                 <field name="payment_journal_id" widget="many2one"
                                        options="{'no_create': True, 'no_edit':True}"
                                        readonly="state in ('adjusted','disbursed','closed','cancel')"
-                                       domain="[('type', 'in', ('bank', 'cash'))]" force_save="1"/>
+                                       domain="[('type', 'in', ('bank', 'cash')), ('company_id', '=', company_id)]" force_save="1"/>
                                 <field name="account_move_id" options="{'no_create': True, 'no_edit':True}"/>
 
                                 <field name="indentor_name"
@@ -136,7 +136,7 @@
 
                         <notebook>
                             <page name="money_requisition_iou" id="money_req_tab_product"
-                                  string="Product Details for Money Requisition">
+                                  string="Product Details">
                                 <field name="product_service_money_req_ids"
                                        readonly="state in ('approved', 'disbursed',  'adjusted', 'closed', 'cancel')">
                                     <list string="Money Requisition Lines" editable="bottom">
