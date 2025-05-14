@@ -14,8 +14,11 @@ class TenderFloating(models.Model):
     bid_package_no = fields.Text(string='BID Package/Lot No/Sub package No/e-GP ID', tracking=True)
     product_id = fields.Many2one(comodel_name='product.product', string='Product', required=True, ondelete='restrict',
                                  tracking=True)
-    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
+    vendor_id = fields.Many2one('res.partner', string='Vendor', required=True, domain=[('is_company', '=', True)],
+                                tracking=True)
     quantity = fields.Float(string='Quantity', tracking=True)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
+    currency_id = fields.Many2one('res.currency', string='Currency', tracking=True)
     source_of_fund = fields.Char(string='Source of Fund', tracking=True)
     estimated_unit_cost = fields.Float(string='Estimated Unit Cost From APP/DPP/BOM', tracking=True)
     estimated_total_cost = fields.Float(string='Estimated Cost From APP/DPP/BOM', tracking=True)
@@ -23,12 +26,55 @@ class TenderFloating(models.Model):
     actual_est_unit_price = fields.Float(string='Actual Estimated Unit Price', tracking=True)
     actual_est_total_price = fields.Float(string='Actual Estimated Total Price', tracking=True)
     submission_datetime = fields.Datetime(string='Submission Date & Time', tracking=True)
-    currency_id = fields.Many2one('res.currency', string='Currency', tracking=True)
     state = fields.Selection([
         ('draft', 'Draft'),
         ('published', 'Published'),
         ('cancel', 'Cancel')
     ], default='draft', tracking=True)
+    purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
+
+    def _compute_purchase_count(self):
+        for tender in self:
+            tender.purchase_count = self.env['tender.purchase'].search_count([('tender_id', '=', tender.id)])
+
+    def action_view_purchases(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Tender Purchase'),
+            'res_model': 'tender.purchase',
+            'view_mode': 'list,form',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
+
+    def action_create_tender_purchase(self):
+        """NOTE:: Need to work on it"""
+        self.ensure_one()
+        tp_lines = []
+        tp_lines.extend([
+            (0, 0, {
+                'tender_id': self.id,
+                'product_id': self.product_id.id,
+                'quantity': self.quantity,
+                'uom_id': self.uom_id,
+                'currency_id': self.currency_id.id,
+            })
+        ])
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Generate TP'),
+            'res_model': 'tender.purchase',
+            'target': 'current',
+            'view_mode': 'form',
+            'context': {
+                'default_tender_id': self.id,
+                'default_vendor_id': self.vendor_id.id,
+                'default_currency_id': self.currency_id.id,
+                'default_purchase_line_ids': tp_lines,
+            }
+        }
 
     @api.onchange('quantity', 'estimated_unit_cost')
     def _onchange_estimated_total_cost(self):
@@ -59,8 +105,3 @@ class TenderFloating(models.Model):
                 raise ValidationError(_("Only draft or published tenders can be canceled."))
             tender.state = 'canceled'
             tender.message_post(body=_("Tender has been canceled."))
-
-    def action_view_purchases(self):
-        action = self.env.ref('pasha_tender.tender_floating_act_window').read()[0]
-        action['domain'] = [('tender_id', '=', self.id)]
-        return action

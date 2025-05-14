@@ -68,6 +68,12 @@ class TenderPurchaseLine(models.Model):
         ondelete='cascade',
         index=True
     )
+    tender_id = fields.Many2one(
+        'tender.floating',
+        string='Tender Floating',
+        required=True,
+        tracking=True
+    )
     product_id = fields.Many2one(
         'product.product',
         string='Product',
@@ -95,9 +101,9 @@ class TenderPurchaseLine(models.Model):
         store=True
     )
     currency_id = fields.Many2one(
-        related='purchase_id.currency_id',
+        'res.currency',
         string='Currency',
-        store=True
+        tracking=True
     )
 
     @api.depends('quantity', 'price_unit')
