@@ -14,7 +14,7 @@ class ReturnPaymentJournal(models.TransientModel):
         related='money_requisition_id.state',
         string="Requisition State",
     )
-    returned_date = fields.Date(string='Returned Date', tracking=True)
+    returned_date = fields.Date(string='Returned Date')
 
     def action_return_remaining(self):
         if not self.returned_date:
