@@ -32,15 +32,11 @@
                                 class="oe_highlight"
                                 invisible="state in ('draft', 'done','cancel', 'closed') or not is_user_approver"
                         />
-
                         <button string="Confirm" name="confirm" type="object" class="oe_highlight"
                                 invisible="state in ('approval_pending','done', 'cancel', 'closed')"
                                 confirm="Are you sure you want to confirm this RFQ?"/>
                         <button string="Send Back" name="rfq_send_back_note" type="object" class="oe_highlight"
                                 invisible="state in ('draft', 'done', 'cancel', 'closed') or not is_user_approver"/>
-
-                        <!--                        <button string="Generate PO" class="btn btn-primary" name="action_for_generate_quotation_po" type="object"-->
-                        <!--                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed')"/>-->
 
                         <button name="button_generate_cs" string="Generate Comparative Statement" type="object"
                                 invisible="state != 'done'" class="btn-outline-success"/>
@@ -168,17 +164,9 @@
         </record>
 
         <!-- Menu Item -->
-
-        <menuitem id="root_rfq_menu" name="RFQ" sequence="40"/>
+        <menuitem id="root_rfq_menu" name="RFQ" web_icon="misl_rfq,static/description/icon.png" sequence="40"/>
         <menuitem id="menu_request_for_quotation" name="Requests for Quotation"
                   parent="misl_rfq.root_rfq_menu"
                   action="action_request_for_quotation" sequence="1"/>
-
-        <!-- Menu Item in po -->
-        <!--        <menuitem id="menu_rfq" name="RFQ" parent="purchase.menu_purchase_root" sequence="2"/>-->
-        <!--        <menuitem id="menu_request_for_quotation" name="Requests for Quotation"-->
-        <!--                  parent="misl_rfq.menu_rfq"-->
-        <!--                  action="action_request_for_quotation" sequence="15"/> -->
-
     </data>
 </odoo>

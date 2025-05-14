@@ -1,5 +1,6 @@
 from odoo import models, fields, api, _
 
+
 class CSApprovalConfig(models.Model):
     _inherit = 'approval.config'
 

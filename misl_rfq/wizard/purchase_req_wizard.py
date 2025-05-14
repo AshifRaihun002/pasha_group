@@ -80,7 +80,7 @@ class RFQWizardLine(models.TransientModel):
         comodel_name="uom.uom", string="Unit of Measure", store=True
     )
     unit_price = fields.Float(string="Unit Price", default=1.0)
-    price_subtotal = fields.Float(string="Subtotal", compute='_compute_price_subtotal')
+    price_subtotal = fields.Float(string="Subtotal")
     remarks = fields.Text(string="Remarks")
     specification = fields.Text(string="Specification")
     on_hand_qty = fields.Float(
