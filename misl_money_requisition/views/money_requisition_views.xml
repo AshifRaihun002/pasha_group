@@ -68,6 +68,12 @@
                     </header>
 
                     <sheet>
+                        <div class="pull-left">
+<!--                            <label for="name"/>-->
+                            <h1>
+                                <field name="name" readonly="1" force_save="1" nolabel="1"/>
+                            </h1>
+                        </div>
                         <div class="row">
                             <div class="col-6">
 
@@ -92,7 +98,6 @@
                                        domain="['|', ('company_id', '=', False ), ('company_id', '=', company_id)]"
                                        options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"
                                 />
-                                <field name="company_id"/>
                                 <field name="department_id" readonly="False"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"/>
                                 <field name="date"
@@ -103,6 +108,7 @@
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"/>
                                 <field name="designation"/>
+                                <field name="company_id"/>
                                 <field name="submitted_user"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"
@@ -148,7 +154,7 @@
                             <page name="money_requisition_iou" id="money_req_tab_product"
                                   string="Product Details">
                                 <field name="product_service_money_req_ids"
-                                       readonly="state in ('approved', 'disbursed',  'adjusted', 'closed', 'cancel')">
+                                       readonly="True" force_save="1">
                                     <list string="Money Requisition Lines" editable="bottom">
                                         <field name="expense_configuration_id" optional="show" width="30"
                                                options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
