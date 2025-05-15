@@ -14,8 +14,9 @@
     "data": [
         "security/ir.model.access.csv",
 
-        "views/tender_purchase_view.xml",
         "views/tender_floating_view.xml",
+        "views/tender_purchase_view.xml",
+        "views/tender_selection_view.xml",
     ],
     "license": "LGPL-3",
 }

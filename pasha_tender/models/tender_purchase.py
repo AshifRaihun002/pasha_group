@@ -16,6 +16,7 @@ class TenderPurchase(models.Model):
                                 tracking=True)
     purchase_date = fields.Date(string='Purchase Date', default=fields.Date.context_today, tracking=True)
     amount_paid = fields.Monetary(string='Amount Paid', tracking=True)
+    total_amount = fields.Monetary(string='Total Amount', compute='_compute_total_amount', tracking=True)
     currency_id = fields.Many2one('res.currency', default=lambda self: self.env.company.currency_id, tracking=True)
     payment_status = fields.Selection([
         ('unpaid', 'Unpaid'),
@@ -37,6 +38,20 @@ class TenderPurchase(models.Model):
         'purchase_id',
         string='Purchase Lines'
     )
+
+    def action_create_tender_selection(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Generate TS'),
+            'res_model': 'tender.selection',
+            'target': 'current',
+            'view_mode': 'form',
+            'context': {
+                'default_tender_id': self.tender_id.id,
+                'default_tender_purchase_id': self.id,
+            }
+        }
 
     @api.depends('purchase_line_ids.price_subtotal')
     def _compute_total_amount(self):
@@ -61,6 +76,7 @@ class TenderPurchase(models.Model):
 class TenderPurchaseLine(models.Model):
     _name = 'tender.purchase.line'
     _description = 'Tender Purchase Line'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
 
     purchase_id = fields.Many2one(
         'tender.purchase',
