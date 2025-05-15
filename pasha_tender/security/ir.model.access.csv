@@ -11,3 +11,7 @@ access_bank_guarantee,access_bank_guarantee,model_bank_guarantee,base.group_user
 
 access_joint_venture,access_joint_venture,model_joint_venture,base.group_user,1,1,1,1
 access_prebid_meeting,access_prebid_meeting,model_prebid_meeting,base.group_user,1,1,1,1
+
+access_tender_preparation,access_tender_preparation,model_tender_preparation,base.group_user,1,1,1,1
+access_tender_technical_document,access_tender_technical_document,model_tender_technical_document,base.group_user,1,1,1,1
+access_tender_commercial_document,access_tender_commercial_document,model_tender_commercial_document,base.group_user,1,1,1,1

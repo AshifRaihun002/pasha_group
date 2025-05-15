@@ -4,3 +4,4 @@ from . import tender_selection
 from . import bank_guarantee
 from . import joint_venture
 from . import prebid_meeting
+from . import tender_preparation
