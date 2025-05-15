@@ -16,6 +16,7 @@
         'purchase'
     ],
     'data': [
+        'data/sequence.xml',
         'security/budget_security.xml',
         'security/ir.model.access.csv',
         'views/budget_views.xml',

@@ -128,11 +128,13 @@ class BudgetManagement(models.Model):
     def action_draft(self):
         self.write({'state': 'draft'})
 
-    @api.model
-    def create(self, vals):
-        if vals.get('name', _('New')) == _('New'):
-            vals['name'] = self.env['ir.sequence'].next_by_code('budget.management') or _('New')
-        return super(BudgetManagement, self).create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        # Generate sequence numbers for all records that need one
+        for vals in vals_list:
+            if not vals.get('name') or vals['name'] == _('New'):
+                vals['name'] = self.env['ir.sequence'].next_by_code('budget.management') or _('New')
+        return super().create(vals_list)
 
 
 class BudgetRawMaterialLine(models.Model):
