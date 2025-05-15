@@ -46,7 +46,7 @@ class RequisitionWizard(models.TransientModel):
     requisition_type = fields.Selection(
         [
             ('budget', "Budget"),
-            ("use", "Master"),
+            ("use", "Store"),
             ("inventory", "Inventory"),
             ("purchase", "Purchase"),
             ("recruit", "Manpower"),

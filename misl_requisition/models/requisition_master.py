@@ -193,7 +193,7 @@ class RequisitionMain(models.Model):
     # comment-for-upgrade
     requisition_type = fields.Selection(
         [
-            ("use", "Master"),
+            ("use", "Store"),
             ("inventory", "Inventory"),
             ("purchase", "Purchase"),
             ('budget', "Budget")
