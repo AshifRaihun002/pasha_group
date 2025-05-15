@@ -92,19 +92,13 @@
                                        domain="['|', ('company_id', '=', False ), ('company_id', '=', company_id)]"
                                        options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"
                                 />
-                                <field name="iou_journal_id"
-                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                       readonly="True"/>
-                                <!--                                <field name="iou_account_id" options="{'no_create': True, 'no_edit':True}"/>-->
-                                <field name="payment_journal_id" widget="many2one"
-                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                       readonly="state in ('adjusted','disbursed','closed','cancel')"
-                                       domain="[('type', 'in', ('bank', 'cash')), ('company_id', '=', company_id)]" force_save="1"/>
-                                <field name="account_move_id" options="{'no_create': True, 'no_edit':True}"/>
-                                       domain="[('type', 'in', ('bank', 'cash'))]" force_save="1"/>
-                                <field name="account_move_id"
+                                <field name="company_id"/>
+                                <field name="department_id" readonly="False"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"/>
+                                <field name="date"
+                                       readonly="state in ('approved', 'disbursed', 'cancel', 'adjusted',  'closed')"/>
 
+                                <field name="item_type" force_save="1" invisible="1" readonly="state != 'draft'"/>
                                 <field name="indentor_name"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"/>
@@ -116,17 +110,23 @@
                             </group>
 
                             <group>
-                                <field name="company_id"/>
-                                <field name="department_id" readonly="False"
-                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"/>
                                 <field name="purchase_requisition_reference_ids"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ['approved', 'adjusted','disbursed','closed', 'cancel']"
                                        widget="many2many_tags"
                                        domain="[('requisition_type', '=', 'purchase'), ('state', '=', 'approved')]"/>
-                                <field name="date"
-                                       readonly="state in ('approved', 'disbursed', 'cancel', 'adjusted',  'closed')"/>
 
+                                <field name="iou_journal_id"
+                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
+                                       readonly="True"/>
+                                <!--                                <field name="iou_account_id" options="{'no_create': True, 'no_edit':True}"/>-->
+                                <field name="payment_journal_id" widget="many2one"
+                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
+                                       readonly="state in ('adjusted','disbursed','closed','cancel')"
+                                       domain="[('type', 'in', ('bank', 'cash')), ('company_id', '=', company_id)]"
+                                       force_save="1"/>
+                                <field name="account_move_id"
+                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"/>
                                 <field name="reason_of_iou" widget="text"
                                        readonly="state in ('approved', 'disbursed', 'cancel', 'adjusted',  'closed')"/>
                                 <field name="iou_total_money_amount"
@@ -140,7 +140,7 @@
                                        invisible="state not in ('approved',  'disbursed', 'cancel', 'adjusted')"/>
                                 <field name="returned_date"/>
                                 <field name="adjustment_move_id" readonly="1" force_save="1" invisible="1"/>
-                                <field name="item_type" force_save="1" invisible="1" readonly="state != 'draft'"/>
+
                             </group>
                         </group>
 
