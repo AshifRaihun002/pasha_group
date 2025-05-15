@@ -14,9 +14,19 @@
     "data": [
         "security/ir.model.access.csv",
 
+        "data/tender_floating_seq.xml",
+        "data/tender_purchase_seq.xml",
+        "data/tender_selection_seq.xml",
+        "data/bank_guarantee_seq.xml",
+        "data/joint_venture_seq.xml",
+        "data/prebid_meeting_seq.xml",
+
         "views/tender_floating_view.xml",
         "views/tender_purchase_view.xml",
         "views/tender_selection_view.xml",
+        "views/bank_guarantee_view.xml",
+        "views/joint_venture_view.xml",
+        "views/prebid_meeting_view.xml",
     ],
     "license": "LGPL-3",
 }

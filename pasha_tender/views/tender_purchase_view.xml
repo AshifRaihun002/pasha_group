@@ -10,6 +10,8 @@
                     <header>
                         <button name="action_create_tender_selection" string="Generate TS" type="object" class="btn-primary"
                                 invisible="state in ('draft','cancel')"/>
+                        <button name="action_create_bank_guarantee" string="Bank Guarantee" type="object" class="btn-primary"
+                                invisible="state in ('draft','cancel')"/>
                         <button name="action_mark_paid" string="Paid" type="object" class="btn-primary"
                                 invisible="state in ('paid','cancel')"/>
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
@@ -19,7 +21,7 @@
                     <sheet>
                         <group>
                             <group>
-                                <field name="name"/>
+                                <field name="name" readonly="1" force_save="1"/>
                                 <field name="company_id"/>
                                 <field name="requested_by"/>
                                 <field name="payment_status" readonly="1" force_save="1"/>

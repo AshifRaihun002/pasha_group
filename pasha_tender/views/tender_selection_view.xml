@@ -16,7 +16,7 @@
                     </header>
                     <sheet>
                         <group>
-                            <field name="name"/>
+                            <field name="name" readonly="1" force_save="1"/>
                             <field name="company_id"/>
                             <field name="requested_by"/>
                             <field name="tender_id"/>

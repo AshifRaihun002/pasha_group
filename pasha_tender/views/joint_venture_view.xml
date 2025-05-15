@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form View -->
+        <record id="joint_venture_form_view" model="ir.ui.view">
+            <field name="name">Joint Venture Form</field>
+            <field name="model">joint.venture</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_done" string="Approved" type="object" class="btn-primary"
+                                invisible="state in ('approved','cancel')"/>
+                        <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
+                                invisible="state in ('approved','cancel')"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <field name="name" readonly="1" force_save="1"/>
+                            <field name="company_id"/>
+                            <field name="user_id"/>
+                            <field name="tender_id"/>
+                            <field name="project_name"/>
+                            <field name="address"/>
+                            <field name="contact_info"/>
+                            <field name="work_sharing"/>
+                            <field name="terms_conditions"/>
+                            <field name="profit_sharing"/>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- List View -->
+        <record id="joint_venture_list" model="ir.ui.view">
+            <field name="name">Joint Venture List</field>
+            <field name="model">joint.venture</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name"/>
+                    <field name="company_id"/>
+                    <field name="user_id"/>
+                    <field name="tender_id"/>
+                    <field name="project_name"/>
+                    <field name="state"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="joint_venture_act_window" model="ir.actions.act_window">
+            <field name="name">Joint Venture</field>
+            <field name="res_model">joint.venture</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Joint Venture Menu -->
+        <menuitem name="Joint Venture" id="joint_venture_menu" parent="pasha_tender.tender_main_menu"
+                  action="joint_venture_act_window" sequence="5"/>
+
+    </data>
+</odoo>

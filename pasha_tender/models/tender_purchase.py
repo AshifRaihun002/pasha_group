@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
@@ -7,7 +9,7 @@ class TenderPurchase(models.Model):
     _description = 'Tender Purchase'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    name = fields.Char(string='Tender Purchase', required=True, tracking=True, index=True)
+    name = fields.Char(string='Tender Purchase', default="New", required=True, tracking=True, index=True)
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, tracking=True)
     requested_by = fields.Many2one('res.users', string='Requested By', default=lambda self: self.env.user,
                                    tracking=True)
@@ -39,12 +41,35 @@ class TenderPurchase(models.Model):
         string='Purchase Lines'
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', _("New")) == _("New"):
+                requested_date = datetime.today().date()
+                new_seq = self.env['ir.sequence'].next_by_code(self._name, requested_date) or '/'
+                vals['name'] = new_seq
+        return super(TenderPurchase, self).create(vals_list)
+
     def action_create_tender_selection(self):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
             'name': _('Generate TS'),
             'res_model': 'tender.selection',
+            'target': 'current',
+            'view_mode': 'form',
+            'context': {
+                'default_tender_id': self.tender_id.id,
+                'default_tender_purchase_id': self.id,
+            }
+        }
+
+    def action_create_bank_guarantee(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Bank Guarantee'),
+            'res_model': 'bank.guarantee',
             'target': 'current',
             'view_mode': 'form',
             'context': {

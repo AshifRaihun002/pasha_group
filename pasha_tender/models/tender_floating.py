@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
@@ -7,7 +9,7 @@ class TenderFloating(models.Model):
     _description = 'Tender Floating Information'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    name = fields.Char(string='Tender Name', tracking=True)
+    name = fields.Char(string='Tender Name', default="New", tracking=True)
     company_id = fields.Many2one(
         'res.company', string='Company', default=lambda self: self.env.company, tracking=True)
     requested_by = fields.Many2one(
@@ -29,6 +31,15 @@ class TenderFloating(models.Model):
     ], default='draft', tracking=True)
     purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
     tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', string='Tender Lines')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', _("New")) == _("New"):
+                requested_date = datetime.today().date()
+                new_seq = self.env['ir.sequence'].next_by_code(self._name, requested_date) or '/'
+                vals['name'] = new_seq
+        return super(TenderFloating, self).create(vals_list)
 
     def _compute_purchase_count(self):
         for tender in self:
