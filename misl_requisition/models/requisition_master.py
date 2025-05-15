@@ -911,6 +911,15 @@ class RequisitionMain(models.Model):
             # code += sequence
             record["name"] = sequence
 
+            if record.get('requisition_type'):
+                approval = self.env['approval.line'].search(
+                    [('config_id.approval_type', '=', record.get('requisition_type')), ('company_id', '=', self.env.company.id)],
+                    order="sequence asc", limit=1,
+                )
+                if not approval:
+                    raise UserError(_("You cannot create This Requisition without Approval Stages."))
+                # record['approval_stage_id'] = approval.id  # Set manually since compute hasn't run yet
+
             if not record.get("product_service_req_id"):
                 raise UserError(_("You cannot create an empty requisition!"))
             if record.get("requisition_type") == "purchase" and not self.env.user.has_group(
