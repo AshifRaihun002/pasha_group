@@ -67,10 +67,9 @@ class PayslipRunInherit(models.Model):
             ("12", "December"),
         ],
         string="Month",
-        required=True,
     )
 
-    year = fields.Selection(get_years(), string="Year", dafault="10", required=True)
+    year = fields.Selection(get_years(), string="Year")
 
     select_all_bool = fields.Boolean(string='If all can be selected', compute='compute_select_all')
     deselect_all_bool = fields.Boolean(string='If all can be selected', compute='compute_deselect_all')
