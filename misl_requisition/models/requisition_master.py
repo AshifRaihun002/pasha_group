@@ -221,6 +221,82 @@ class RequisitionMain(models.Model):
         tracking=True,
     )
 
+
+    # creating PR from SR-form view Button:
+    def create_purchase_requisition(self):
+        purchase_requisition_model = self.env['requisition.master']
+
+        # Dictionary to track remaining quantities per Store Requisition line
+        remaining_qty_map = {}
+        for line in self.product_service_req_id:
+            total_requested_qty = sum(
+                line.requisition_line_ids.filtered(
+                    lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
+                ).mapped('product_qty')
+            )
+            remaining_qty = line.product_qty - total_requested_qty
+            remaining_qty_map[line.id] = remaining_qty
+
+        all_lines = []
+
+        for line in self.product_service_req_id:
+            remaining_qty = remaining_qty_map.get(line.id, 0)
+            if remaining_qty > 0:
+                all_lines.append({
+                    'product_id': line.product_id.id,
+                    'master_requisition_id': line.id,
+                    "requisition_id": self.id,
+                    "master_requisition_line_id": line.id,
+                    'product_qty': line.product_qty,
+                    'product_uom_id': line.product_uom_id.id,
+                    'reason': line.reason,
+                })
+
+        if not all_lines:
+            raise UserError(_("No remaining quantity is available for the selected requisition lines. "
+                              "\nSince, already purchase requisition is created for this store requisition"))
+
+        # Auto-derive PRs based on product lines or warehouse
+        linked_store_req_prs = self.env['requisition.master'].search([
+            ('warehouse_id', '=', self.warehouse_id.id),
+            ('state', '=', 'approved'),
+            ('requisition_type', '=', 'use'),
+            ('id', '=', self.id)
+        ])
+
+        if not linked_store_req_prs:
+            raise UserError(_("No approved Store Requisitions found for this warehouse."))
+
+        # Create the merged purchase requisition
+        purchase_requisition = purchase_requisition_model.create({
+            'state': 'draft',
+            'initiator_id': self.env.user.id,
+            'employee_id': self.env["hr.employee"].search([("user_id", "=", self.env.user.id)], limit=1).id,
+            'company_id': linked_store_req_prs[0].company_id.id,
+            "requisition_type": 'purchase',
+
+            'description': self.description,
+            'requesting_warehouse': self.requesting_warehouse.id ,
+            'location_id': self.location_id.id,
+            'master_requisition_linked_ids': [(6, 0, linked_store_req_prs.ids)],
+            'product_service_req_id': [(0, 0, line) for line in all_lines],
+        })
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Purchase Requisition',
+            'res_model': 'requisition.master',
+            'view_mode': 'form',
+            'res_id': purchase_requisition.id,
+            'view_id': self.env.ref('misl_requisition.requisition_master_form').id,
+            'domain': [('id', '=', purchase_requisition.id), ('requisition_type', '=', 'purchase')],
+            'context': {
+                'default_requisition_type': 'purchase'
+            },
+            'target': 'main',
+            'tag': 'reload'
+        }
+
     def action_open_requisition_wizard(self):
         if any(requisition_type == 'purchase' for requisition_type in self.mapped('requisition_type')):
             raise ValidationError(
