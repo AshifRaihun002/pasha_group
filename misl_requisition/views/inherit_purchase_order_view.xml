@@ -41,8 +41,7 @@
                        readonly="state in ('purchase', 'done', 'cancel')"/>
                 <field name="master_requisition_id"/>
 
-                <field name="money_requisition_id"
-                       readonly="state in ('purchase', 'done', 'cancel')" invisible="1"/>
+
             </xpath>
 
 
