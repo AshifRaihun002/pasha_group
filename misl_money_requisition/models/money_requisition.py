@@ -177,7 +177,7 @@ class MislMoneyRequisition(models.Model):
 
     def _default_employee(self):
         return self.env["hr.employee"].search(
-            [('company_id', '=', self.env.company.id)], limit=1
+            [("user_id", "=", self.env.user.id)], limit=1
         )
 
     @api.onchange('company_id')
@@ -365,8 +365,9 @@ class MislMoneyRequisition(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for rec in vals_list:
-            sequence = '/'
-            rec['name'] = self.env['ir.sequence'].next_by_code('money.requisition.sequence') or '/'
+            if rec.get('name', _("New")) == _("New"):
+                # sequence = '/'
+                rec['name'] = self.env['ir.sequence'].next_by_code('money.requisition.sequence') or _("New")
         return super(MislMoneyRequisition, self).create(vals_list)
 
     # making default name sequence with money amount combination for pasha
@@ -381,6 +382,8 @@ class MislMoneyRequisition(models.Model):
 
     def _compute_display_name(self):
         for rec in self:
+            if not rec.name:
+                rec.name = _("New")
             rec.display_name = f"{rec.name} ({int(rec.remaining_amount)} ৳)"
 
     @api.onchange("purchase_requisition_reference_ids")
