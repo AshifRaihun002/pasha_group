@@ -42,10 +42,9 @@ class HrPayslip(models.Model):
             ("12", "December"),
         ],
         string="Month",
-        required=True,
     )
 
-    year = fields.Selection(get_years(), string="Year", required=True)
+    year = fields.Selection(get_years(), string="Year")
 
     date_from = fields.Date(string="Date From", readonly=True, required=True)
     date_to = fields.Date(string="Date To", readonly=True, required=True)
