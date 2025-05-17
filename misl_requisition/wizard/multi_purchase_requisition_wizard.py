@@ -170,7 +170,6 @@ class RequisitionWizard(models.TransientModel):
             'master_requisition_linked_ids': self.master_requisition_ids,
             'product_service_req_id': [(0, 0, line) for line in all_lines],
         })
-        print('purchase_requisition', purchase_requisition)
 
         return {
             'type': 'ir.actions.act_window',
