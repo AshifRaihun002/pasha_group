@@ -13,6 +13,8 @@ class BankGuarantee(models.Model):
                                    tracking=True)
     tender_id = fields.Many2one('tender.floating', string='Tender Reference', required=True)
     tender_purchase_id = fields.Many2one('tender.purchase', string='Purchase Reference', required=True)
+    reference = fields.Char(string='Tender Reference', related='tender_id.bid_package')
+    pe_name = fields.Char(string='Procuring Entity Name', related='tender_id.pe_name')
     procuring_entity = fields.Char('Procuring Entity Name')
     guarantee_reference = fields.Char('Guarantee Reference')
     bank_id = fields.Many2one('res.bank', string='Bank Name')
@@ -26,7 +28,9 @@ class BankGuarantee(models.Model):
     state = fields.Selection([
         ('draft', 'Draft'),
         ('approved', 'Approved'),
-        ('cancel', 'Cancel')],
+        ('expired', 'Expired'),
+        ('cancel', 'Cancel')
+    ],
         default='draft',
         string='State',
         tracking=True

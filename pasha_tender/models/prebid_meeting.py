@@ -17,7 +17,7 @@ class PrebidMeeting(models.Model):
     meeting_time = fields.Float('Time')
     place = fields.Char('Place')
     agenda = fields.Text('Agenda')
-    host_id = fields.Many2one('res.users', string='Meeting Host')
+    host_id = fields.Many2one('res.users', string='Meeting Host', default=lambda self: self.env.user)
     guest_ids = fields.Many2many('res.partner', string='Meeting Guests')
     questionnaire = fields.Html('Pre-bid Questionnaire')
     attachment_ids = fields.Many2many('ir.attachment', string='Attachments')

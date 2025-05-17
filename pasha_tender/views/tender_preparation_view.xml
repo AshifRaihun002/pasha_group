@@ -9,17 +9,15 @@
                 <form>
                     <header>
                         <button name="action_start_technical" string="Start Technical" type="object"
-                                class="oe_highlight" states="draft"/>
+                                class="oe_highlight"/>
                         <button name="action_complete_technical" string="Complete Technical" type="object"
-                                class="oe_highlight" states="technical"/>
+                                class="oe_highlight"/>
                         <button name="action_complete_commercial" string="Complete Commercial" type="object"
-                                class="oe_highlight" states="commercial"/>
-                        <button name="action_preview_documents" string="Preview" type="object" icon="fa-eye"
-                                states="ready"/>
+                                class="oe_highlight"/>
+                        <button name="action_preview_documents" string="Preview" type="object" icon="fa-eye"/>
                         <button name="action_send_submission_reminder" string="Send Reminder" type="object"
-                                icon="fa-bell" states="ready"/>
-                        <button name="action_submit_tender" string="Submit Tender" type="object" class="oe_highlight"
-                                states="ready"/>
+                                icon="fa-bell"/>
+                        <button name="action_submit_tender" string="Submit Tender" type="object" class="oe_highlight"/>
                         <field name="state" widget="statusbar"/>
                     </header>
                     <sheet>

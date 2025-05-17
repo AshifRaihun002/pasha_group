@@ -29,8 +29,10 @@ class TenderPurchase(models.Model):
     payment_date = fields.Date(string='Payment Date')
     state = fields.Selection([
         ('draft', 'Draft'),
+        ('confirmed', 'Confirmed'),
         ('paid', 'Paid'),
-        ('cancel', 'Cancel')],
+        ('cancel', 'Cancel')
+    ],
         default='draft',
         string='State',
         tracking=True

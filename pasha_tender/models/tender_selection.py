@@ -21,6 +21,8 @@ class TenderSelection(models.Model):
     )
     tender_id = fields.Many2one('tender.floating', required=True)
     tender_purchase_id = fields.Many2one('tender.purchase', required=True)
+    bg_id = fields.Many2one('bank.guarantee', string='Bank Guarantee')
+    jv_partner_ids = fields.One2many('joint.venture', 'selection_id', string='JV Partners')
     decision = fields.Selection([
         ('participate', 'Participate'),
         ('not_participate', 'Do Not Participate')], string='Decision')
@@ -28,6 +30,7 @@ class TenderSelection(models.Model):
     state = fields.Selection([
         ('draft', 'Draft'),
         ('participating', 'Participating'),
+        ('done', 'Done'),
         ('cancel', 'Cancel')],
         default='draft'
     )
@@ -42,7 +45,11 @@ class TenderSelection(models.Model):
         return super(TenderSelection, self).create(vals_list)
 
     def action_participate(self):
-        self.write({'state': 'participating'})
+        self.write({'decision': 'participate', 'state': 'participating'})
+
+    def action_not_participate(self):
+        self.write({'decision': 'not_participate', 'state': 'done'})
+        self.tender_id.write({'state': 'closed'})
 
     def action_cancel(self):
         self.write({'state': 'cancel'})

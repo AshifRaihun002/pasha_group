@@ -10,9 +10,11 @@
                     <header>
                         <button name="action_participate" string="Participating" type="object" class="btn-primary"
                                 invisible="state in ('participating','cancel')"/>
+                        <button name="action_not_participate" string="Not Participating" type="object" class="btn-primary"
+                                invisible="state in ('participating','cancel')"/>
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
                                 invisible="state in ('participating','cancel')"/>
-                        <field name="state" widget="statusbar" statusbar_visible="draft,participating"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,participating,done"/>
                     </header>
                     <sheet>
                         <group>
@@ -21,6 +23,8 @@
                             <field name="requested_by"/>
                             <field name="tender_id"/>
                             <field name="tender_purchase_id"/>
+                            <field name="bg_id"/>
+                            <field name="jv_partner_ids"/>
                             <field name="decision"/>
                             <field name="remarks"/>
                         </group>
