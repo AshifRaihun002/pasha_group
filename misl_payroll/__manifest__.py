@@ -9,7 +9,7 @@
     "author": "Mir Info Systems Ltd.",
     "website": "https://ergo-ventures.com",
     "category": "Human Resources",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     # any module necessary for this one to work correctly
     "depends": [
         "hr",
@@ -19,7 +19,6 @@
         "nm_approval",
         "account",
         "misl_operating_unit",
-        "l10n_bd_hr_payroll",
     ],
     # always loaded
     "data": [
@@ -28,6 +27,7 @@
         "data/salary_rules.xml",
         "data/inherit_hr_payroll_data.xml",
         "data/work_entry_type.xml",
+        "data/misl_struct_data_ent.xml",
         "data/other_input_type_data.xml",
         "wizard/inherit_hr_payslip_employee.xml",
         "security/group_access_rule.xml",
