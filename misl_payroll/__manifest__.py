@@ -9,7 +9,7 @@
     "author": "Mir Info Systems Ltd.",
     "website": "https://ergo-ventures.com",
     "category": "Human Resources",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     # any module necessary for this one to work correctly
     "depends": [
         "hr",
@@ -18,7 +18,8 @@
         "misl_attendance",
         "nm_approval",
         "account",
-        "misl_operating_unit"
+        "misl_operating_unit",
+        "l10n_bd_hr_payroll",
     ],
     # always loaded
     "data": [
