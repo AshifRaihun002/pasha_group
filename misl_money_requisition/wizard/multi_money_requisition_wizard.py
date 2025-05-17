@@ -128,7 +128,7 @@ class RequisitionWizard(models.TransientModel):
 
         # Create the merged money requisition
         money_requisition = money_requisition_model.create({
-            'name': 'Merged Money Requisition',
+            # 'name': 'Merged Money Requisition',
             'state': 'draft',
             'employee_id': self.env.user.id,
             'company_id': self.purchase_requisition_ids[0].company_id.id,
