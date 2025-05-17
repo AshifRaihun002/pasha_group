@@ -491,7 +491,6 @@
                     </header>
                     <field name="name"/>
                     <field name="requisition_type"/>
-                    <field name="method" invisible="1"/>
                     <field name="item_type"/>
                     <field name="employee_id"/>
                     <!--                    <field name="can_create_purchase_requisition" column_invisible="1"/>-->
