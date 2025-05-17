@@ -5,5 +5,13 @@
                   web_icon="misl_money_requisition,static/description/icon.png"/>
         <menuitem name="Money Requisition" id="requisition_money_type"
                   parent="money_requisition_main_menu" action="action_requisition_money_form_menu_action"/>
+
+        <!--       Menu item inherited money requisition from money requisition to misl requisition-->
+        <menuitem name="Money Requisition" id="inherited_misl_requisition_for_money"
+                  sequence='5'
+                  parent="misl_requisition.requisition_sidebar_menu"
+                  action="action_requisition_money_form_menu_action"/>
+        <!--        Menu item inherited money requisition from money requisition to misl requisition(ends)-->
+
     </data>
 </odoo>

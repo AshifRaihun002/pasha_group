@@ -1,0 +1,122 @@
+<odoo>
+    <record id="view_budget_management_form" model="ir.ui.view">
+        <field name="name">budget.management.form</field>
+        <field name="model">budget.management</field>
+        <field name="arch" type="xml">
+            <form string="Budget Management">
+                <header>
+                    <button name="action_update_prices" string="Update Prices" type="object" class="btn-secondary"
+                            invisible="state not in ['draft', 'confirmed']"/>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_close" string="Close" type="object"
+                            invisible="state != 'approved'"/>
+                    <button name="action_draft" string="Reset to Draft" type="object"
+                            invisible="state not in ['confirmed', 'approved', 'closed']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" class="oe_inline"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="budget_type"/>
+                            <field name="sale_order_id" required="budget_type == 'sale_order'"/>
+                            <field name="project_id" required="budget_type == 'project'"/>
+                            <field name="product_id" required="budget_type == 'product'"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="company_id"/>
+                            <field name="analytic_account_id"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Raw Materials">
+                            <field name="raw_material_line_ids">
+                                <list editable="bottom">
+                                    <field name="is_section" column_invisible="1"/>
+                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>
+                                    <field name="product_id" invisible="is_section"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id" invisible="is_section"/>
+                                    <field name="unit_price" invisible="is_section"/>
+                                    <field name="sale_price" invisible="is_section"/>
+                                    <field name="subtotal" invisible="is_section"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right fw-bold">
+                                <field name="total_raw_material_cost" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Other Costs">
+                            <field name="other_cost_line_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="cost_type"/>
+                                    <field name="analytic_account_id"/>
+                                    <field name="amount"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_other_cost" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Summary">
+                            <group>
+                                <group>
+                                    <field name="total_raw_material_cost" readonly="1"/>
+                                    <field name="total_other_cost" readonly="1"/>
+                                    <field name="total_budget" readonly="1" class="oe_subtotal_footer oe_right"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_budget_management_list" model="ir.ui.view">
+        <field name="name">budget.management.list</field>
+        <field name="model">budget.management</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="budget_type"/>
+                <field name="sale_order_id"/>
+                <field name="total_budget"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+     <!-- Example of corrected syntax -->
+    <record id="view_budget_management_search" model="ir.ui.view">
+        <field name="name">budget.management.search</field>
+        <field name="model">budget.management</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="[('name', 'ilike', self)]"/>
+                <field name="budget_type"/>
+                <field name="sale_order_id"/>
+                <field name="state"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <separator/>
+                <filter string="Current Year" name="current_year" domain="[('date_from', '&gt;=', context_today().replace(month=1, day=1)), ('date_to', '&lt;=', context_today().replace(month=12, day=31))]"/>
+            </search>
+        </field>
+    </record>
+</odoo>

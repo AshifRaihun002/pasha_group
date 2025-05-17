@@ -124,17 +124,21 @@ class ProductServiceRequisition(models.Model):
             line.purchase_order_qty = total_qty
 
 
-    @api.constrains("master_requisition_line_id", "product_qty")
-    def _check_product_line(self):
-        for line in self:
-            if line.requisition_type in ('inventory', 'purchase') and line.master_requisition_line_id:
-                actual_remaining = line.master_requisition_line_id.product_qty - sum(line.master_requisition_line_id.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory') and l.id != line.id).mapped('product_qty'))
-                if round(line.product_qty, 5) > round(actual_remaining, 5):
-                    raise ValidationError(
-                        _(
-                            "The whole quantity of requisition line can't be greater than the remaining quantity of the Store Requisition line."
-                        )
-                    )
+    ''' _check_product_line: used for validation: The whole quantity request/input of requisition line 
+    can't be greater than the remaining quantity of the Store Requisition line
+     (commented but may be used for future need).
+    '''
+    # @api.constrains("master_requisition_line_id", "product_qty")
+    # def _check_product_line(self):
+    #     for line in self:
+    #         if line.requisition_type in ('inventory', 'purchase') and line.master_requisition_line_id:
+    #             actual_remaining = line.master_requisition_line_id.product_qty - sum(line.master_requisition_line_id.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory') and l.id != line.id).mapped('product_qty'))
+    #             if round(line.product_qty, 5) > round(actual_remaining, 5):
+    #                 raise ValidationError(
+    #                     _(
+    #                         "The whole quantity of requisition line can't be greater than the remaining quantity of the Store Requisition line."
+    #                     )
+    #                 )
 
     # @api.depends('item_type')
     # def compute_product_domain_ids(self):

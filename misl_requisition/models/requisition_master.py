@@ -156,7 +156,6 @@ class RequisitionMain(models.Model):
     location_id = fields.Many2one(
         "stock.location",
         string="Location",
-        required=True,
         domain="[('id', 'in', allowed_location_ids)]",
     )
 
@@ -177,11 +176,11 @@ class RequisitionMain(models.Model):
             else:
                 rec.allowed_location_ids = self.env['stock.location'].browse([])
 
-    @api.onchange('requesting_warehouse')
-    def _onchange_requesting_warehouse(self):
-        for rec in self:
-            if rec.requesting_warehouse:
-                rec.location_id = rec.requesting_warehouse.lot_stock_id  # default stock location
+    # @api.onchange('requesting_warehouse')
+    # def _onchange_requesting_warehouse(self):
+    #     for rec in self:
+    #         if rec.requesting_warehouse:
+    #             rec.location_id = rec.requesting_warehouse.lot_stock_id  # default stock location
 
     requester_department_id = fields.Many2one('hr.department', string='Requesting Department',
                                               default=_get_default_department, tracking=True)
@@ -194,7 +193,7 @@ class RequisitionMain(models.Model):
     # comment-for-upgrade
     requisition_type = fields.Selection(
         [
-            ("use", "Master"),
+            ("use", "Store"),
             ("inventory", "Inventory"),
             ("purchase", "Purchase"),
             ('budget', "Budget")
@@ -911,6 +910,15 @@ class RequisitionMain(models.Model):
             #
             # code += sequence
             record["name"] = sequence
+
+            if record.get('requisition_type'):
+                approval = self.env['approval.line'].search(
+                    [('config_id.approval_type', '=', record.get('requisition_type')), ('company_id', '=', self.env.company.id)],
+                    order="sequence asc", limit=1,
+                )
+                if not approval:
+                    raise UserError(_("You cannot create This Requisition without Approval Stages."))
+                # record['approval_stage_id'] = approval.id  # Set manually since compute hasn't run yet
 
             if not record.get("product_service_req_id"):
                 raise UserError(_("You cannot create an empty requisition!"))

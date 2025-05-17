@@ -67,7 +67,7 @@
             <field name="model">res.config.settings</field>
             <field name="inherit_id" ref="base.res_config_settings_view_form"/>
             <field name="arch" type="xml">
-<!--                <xpath expr="//div[contains(@class, 'misl_requisition_apps')]" position="after">-->
+                <!--                <xpath expr="//div[contains(@class, 'misl_requisition_apps')]" position="after">-->
                 <xpath expr="//div[hasclass('misl_requisition_apps')]" position="after">
                     <div class="col-6 o_setting_box"
                          title="MISL Money Requisition Installation Module">
@@ -80,6 +80,21 @@
                                 Activate/Deactivate MISL Money Requisition Module
                             </div>
                         </div>
+
+                        <!-- Plug & Play for Inventory Requisition -->
+                        <div class=" mt-3"
+                             title="Inventory Requisition Module">
+                            <div class="o_setting_left_pane">
+                                <field name="visible_inventory_requisition"/>
+                            </div>
+                            <div class="o_setting_right_pane">
+                                <label for="visible_inventory_requisition"/>
+                                <div class="text-muted">
+                                    Activate/Deactivate Inventory Requisition
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Plug & Play for Inventory Requisition(ends) -->
                     </div>
 
                 </xpath>

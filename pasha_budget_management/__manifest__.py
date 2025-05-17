@@ -1,0 +1,29 @@
+{
+    'name': 'Budget Management',
+    'version': '18.0.0.0',
+    'summary': 'Manage Budget & Costing',
+    'description': """
+        Manage Budget & Calculate Costing
+    """,
+    'author': 'Md Raihan Alam',
+    'website': 'https://mirinfosys.com',
+    'category': 'Accounting',
+    'depends': [
+        'sale',
+        'mrp',
+        'account_budget',
+        'analytic',
+        'purchase'
+    ],
+    'data': [
+        'data/sequence.xml',
+        'security/budget_security.xml',
+        'security/ir.model.access.csv',
+        'views/budget_views.xml',
+        'views/menu.xml',
+    ],
+    'installable': True,
+    'application': True,
+    'license': 'LGPL-3',
+    'auto_install': False,
+}
