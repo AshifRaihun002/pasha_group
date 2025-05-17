@@ -147,7 +147,8 @@ class DeviceConfig(models.Model):
         device = self.browse(device_id or self.id)
         try:
             zk = ZK(
-                device.device_ip, port=int(device.device_port), password=device.password, timeout=60, force_udp=False
+                device.device_ip, port=int(device.device_port), password=device.password, timeout=60, force_udp=False,
+                ommit_ping=True
             )
             conn = zk.connect()
             _logger.info(
