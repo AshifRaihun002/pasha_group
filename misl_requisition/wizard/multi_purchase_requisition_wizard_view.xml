@@ -10,7 +10,7 @@
                             <field name="initiator_id" invisible="1"/>
                             <field name="warehouse_id" invisible="requisition_type not in ['inventory']"
                                    required="True"/>
-                            <field name="master_requisition_ids" widget="many2many_tags"/>
+                            <field name="master_requisition_ids" widget="many2many_tags" readonly="1"/>
                         </group>
                         <group>
                             <field name="requesting_warehouse"
