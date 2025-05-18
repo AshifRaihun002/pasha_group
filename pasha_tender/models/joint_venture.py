@@ -9,7 +9,7 @@ class JointVenture(models.Model):
 
     name = fields.Char('Name', default="New", required=True)
     tender_id = fields.Many2one('tender.floating', string='Tender Reference', required=True)
-    tender_ref = fields.Char(related='selection_id.tender_id.bid_package')
+    tender_ref = fields.Char(related='selection_id.tender_id.bid_package_no')
     selection_id = fields.Many2one('tender.selection', string='Tender Selection', required=True)
     company_id = fields.Many2one('res.partner', string='Company Name')
     user_id = fields.Many2one('res.users', string='Created By', default=lambda self: self.env.user,

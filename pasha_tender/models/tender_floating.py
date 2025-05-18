@@ -19,7 +19,7 @@ class TenderFloating(models.Model):
         tracking=True
     )
     pe_name = fields.Char(string='PE Name', required=True, tracking=True)
-    bid_package_no = fields.Text(string='BID Package/Lot No/Sub package No/e-GP ID', tracking=True)
+    bid_package_no = fields.Char(string='BID Package/Lot No/Sub package No/e-GP ID', tracking=True)
     vendor_id = fields.Many2one('res.partner', string='Vendor', required=True, domain=[('is_company', '=', True)],
                                 tracking=True)
     source_of_fund = fields.Char(string='Source of Fund', tracking=True)
@@ -31,6 +31,34 @@ class TenderFloating(models.Model):
     ], default='draft', tracking=True)
     purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
     tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', string='Tender Lines')
+
+    def generate_po(self):
+        """Generate PO Wizard action"""
+        # tender_product_id = self.env['ir.config_parameter'].sudo().get_param(
+        #     f'tender_product_{self.env.company.id}',
+        #     default=False
+        # )
+        po_line = []
+        for req in self:
+            po_line.extend([(0, 0, {
+                'tender_id': req.id,
+                'tender_line_id': line.id,
+                'product_id': line.product_id.id,
+                'product_qty': line.quantity,
+                'product_uom': line.uom_id.id,
+            }) for line in req.tender_line_ids])
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Generate PO'),
+            'res_model': 'purchase.order',
+            'target': 'current',
+            'view_mode': 'form',
+            'context': {
+                'default_tender_ids': self.ids,
+                "default_order_line": po_line,
+            }
+        }
 
     @api.model_create_multi
     def create(self, vals_list):

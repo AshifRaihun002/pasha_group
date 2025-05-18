@@ -21,7 +21,7 @@ class PrebidMeeting(models.Model):
     guest_ids = fields.Many2many('res.partner', string='Meeting Guests')
     questionnaire = fields.Html('Pre-bid Questionnaire')
     attachment_ids = fields.Many2many('ir.attachment', string='Attachments')
-    is_required = fields.Boolean('Meeting Required')
+    is_required = fields.Boolean('Meeting Required', default=False)
     state = fields.Selection([
         ('draft', 'Draft'),
         ('approved', 'Approved'),

@@ -12,6 +12,8 @@
                                 class="oe_highlight"/>
                         <button name="action_publish" string="Publish" type="object" class="btn-primary"
                                 invisible="state in ('published','cancel')"/>
+                        <button name="generate_po" string="Generate PO" type="object" class="btn-primary"
+                                invisible="state in ('draft','cancel')"/>
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
                                 invisible="state in ('published','cancel')"/>
                         <field name="state" widget="statusbar" statusbar_visible="draft,published"/>

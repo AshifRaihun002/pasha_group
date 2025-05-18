@@ -12,7 +12,7 @@ from . import inherit_stock_picking
 from . import requisition_line
 from . import requisition_master
 from . import requisition_types
-from . import res_config
+# from . import res_config
 
 from . import purchase_approval_config
 
