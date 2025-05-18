@@ -33,7 +33,12 @@ class RequisitionMain(models.Model):
         'dest_id',
         string='Store Requisitions'
     )
-    master_requisition_linked_domain_ids = fields.Binary(compute='_compute_master_requisition_domain_linked_ids')
+    # master_requisition_linked_domain_ids = fields.Binary(compute='_compute_master_requisition_domain_linked_ids')
+    master_requisition_linked_domain_ids = fields.Many2many(
+        'requisition.master',
+        compute='_compute_master_requisition_domain_linked_ids',
+        store=False
+    )
     purchase_requisition_type = fields.Selection(
         [
             ('cash_purchase', 'Cash Purchase'),
@@ -66,26 +71,21 @@ class RequisitionMain(models.Model):
         )
         return emp.department_id if emp.department_id else False
 
-    @api.depends('requisition_type')
+    @api.depends('requisition_type', 'master_requisition_linked_ids')
     def _compute_master_requisition_domain_linked_ids(self):
         for rec in self:
-            if rec.requisition_type == 'purchase':
-                domain = [("requisition_type", "=", "use"),
-                          ("state", "=", "approved"),
-                          ("item_type", "in", ("consu", "service"))]
-
-            elif rec.requisition_type == 'inventory':
-                domain = [("requisition_type", "=", "use"),
-                          ("state", "=", "approved"),
-                          ("item_type", "in", ("consu", "service"))]
-
+            if rec.requisition_type == 'purchase' or rec.requisition_type == 'inventory':
+                all_ids = self.env['requisition.master'].search([
+                    ("requisition_type", "=", "use"),
+                    ("state", "=", "approved"),
+                    ("item_type", "in", ("consu", "service")),
+                ])
+                selected_ids = rec.master_requisition_linked_ids.ids
+                filtered = all_ids.filtered(lambda r: r.id not in selected_ids)
+                rec.master_requisition_linked_domain_ids = filtered
             else:
-                domain = [("requisition_type", "=", "use"),
-                          ("state", "=", "approved"),
-                          ("item_type", "=", "consu")]
+                rec.master_requisition_linked_domain_ids = False
 
-            master_req_linked_ids = self.env['requisition.master'].search(domain).ids
-            rec.master_requisition_linked_domain_ids = master_req_linked_ids
 
     requisition_master_rel = fields.Many2one('requisition.master', string='Money-Requisition.',
                                              domain=[('requisition_type', 'in', ('purchase', 'inventory'))],
@@ -245,7 +245,7 @@ class RequisitionMain(models.Model):
                 all_lines.append({
                     'product_id': line.product_id.id,
                     'master_requisition_id': line.id,
-                    "requisition_id": self.id,
+                    # "requisition_id": self.id,
                     "master_requisition_line_id": line.id,
                     'product_qty': line.product_qty,
                     'product_uom_id': line.product_uom_id.id,
@@ -783,7 +783,7 @@ class RequisitionMain(models.Model):
                     rec.description = False
 
                 line_dict_list = self._prepare_linked_requisition_line_vals(rec)
-                # rec.product_service_req_id = [(5, 0, [])]
+                rec.product_service_req_id = [(5, 0, [])]
                 rec.product_service_req_id = [(0, 0, item) for item in line_dict_list]
             else:
                 rec.product_service_req_id = [(5, 0, 0)]
