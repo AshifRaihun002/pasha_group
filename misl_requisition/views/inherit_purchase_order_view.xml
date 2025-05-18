@@ -35,11 +35,11 @@
                 <!--                       domain="[('requisition_type', '=', 'purchase'), ('state', '=', 'approved')]"-->
                 <!--                       string="Purchase Requisition"-->
                 <!--                       readonly="state in ('purchase', 'done', 'cancel') or is_custom_requisition_id"/>-->
-                <field name="custom_requisition_id" options="{'no_create_edit': True, 'no_create':True}"
-                       domain="[('requisition_type', '=', 'purchase'), ('state', '=', 'approved')]"
-                       string="Purchase Requisition"
-                       readonly="state in ('purchase', 'done', 'cancel')"/>
-                <field name="master_requisition_id"/>
+<!--                <field name="custom_requisition_id" options="{'no_create_edit': True, 'no_create':True}"-->
+<!--                       domain="[('requisition_type', '=', 'purchase'), ('state', '=', 'approved')]"-->
+<!--                       string="Purchase Requisition"-->
+<!--                       readonly="state in ('purchase', 'done', 'cancel')"/>-->
+<!--                <field name="master_requisition_id"/>-->
 
 
             </xpath>
