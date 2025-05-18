@@ -51,7 +51,7 @@ class PRToPOWizard(models.TransientModel):
             'target': 'current',
             'view_mode': 'form',
             'context': {
-                'default_requisition_master_ids': self.ids,
+                'default_requisition_master_ids': self.purchase_requisition_ids.ids,
                 "default_purchase_payment_type": self.purchase_payment_type,
                 "default_order_line": po_line,
             }

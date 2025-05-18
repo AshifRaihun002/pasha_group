@@ -131,6 +131,13 @@
                                 string="Stop Recruitment"
                                 class="oe_highlight"
                                 invisible="requisition_type != 'recruit' or not recruitment_status"/>
+
+                        <button name="create_purchase_requisition"
+                                type="object"
+                                string="Create Purchase Requisition"
+                                class="oe_highlight"
+                                invisible="state not in ('approved') or requisition_type != 'use'
+                                 or purchase_requisition_count != 0"/>
                     </header>
 
                     <sheet>
@@ -298,7 +305,7 @@
                                                options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
                                                string="Store Requisition" force_save="1" column_invisible="1"/>
                                         <field name="master_requisition_id"
-                                               column_invisible="parent.requisition_type == 'use'" width="30"/>
+                                               column_invisible="parent.requisition_type == 'use'" width="30" force_save="1"/>
 
                                         <field name="default_code" optional="hide" width="30"/>
                                         <field name="product_uom_id"

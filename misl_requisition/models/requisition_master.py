@@ -221,26 +221,112 @@ class RequisitionMain(models.Model):
         tracking=True,
     )
 
+
+    # creating PR from SR-form view Button:
+    def create_purchase_requisition(self):
+        purchase_requisition_model = self.env['requisition.master']
+
+        # Dictionary to track remaining quantities per Store Requisition line
+        remaining_qty_map = {}
+        for line in self.product_service_req_id:
+            total_requested_qty = sum(
+                line.requisition_line_ids.filtered(
+                    lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
+                ).mapped('product_qty')
+            )
+            remaining_qty = line.product_qty - total_requested_qty
+            remaining_qty_map[line.id] = remaining_qty
+
+        all_lines = []
+
+        for line in self.product_service_req_id:
+            remaining_qty = remaining_qty_map.get(line.id, 0)
+            if remaining_qty > 0:
+                all_lines.append({
+                    'product_id': line.product_id.id,
+                    'master_requisition_id': line.id,
+                    "requisition_id": self.id,
+                    "master_requisition_line_id": line.id,
+                    'product_qty': line.product_qty,
+                    'product_uom_id': line.product_uom_id.id,
+                    'reason': line.reason,
+                })
+
+        if not all_lines:
+            raise UserError(_("No remaining quantity is available for the selected requisition lines. "
+                              "\nSince, already purchase requisition is created for this store requisition"))
+
+        # Auto-derive PRs based on product lines or warehouse
+        linked_store_req_prs = self.env['requisition.master'].search([
+            ('warehouse_id', '=', self.warehouse_id.id),
+            ('state', '=', 'approved'),
+            ('requisition_type', '=', 'use'),
+            ('id', '=', self.id)
+        ])
+
+        if not linked_store_req_prs:
+            raise UserError(_("No approved Store Requisitions found for this warehouse."))
+
+        # Create the merged purchase requisition
+        purchase_requisition = purchase_requisition_model.create({
+            'state': 'draft',
+            'initiator_id': self.env.user.id,
+            'employee_id': self.env["hr.employee"].search([("user_id", "=", self.env.user.id)], limit=1).id,
+            'company_id': linked_store_req_prs[0].company_id.id,
+            "requisition_type": 'purchase',
+
+            'description': self.description,
+            'requesting_warehouse': self.requesting_warehouse.id ,
+            'location_id': self.location_id.id,
+            'master_requisition_linked_ids': [(6, 0, linked_store_req_prs.ids)],
+            'product_service_req_id': [(0, 0, line) for line in all_lines],
+        })
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Purchase Requisition',
+            'res_model': 'requisition.master',
+            'view_mode': 'form',
+            'res_id': purchase_requisition.id,
+            'view_id': self.env.ref('misl_requisition.requisition_master_form').id,
+            'domain': [('id', '=', purchase_requisition.id), ('requisition_type', '=', 'purchase')],
+            'context': {
+                'default_requisition_type': 'purchase'
+            },
+            'target': 'main',
+            'tag': 'reload'
+        }
+
     def action_open_requisition_wizard(self):
         if any(requisition_type == 'purchase' for requisition_type in self.mapped('requisition_type')):
-            raise ValidationError("You can't Generate the Purchase Requisition, If selected items Requisition type are Purchase.")
+            raise ValidationError(
+                "You can't Generate the Purchase Requisition, If selected items Requisition type are Purchase.")
 
         if not all(state == 'approved' for state in self.mapped('state')):
             raise UserError(_("You can create purchase requisitions only for Approved Requisitions!"))
         else:
             """Opens the wizard to select approved requisitions"""
+            context = {}
+            if len(self.ids) == 1:
+                context = {
+                    'default_initiator_id': self.initiator_id,
+                    'default_requisition_ids': self.ids,
+                    'default_warehouse_id': self.warehouse_id,
+                    'default_requesting_warehouse': self.requesting_warehouse.id,
+                    'default_location_id': self.location_id.id,
+                }
+            else:
+                context = {
+                    'default_requisition_ids': self.ids,
+                }
+
             return {
                 'type': 'ir.actions.act_window',
                 'name': 'Create Purchase Requisition',
                 'res_model': 'multi.purchase.requisition.wizard',
                 'view_mode': 'form',
                 'target': 'new',
-                'context': {
-                    'default_initiator_id': self.initiator_id,
-                    'default_requisition_ids': self.ids,
-                    'default_warehouse_id': self.warehouse_id,
-                    'default_requesting_warehouse': self.requesting_warehouse,
-                }
+                'context': context,
             }
 
     # multi Master req to Inv req:
@@ -555,7 +641,6 @@ class RequisitionMain(models.Model):
             if rec.requisition_type in ("inventory", "purchase"):
                 rec.item_type = "consu"
 
-
     def _compute_agreement_number(self):
         for requisition in self:
             requisition.agreement_count = len(requisition.agreement_ids)
@@ -688,11 +773,23 @@ class RequisitionMain(models.Model):
     def onchange_master_requisition_linked_ids(self):
         for rec in self:
             if rec.master_requisition_linked_ids:
+                if len(rec.master_requisition_linked_ids) == 1:
+                    rec.requesting_warehouse = rec.master_requisition_linked_ids.requesting_warehouse.id
+                    rec.location_id = rec.master_requisition_linked_ids.location_id.id
+                    rec.description = rec.master_requisition_linked_ids.description
+                else:
+                    rec.requesting_warehouse = False
+                    rec.location_id = False
+                    rec.description = False
+
                 line_dict_list = self._prepare_linked_requisition_line_vals(rec)
-                rec.product_service_req_id = [(6, 0, [])]
+                # rec.product_service_req_id = [(5, 0, [])]
                 rec.product_service_req_id = [(0, 0, item) for item in line_dict_list]
             else:
-                rec.product_service_req_id = [(6, 0, [])]
+                rec.product_service_req_id = [(5, 0, 0)]
+                rec.requesting_warehouse = False
+                rec.location_id = False
+                rec.description = False
 
     # onchange Store Requisitions lined ids for many selection(ends)
 
@@ -892,9 +989,9 @@ class RequisitionMain(models.Model):
     ###################### APPROVAL PROCESS CODE END ##################### noqa
 
     @api.model_create_multi
-    def create(self, vals):
+    def create(self, vals_list):
         # We generate a standard reference
-        for record in vals:
+        for record in vals_list:
             sequence = '/'
             if record.get('requisition_type') == 'use':
                 sequence = self.env["ir.sequence"].next_by_code("requisition.master") or "/"
@@ -903,7 +1000,7 @@ class RequisitionMain(models.Model):
             elif record.get('requisition_type') == 'inventory':
                 sequence = self.env["ir.sequence"].next_by_code("requisition.master.inventory") or "/"
 
-            # if vals.get("employee_id"):
+            # if vals_list.get("employee_id"):
             #     if vals.get('requester_department_id'):
             #         dept_name = self.env["hr.department"].browse(vals.get('requester_department_id')).name[:3].upper()
             #         code += dept_name + "-"
@@ -913,11 +1010,12 @@ class RequisitionMain(models.Model):
 
             if record.get('requisition_type'):
                 approval = self.env['approval.line'].search(
-                    [('config_id.approval_type', '=', record.get('requisition_type')), ('company_id', '=', self.env.company.id)],
+                    [('config_id.approval_type', '=', record.get('requisition_type')),
+                     ('company_id', '=', self.env.company.id)],
                     order="sequence asc", limit=1,
                 )
                 if not approval:
-                    raise UserError(_("You cannot create This Requisition without Approval Stages."))
+                    raise UserError(_("You cannot create This Requisition without Approval Stages of the Active company!"))
                 # record['approval_stage_id'] = approval.id  # Set manually since compute hasn't run yet
 
             if not record.get("product_service_req_id"):
@@ -943,7 +1041,7 @@ class RequisitionMain(models.Model):
             ):
                 raise UserError(_("You dont have access to create Manpower Requisition"))
 
-        requisition = super(RequisitionMain, self).create(vals)
+        requisition = super(RequisitionMain, self).create(vals_list)
 
         self._create_history_data('create', False, requisition.approval_stage_id)
 

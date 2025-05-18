@@ -20,6 +20,10 @@ class RequisitionWizard(models.TransientModel):
         string="Destination Warehouse",
         default=lambda self: self.env.context.get('default_requesting_warehouse', False)
     )
+    location_id = fields.Many2one(
+        "stock.location",
+        string="Location",
+    )
     initiator_id = fields.Many2one(
         "res.users", string="Creator", default=lambda self: self.env.user, readonly=True)
 
@@ -154,16 +158,18 @@ class RequisitionWizard(models.TransientModel):
 
         # Create the merged purchase requisition
         purchase_requisition = purchase_requisition_model.create({
-            'name': 'Merged Purchase Requisition',
+            # 'name': 'Merged Purchase Requisition',
             'state': 'draft',
             'initiator_id': self.env.user.id,
             'employee_id': self.env["hr.employee"].search([("user_id", "=", self.env.user.id)], limit=1).id,
             'company_id': self.master_requisition_ids[0].company_id.id,
             "requisition_type": self.requisition_type,
+
+            'requesting_warehouse': self.requesting_warehouse.id if len(self.master_requisition_ids) == 1 else False,
+            'location_id': self.location_id.id if len(self.master_requisition_ids)  == 1 else False,
             'master_requisition_linked_ids': self.master_requisition_ids,
             'product_service_req_id': [(0, 0, line) for line in all_lines],
         })
-        print('purchase_requisition', purchase_requisition)
 
         return {
             'type': 'ir.actions.act_window',
