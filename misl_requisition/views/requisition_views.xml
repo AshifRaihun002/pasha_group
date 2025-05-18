@@ -131,6 +131,13 @@
                                 string="Stop Recruitment"
                                 class="oe_highlight"
                                 invisible="requisition_type != 'recruit' or not recruitment_status"/>
+
+                        <button name="create_purchase_requisition"
+                                type="object"
+                                string="Create Purchase Requisition"
+                                class="oe_highlight"
+                                invisible="state not in ('approved') or requisition_type != 'use'
+                                 or purchase_requisition_count != 0"/>
                     </header>
 
                     <sheet>
@@ -199,11 +206,14 @@
                                        force_save="1" invisible="1"/>
                                 <field name="master_requisition_domain_ids" invisible="1"/>
                                 <field name="master_requisition_linked_domain_ids" invisible="1"/>
-                                <field name="master_requisition_linked_ids" readonly="state == 'approved'" force_save="1"
+                                <field name="master_requisition_linked_ids"
                                        domain="[('id', 'in', master_requisition_linked_domain_ids)]"
-                                       invisible="requisition_type in ('use')" widget="many2many_tags"
-                                />
-                                <field name="purchase_requisition_type" readonly="state == 'approved'" force_save="1" invisible="requisition_type not in ('purchase')"/>
+                                       widget="many2many_tags"
+                                       force_save="1"
+                                       invisible="requisition_type in ('use')"
+                                       readonly="state == 'approved'"/>
+                                <field name="purchase_requisition_type" readonly="state == 'approved'" force_save="1"
+                                       invisible="requisition_type not in ('purchase')"/>
 
                                 <!--                                <field name="master_requisition" options="{'no_create_edit': True, 'no_create':True}"-->
                                 <!--                                       invisible="requisition_type in ('use', 'budget') or  master_requisition_linked_ids"-->
@@ -248,12 +258,12 @@
                                 <field name="method" required="1"
                                        readonly="state in ('approved','closed', 'cancel')"
                                        invisible="1"/>
-<!--                                <field name="source_type"-->
-<!--                                       invisible="item_type  not in ('consu', 'service') or requisition_type != 'use'"-->
-<!--                                       readonly="state != 'draft'"/>-->
-<!--                                <field name="budget_requisition_id"-->
-<!--                                       invisible="item_type not in ('consu', 'service') or requisition_type != 'use' or source_type != 'budget'"-->
-<!--                                       readonly="state != 'draft'"/>-->
+                                <!--                                <field name="source_type"-->
+                                <!--                                       invisible="item_type  not in ('consu', 'service') or requisition_type != 'use'"-->
+                                <!--                                       readonly="state != 'draft'"/>-->
+                                <!--                                <field name="budget_requisition_id"-->
+                                <!--                                       invisible="item_type not in ('consu', 'service') or requisition_type != 'use' or source_type != 'budget'"-->
+                                <!--                                       readonly="state != 'draft'"/>-->
                                 <field name="money_purchase_id"
                                        invisible="requisition_type != 'money'" readonly="state != 'draft'"
                                        domain="[('id', 'in', money_purchase_domain_ids)]"/>
@@ -298,7 +308,8 @@
                                                options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
                                                string="Store Requisition" force_save="1" column_invisible="1"/>
                                         <field name="master_requisition_id"
-                                               column_invisible="parent.requisition_type == 'use'" width="30"/>
+                                               column_invisible="parent.requisition_type == 'use'" width="30"
+                                               force_save="1"/>
 
                                         <field name="default_code" optional="hide" width="30"/>
                                         <field name="product_uom_id"
@@ -608,11 +619,11 @@
                                                 <span>
                                                     <field name="requisition_type"/>
                                                 </span>
-<!--                                                (-->
-<!--                                                <span>-->
-<!--                                                    <field name="method" invisible="1"/>-->
-<!--                                                </span>-->
-<!--                                                )-->
+                                                <!--                                                (-->
+                                                <!--                                                <span>-->
+                                                <!--                                                    <field name="method" invisible="1"/>-->
+                                                <!--                                                </span>-->
+                                                <!--                                                )-->
                                             </t>
                                         </div>
                                     </div>
