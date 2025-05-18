@@ -1,6 +1,6 @@
 {
     'name': 'Budget Management',
-    'version': '18.0.0.0',
+    'version': '18.0.0.1',
     'summary': 'Manage Budget & Costing',
     'description': """
         Manage Budget & Calculate Costing
@@ -9,9 +9,12 @@
     'website': 'https://mirinfosys.com',
     'category': 'Accounting',
     'depends': [
+        'sale_management',
+        'sale_project',
         'sale',
         'mrp',
         'account_budget',
+        'project',
         'analytic',
         'purchase'
     ],

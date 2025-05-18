@@ -16,8 +16,8 @@ class BudgetManagement(models.Model):
         ('sale_order', 'Sales Order Wise')
     ], string='Budget Type', required=True, default='sale_order')
 
-    sale_order_id = fields.Many2one('sale.order', string='Sales Order', domain="[('state', 'in', ['sale', 'done'])]")
     project_id = fields.Many2one('project.project', string='Project')
+    sale_order_id = fields.Many2one('sale.order', string='Sales Order', domain="[('state', 'in', ['sale', 'done']),('project_id', '=', project_id)]")
     product_id = fields.Many2one('product.product', string='Product')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
@@ -40,6 +40,16 @@ class BudgetManagement(models.Model):
     ], string='Status', default='draft', tracking=True)
 
     notes = fields.Text(string='Notes')
+
+    @api.onchange('project_id')
+    def _onchange_project_id(self):
+        if self.budget_type == 'sale_order':
+            return {
+                'domain': {
+                    'sale_order_id': [('project_id', '=', self.project_id.id)]
+                }
+            }
+        return {}
 
     @api.depends('raw_material_line_ids.subtotal', 'other_cost_line_ids.amount')
     def _compute_totals(self):
@@ -162,19 +172,50 @@ class BudgetRawMaterialLine(models.Model):
             else:
                 line.subtotal = line.quantity * line.sale_price
 
-
 class BudgetOtherCostLine(models.Model):
     _name = 'budget.other.cost.line'
-    _description = 'Budget Other Cost Line'
+    _description = 'Budget Cost Line (Services & Expenses)'
 
-    budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
-    name = fields.Char(string='Description', required=True)
-    cost_type = fields.Selection([
-        ('overhead', 'Overhead Cost'),
-        ('bank_interest', 'Bank Interest'),
-        ('utilities', 'Utilities'),
-        ('labor', 'Labor Cost'),
-        ('other', 'Other')
-    ], string='Cost Type', required=True, default='overhead')
-    amount = fields.Float(string='Amount', required=True)
-    analytic_account_id = fields.Many2one('account.analytic.account', string='Analytic Account')
+    budget_id = fields.Many2one('budget.management', string='Budget Reference', ondelete='cascade')
+    product_id = fields.Many2one(
+        'product.product',
+        string='Cost Item',
+        domain="[('type', '=', 'service')]",
+        help="Select a service-type product"
+    )
+    name = fields.Char(
+        string='Cost Description',
+        required=True,
+        help="Detailed description of the cost"
+    )
+    account_id = fields.Many2one(
+        'account.account',
+        string='Expense Account',
+        domain="[('account_type', 'in', ('expense', 'expense_depreciation', 'expense_direct_cost'))]",
+        help="Accounting entry for this cost"
+    )
+    amount = fields.Float(
+        string='Cost Amount',
+        digits='Product Price',
+        compute='_compute_amount',
+        store=True,
+        readonly=False
+    )
+    notes = fields.Text(string='Internal Notes')
+
+    @api.depends('product_id')
+    def _compute_amount(self):
+        for line in self:
+            if line.product_id:
+                line.amount = line.product_id.standard_price
+            elif not line.amount:
+                line.amount = 0.0
+
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        if self.product_id:
+            self.name = self.product_id.name
+            if self.product_id.property_account_expense_id:
+                self.account_id = self.product_id.property_account_expense_id
+            elif self.product_id.categ_id.property_account_expense_categ_id:
+                self.account_id = self.product_id.categ_id.property_account_expense_categ_id

@@ -26,9 +26,9 @@
                     <group>
                         <group>
                             <field name="budget_type"/>
-                            <field name="sale_order_id" required="budget_type == 'sale_order'"/>
                             <field name="project_id" required="budget_type == 'project'"/>
-                            <field name="product_id" required="budget_type == 'product'"/>
+                            <field name="sale_order_id" required="budget_type == 'sale_order'"/>
+                            <field name="product_id" required="budget_type == 'product'" />
                         </group>
                         <group>
                             <field name="date_from"/>
@@ -59,9 +59,10 @@
                         <page string="Other Costs">
                             <field name="other_cost_line_ids">
                                 <list editable="bottom">
+                                    <field name="product_id"/>
                                     <field name="name"/>
-                                    <field name="cost_type"/>
-                                    <field name="analytic_account_id"/>
+
+                                    <field name="account_id"/>
                                     <field name="amount"/>
                                 </list>
                             </field>
