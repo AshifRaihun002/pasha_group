@@ -12,7 +12,7 @@
                         <block title="Tender Product" name="tender_product">
                             <sheet>
                                 <group>
-                                    <field name="tender_product"/>
+                                    <field name="tender_product_id" options="{'no_create': True}"/>
                                 </group>
                             </sheet>
                         </block>

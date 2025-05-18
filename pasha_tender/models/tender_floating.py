@@ -34,19 +34,15 @@ class TenderFloating(models.Model):
 
     def generate_po(self):
         """Generate PO Wizard action"""
-        # tender_product_id = self.env['ir.config_parameter'].sudo().get_param(
-        #     f'tender_product_{self.env.company.id}',
-        #     default=False
-        # )
+        tender_product_id = self.env.company.tender_product_id
+        if not tender_product_id:
+            raise ValidationError(_("Please set the tender product in the company settings."))
         po_line = []
-        for req in self:
-            po_line.extend([(0, 0, {
-                'tender_id': req.id,
-                'tender_line_id': line.id,
-                'product_id': line.product_id.id,
-                'product_qty': line.quantity,
-                'product_uom': line.uom_id.id,
-            }) for line in req.tender_line_ids])
+        po_line.extend([(0, 0, {
+            'tender_id': self.id,
+            'product_id': tender_product_id.product_variant_id.id,
+            'product_qty': 1,
+        })])
 
         return {
             'type': 'ir.actions.act_window',
@@ -58,6 +54,58 @@ class TenderFloating(models.Model):
                 'default_tender_ids': self.ids,
                 "default_order_line": po_line,
             }
+        }
+
+    def action_view_purchase_order(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Purchase Order'),
+            'res_model': 'purchase.order',
+            'view_mode': 'list,form',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
+
+    def action_view_money_requisition(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Money Requisition'),
+            'res_model': 'money.requisition',
+            'view_mode': 'list,form',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
+
+    def generate_money_requisition(self):
+        """Generate Money requisition action"""
+        self.ensure_one()
+        tender_product_id = self.env.company.tender_product_id
+        if not tender_product_id:
+            raise ValidationError(_("Please set the tender product in the company settings."))
+        money_requisition_model = self.env['money.requisition']
+
+        money_requisition = money_requisition_model.create([{
+            'tender_id': self.id,
+            'product_service_money_req_ids': [(0, 0, {
+                'tender_id': self.id,
+                'product_id': tender_product_id.product_variant_id.id,
+                'product_qty': 1,
+                'product_uom_id': tender_product_id.uom_id.id
+            })],
+        }])
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Money Requisition',
+            'res_model': 'money.requisition',
+            'view_mode': 'form',
+            'res_id': money_requisition.id,
+            'view_id': self.env.ref('misl_money_requisition.money_requisition_master_form').id,
+            'domain': [('id', '=', money_requisition.id)],
+            'target': 'main',
+            'tag': 'reload'
         }
 
     @api.model_create_multi

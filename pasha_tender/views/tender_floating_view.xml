@@ -14,6 +14,8 @@
                                 invisible="state in ('published','cancel')"/>
                         <button name="generate_po" string="Generate PO" type="object" class="btn-primary"
                                 invisible="state in ('draft','cancel')"/>
+                        <button name="generate_money_requisition" string="Generate Money Req" type="object" class="btn-primary"
+                                invisible="state in ('draft','cancel')"/>
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
                                 invisible="state in ('published','cancel')"/>
                         <field name="state" widget="statusbar" statusbar_visible="draft,published"/>
@@ -26,6 +28,19 @@
                                     type="object"
                                     icon="fa-shopping-cart">
                                 <field name="purchase_count" widget="statinfo" string="Purchases"/>
+                            </button>
+                            <button class="oe_stat_button"
+                                    name="action_view_money_requisition"
+                                    type="object"
+                                    icon="fa-money">
+                                Money Requisition
+                            </button>
+
+                            <button class="oe_stat_button"
+                                    name="action_view_purchase_order"
+                                    type="object"
+                                    icon="fa-shopping-basket">
+                                Purchase Order
                             </button>
                         </div>
                         <group>

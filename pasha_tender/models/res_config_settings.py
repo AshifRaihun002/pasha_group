@@ -1,30 +1,17 @@
 from odoo import fields, models, api
 
 
+class ResCompany(models.Model):
+    _inherit = "res.company"
+
+    tender_product_id = fields.Many2one(
+        'product.template',
+        string='Tender Product'
+    )
+
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
-    tender_product = fields.Many2one(
-        'product.template',
-        string='Tender Product',
-        company_dependent=True
-    )
-
-    @api.model
-    def get_values(self):
-       res = super(ResConfigSettings, self).get_values()
-       company = self.env.company
-       params = self.env['ir.config_parameter'].sudo()
-       tender_product_id = params.get_param( f'tender_product_{company.id}', default=False)
-       res.update(
-            tender_product=int(tender_product_id) if tender_product_id else False
-          )
-       return res
-
-    def set_values(self):
-       super(ResConfigSettings, self).set_values()
-       company = self.env.company
-       self.env['ir.config_parameter'].sudo().set_param(
-          f'tender_product_{company.id}',
-          self.tender_product.id if self.tender_product else False
-       )
+    tender_product_id = fields.Many2one(comodel_name="product.template",
+                                        related="company_id.tender_product_id",
+                                        string="Tender Product", readonly=False)

@@ -46,7 +46,7 @@ class MislMoneyRequisition(models.Model):
     )
 
     iou_journal_id = fields.Many2one(related="employee_id.employee_iou_journal_id", string='IOU Journal',
-                                     domain="[('type', 'in', ('general', 'purchase'))]", tracking=True, required=True)
+                                     domain="[('type', 'in', ('general', 'purchase'))]", tracking=True)
     iou_account_id = fields.Many2one(related="employee_id.employee_iou_account_id",
                                      string="Iou Account", tracking=True, store=True)
     account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', readonly=True)

@@ -9,7 +9,7 @@
     "category": "report",
     "version": "18.0.1.0.0",
     # any module necessary for this one to work correctly
-    "depends": ["base", "product", "purchase"],
+    "depends": ["base", "product", "purchase", "misl_money_requisition"],
     # always loaded
     "data": [
         "security/ir.model.access.csv",
@@ -32,6 +32,7 @@
         "views/tender_preparation_view.xml",
         "views/res_config_settings.xml",
         "views/res_purchase_order.xml",
+        "views/res_money_requisition_view.xml",
     ],
     "license": "LGPL-3",
 }
