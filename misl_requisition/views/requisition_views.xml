@@ -119,7 +119,7 @@
                         <button name="%(action_internal_transfer)d"
                                 type="action"
                                 string="Create Transfer"
-                                invisible="requisition_type != 'inventory' or is_fully_received or state != 'approved'"
+                                invisible="requisition_type not in ('use','inventory') or is_fully_received or state != 'approved'"
                                 class="oe_highlight"/>
                         <button name="set_recruit"
                                 type="object"
@@ -131,6 +131,13 @@
                                 string="Stop Recruitment"
                                 class="oe_highlight"
                                 invisible="requisition_type != 'recruit' or not recruitment_status"/>
+
+                        <button name="create_purchase_requisition"
+                                type="object"
+                                string="Create Purchase Requisition"
+                                class="oe_highlight"
+                                invisible="state not in ('approved') or requisition_type != 'use'
+                                 or purchase_requisition_count != 0"/>
                     </header>
 
                     <sheet>
@@ -199,11 +206,14 @@
                                        force_save="1" invisible="1"/>
                                 <field name="master_requisition_domain_ids" invisible="1"/>
                                 <field name="master_requisition_linked_domain_ids" invisible="1"/>
-                                <field name="master_requisition_linked_ids" readonly="state == 'approved'" force_save="1"
+                                <field name="master_requisition_linked_ids"
                                        domain="[('id', 'in', master_requisition_linked_domain_ids)]"
-                                       invisible="requisition_type in ('use')" widget="many2many_tags"
-                                />
-                                <field name="purchase_requisition_type" readonly="state == 'approved'" force_save="1" invisible="requisition_type not in ('purchase')"/>
+                                       widget="many2many_tags"
+                                       force_save="1"
+                                       invisible="requisition_type in ('use')"
+                                       readonly="state == 'approved'"/>
+                                <field name="purchase_requisition_type" readonly="state == 'approved'" force_save="1"
+                                       invisible="requisition_type not in ('purchase')"/>
 
                                 <!--                                <field name="master_requisition" options="{'no_create_edit': True, 'no_create':True}"-->
                                 <!--                                       invisible="requisition_type in ('use', 'budget') or  master_requisition_linked_ids"-->
@@ -248,12 +258,12 @@
                                 <field name="method" required="1"
                                        readonly="state in ('approved','closed', 'cancel')"
                                        invisible="1"/>
-<!--                                <field name="source_type"-->
-<!--                                       invisible="item_type  not in ('consu', 'service') or requisition_type != 'use'"-->
-<!--                                       readonly="state != 'draft'"/>-->
-<!--                                <field name="budget_requisition_id"-->
-<!--                                       invisible="item_type not in ('consu', 'service') or requisition_type != 'use' or source_type != 'budget'"-->
-<!--                                       readonly="state != 'draft'"/>-->
+                                <!--                                <field name="source_type"-->
+                                <!--                                       invisible="item_type  not in ('consu', 'service') or requisition_type != 'use'"-->
+                                <!--                                       readonly="state != 'draft'"/>-->
+                                <!--                                <field name="budget_requisition_id"-->
+                                <!--                                       invisible="item_type not in ('consu', 'service') or requisition_type != 'use' or source_type != 'budget'"-->
+                                <!--                                       readonly="state != 'draft'"/>-->
                                 <field name="money_purchase_id"
                                        invisible="requisition_type != 'money'" readonly="state != 'draft'"
                                        domain="[('id', 'in', money_purchase_domain_ids)]"/>
@@ -298,7 +308,8 @@
                                                options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
                                                string="Store Requisition" force_save="1" column_invisible="1"/>
                                         <field name="master_requisition_id"
-                                               column_invisible="parent.requisition_type == 'use'" width="30"/>
+                                               column_invisible="parent.requisition_type == 'use'" width="30"
+                                               force_save="1"/>
 
                                         <field name="default_code" optional="hide" width="30"/>
                                         <field name="product_uom_id"
@@ -491,7 +502,6 @@
                     </header>
                     <field name="name"/>
                     <field name="requisition_type"/>
-                    <field name="method" invisible="1"/>
                     <field name="item_type"/>
                     <field name="employee_id"/>
                     <!--                    <field name="can_create_purchase_requisition" column_invisible="1"/>-->
@@ -609,11 +619,11 @@
                                                 <span>
                                                     <field name="requisition_type"/>
                                                 </span>
-<!--                                                (-->
-<!--                                                <span>-->
-<!--                                                    <field name="method" invisible="1"/>-->
-<!--                                                </span>-->
-<!--                                                )-->
+                                                <!--                                                (-->
+                                                <!--                                                <span>-->
+                                                <!--                                                    <field name="method" invisible="1"/>-->
+                                                <!--                                                </span>-->
+                                                <!--                                                )-->
                                             </t>
                                         </div>
                                     </div>
@@ -784,21 +794,6 @@
             <field name="domain">[('requisition_type', '=', 'inventory')]</field>
             <field name="context">
                 {'default_requisition_type': 'inventory',
-                'search_default_draft': 1,
-                'search_default_confirmed': 1,
-                'search_default_approved': 1}
-            </field>
-        </record>
-
-        <record model="ir.actions.act_window" id="action_requisition_manpower_list_menu_action">
-            <field name="name">Manpower Requisition</field>
-            <field name="type">ir.actions.act_window</field>
-            <field name="res_model">requisition.master</field>
-            <field name="view_mode">list,kanban,form</field>
-            <field name="search_view_id" ref="requisition_master_search"/>
-            <field name="domain">[('requisition_type', '=', 'recruit')]</field>
-            <field name="context">
-                {'default_requisition_type': 'recruit',
                 'search_default_draft': 1,
                 'search_default_confirmed': 1,
                 'search_default_approved': 1}

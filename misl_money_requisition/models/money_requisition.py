@@ -46,7 +46,11 @@ class MislMoneyRequisition(models.Model):
     )
 
     iou_journal_id = fields.Many2one(related="employee_id.employee_iou_journal_id", string='IOU Journal',
-                                     domain="[('type', 'in', ('general', 'purchase'))]", tracking=True)
+                                     domain="[('type', 'in', ('general', 'purchase'))]",
+                                     help='This journal from HR Employee->Setting Tab->'
+                                          'Employee IOU Accounting:'
+                                          'Selection of Available Journal',
+                                     tracking=True, required=True)
     iou_account_id = fields.Many2one(related="employee_id.employee_iou_account_id",
                                      string="Iou Account", tracking=True, store=True)
     account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', readonly=True)
@@ -61,7 +65,7 @@ class MislMoneyRequisition(models.Model):
     returned_date = fields.Date(string='Returned Date', tracking=True, readonly=True)
 
     adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
-    reason_of_iou = fields.Text(string='Iou Reason', tracking=True)
+    reason_of_iou = fields.Text(string='IOU Reason', tracking=True)
 
     #
     payment_journal_id = fields.Many2one('account.journal', string='Payment Journal',
@@ -173,7 +177,7 @@ class MislMoneyRequisition(models.Model):
 
     def _default_employee(self):
         return self.env["hr.employee"].search(
-            [('company_id', '=', self.env.company.id)], limit=1
+            [("user_id", "=", self.env.user.id)], limit=1
         )
 
     @api.onchange('company_id')
@@ -237,7 +241,7 @@ class MislMoneyRequisition(models.Model):
 
     designation = fields.Char(string='Designation', related="employee_id.job_title")
     submitted_user = fields.Many2one('res.users', default=lambda self: self.env.user)
-    date = fields.Datetime(string='Date')
+    date = fields.Datetime(string='Date', default=lambda self: fields.Datetime.now(), help='Money Requisition Creation Date')
     product_service_money_req_ids = fields.One2many(
         "money.requisition.product.line", "money_requisition_id", copy=True
     )
@@ -361,8 +365,9 @@ class MislMoneyRequisition(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for rec in vals_list:
-            sequence = '/'
-            rec['name'] = self.env['ir.sequence'].next_by_code('money.requisition.sequence') or '/'
+            if rec.get('name', _("New")) == _("New"):
+                # sequence = '/'
+                rec['name'] = self.env['ir.sequence'].next_by_code('money.requisition.sequence') or _("New")
         return super(MislMoneyRequisition, self).create(vals_list)
 
     # making default name sequence with money amount combination for pasha
@@ -377,7 +382,9 @@ class MislMoneyRequisition(models.Model):
 
     def _compute_display_name(self):
         for rec in self:
-            rec.display_name = f"{rec.name} #{int(rec.remaining_amount)} ৳"
+            if not rec.name:
+                rec.name = _("New")
+            rec.display_name = f"{rec.name} ({int(rec.remaining_amount)} ৳)"
 
     @api.onchange("purchase_requisition_reference_ids")
     def onchange_purchase_requisition_reference_ids(self):
@@ -440,7 +447,7 @@ class InheritedProductServiceLine(models.Model):
 
 class MoneyRequisitionProductLine(models.Model):
     _name = 'money.requisition.product.line'
-    _description = 'Money Requisition Wizard Line'
+    _description = 'Money Requisition Product Line'
 
     company_id = fields.Many2one(
         "res.company",
@@ -454,7 +461,7 @@ class MoneyRequisitionProductLine(models.Model):
     money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', ondelete='cascade')
 
     requisition_id = fields.Many2one('requisition.master', ondelete='cascade')
-    money_requisition_lines_id = fields.Many2one('requisition.product.service', string='Purchase Requisition Line Id',
+    money_requisition_lines_id = fields.Many2one('requisition.product.service', string='Purchase Requisition Ref',
                                                  domain="[('product_id', '=', product_id), ('requisition_type', '=', 'money'), ('requisition_id.state', 'in', ('approved', 'closed')), ('qty_in_hand', '>', 0)]")
 
     expense_configuration_id = fields.Many2one('expenses.config', string='Expense')
@@ -469,7 +476,7 @@ class MoneyRequisitionProductLine(models.Model):
 
     company_currency = fields.Many2one("res.currency", string='Currency', compute="_compute_company_currency",
                                        compute_sudo=True)
-    price_unit = fields.Float('Price Unit')
+    price_unit = fields.Float('Unit Price')
     # money_amount = fields.Monetary('Requested Amount(Taka)', currency_field='company_currency',
     #                                default=0.0)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_price_subtotal', store=True)
