@@ -185,7 +185,7 @@ class PurchaseOrderLineExt(models.Model):
         res = super()._compute_price_unit_and_date_planned_and_name()
         for line in self:
             if line.order_id.qo_id and line.requisition_id:
-                for qo_line in line.order_id.quotation_order_id.quotation_line_ids:
+                for qo_line in line.order_id.qo_id.quotation_line_ids:
                     if qo_line.product_id == line.product_id and qo_line.pr_line_id == line.requisition_line_id:
                         line.price_unit = qo_line.unit_price
             elif not line.order_id.qo_id and line.requisition_id:
