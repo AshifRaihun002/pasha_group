@@ -41,7 +41,7 @@ class TenderPreparation(models.Model):
     # Technical Document Fields (All in one model)
     trade_license = fields.Binary(string='Trade License')
     trade_license_filename = fields.Char()
-    trade_license_expiry = fields.Date(string='Expiry Date')
+    trade_license_expiry = fields.Date(string='Trade License Expiry Date')
 
     cv_document = fields.Binary(string='CV')
     cv_filename = fields.Char()
@@ -56,7 +56,7 @@ class TenderPreparation(models.Model):
 
     tax_clearance = fields.Binary(string='Tax Clearance Certificate')
     tax_clearance_filename = fields.Char()
-    tax_clearance_expiry = fields.Date(string='Expiry Date')
+    tax_clearance_expiry = fields.Date(string='Tax Clearance Expiry Date')
 
     audit_report = fields.Binary(string='Audit Report')
     audit_report_filename = fields.Char()
@@ -64,7 +64,7 @@ class TenderPreparation(models.Model):
 
     bank_solvency = fields.Binary(string='Bank Solvency Certificate')
     bank_solvency_filename = fields.Char()
-    bank_solvency_expiry = fields.Date(string='Expiry Date')
+    bank_solvency_expiry = fields.Date(string='Bank Solvency Expiry Date')
 
     warranty_certificate = fields.Binary(string='Warranty Certificate')
     warranty_filename = fields.Char()
@@ -132,7 +132,7 @@ class TenderPreparation(models.Model):
             'target': 'new',
         }
 
-    @api.model
+    @api.model_create_multi
     def create(self, vals):
         if vals.get('name', _('New')) == _('New'):
             vals['name'] = self.env['ir.sequence'].next_by_code('tender.preparation') or _('New')
