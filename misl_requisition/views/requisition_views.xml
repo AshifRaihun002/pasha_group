@@ -978,25 +978,10 @@
                         </div>
                         <!--                        <field name="manpower_requisition_count" widget="statinfo" string="Manpower Requisitions"/>-->
                     </button>
-                    <!--                    <button name="%(action_requisition_master_list)d"-->
-                    <!--                            type="action"-->
-                    <!--                            class="oe_stat_button"-->
-                    <!--                            style="height: 60px;"-->
-                    <!--                            icon="fa-list-alt"-->
-                    <!--                            invisible="master_requisition_count == 0 and requisition_type != 'budget'">-->
-
-                    <button name="action_requisition_master_list_counted"
-                            type="object"
-                            class="oe_stat_button"
-                            style="height: 60px;"
-                            icon="fa-list-alt"
+                    <button string="Store Requisitions" type="object" class="oe_stat_button" icon="fa-list-alt"
+                            name="action_requisition_master_list_counted"
                             invisible="master_requisition_count == 0 and requisition_type != 'budget'">
-                        <div class="o_field_widget o_stat_info px-2">
-                            <field name="master_requisition_count" widget="statinfo" nolabel="1"/>
-                            <span class="o_stat_text">Store Requisitions</span>
-                            <!--                            <span class="o_stat_text">Requisitions</span>-->
-                        </div>
-                        <!--                        <field name="manpower_requisition_count" widget="statinfo" string="Manpower Requisitions"/>-->
+                        <field name="master_requisition_count" string="Store Requisitions" widget="statinfo"/>
                     </button>
                 </xpath>
             </field>

@@ -86,6 +86,11 @@ class MislMoneyRequisition(models.Model):
         string='Adjustment History'
     )
 
+
+    purchase_requisition_count = fields.Integer(
+        compute="_compute_purchase_requisition", string="No. of Purchase Requisition"
+    )
+
     # total iou line money amount:
     @api.depends('product_service_money_req_ids.price_subtotal')
     def _compute_iou_total_amount(self):
@@ -445,6 +450,23 @@ class MislMoneyRequisition(models.Model):
                 )
         return purchase_dict_list
 
+    # Total Purchase requisition count from Money requisition:
+    def _compute_purchase_requisition(self):
+        for purchase_requisition in self:
+            purchase_requisition.purchase_requisition_count = len(
+                purchase_requisition.purchase_requisition_reference_ids)
+
+    def action_purchase_requisition_list_counter(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Purchase Requisition'),
+            'res_model': 'requisition.master',
+            'target': 'current',
+            'view_mode': 'list,form',
+            'domain': [('requisition_type', '=', 'purchase'),
+                       ('id', 'in', [purchase_id.id for purchase_id in self.purchase_requisition_reference_ids])],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
 
 class MoneyRequisitionAdjustmentLine(models.Model):
     _name = 'money.requisition.adjustment.line'

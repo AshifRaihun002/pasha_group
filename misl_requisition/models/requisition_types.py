@@ -164,54 +164,37 @@ class ProductServiceRequisition(models.Model):
     # def action_open_quants(self):
     #     return self.product_id.action_open_quants()
 
-    # # # Temporary compute-previous is commented
-    # @api.depends('move_ids.state', 'move_ids.scrapped', 'move_ids.product_uom_qty', 'move_ids.product_uom',
-    #              'purchase_line_ids.qty_received', 'requisition_line_ids.received_qty',
-    #              'budget_requisition_line_ids.received_qty')
-    # def _compute_qty_delivered(self):
-    #     print('Calculating Received Qty')
-    #     for line in self:
-    #         # TODO: maybe one day, this should be done in SQL for performance sake
-    #         if line.requisition_type == 'budget':
-    #             line.received_qty = sum(l.received_qty for l in line.budget_requisition_line_ids)
-    #         elif line.requisition_type == 'use':
-    #             line.received_qty = sum(l.received_qty for l in line.requisition_line_ids)
-    #         elif line.requisition_type == 'inventory':
-    #             qty = 0.0
-    #             outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
-    #             for move in outgoing_moves:
-    #                 if move.state != 'done':
-    #                     continue
-    #                 qty -= move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
-    #                                                           rounding_method='HALF-UP')
-    #             for move in incoming_moves:
-    #                 if move.state != 'done':
-    #                     continue
-    #                 qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
-    #                                                           rounding_method='HALF-UP')
-    #             line.received_qty = qty
-    #         elif line.requisition_type == 'purchase':
-    #             line.received_qty = sum(purchase_line.qty_received for purchase_line in line.purchase_line_ids)
-    #         else:
-    #             line.received_qty = 0.0
+    @api.depends('move_ids.state', 'move_ids.scrapped', 'move_ids.product_uom_qty', 'move_ids.product_uom',
+                 'purchase_line_ids.qty_received', 'requisition_line_ids.received_qty',
+                 'budget_requisition_line_ids.received_qty')
 
-    # # # Temporary compute-previous is commented
-
-
-    # new custom received qty compute
-
-    @api.depends('purchase_line_ids.qty_received', 'purchase_line_ids.order_id.state')
     def _compute_qty_delivered(self):
+        print('Calculating Received Qty')
         for line in self:
-            if line.requisition_type == 'purchase':
-                valid_po_lines = line.purchase_line_ids.filtered(
-                    lambda l: l.order_id.state in ('purchase', 'done')
-                )
-                line.received_qty = sum(valid_po_lines.mapped('qty_received'))
+            # TODO: maybe one day, this should be done in SQL for performance sake
+            if line.requisition_type == 'budget':
+                line.received_qty = sum(l.received_qty for l in line.budget_requisition_line_ids)
+            elif line.requisition_type == 'use':
+                line.received_qty = sum(l.received_qty for l in line.requisition_line_ids)
+            elif line.requisition_type == 'inventory':
+                qty = 0.0
+                outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
+                for move in outgoing_moves:
+                    if move.state != 'done':
+                        continue
+                    qty -= move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+                                                              rounding_method='HALF-UP')
+                for move in incoming_moves:
+                    if move.state != 'done':
+                        continue
+                    qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+                                                              rounding_method='HALF-UP')
+                line.received_qty = qty
+            elif line.requisition_type == 'purchase':
+                line.received_qty = sum(purchase_line.qty_received for purchase_line in line.purchase_line_ids)
             else:
                 line.received_qty = 0.0
 
-    # new custom received qty compute (ends)
 
     def action_open_quants(self):
         self.ensure_one()

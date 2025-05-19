@@ -7,7 +7,7 @@
             <field name="inherit_id" ref="misl_requisition.requisition_master_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//form/header" position="inside">
-                    <button string="Create Money Requisitions" type="object" class="btn-outline-success"
+                    <button string="Create Money Requisition" type="object" class="btn-outline-success"
                             name="create_money_requisition"
                             invisible="state not in('approved') or requisition_type != 'purchase'"/>
                 </xpath>
