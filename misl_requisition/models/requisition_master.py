@@ -282,6 +282,23 @@ class RequisitionMain(models.Model):
             'product_service_req_id': [(0, 0, line) for line in all_lines],
         })
 
+        # Checking each parent store requisition if all lines are consumed
+
+        no_remaining_qty = True
+        for line in self.product_service_req_id:
+            total_used = sum(
+                line.requisition_line_ids.filtered(
+                    lambda l: l.requisition_id.state != 'cancel' and
+                              l.requisition_type in ('purchase', 'inventory')
+                ).mapped('product_qty')
+            )
+            if line.product_qty - total_used > 0:
+                no_remaining_qty = False
+                break
+
+        if no_remaining_qty:
+            self.write({'state': 'closed'})
+
         return {
             'type': 'ir.actions.act_window',
             'name': 'Purchase Requisition',

@@ -106,7 +106,7 @@
                                 <field name="item_type" force_save="1" invisible="1" readonly="state != 'draft'"/>
                                 <field name="indentor_name"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                       readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"/>
+                                       readonly="1"/>
                                 <field name="designation"/>
                                 <field name="company_id"/>
                                 <field name="submitted_user"
@@ -116,11 +116,13 @@
                             </group>
 
                             <group>
+                                <field name="purchase_requisition_linked_domain_ids" invisible="1"/>
                                 <field name="purchase_requisition_reference_ids"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ['approved', 'adjusted','disbursed','closed', 'cancel']"
                                        widget="many2many_tags"
-                                       domain="[('requisition_type', '=', 'purchase'), ('state', '=', 'approved')]"/>
+                                       domain="[('id', 'in', purchase_requisition_linked_domain_ids)]"/>
+<!--                                       domain="[('requisition_type', '=', 'purchase'), ('state', '=', 'approved')]"/>-->
 
                                 <field name="iou_journal_id"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
