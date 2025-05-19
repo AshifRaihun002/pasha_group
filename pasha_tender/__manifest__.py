@@ -7,7 +7,7 @@
     "website": "https://www.misl.com",
     # for the full list
     "category": "report",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     # any module necessary for this one to work correctly
     "depends": ["base", "product", "purchase", "misl_money_requisition"],
     # always loaded
