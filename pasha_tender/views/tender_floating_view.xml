@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form View -->
+        <record id="tender_floating_form_view" model="ir.ui.view">
+            <field name="name">tender.floating.form</field>
+            <field name="model">tender.floating</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_create_tender_purchase" string="Create Purchase" type="object"
+                                class="oe_highlight"/>
+                        <button name="action_publish" string="Publish" type="object" class="btn-primary"
+                                invisible="state in ('published','cancel')"/>
+                        <button name="generate_po" string="Generate PO" type="object" class="btn-primary"
+                                invisible="state in ('draft','cancel')"/>
+                        <button name="generate_money_requisition" string="Generate Money Req" type="object" class="btn-primary"
+                                invisible="state in ('draft','cancel')"/>
+                        <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
+                                invisible="state in ('published','cancel')"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,published"/>
+                    </header>
+                    <sheet>
+                        <!-- Add smart button for purchases -->
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button"
+                                    name="action_view_purchases"
+                                    type="object"
+                                    icon="fa-shopping-cart">
+                                <field name="purchase_count" widget="statinfo" string="Purchases"/>
+                            </button>
+                            <button class="oe_stat_button"
+                                    name="action_view_money_requisition"
+                                    type="object"
+                                    icon="fa-money">
+                                Money Requisition
+                            </button>
+
+                            <button class="oe_stat_button"
+                                    name="action_view_purchase_order"
+                                    type="object"
+                                    icon="fa-shopping-basket">
+                                Purchase Order
+                            </button>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="name" readonly="1" force_save="1"/>
+                                <field name="pe_name"/>
+                                <field name="company_id"/>
+                                <field name="requested_by"/>
+                                <field name="bid_package_no"/>
+                            </group>
+                            <group>
+                                <field name="vendor_id"/>
+                                <field name="source_of_fund"/>
+                                <field name="submission_datetime"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Tender Floating Lines">
+                                <field name="tender_line_ids">
+                                    <list editable="bottom">
+                                        <field name="tender_id"/>
+                                        <field name="product_id"/>
+                                        <field name="description"/>
+                                        <field name="quantity"/>
+                                        <field name="uom_id"/>
+                                        <field name="currency_id"/>
+                                        <field name="estimated_unit_cost"/>
+                                        <field name="estimated_total_cost"/>
+                                        <field name="actual_est_unit_price"/>
+                                        <field name="actual_est_total_price"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- List View -->
+        <record id="tender_floating_list" model="ir.ui.view">
+            <field name="name">tender.floating.list</field>
+            <field name="model">tender.floating</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name"/>
+                    <field name="company_id"/>
+                    <field name="pe_name"/>
+                    <field name="bid_package_no"/>
+                    <field name="vendor_id"/>
+                    <field name="submission_datetime"/>
+                    <field name="state"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="tender_floating_act_window" model="ir.actions.act_window">
+            <field name="name">Tender Floating</field>
+            <field name="res_model">tender.floating</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <menuitem name="Tender" id="tender_main_menu" web_icon="pasha_tender,static/description/icon.png"/>
+        <menuitem name="Tender Floating" id="tender_floating_menu" parent="pasha_tender.tender_main_menu"
+                  action="tender_floating_act_window" sequence="1"/>
+
+    </data>
+</odoo>
