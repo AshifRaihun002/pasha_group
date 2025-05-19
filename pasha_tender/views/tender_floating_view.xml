@@ -8,9 +8,7 @@
             <field name="arch" type="xml">
                 <form>
                     <header>
-                        <button name="action_create_tender_purchase" string="Create Purchase" type="object"
-                                class="oe_highlight"/>
-                        <button name="action_publish" string="Publish" type="object" class="btn-primary"
+                        <button name="action_publish" string="Confirm" type="object" class="btn-primary"
                                 invisible="state in ('published','cancel')"/>
                         <button name="generate_po" string="Generate PO" type="object" class="btn-primary"
                                 invisible="state in ('draft','cancel')"/>
@@ -23,12 +21,6 @@
                     <sheet>
                         <!-- Add smart button for purchases -->
                         <div class="oe_button_box" name="button_box">
-                            <button class="oe_stat_button"
-                                    name="action_view_purchases"
-                                    type="object"
-                                    icon="fa-shopping-cart">
-                                <field name="purchase_count" widget="statinfo" string="Purchases"/>
-                            </button>
                             <button class="oe_stat_button"
                                     name="action_view_money_requisition"
                                     type="object"
@@ -61,7 +53,7 @@
                             <page string="Tender Floating Lines">
                                 <field name="tender_line_ids">
                                     <list editable="bottom">
-                                        <field name="tender_id"/>
+                                        <field name="tender_id" column_invisible="1"/>
                                         <field name="product_id"/>
                                         <field name="description"/>
                                         <field name="quantity"/>
