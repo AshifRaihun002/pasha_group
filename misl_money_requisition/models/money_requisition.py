@@ -231,6 +231,11 @@ class MislMoneyRequisition(models.Model):
         required=True, tracking=True
     )
 
+    purchase_requisition_linked_domain_ids = fields.Many2many(
+        'requisition.master',
+        compute='_compute_purchase_requisition_domain_linked_ids',
+        store=False
+    )
     purchase_requisition_reference_ids = fields.Many2many(
         'requisition.master',
         'money_requisition_id',
@@ -385,6 +390,22 @@ class MislMoneyRequisition(models.Model):
             if not rec.name:
                 rec.name = _("New")
             rec.display_name = f"{rec.name} ({int(rec.remaining_amount)} ৳)"
+
+    # duplicate selection removal of PR from MR:
+
+    @api.depends('purchase_requisition_reference_ids')
+    def _compute_purchase_requisition_domain_linked_ids(self):
+        for rec in self:
+            all_ids = self.env['requisition.master'].search([
+                ("requisition_type", "=", "purchase"),
+                ("state", "=", "approved"),
+                ("item_type", "in", ("consu", "service")),
+            ])
+            selected_ids = rec.purchase_requisition_reference_ids.ids
+            filtered = all_ids.filtered(lambda r: r.id not in selected_ids)
+            rec.purchase_requisition_linked_domain_ids = filtered
+
+
 
     @api.onchange("purchase_requisition_reference_ids")
     def onchange_purchase_requisition_reference_ids(self):
@@ -637,7 +658,7 @@ class InheritMasterRequisition(models.Model):
         money_requisition = money_requisition_model.create({
             'name': 'Money Requisition',
             'state': 'draft',
-            'employee_id': self.env.user.id,
+            'employee_id': self.employee_id.id,
             'company_id': linked_prs[0].company_id.id,
             'purchase_requisition_reference_ids': [(6, 0, linked_prs.ids)],
             'product_service_money_req_ids': [(0, 0, line) for line in all_lines],

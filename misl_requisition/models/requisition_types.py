@@ -50,7 +50,7 @@ class ProductServiceRequisition(models.Model):
     purchase_line_ids = fields.One2many('purchase.order.line', 'custom_requisition_line_id', string='Purchase lines')
     move_ids = fields.One2many('stock.move', 'requisition_line_id', string='Stock Moves')
     #
-    #master_requisition_operating_unit_id = fields.Many2one('operating.unit', related='requisition_id.requester_operating_unit', string='Store Requisition Operating Unit')
+    # master_requisition_operating_unit_id = fields.Many2one('operating.unit', related='requisition_id.requester_operating_unit', string='Store Requisition Operating Unit')
 
     #
     # master_requisition_line_id = fields.Many2one('requisition.product.service', string='Store Requisition Line Id',domain="[('product_id', '=', product_id), ('requisition_type', '=', 'use'), ('requisition_id.state', 'in', ('approved', 'closed')), ('qty_in_hand', '>', 0), ('requisition_id.requester_operating_unit', '=', master_requisition_operating_unit_id)]")
@@ -123,11 +123,11 @@ class ProductServiceRequisition(models.Model):
             # Set the total quantity as the purchase order quantity
             line.purchase_order_qty = total_qty
 
-
     ''' _check_product_line: used for validation: The whole quantity request/input of requisition line 
     can't be greater than the remaining quantity of the Store Requisition line
      (commented but may be used for future need).
     '''
+
     # @api.constrains("master_requisition_line_id", "product_qty")
     # def _check_product_line(self):
     #     for line in self:
@@ -160,45 +160,58 @@ class ProductServiceRequisition(models.Model):
     def onchange_product_id(self):
         for rec in self:
             rec.product_uom_id = rec.product_id.uom_id.id if rec.product_id else False
-            # if rec.product_id.brand_id:
-            #     rec.brand_id = rec.product_id.brand_id.id
-            # elif rec.product_id.product_tmpl_id:
-            #     rec.brand_id = rec.product_id.product_tmpl_id.brand_id.id
-            # else:
-            #     rec.brand_id = False
 
     # def action_open_quants(self):
     #     return self.product_id.action_open_quants()
 
-    @api.depends('move_ids.state', 'move_ids.scrapped', 'move_ids.product_uom_qty', 'move_ids.product_uom',
-                 'purchase_line_ids.qty_received', 'requisition_line_ids.received_qty',
-                 'budget_requisition_line_ids.received_qty')
+    # # # Temporary compute-previous is commented
+    # @api.depends('move_ids.state', 'move_ids.scrapped', 'move_ids.product_uom_qty', 'move_ids.product_uom',
+    #              'purchase_line_ids.qty_received', 'requisition_line_ids.received_qty',
+    #              'budget_requisition_line_ids.received_qty')
+    # def _compute_qty_delivered(self):
+    #     print('Calculating Received Qty')
+    #     for line in self:
+    #         # TODO: maybe one day, this should be done in SQL for performance sake
+    #         if line.requisition_type == 'budget':
+    #             line.received_qty = sum(l.received_qty for l in line.budget_requisition_line_ids)
+    #         elif line.requisition_type == 'use':
+    #             line.received_qty = sum(l.received_qty for l in line.requisition_line_ids)
+    #         elif line.requisition_type == 'inventory':
+    #             qty = 0.0
+    #             outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
+    #             for move in outgoing_moves:
+    #                 if move.state != 'done':
+    #                     continue
+    #                 qty -= move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+    #                                                           rounding_method='HALF-UP')
+    #             for move in incoming_moves:
+    #                 if move.state != 'done':
+    #                     continue
+    #                 qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+    #                                                           rounding_method='HALF-UP')
+    #             line.received_qty = qty
+    #         elif line.requisition_type == 'purchase':
+    #             line.received_qty = sum(purchase_line.qty_received for purchase_line in line.purchase_line_ids)
+    #         else:
+    #             line.received_qty = 0.0
+
+    # # # Temporary compute-previous is commented
+
+
+    # new custom received qty compute
+
+    @api.depends('purchase_line_ids.qty_received', 'purchase_line_ids.order_id.state')
     def _compute_qty_delivered(self):
-        print('Calculating Received Qty')
         for line in self:
-            # TODO: maybe one day, this should be done in SQL for performance sake
-            if line.requisition_type == 'budget':
-                line.received_qty = sum(l.received_qty for l in line.budget_requisition_line_ids)
-            elif line.requisition_type == 'use':
-                line.received_qty = sum(l.received_qty for l in line.requisition_line_ids)
-            elif line.requisition_type == 'inventory':
-                qty = 0.0
-                outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
-                for move in outgoing_moves:
-                    if move.state != 'done':
-                        continue
-                    qty -= move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
-                                                              rounding_method='HALF-UP')
-                for move in incoming_moves:
-                    if move.state != 'done':
-                        continue
-                    qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
-                                                              rounding_method='HALF-UP')
-                line.received_qty = qty
-            elif line.requisition_type == 'purchase':
-                line.received_qty = sum(purchase_line.qty_received for purchase_line in line.purchase_line_ids)
+            if line.requisition_type == 'purchase':
+                valid_po_lines = line.purchase_line_ids.filtered(
+                    lambda l: l.order_id.state in ('purchase', 'done')
+                )
+                line.received_qty = sum(valid_po_lines.mapped('qty_received'))
             else:
                 line.received_qty = 0.0
+
+    # new custom received qty compute (ends)
 
     def action_open_quants(self):
         self.ensure_one()
@@ -281,14 +294,15 @@ class ProductServiceRequisition(models.Model):
                             rec.product_id.name, po_name_string))
 
                 if rec.requisition_id.requisition_type == 'inventory' and len(rec.move_ids) > 0:
-                   to_name_string = ','.join([to for to in rec.move_ids.picking_id.mapped('name')])
-                   raise ValidationError(
+                    to_name_string = ','.join([to for to in rec.move_ids.picking_id.mapped('name')])
+                    raise ValidationError(
                         "The deleted item {} is used in Transfer Orders({}).Delete this item from the mentioned Transfer first".format(
                             rec.product_id.name, to_name_string))
 
                 if rec.requisition_id.requisition_type == 'use':
                     if len(rec.requisition_line_ids) > 0:
-                        req_name_string = ','.join([req for req in rec.requisition_line_ids.requisition_id.mapped('name')])
+                        req_name_string = ','.join(
+                            [req for req in rec.requisition_line_ids.requisition_id.mapped('name')])
                         raise ValidationError(
                             "The deleted item {} is used in Other Purchase/Inventory Requisitions({}).Delete this item from the mentioned Requisition first".format(
                                 rec.product_id.name, req_name_string))
@@ -299,9 +313,9 @@ class ProductServiceRequisition(models.Model):
                             "The deleted item {} is used in Other Money Requisitions({}).Delete this item from the mentioned Requisition first".format(
                                 rec.product_id.name, req_name_string))
 
-            delete_note = u'\u2022' + "Product Deleted. Name: {}, Requesting Qty: {} ".format(rec.product_id.name, str(rec.product_qty))
+            delete_note = u'\u2022' + "Product Deleted. Name: {}, Requesting Qty: {} ".format(rec.product_id.name,
+                                                                                              str(rec.product_qty))
             rec.requisition_id.message_post(body=delete_note)
-
 
         return super(ProductServiceRequisition, self).unlink()
 
@@ -385,7 +399,7 @@ class MoneyRequisition(models.Model):
         return self.env['hr.employee'].search([('user_id', '=', self.env.user.id)], limit=1)
 
     requisition_line_ids = fields.One2many('requisition.line', 'money_requisition_id', string='Requisition Line')
-    #requester_operating_unit = fields.Many2one('operating.unit', related="requisition_id.requester_operating_unit",string='Requester Operating Unit')
+    # requester_operating_unit = fields.Many2one('operating.unit', related="requisition_id.requester_operating_unit",string='Requester Operating Unit')
     requisition_id = fields.Many2one('requisition.master', ondelete='cascade')
     requisition_reference = fields.Char(related="requisition_id.name")
     expense_config_id = fields.Many2one('expense.config', string="Expense", required=True)
@@ -411,9 +425,10 @@ class MoneyRequisition(models.Model):
     # expense_type = fields.Char(string='Expense Sector', required=True)
     reason = fields.Char(string="Reason")
     purpose = fields.Char('Purpose', required=True)
-    master_requisition_line_id = fields.Many2one('requisition.money', 'Store Requisition Line') # Store Requisition line ID that is money type
+    master_requisition_line_id = fields.Many2one('requisition.money',
+                                                 'Store Requisition Line')  # Store Requisition line ID that is money type
     master_requisition_product_line_id = fields.Many2one('requisition.product.service',
-                                                         string='Product Store Requisition Line') # Store Requisition line ID that is Product type
+                                                         string='Product Store Requisition Line')  # Store Requisition line ID that is Product type
     master_requisition_line_ids = fields.One2many('requisition.money', 'master_requisition_line_id', string='Lines')
     received_money = fields.Float(string='Received Money', compute='_compute_received_money', store=True)
     remaining_amount = fields.Float(string='Remaining Amount', compute='_compute_remaining_amount', store=True)

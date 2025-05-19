@@ -171,6 +171,23 @@ class RequisitionWizard(models.TransientModel):
             'product_service_req_id': [(0, 0, line) for line in all_lines],
         })
 
+        # Checking each parent store requisition if all lines are consumed
+        for store_req in self.master_requisition_ids:
+            all_consumed = True
+            for line in store_req.product_service_req_id:
+                total_used = sum(
+                    line.requisition_line_ids.filtered(
+                        lambda l: l.requisition_id.state != 'cancel' and
+                                  l.requisition_type in ('purchase', 'inventory')
+                    ).mapped('product_qty')
+                )
+                if line.product_qty - total_used > 0:
+                    all_consumed = False
+                    break
+
+            if all_consumed:
+                store_req.write({'state': 'closed'})
+
         return {
             'type': 'ir.actions.act_window',
             'name': 'Purchase Requisition',
