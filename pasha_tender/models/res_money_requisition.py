@@ -12,4 +12,4 @@ class InheritPurchaseOrder(models.Model):
 class PurchaseOrderLineExt(models.Model):
     _inherit = 'money.requisition.product.line'
 
-    tender_id = fields.Many2one('tender.floating', string='Tender Floating', required=True)
+    tender_id = fields.Many2one('tender.floating', string='Tender Floating')
