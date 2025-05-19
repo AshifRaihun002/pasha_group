@@ -85,8 +85,8 @@
         </record>
 
         <!-- Tender Purchase Menu -->
-        <menuitem name="Tender Purchase" id="tender_purchase_menu" parent="pasha_tender.tender_main_menu"
-                  action="tender_purchase_act_window" sequence="2"/>
+<!--        <menuitem name="Tender Purchase" id="tender_purchase_menu" parent="pasha_tender.tender_main_menu"-->
+<!--                  action="tender_purchase_act_window" sequence="2"/>-->
 
     </data>
 </odoo>
