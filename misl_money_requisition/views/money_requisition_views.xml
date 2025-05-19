@@ -68,6 +68,22 @@
                     </header>
 
                     <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <!--        Smart button for Purchase Requisition from Money Requisition-->
+                            <button name="action_purchase_requisition_list_counter"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    style="height: 60px;"
+                                    icon="fa-list-alt"
+                                    invisible="purchase_requisition_count == 0">
+                                <div class="o_field_widget o_stat_info px-2">
+                                    <field name="purchase_requisition_count" widget="statinfo" nolabel="1"/>
+                                    <span class="o_stat_text">Purchase Requisitions</span>
+                                </div>
+                            </button>
+                            <!--        Smart button for Purchase Requisition from Money Requisition(ends)-->
+                        </div>
+
                         <div class="pull-left">
                             <label for="name"/>
                             <h1>
@@ -122,7 +138,7 @@
                                        readonly="state in ['approved', 'adjusted','disbursed','closed', 'cancel']"
                                        widget="many2many_tags"
                                        domain="[('id', 'in', purchase_requisition_linked_domain_ids)]"/>
-<!--                                       domain="[('requisition_type', '=', 'purchase'), ('state', '=', 'approved')]"/>-->
+                                <!--                                       domain="[('requisition_type', '=', 'purchase'), ('state', '=', 'approved')]"/>-->
 
                                 <field name="iou_journal_id"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
