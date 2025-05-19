@@ -1,0 +1,38 @@
+# -*- coding: utf-8 -*-
+{
+    "name": "PASHA Tender",
+    "summary": "PASHA Tender.",
+    "description": """PASHA Tender.""",
+    "author": "Mehedi Khan",
+    "website": "https://www.misl.com",
+    # for the full list
+    "category": "report",
+    "version": "18.0.1.0.0",
+    # any module necessary for this one to work correctly
+    "depends": ["base", "product", "purchase", "misl_money_requisition"],
+    # always loaded
+    "data": [
+        "security/ir.model.access.csv",
+
+        "data/tender_submission_email_template.xml",
+        "data/tender_floating_seq.xml",
+        "data/tender_purchase_seq.xml",
+        "data/tender_selection_seq.xml",
+        "data/bank_guarantee_seq.xml",
+        "data/joint_venture_seq.xml",
+        "data/prebid_meeting_seq.xml",
+        "data/tender_preparation_seq.xml",
+
+        "views/tender_floating_view.xml",
+        "views/tender_purchase_view.xml",
+        "views/tender_selection_view.xml",
+        "views/bank_guarantee_view.xml",
+        "views/joint_venture_view.xml",
+        "views/prebid_meeting_view.xml",
+        "views/tender_preparation_view.xml",
+        "views/res_config_settings.xml",
+        "views/res_purchase_order.xml",
+        "views/res_money_requisition_view.xml",
+    ],
+    "license": "LGPL-3",
+}

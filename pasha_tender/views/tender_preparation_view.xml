@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form View -->
+        <record id="view_tender_preparation_form" model="ir.ui.view">
+            <field name="name">tender.preparation.form</field>
+            <field name="model">tender.preparation</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_start_technical" string="Start Technical" type="object"
+                                class="oe_highlight"/>
+                        <button name="action_complete_technical" string="Complete Technical" type="object"
+                                class="oe_highlight"/>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <field name="name" readonly="1" force_save="1"/>
+                            <field name="tender_id"/>
+                            <field name="tender_purchase_id"/>
+                            <field name="tender_selection_id"/>
+                            <field name="preparation_date"/>
+                            <field name="requested_by"/>
+                            <field name="company_id"/>
+                            <field name="responsible_id"/>
+                            <field name="docs_complete" invisible="1"/>
+                        </group>
+
+                        <notebook>
+                            <page string="Technical Preparation">
+                                <field name="technical_notes"/>
+
+                                <group string="Mandatory Documents">
+                                    <field name="trade_license" filename="trade_license_filename"/>
+                                    <field name="trade_license_expiry"/>
+
+                                    <field name="tin_certificate" filename="tin_filename"/>
+                                    <field name="tin_number"/>
+
+                                    <field name="tax_clearance" filename="tax_clearance_filename"/>
+                                    <field name="tax_clearance_expiry"/>
+
+                                    <field name="bank_solvency" filename="bank_solvency_filename"/>
+                                    <field name="bank_solvency_expiry"/>
+                                </group>
+
+                                <group string="Additional Documents">
+                                    <field name="cv_document" filename="cv_filename"/>
+                                    <field name="vat_certificate" filename="vat_filename"/>
+                                    <field name="vat_number"/>
+                                    <!-- Include all other document fields -->
+                                </group>
+                            </page>
+
+                            <page string="Commercial Preparation">
+                                <field name="commercial_notes" placeholder="Commercial Preparation Note"/>
+                                <field name="attachment" string="Upload Commercial doc"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- List View -->
+        <record id="view_tender_preparation_list" model="ir.ui.view">
+            <field name="name">Tender Preparation List</field>
+            <field name="model">tender.preparation</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name"/>
+                    <field name="tender_id"/>
+                    <field name="preparation_date"/>
+                    <field name="responsible_id"/>
+                    <field name="docs_complete" invisible="1"/>
+                    <field name="responsible_id"/>
+                    <field name="state"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="tender_preparation_act_window" model="ir.actions.act_window">
+            <field name="name">Tender Preparation</field>
+            <field name="res_model">tender.preparation</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Tender Preparation Menu -->
+        <menuitem name="Tender Preparation" id="tender_preparation_menu" parent="pasha_tender.tender_main_menu"
+                  action="tender_preparation_act_window" sequence="7"/>
+
+    </data>
+</odoo>

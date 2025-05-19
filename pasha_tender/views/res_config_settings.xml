@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="res_config_settings_view" model="ir.ui.view">
+            <field name="name">Res Config Settings</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form" postition="inside">
+                    <app data-string="Tender Management" string="Tender Management"
+                         name="tender_settings" logo="/pasha_tender/static/description/icon.png">
+                        <block title="Tender Product" name="tender_product">
+                            <sheet>
+                                <group>
+                                    <field name="tender_product_id" options="{'no_create': True}"/>
+                                </group>
+                            </sheet>
+                        </block>
+                    </app>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
