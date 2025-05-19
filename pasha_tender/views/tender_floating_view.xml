@@ -47,6 +47,7 @@
                                 <field name="vendor_id"/>
                                 <field name="source_of_fund"/>
                                 <field name="submission_datetime"/>
+                                <field name="tender_price"/>
                             </group>
                         </group>
                         <notebook>
