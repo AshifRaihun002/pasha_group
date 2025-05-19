@@ -20,17 +20,18 @@ class TenderFloating(models.Model):
     )
     pe_name = fields.Char(string='PE Name', required=True, tracking=True)
     bid_package_no = fields.Char(string='BID Package/Lot No/Sub package No/e-GP ID', tracking=True)
-    vendor_id = fields.Many2one('res.partner', string='Vendor', required=True, domain=[('is_company', '=', True)],
+    vendor_id = fields.Many2one('res.partner', string='Client', required=True, domain=[('is_company', '=', True)],
                                 tracking=True)
     source_of_fund = fields.Char(string='Source of Fund', tracking=True)
     submission_datetime = fields.Datetime(string='Submission Date & Time', tracking=True)
     state = fields.Selection([
         ('draft', 'Draft'),
-        ('published', 'Published'),
+        ('published', 'Confirmed'),
         ('cancel', 'Cancel')
     ], default='draft', tracking=True)
     purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
     tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', string='Tender Lines')
+    tender_price = fields.Float(string='Tender Price', tracking=True)
 
     def generate_po(self):
         """Generate PO Wizard action"""
@@ -63,7 +64,7 @@ class TenderFloating(models.Model):
             'name': _('Purchase Order'),
             'res_model': 'purchase.order',
             'view_mode': 'list,form',
-            'domain': [('tender_id', '=', self.id)],
+            'domain': [('tender_ids', 'in', self.ids)],
             'context': {'create': False, 'edit': False, 'delete': False}
         }
 
@@ -84,6 +85,9 @@ class TenderFloating(models.Model):
         tender_product_id = self.env.company.tender_product_id
         if not tender_product_id:
             raise ValidationError(_("Please set the tender product in the company settings."))
+        if not self.tender_price:
+            raise ValidationError(_("Please set the tender price."))
+
         money_requisition_model = self.env['money.requisition']
 
         money_requisition = money_requisition_model.create([{
@@ -92,7 +96,8 @@ class TenderFloating(models.Model):
                 'tender_id': self.id,
                 'product_id': tender_product_id.product_variant_id.id,
                 'product_qty': 1,
-                'product_uom_id': tender_product_id.uom_id.id
+                'product_uom_id': tender_product_id.uom_id.id,
+                'price_unit': self.tender_price,
             })],
         }])
 
@@ -185,7 +190,7 @@ class TenderFloatingLine(models.Model):
     description = fields.Text(string='Description')
     quantity = fields.Float(string='Quantity', tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
-    currency_id = fields.Many2one('res.currency', string='Currency', tracking=True)
+    currency_id = fields.Many2one('res.currency', default=lambda self: self.env.company.currency_id, string='Currency', tracking=True)
     estimated_unit_cost = fields.Float(string='Estimated Unit Cost From APP/DPP/BOM', tracking=True)
     estimated_total_cost = fields.Float(string='Estimated Cost From APP/DPP/BOM', tracking=True)
 
