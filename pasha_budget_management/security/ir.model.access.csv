@@ -3,3 +3,5 @@ access_budget_management,budget.management,model_budget_management,account.group
 access_budget_management_user,budget.management,model_budget_management,account.group_account_user,1,1,1,0
 access_budget_raw_material_line,budget.raw.material.line,model_budget_raw_material_line,account.group_account_user,1,1,1,1
 access_budget_other_cost_line,budget.other.cost.line,model_budget_other_cost_line,account.group_account_user,1,1,1,1
+access_budget_approval_history,budget.approval.history,model_budget_approval_history,base.group_user,1,1,1,1
+access_approval_budget_sent_back_wizard,budget.approval.sent.back.wizard,model_approval_budget_sent_back_wizard,base.group_user,1,1,1,1

@@ -16,13 +16,15 @@
         'account_budget',
         'project',
         'analytic',
-        'purchase'
+        'purchase',
+        'nm_approval',
     ],
     'data': [
         'data/sequence.xml',
         'security/budget_security.xml',
         'security/ir.model.access.csv',
         'views/budget_views.xml',
+        'wizard/sent_back_budget_wizard_view.xml',
         'views/menu.xml',
     ],
     'installable': True,

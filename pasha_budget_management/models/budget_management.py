@@ -17,7 +17,8 @@ class BudgetManagement(models.Model):
     ], string='Budget Type', required=True, default='sale_order')
 
     project_id = fields.Many2one('project.project', string='Project')
-    sale_order_id = fields.Many2one('sale.order', string='Sales Order', domain="[('state', 'in', ['sale', 'done']),('project_id', '=', project_id)]")
+    sale_order_id = fields.Many2one('sale.order', string='Sales Order',
+                                    domain="[('state', 'in', ['sale', 'done']),('project_id', '=', project_id)]")
     product_id = fields.Many2one('product.product', string='Product')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
@@ -35,9 +36,29 @@ class BudgetManagement(models.Model):
     state = fields.Selection([
         ('draft', 'Draft'),
         ('confirmed', 'Confirmed'),
+        ('Approval_pending', 'Approval Pending'),
         ('approved', 'Approved'),
-        ('closed', 'Closed')
+        ('closed', 'Closed'),
+        ('cancel', 'Cancelled')
     ], string='Status', default='draft', tracking=True)
+
+    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
+                                        domain="[('config_id.approval_type', '=', 'budget'), ('company_id', '=', company_id)]",
+                                        readonly=True, help="Current approval stage.",
+                                        default=lambda self: self.env["approval.line"].search(
+                                            [('config_id.approval_type', '=', 'budget'),
+                                             ('company_id', '=', self.env.company.id)],
+                                            order="sequence asc", limit=1)
+                                        )
+
+    is_approved = fields.Boolean(
+        string="Is Approved",
+        default=False
+    )
+    budget_history_line_ids = fields.One2many('budget.approval.history',
+                                              'budget_management_id', string='Approval History',
+                                              readonly=True
+                                              )
 
     notes = fields.Text(string='Notes')
 
@@ -54,7 +75,8 @@ class BudgetManagement(models.Model):
     @api.depends('raw_material_line_ids.subtotal', 'other_cost_line_ids.amount')
     def _compute_totals(self):
         for budget in self:
-            budget.total_raw_material_cost = sum(line.subtotal for line in budget.raw_material_line_ids if not line.is_section)
+            budget.total_raw_material_cost = sum(
+                line.subtotal for line in budget.raw_material_line_ids if not line.is_section)
             budget.total_other_cost = sum(line.amount for line in budget.other_cost_line_ids)
             budget.total_budget = budget.total_raw_material_cost + budget.total_other_cost
 
@@ -129,14 +151,110 @@ class BudgetManagement(models.Model):
     def action_confirm(self):
         self.write({'state': 'confirmed'})
 
+    # def action_approve(self):
+    #     self.write({'state': 'approved'})
+
     def action_approve(self):
-        self.write({'state': 'approved'})
+        for rec in self:
+            rec.ensure_one()
+            current_stage = rec.approval_stage_id
+            next_stage = rec.env['approval.line'].search([
+                ('config_id.approval_type', '=', 'budget'),
+                ('sequence', '>', current_stage.sequence)
+            ], order='sequence', limit=1)
+
+            if next_stage and rec.env.user in current_stage.user_ids:
+                rec._create_history_data('approval', current_stage, next_stage)
+                rec.approval_stage_id = next_stage.id
+                rec.state = 'confirmed'
+            elif next_stage and not rec.env.user in current_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage!")
+            elif not next_stage and not rec.env.user in current_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
+            else:
+                rec._create_history_data('approval', current_stage, next_stage)
+                rec.write({
+                    'is_approved': True,
+                    'state': 'approved'
+                })
+
+    def _create_history_data(self, action_type, from_stage, to_stage, notes='', is_send_back=False):
+        self.env['budget.approval.history'].create({
+            'action_type': action_type,
+            'from_stage': from_stage.id if from_stage else False,
+            'to_stage': to_stage.id if to_stage else False,
+            'budget_management_id': self.id,
+            'user_id': self.env.user.id,
+            'date': fields.Datetime.now(),
+            'send_back_note': notes,
+            'is_send_back': is_send_back
+        })
+
+    #
+    def action_send_back(self):
+        return {
+            'name': "Budget Approval Send Back",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'approval.budget.sent.back.wizard',
+            'view_id': self.env.ref('pasha_budget_management.sent_back_money_wizard_form').id,
+            'target': 'new',
+        }
+
+    def sent_approval_back(self, notes='', is_send_back=False):
+        self.ensure_one()
+        current_stage = self.approval_stage_id
+        previous_stage = self.env['approval.line'].search([
+            ('config_id.approval_type', '=', 'budget'),
+            ('sequence', '<', current_stage.sequence)
+        ], order='sequence DESC', limit=1)
+        if not previous_stage:
+            raise UserError(_("This is the first stage, you cannot send it back further."))
+        if previous_stage and self.env.user in current_stage.user_ids:
+            self._create_history_data('sent_approval_back', current_stage, previous_stage, notes=notes,
+                                      is_send_back=is_send_back)
+            self.approval_stage_id = previous_stage.id
+            self.is_approved = False
+            self.state = 'confirmed'
+        else:
+            raise UserError(_("You are not allowed to send this record back to the previous stage."))
 
     def action_close(self):
         self.write({'state': 'closed'})
 
+    def action_cancel(self):
+        self.write({'state': 'cancel', 'is_approved': False})
+
+
     def action_draft(self):
-        self.write({'state': 'draft'})
+        for record in self:
+            if record.state == "cancel":
+                record.state = "draft"
+                history_data = {
+                    'action_type': 'reset',
+                    'from_stage': record.approval_stage_id.id,
+                    'to_stage': False,
+                    'budget_management_id': record.id,
+                    'user_id': record.env.user.id,
+                    'date': fields.Datetime.now()
+                }
+
+                new_stage_id = record.env["approval.line"].search(
+                    [("config_id.approval_type", "=", 'budget'), ("company_id", "=", record.company_id.id)],
+                    order="sequence asc",
+                    limit=1,
+                )
+                # record.stage_id = new_stage_id.id
+                record.approval_stage_id = new_stage_id.id
+                history_data['to_stage'] = new_stage_id.id
+                record.env['budget.approval.history'].create(history_data)
+
+            else:
+                raise ValidationError(
+                    _("Budget can only be set to draft from cancel stage")
+                )
+
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -171,6 +289,7 @@ class BudgetRawMaterialLine(models.Model):
                 line.subtotal = 0
             else:
                 line.subtotal = line.quantity * line.sale_price
+
 
 class BudgetOtherCostLine(models.Model):
     _name = 'budget.other.cost.line'
