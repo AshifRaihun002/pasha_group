@@ -7,13 +7,13 @@ class JointVenture(models.Model):
     _description = 'Joint Venture/Partner Information'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    name = fields.Char('Name', default="New", required=True)
+    name = fields.Char('SI No.', default="New", required=True)
     tender_id = fields.Many2one('tender.floating', string='Tender Reference', required=True)
-    tender_ref = fields.Char(related='selection_id.tender_id.bid_package_no')
     selection_id = fields.Many2one('tender.selection', string='Tender Selection', required=True)
     company_id = fields.Many2one('res.partner', string='Company Name')
     user_id = fields.Many2one('res.users', string='Created By', default=lambda self: self.env.user,
                               tracking=True)
+    jv_company_id = fields.Many2one('res.partner', string='JV Company Name')
     project_name = fields.Char('Project Name')
     address = fields.Text('Address')
     contact_info = fields.Text('Contact Information')

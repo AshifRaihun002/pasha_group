@@ -15,19 +15,26 @@
                         <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
                     </header>
                     <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" readonly="1" force_save="1"/>
+                            </h1>
+                        </div>
                         <group>
-                            <field name="name" readonly="1" force_save="1"/>
-                            <field name="company_id"/>
-                            <field name="user_id"/>
-                            <field name="tender_id"/>
-                            <field name="tender_ref"/>
-                            <field name="selection_id"/>
-                            <field name="project_name"/>
-                            <field name="address"/>
-                            <field name="contact_info"/>
-                            <field name="work_sharing"/>
-                            <field name="terms_conditions"/>
-                            <field name="profit_sharing"/>
+                            <group>
+                                <field name="company_id" readonly="1" force_save="1"/>
+                                <field name="user_id" readonly="1" force_save="1"/>
+                                <field name="tender_id"/>
+                                <field name="project_name"/>
+                            </group>
+                            <group>
+                                <field name="jv_company_id"/>
+                                <field name="address"/>
+                                <field name="contact_info"/>
+                                <field name="work_sharing"/>
+                                <field name="terms_conditions"/>
+                                <field name="profit_sharing"/>
+                            </group>
                         </group>
                     </sheet>
                     <chatter/>

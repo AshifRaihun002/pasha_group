@@ -11,13 +11,18 @@
                         <button name="action_confirmed" string="Confirm" type="object" class="btn-primary"
                                 invisible="state in ('confirmed','purchased','cancel')"/>
                         <button name="action_purchased" string="Purchase" type="object" class="btn-primary"
-                                invisible="state in ('draft','confirmed','purchased','cancel')"/>
+                                invisible="state in ('draft','purchased','cancel')"/>
                         <button name="generate_po" string="Generate PO" type="object" class="btn-primary"
-                                invisible="state in ('draft','confirmed','cancel')"/>
-                        <button name="generate_money_requisition" string="Generate Money Req" type="object" class="btn-primary"
-                                invisible="state in ('draft','confirmed','cancel')"/>
+                                invisible="state in ('draft','purchased','cancel')"/>
+                        <button name="generate_money_requisition" string="Generate Money Req" type="object"
+                                class="btn-primary"
+                                invisible="state in ('draft','purchased','cancel')"/>
+                        <button name="action_selected" string="Selected" type="object" class="btn-primary"
+                                invisible="state not in ('purchased','cancel') or selection_state in ('selected','not_selected')"/>
+                        <button name="action_not_selected" string="Not Selected" type="object" class="btn-primary"
+                                invisible="state not in ('purchased','cancel') or selection_state in ('selected','not_selected')"/>
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
-                                invisible="state in ('purchased','cancel')"/>
+                                invisible="state in ('cancel')"/>
                         <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,purchased"/>
                     </header>
                     <sheet>
@@ -38,10 +43,10 @@
                             </button>
                         </div>
                         <div class="oe_title">
-                        <h1>
-                            <field name="name" readonly="1" force_save="1"/>
-                        </h1>
-                    </div>
+                            <h1>
+                                <field name="name" readonly="1" force_save="1"/>
+                            </h1>
+                        </div>
                         <group>
                             <group>
                                 <field name="pe_name"/>
@@ -51,6 +56,7 @@
                             </group>
                             <group>
                                 <field name="vendor_id"/>
+                                <field name="selection_state" readonly="1" force_save="1"/>
                                 <field name="source_of_fund"/>
                                 <field name="submission_datetime"/>
                                 <field name="tender_price"/>
@@ -97,15 +103,44 @@
             </field>
         </record>
 
+        <!-- Action for tender floating  in draft state -->
         <record id="tender_floating_act_window" model="ir.actions.act_window">
             <field name="name">Tender Floating</field>
             <field name="res_model">tender.floating</field>
             <field name="view_mode">list,form</field>
+            <field name="domain">[('state','=','draft')]</field>
+        </record>
+
+        <!-- Action for tender floating  in draft state -->
+        <record id="tender_purchased_act_window" model="ir.actions.act_window">
+            <field name="name">Purchase Tender</field>
+            <field name="res_model">tender.floating</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('state','=','purchased')]</field>
+        </record>
+
+        <!-- Action for tender selection_state  in selected, not_selected state -->
+        <record id="tender_selection_state_act_window" model="ir.actions.act_window">
+            <field name="name">Purchase Tender</field>
+            <field name="res_model">tender.floating</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('selection_state','in', ['selected', 'not_selected'])]</field>
+            <!--            <field name="context">{-->
+            <!--                    'search_default_team_id': [active_id],-->
+            <!--                    'default_team_id': active_id,-->
+            <!--                    'default_type': 'lead',-->
+            <!--                }-->
+            <!--            </field>-->
         </record>
 
         <menuitem name="Tender" id="tender_main_menu" web_icon="pasha_tender,static/description/icon.png"/>
-        <menuitem name="Tender Floating" id="tender_floating_menu" parent="pasha_tender.tender_main_menu"
+        <menuitem name="Tender" id="tender_manu" parent="pasha_tender.tender_main_menu" sequence="1"/>
+        <menuitem name="Tender Floating" id="tender_floating_menu" parent="pasha_tender.tender_manu"
                   action="tender_floating_act_window" sequence="1"/>
+        <menuitem name="Purchased Tender" id="tender_purchased_menu" parent="pasha_tender.tender_manu"
+                  action="tender_purchased_act_window" sequence="2"/>
+        <menuitem name="Purchased Selected" id="tender_selection_state_menu" parent="pasha_tender.tender_manu"
+                  action="tender_selection_state_act_window" sequence="2"/>
 
     </data>
 </odoo>

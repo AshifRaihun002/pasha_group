@@ -31,6 +31,10 @@ class TenderFloating(models.Model):
         ('purchased', 'Purchased'),
         ('cancel', 'Cancel')
     ], default='draft', tracking=True)
+    selection_state = fields.Selection([
+        ('selected', 'Selected'),
+        ('not_selected', 'Not Selected'),
+    ], tracking=True)
     purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
     tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', string='Tender Lines')
     tender_price = fields.Float(string='Tender Price', tracking=True)
@@ -126,10 +130,18 @@ class TenderFloating(models.Model):
 
     def action_purchased(self):
         for tender in self:
-            if tender.state != 'draft':
-                raise ValidationError(_("Only draft tenders can be purchased."))
             tender.state = 'purchased'
             tender.message_post(body=_("Tender has been purchased."))
+
+    def action_not_selected(self):
+        for tender in self:
+            tender.selection_state = 'not_selected'
+            tender.message_post(body=_("Tender has been Not Selected."))
+
+    def action_selected(self):
+        for tender in self:
+            tender.selection_state = 'selected'
+            tender.message_post(body=_("Tender has been Selected."))
 
     def action_confirmed(self):
         for tender in self:
