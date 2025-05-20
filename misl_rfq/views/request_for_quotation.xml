@@ -52,8 +52,7 @@
 
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,approval_pending,receive,done" readonly="1"/>
-                        <field name="stage_id"
-                               widget="statusbar"/>
+                        <field name="stage_id" widget="statusbar"/>
                     </header>
                     <sheet readonly="state == 'done'" force_save="1">
                         <div class="oe_button_box" name="button_box">

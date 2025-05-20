@@ -40,6 +40,7 @@
                             <field name="user_id" readonly="state == 'approved'" force_save="1"/>
                             <field name="company_id" readonly="state == 'approved'" force_save="1"/>
                             <field name="rfq_id"/>
+                            <field name="approval_config_id" invisible="1"/>
                             <field name="quotation_chosen" invisible="True"/>
                             <field name="purchase_payment_type" readonly="1" force_save="1"/>
                         </group>
@@ -98,8 +99,8 @@
                 <field name="company_id"/>
                 <field name="user_id"/>
                 <field name="rfq_id"/>
-                <field name="state" widget="badge"/>
-                <field name="approval_stage_id" widget="badge"/>
+                <field name="state"/>
+                <field name="approval_stage_id"/>
             </list>
         </field>
     </record>
