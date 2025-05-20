@@ -20,7 +20,6 @@ class TenderSelection(models.Model):
         tracking=True
     )
     tender_id = fields.Many2one('tender.floating', required=True)
-    tender_purchase_id = fields.Many2one('tender.purchase', required=True)
     bg_id = fields.Many2one('bank.guarantee', string='Bank Guarantee')
     jv_partner_ids = fields.One2many('joint.venture', 'selection_id', string='JV Partners')
     decision = fields.Selection([

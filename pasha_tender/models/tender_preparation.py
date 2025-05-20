@@ -10,7 +10,6 @@ class TenderPreparation(models.Model):
     # Basic Information
     name = fields.Char(string='Reference', default=lambda self: _('New'))
     tender_id = fields.Many2one('tender.floating', string='Related Tender', required=True)
-    tender_purchase_id = fields.Many2one('tender.purchase', required=True)
     tender_selection_id = fields.Many2one('tender.selection', required=True)
     preparation_date = fields.Date(string='Preparation Date', default=fields.Date.today)
     responsible_id = fields.Many2one('res.users', string='Responsible', default=lambda self: self.env.user)

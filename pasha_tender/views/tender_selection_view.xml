@@ -22,7 +22,6 @@
                             <field name="company_id"/>
                             <field name="requested_by"/>
                             <field name="tender_id"/>
-                            <field name="tender_purchase_id"/>
                             <field name="bg_id"/>
                             <field name="jv_partner_ids"/>
                             <field name="decision"/>
@@ -44,7 +43,6 @@
                     <field name="company_id"/>
                     <field name="requested_by"/>
                     <field name="tender_id"/>
-                    <field name="tender_purchase_id"/>
                     <field name="state"/>
                 </list>
             </field>

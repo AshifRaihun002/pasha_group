@@ -18,7 +18,6 @@
                         <group>
                             <field name="name" readonly="1" force_save="1"/>
                             <field name="tender_id"/>
-                            <field name="tender_purchase_id"/>
                             <field name="tender_selection_id"/>
                             <field name="preparation_date"/>
                             <field name="requested_by"/>

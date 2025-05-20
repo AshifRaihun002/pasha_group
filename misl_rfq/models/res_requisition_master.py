@@ -9,28 +9,38 @@ class RequisitionMasterExt(models.Model):
     rfq_count = fields.Integer(string='RFQ count', default=0, compute='compute_rfq_count')
     po_count = fields.Integer(string='PO count', default=0, compute='_compute_po_count')
 
-    def _get_pos_based_on_pr_line(self):
-        """Return a list of unique purchase orders related to this record."""
+    def _get_pos_based_on_pr_line_and_product_wise(self, requisition_id=None, product_ids:list=None):
+        """ Return a list of unique purchase orders related to this record.
+        :param requisition_id: The requisition ID.
+        :param product_ids: The list of product IDs.
+        :return: A list of unique purchase orders.
+        """
         purchase_orders = self.env['purchase.order']
         for rec in self:
-            po_lines = self.env['purchase.order.line'].search([
-                ('product_id', 'in', rec.product_service_money_req_ids.mapped('product_id').ids),
-                # ('requisition_id', '=', rec.id),
-                ('company_id', '=', rec.env.company.id),
+            domain = [
+                ('company_id', '=', self.env.company.id),
                 ('state', '=', 'done')
-            ])
+            ]
+            if requisition_id:
+                domain.append(('requisition_id', '=', requisition_id))
+            if product_ids:
+                domain.append(('product_id', 'in', product_ids))
+            else:
+                domain.append(('product_id', 'in', rec.product_service_money_req_ids.mapped('product_id').ids))
+
+            po_lines = self.env['purchase.order.line'].search(domain)
             purchase_orders |= po_lines.mapped('order_id')
         return purchase_orders
 
     @api.depends('product_service_money_req_ids')
     def _compute_po_count(self):
         for rec in self:
-            rec.po_count = len(rec._get_pos_based_on_pr_line())
+            rec.po_count = len(rec._get_pos_based_on_pr_line_and_product_wise(requisition_id=rec.id))
 
     def get_action_po(self):
         """Open the list of related purchase orders."""
         self.ensure_one()
-        purchase_orders = self._get_pos_based_on_pr_line()
+        purchase_orders = self._get_pos_based_on_pr_line_and_product_wise(requisition_id=self.id)
         return {
             'type': 'ir.actions.act_window',
             'name': 'PO',
@@ -43,7 +53,7 @@ class RequisitionMasterExt(models.Model):
     def action_view_pos(self):
         """Open the list of related purchase orders."""
         self.ensure_one()
-        purchase_orders = self._get_pos_based_on_pr_line()
+        purchase_orders = self._get_pos_based_on_pr_line_and_product_wise()
         action = self.env.ref('purchase.purchase_rfq').read()[0]
         action['domain'] = [('id', 'in', purchase_orders.ids)]
         action['context'] = {'create': False}
@@ -94,7 +104,7 @@ class RequisitionMasterExt(models.Model):
     def compute_rfq_count(self):
         for rec in self:
             rec.rfq_count = self.env['request.for.quotation'].search_count(
-                [('requisition_master_ids', '=', self.id)]
+                [('requisition_master_ids', 'in', self.ids)]
             )
 
     def action_get_rfq(self):
@@ -104,7 +114,7 @@ class RequisitionMasterExt(models.Model):
             'name': 'RFQ',
             'view_mode': 'list,form',
             'res_model': 'request.for.quotation',
-            'domain': [('requisition_master_ids', 'in', self.id)],
+            'domain': [('requisition_master_ids', 'in', self.ids)],
             'context': "{'create': False}"
         }
 
@@ -151,7 +161,8 @@ class RequisitionLineExt(models.Model):
 
     unit_price = fields.Float(string="Unit Price")
     price_subtotal = fields.Float(string="Subtotal")
-    last_vendor_id = fields.Many2one('res.partner', string='Last PO Vendor', compute='_get_po_last_vendor_id', store=True)
+    last_vendor_id = fields.Many2one(
+        'res.partner', string='Last PO Vendor', compute='_get_po_last_vendor_id', store=True)
     last_cs_id = fields.Many2one('comparative.statement', string=" Last PO CS",
                                  compute='_get_po_last_cs_id', store=True)
     po_unit_price = fields.Float(string="Last PO Unit Price", compute='_get_po_unit_price', store=True)
@@ -162,9 +173,16 @@ class RequisitionLineExt(models.Model):
             rec.price_subtotal = rec.product_qty * rec.unit_price
 
     def _get_last_po_line_obj(self, product_id):
-        """Get Purchase Order line object filter by Purchase Requisition line id."""
+        """This method is used to get last PO line object.
+        :param product_id: Product ID
+        :return: PO Line Object
+        """
         po_obj = self.env['purchase.order.line'].search(
-            [('product_id', '=', product_id), ('company_id', '=', self.env.company.id), ('state', '=', 'done')], order='id desc', limit=1)
+            [
+                ('product_id', '=', product_id),
+                ('company_id', '=', self.env.company.id),
+                ('state', '=', 'done')], order='id desc', limit=1
+        )
         return po_obj
 
     @api.depends('product_id')

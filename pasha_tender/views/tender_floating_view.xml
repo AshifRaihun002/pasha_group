@@ -8,15 +8,17 @@
             <field name="arch" type="xml">
                 <form>
                     <header>
-                        <button name="action_publish" string="Confirm" type="object" class="btn-primary"
-                                invisible="state in ('published','cancel')"/>
+                        <button name="action_confirmed" string="Confirm" type="object" class="btn-primary"
+                                invisible="state in ('confirmed','purchased','cancel')"/>
+                        <button name="action_purchased" string="Purchase" type="object" class="btn-primary"
+                                invisible="state in ('draft','confirmed','purchased','cancel')"/>
                         <button name="generate_po" string="Generate PO" type="object" class="btn-primary"
-                                invisible="state in ('draft','cancel')"/>
+                                invisible="state in ('draft','confirmed','cancel')"/>
                         <button name="generate_money_requisition" string="Generate Money Req" type="object" class="btn-primary"
-                                invisible="state in ('draft','cancel')"/>
+                                invisible="state in ('draft','confirmed','cancel')"/>
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
-                                invisible="state in ('published','cancel')"/>
-                        <field name="state" widget="statusbar" statusbar_visible="draft,published"/>
+                                invisible="state in ('purchased','cancel')"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,purchased"/>
                     </header>
                     <sheet>
                         <!-- Add smart button for purchases -->
@@ -35,12 +37,16 @@
                                 Purchase Order
                             </button>
                         </div>
+                        <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1" force_save="1"/>
+                        </h1>
+                    </div>
                         <group>
                             <group>
-                                <field name="name" readonly="1" force_save="1"/>
                                 <field name="pe_name"/>
-                                <field name="company_id"/>
-                                <field name="requested_by"/>
+                                <field name="company_id" readonly="1" force_save="1"/>
+                                <field name="requested_by" readonly="1" force_save="1"/>
                                 <field name="bid_package_no"/>
                             </group>
                             <group>

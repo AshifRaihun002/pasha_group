@@ -12,7 +12,6 @@ class BankGuarantee(models.Model):
     user_id = fields.Many2one('res.users', string='Created By', default=lambda self: self.env.user,
                                    tracking=True)
     tender_id = fields.Many2one('tender.floating', required=True)
-    tender_purchase_id = fields.Many2one('tender.purchase', string='Purchase Reference', required=True)
     reference = fields.Char(string='Tender Reference', related='tender_id.bid_package_no')
     pe_name = fields.Char(related='tender_id.pe_name')
     procuring_entity = fields.Char(string='Procuring Entity Name')

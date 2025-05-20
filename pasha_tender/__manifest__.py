@@ -13,10 +13,10 @@
     # always loaded
     "data": [
         "security/ir.model.access.csv",
+        "security/multi_company_security_rules.xml",
 
         "data/tender_submission_email_template.xml",
         "data/tender_floating_seq.xml",
-        "data/tender_purchase_seq.xml",
         "data/tender_selection_seq.xml",
         "data/bank_guarantee_seq.xml",
         "data/joint_venture_seq.xml",
@@ -24,7 +24,6 @@
         "data/tender_preparation_seq.xml",
 
         "views/tender_floating_view.xml",
-        "views/tender_purchase_view.xml",
         "views/tender_selection_view.xml",
         "views/bank_guarantee_view.xml",
         "views/joint_venture_view.xml",

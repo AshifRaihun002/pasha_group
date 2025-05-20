@@ -7,6 +7,7 @@ from odoo.exceptions import ValidationError
 class TenderFloating(models.Model):
     _name = 'tender.floating'
     _description = 'Tender Floating Information'
+    _order = 'id desc'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
     name = fields.Char(string='Tender Name', default="New", tracking=True)
@@ -26,7 +27,8 @@ class TenderFloating(models.Model):
     submission_datetime = fields.Datetime(string='Submission Date & Time', tracking=True)
     state = fields.Selection([
         ('draft', 'Draft'),
-        ('published', 'Confirmed'),
+        ('confirmed', 'Confirmed'),
+        ('purchased', 'Purchased'),
         ('cancel', 'Cancel')
     ], default='draft', tracking=True)
     purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
@@ -122,54 +124,19 @@ class TenderFloating(models.Model):
                 vals['name'] = new_seq
         return super(TenderFloating, self).create(vals_list)
 
-    def _compute_purchase_count(self):
-        for tender in self:
-            tender.purchase_count = self.env['tender.purchase'].search_count([('tender_id', '=', tender.id)])
-
-    def action_view_purchases(self):
-        self.ensure_one()
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Tender Purchase'),
-            'res_model': 'tender.purchase',
-            'view_mode': 'list,form',
-            'domain': [('tender_id', '=', self.id)],
-            'context': {'create': False, 'edit': False, 'delete': False}
-        }
-
-    def action_create_tender_purchase(self):
-        tp_lines = []
-        for rec in self:
-            tp_lines.extend([
-                (0, 0, {
-                    'tender_id': rec.id,
-                    'product_id': line.product_id.id,
-                    'description': line.description,
-                    'quantity': line.quantity,
-                    'uom_id': line.uom_id.id,
-                    'currency_id': line.currency_id.id,
-                }) for line in rec.tender_line_ids
-            ])
-
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Generate TP'),
-            'res_model': 'tender.purchase',
-            'target': 'current',
-            'view_mode': 'form',
-            'context': {
-                'default_tender_id': self.id,
-                'default_vendor_id': self.vendor_id.id,
-                'default_purchase_line_ids': tp_lines,
-            }
-        }
-
-    def action_publish(self):
+    def action_purchased(self):
         for tender in self:
             if tender.state != 'draft':
-                raise ValidationError(_("Only draft tenders can be published."))
-            tender.state = 'published'
-            tender.message_post(body=_("Tender has been published."))
+                raise ValidationError(_("Only draft tenders can be purchased."))
+            tender.state = 'purchased'
+            tender.message_post(body=_("Tender has been purchased."))
+
+    def action_confirmed(self):
+        for tender in self:
+            if tender.state != 'draft':
+                raise ValidationError(_("Only draft tenders can be confirmed."))
+            tender.state = 'confirmed'
+            tender.message_post(body=_("Tender has been Confirmed."))
 
     def action_cancel(self):
         for tender in self:
