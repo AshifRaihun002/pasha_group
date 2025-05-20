@@ -18,13 +18,15 @@ class BudgetManagement(models.Model):
 
     project_id = fields.Many2one('project.project', string='Project')
     sale_order_id = fields.Many2one('sale.order', string='Sales Order', domain="[('state', 'in', ['sale', 'done']),('project_id', '=', project_id)]")
-    product_id = fields.Many2one('product.product', string='Product')
+    product_id = fields.Many2one('product.product', string='Product',     domain="[('id', 'in', allowed_product_ids)]")
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
     date_from = fields.Date(string='Start Date', required=True)
     date_to = fields.Date(string='End Date', required=True)
 
     raw_material_line_ids = fields.One2many('budget.raw.material.line', 'budget_id', string='Raw Material Lines')
+    finish_product_line_ids = fields.One2many('budget.finish.product.line', 'budget_id', string='Finish Product Lines')
+
     other_cost_line_ids = fields.One2many('budget.other.cost.line', 'budget_id', string='Other Cost Lines')
 
     total_raw_material_cost = fields.Float(string='Total Raw Material Cost', compute='_compute_totals', store=True)
@@ -40,6 +42,22 @@ class BudgetManagement(models.Model):
     ], string='Status', default='draft', tracking=True)
 
     notes = fields.Text(string='Notes')
+
+    allowed_product_ids = fields.Many2many(
+        'product.product',
+        string='Allowed Products',
+        compute='_compute_allowed_products',
+        store=False
+    )
+
+    @api.depends('sale_order_id')
+    def _compute_allowed_products(self):
+        for record in self:
+            if record.sale_order_id:
+                # Get products from sale order lines
+                record.allowed_product_ids = record.sale_order_id.order_line.mapped('product_id')
+            else:
+                record.allowed_product_ids = self.env['product.product'].search([('sale_ok', '=', True)])
 
     @api.onchange('project_id')
     def _onchange_project_id(self):
@@ -58,33 +76,19 @@ class BudgetManagement(models.Model):
             budget.total_other_cost = sum(line.amount for line in budget.other_cost_line_ids)
             budget.total_budget = budget.total_raw_material_cost + budget.total_other_cost
 
-    @api.onchange('sale_order_id', 'project_id')
-    def _onchange_analytic_account(self):
-        if self.budget_type == 'sale_order' and self.sale_order_id:
-            if not self.analytic_account_id:
-                analytic_account = self.env['account.analytic.account'].create({
-                    'name': f"{self.sale_order_id.name} - {self.sale_order_id.partner_id.name}",
-                    'partner_id': self.sale_order_id.partner_id.id,
-                    'company_id': self.sale_order_id.company_id.id,
-                    'plan_id': self.env['account.analytic.plan'].search([], limit=1).id,
-                })
-                self.analytic_account_id = analytic_account
-        elif self.budget_type == 'project' and self.project_id:
-            if not self.analytic_account_id:
-                analytic_account = self.env['account.analytic.account'].create({
-                    'name': f"{self.project_id.name}",
-                    'partner_id': self.project_id.partner_id.id if self.project_id.partner_id else False,
-                    'company_id': self.project_id.company_id.id,
-                    'plan_id': self.env['account.analytic.plan'].search([], limit=1).id,
-                })
-                self.analytic_account_id = analytic_account
+    @api.onchange('project_id')
+    def _onchange_project_analytic_account(self):
+        """Set the analytic account from the linked project when project is selected"""
+        if self.project_id:
+            self.analytic_account_id = self.project_id.account_id
 
     @api.onchange('sale_order_id')
     def _onchange_sale_order(self):
-        if self.sale_order_id:
-            self._onchange_analytic_account()
+        if (self.budget_type == 'sale_order' or self.budget_type == 'project')  and self.sale_order_id:
             self.raw_material_line_ids = False
+            self.finish_product_line_ids = False
             lines = []
+            finish_line = []
 
             for order_line in self.sale_order_id.order_line:
                 if order_line.product_id and order_line.product_id.bom_ids:
@@ -97,12 +101,13 @@ class BudgetManagement(models.Model):
                         'unit_price': order_line.price_unit,
                     }))
 
+
                     # Add raw material components
                     bom = self.env['mrp.bom'].search([
                         ('product_tmpl_id', '=', order_line.product_id.product_tmpl_id.id),
                         ('type', '=', 'normal')
                     ], limit=1)
-
+                    item_cost = 0
                     if bom:
                         for bom_line in bom.bom_line_ids:
                             lines.append((0, 0, {
@@ -115,7 +120,66 @@ class BudgetManagement(models.Model):
                                 'finished_product_id': order_line.product_id.id,
                                 'sale_order_line_id': order_line.id,
                             }))
+                            item_cost += bom_line.product_id.standard_price * bom_line.product_qty
 
+                    finish_line.append((0, 0, {
+                        'product_id': order_line.product_id.id,
+                        'quantity': order_line.product_uom_qty,
+                        'uom_id': order_line.product_uom,
+                        'unit_price': item_cost,
+
+                    }))
+
+            self.finish_product_line_ids = finish_line
+            self.raw_material_line_ids = lines
+
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        """Load BOM components when product is selected for product-wise budgets"""
+        if self.budget_type == 'product' and self.product_id:
+            self.raw_material_line_ids = False
+            self.finish_product_line_ids = False
+
+            lines = []
+            finish_line = []
+
+
+            if self.product_id.bom_ids:
+                # Add section header for the product
+                lines.append((0, 0, {
+                    'is_section': True,
+                    'finished_product_id': self.product_id.id,
+                    'quantity': 1,  # Default quantity for product-wise
+                    'unit_price': self.product_id.list_price,
+                }))
+
+                # Get the BOM
+                bom = self.env['mrp.bom'].search([
+                    ('product_tmpl_id', '=', self.product_id.product_tmpl_id.id),
+                    ('type', '=', 'normal')
+                ], limit=1)
+                item_cost = 0
+                if bom:
+                    for bom_line in bom.bom_line_ids:
+                        lines.append((0, 0, {
+                            'is_section': False,
+                            'product_id': bom_line.product_id.id,
+                            'quantity': bom_line.product_qty,
+                            'uom_id': bom_line.product_uom_id.id,
+                            'unit_price': bom_line.product_id.standard_price,
+                            'sale_price': bom_line.product_id.list_price,
+                            'finished_product_id': self.product_id.id,
+                        }))
+                        item_cost += bom_line.product_id.standard_price * bom_line.product_qty
+
+                finish_line.append((0, 0, {
+                    'product_id': self.product_id.id,
+                    'quantity': 1,
+                    'uom_id': self.product_id.product_uom,
+                    'unit_price': item_cost,
+
+                }))
+            self.finish_product_line_ids = finish_line
             self.raw_material_line_ids = lines
 
     def action_update_prices(self):
@@ -146,6 +210,93 @@ class BudgetManagement(models.Model):
                 vals['name'] = self.env['ir.sequence'].next_by_code('budget.management') or _('New')
         return super().create(vals_list)
 
+    def action_merge_budgets(self):
+        if len(self) < 2:
+            raise UserError(_("Please select at least 2 budgets to merge"))
+
+        # Validate all budgets are product-wise and have sales orders
+        if any(b.budget_type != 'product' for b in self):
+            raise UserError(_("All budgets must be product-wise budgets"))
+        if any(not b.sale_order_id for b in self):
+            raise UserError(_("All budgets must be linked to sales orders"))
+
+        # Create new merged budget
+        new_budget = self.env['budget.management'].create({
+            'name': self.env['ir.sequence'].next_by_code('budget.management'),
+            'budget_type': 'project',
+            'project_id': self[0].project_id.id,
+            'sale_order_id': self[0].sale_order_id.id,
+            'date_from': min(self.mapped('date_from')),
+            'date_to': max(self.mapped('date_to')),
+            'analytic_account_id': self[0].analytic_account_id.id,
+            'company_id': self[0].company_id.id,
+            'state': 'draft',
+        })
+
+        # Process each budget to maintain original structure
+        for budget in self:
+            # Get sales order line for this product
+            so_line = budget.sale_order_id.order_line.filtered(
+                lambda l: l.product_id == budget.product_id
+            )
+            so_qty = so_line.product_uom_qty if so_line else 1
+
+            # Create section header with SO quantity
+            self.env['budget.raw.material.line'].create({
+                'budget_id': new_budget.id,
+                'is_section': True,
+                'finished_product_id': budget.product_id.id,
+                'quantity': so_qty,  # Sales order quantity
+                'unit_price': so_line.price_unit if so_line else budget.product_id.list_price,
+                'sale_order_line_id': so_line.id if so_line else False,
+            })
+
+            # Get BOM for the product
+            bom = self.env['mrp.bom'].search([
+                ('product_tmpl_id', '=', budget.product_id.product_tmpl_id.id),
+                ('type', '=', 'normal')
+            ], limit=1)
+
+            # Create raw material lines with BOM × SO quantity
+            item_cost = 0
+            if bom:
+                for bom_line in bom.bom_line_ids:
+                    self.env['budget.raw.material.line'].create({
+                        'budget_id': new_budget.id,
+                        'is_section': False,
+                        'product_id': bom_line.product_id.id,
+                        'quantity': bom_line.product_qty * so_qty,  # BOM × SO quantity
+                        'uom_id': bom_line.product_uom_id.id,
+                        'unit_price': bom_line.product_id.standard_price,
+                        'sale_price': bom_line.product_id.list_price,
+                        'finished_product_id': budget.product_id.id,
+                        'sale_order_line_id': so_line.id if so_line else False,
+                    })
+                    item_cost += bom_line.product_id.standard_price * bom_line.product_qty
+
+            self.env['budget.finish.product.line'].create({
+                'budget_id': new_budget.id,
+                'product_id': budget.product_id.id,
+                'quantity': so_qty,  # Sales order quantity
+                'uom_id': so_line.product_uom.id,
+                'unit_price': item_cost
+            })
+            # Copy other cost lines as-is (no merging)
+            for cost_line in budget.other_cost_line_ids:
+                cost_line.copy({
+                    'budget_id': new_budget.id,
+                })
+
+        return {
+            'name': _('Merged Budget'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'budget.management',
+            'res_id': new_budget.id,
+            'view_mode': 'form',
+            'target': 'current',
+            'context': {'form_view_initial_mode': 'edit'},
+        }
+
 
 class BudgetRawMaterialLine(models.Model):
     _name = 'budget.raw.material.line'
@@ -170,7 +321,30 @@ class BudgetRawMaterialLine(models.Model):
             if line.is_section:
                 line.subtotal = 0
             else:
-                line.subtotal = line.quantity * line.sale_price
+                line.subtotal = line.quantity * line.unit_price
+
+class BudgetFinishProductLine(models.Model):
+    _name = 'budget.finish.product.line'
+    _description = 'Budget Finish Product Line'
+
+    budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
+    product_id = fields.Many2one('product.product', string='Product')
+    quantity = fields.Float(string='Quantity', default=1.0)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
+    unit_price = fields.Float(string='Cost Price')
+    sale_price = fields.Float(string='Sales Price', compute='_compute_sales_price', store=True)
+    subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
+
+    @api.depends('unit_price')
+    def _compute_sales_price(self):
+        for line in self:
+            line.sale_price = line.unit_price
+
+    @api.depends('quantity', 'unit_price')
+    def _compute_subtotal(self):
+        for line in self:
+            line.subtotal = line.quantity * line.sale_price
+
 
 class BudgetOtherCostLine(models.Model):
     _name = 'budget.other.cost.line'

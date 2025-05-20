@@ -2,4 +2,6 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_budget_management,budget.management,model_budget_management,account.group_account_manager,1,1,1,1
 access_budget_management_user,budget.management,model_budget_management,account.group_account_user,1,1,1,0
 access_budget_raw_material_line,budget.raw.material.line,model_budget_raw_material_line,account.group_account_user,1,1,1,1
+access_budget_finish_product_line,budget.finish.product.line,model_budget_finish_product_line,account.group_account_user,1,1,1,1
+
 access_budget_other_cost_line,budget.other.cost.line,model_budget_other_cost_line,account.group_account_user,1,1,1,1
