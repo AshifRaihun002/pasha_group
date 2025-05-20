@@ -81,7 +81,7 @@ class ComparativeStatement(models.Model):
     def _compute_approval_config_id(self):
         for record in self:
             approval = self.env['approval.config'].search(
-                [('approval_type', '=', 'cs'), ('company_id', '=', self.company_id.id)], limit=1,
+                [('approval_type', '=', 'cs'), ('company_id', '=', self.env.company.id)], limit=1,
             )
             record.approval_config_id = approval.id if approval else False
 
