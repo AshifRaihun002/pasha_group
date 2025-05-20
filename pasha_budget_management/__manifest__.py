@@ -22,8 +22,14 @@
         'data/sequence.xml',
         'security/budget_security.xml',
         'security/ir.model.access.csv',
+
+        'report/budget_cost_report.xml',
+        'views/budget_report.xml',
         'views/budget_views.xml',
+
         'views/menu.xml',
+
+
     ],
     'installable': True,
     'application': True,

@@ -15,6 +15,13 @@
                             invisible="state != 'approved'"/>
                     <button name="action_draft" string="Reset to Draft" type="object"
                             invisible="state not in ['confirmed', 'approved', 'closed']"/>
+
+                    <!-- Add this inside the <header> tag of your form view -->
+                    <button name="print_budget_report"
+                        string="Print Budget Report"
+                        type="object"
+                        class="btn-primary"
+                        icon="fa-print"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed"/>
                 </header>
                 <sheet>

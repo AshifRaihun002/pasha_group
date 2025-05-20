@@ -36,7 +36,6 @@ class ProductionPlanningReport(models.AbstractModel):
         }
 
     def _prepare_report_data(self, plan_ids, product_ids, date_from, date_to):
-        print('*************************')
         plans = []
         for plan in self.env['so.production.planning'].browse(plan_ids):
             plan_data = {

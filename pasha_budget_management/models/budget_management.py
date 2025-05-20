@@ -297,6 +297,10 @@ class BudgetManagement(models.Model):
             'context': {'form_view_initial_mode': 'edit'},
         }
 
+    def print_budget_report(self):
+        return self.env.ref('pasha_budget_management.action_report_budget').report_action(self)
+
+
 
 class BudgetRawMaterialLine(models.Model):
     _name = 'budget.raw.material.line'
