@@ -13,7 +13,7 @@
                             invisible="state != 'confirmed'"/>
                     <button name="action_close" string="Close" type="object"
                             invisible="state != 'approved'"/>
-                    <button name="action_draft" string="Reset to Draft" type="object"
+                    <button name="action_cancel" string="Cancel" type="object"
                             invisible="state not in ['confirmed', 'approved', 'closed']"/>
 
                     <!-- Add this inside the <header> tag of your form view -->

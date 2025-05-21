@@ -26,6 +26,7 @@
         'report/budget_cost_report.xml',
         'views/budget_report.xml',
         'views/budget_views.xml',
+        'wizard/sent_back_budget_wizard_view.xml',
 
         'views/menu.xml',
 
