@@ -40,6 +40,28 @@ class TenderFloating(models.Model):
     tender_price = fields.Float(string='Tender Price', tracking=True)
     purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order', tracking=True)
     money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', tracking=True)
+    event_ids = fields.One2many('calendar.event', 'tender_id', string='Events')
+    event_count = fields.Integer(compute='_compute_event_count', string='Event Count')
+
+    @api.depends('event_ids')
+    def _compute_event_count(self):
+        for rec in self:
+            event_count = len(rec.event_ids)
+            if event_count > 0:
+                rec.event_count = event_count
+            else:
+                rec.event_count = 0
+
+    def action_view_calendar_event(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Events'),
+            'res_model': 'calendar.event',
+            'target': 'current',
+            'view_mode': 'list,form',
+            'domain': [('tender_id', '=', self.id)],
+        }
 
     def generate_po(self):
         """Generate PO Wizard action"""
