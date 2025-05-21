@@ -7,13 +7,13 @@ class JointVenture(models.Model):
     _description = 'Joint Venture/Partner Information'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    name = fields.Char('Name', default="New", required=True)
-    tender_id = fields.Many2one('tender.floating', string='Tender Reference', required=True)
-    tender_ref = fields.Char(related='selection_id.tender_id.bid_package_no')
-    selection_id = fields.Many2one('tender.selection', string='Tender Selection', required=True)
-    company_id = fields.Many2one('res.partner', string='Company Name')
+    name = fields.Char(string='Reference', default="New", required=True)
+    tender_id = fields.Many2one('tender.floating', string='Tender Reference', required=True,
+                                domain="['|', ('selection_state', '!=', 'not_selected'), ('state', '!=', 'cancel')]")
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     user_id = fields.Many2one('res.users', string='Created By', default=lambda self: self.env.user,
                               tracking=True)
+    jv_company_id = fields.Many2one('res.partner', domain=[('is_joint_venture', '=', True)], string='Joint Venture Company')
     project_name = fields.Char('Project Name')
     address = fields.Text('Address')
     contact_info = fields.Text('Contact Information')
@@ -22,10 +22,10 @@ class JointVenture(models.Model):
     profit_sharing = fields.Float('Profit Sharing Percentage')
     state = fields.Selection([
         ('draft', 'Draft'),
-        ('approved', 'Approved'),
+        ('confirmed', 'Confirmed'),
         ('cancel', 'Cancel')],
         default='draft',
-        string='State',
+        string='Status',
         tracking=True
     )
 
@@ -34,12 +34,18 @@ class JointVenture(models.Model):
         for vals in vals_list:
             if vals.get('name', _("New")) == _("New"):
                 requested_date = datetime.today().date()
-                new_seq = self.env['ir.sequence'].next_by_code(self._name, requested_date) or '/'
+                new_seq = self.env['ir.sequence'].next_by_code('joint.venture', requested_date) or '/'
                 vals['name'] = new_seq
         return super(JointVenture, self).create(vals_list)
 
     def action_done(self):
-        self.write({'state': 'approved'})
+        self.write({'state': 'confirmed'})
 
     def action_cancel(self):
         self.write({'state': 'cancel'})
+
+    @api.onchange('tender_id')
+    def onchange_tender_id(self):
+        for rec in self:
+            if rec.tender_id:
+                rec.project_name = rec.tender_id.pe_name

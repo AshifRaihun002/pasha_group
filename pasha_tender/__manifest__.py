@@ -7,16 +7,16 @@
     "website": "https://www.misl.com",
     # for the full list
     "category": "report",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.5",
     # any module necessary for this one to work correctly
     "depends": ["base", "product", "purchase", "misl_money_requisition"],
     # always loaded
     "data": [
         "security/ir.model.access.csv",
+        "security/multi_company_security_rules.xml",
 
         "data/tender_submission_email_template.xml",
         "data/tender_floating_seq.xml",
-        "data/tender_purchase_seq.xml",
         "data/tender_selection_seq.xml",
         "data/bank_guarantee_seq.xml",
         "data/joint_venture_seq.xml",
@@ -24,8 +24,6 @@
         "data/tender_preparation_seq.xml",
 
         "views/tender_floating_view.xml",
-        "views/tender_purchase_view.xml",
-        "views/tender_selection_view.xml",
         "views/bank_guarantee_view.xml",
         "views/joint_venture_view.xml",
         "views/prebid_meeting_view.xml",
@@ -33,6 +31,7 @@
         "views/res_config_settings.xml",
         "views/res_purchase_order.xml",
         "views/res_money_requisition_view.xml",
+        "views/res_partner.xml",
     ],
     "license": "LGPL-3",
 }

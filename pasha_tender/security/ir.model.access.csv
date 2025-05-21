@@ -2,11 +2,6 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_tender_floating,access_tender_floating,model_tender_floating,base.group_user,1,1,1,1
 access_tender_floating_line,access_tender_floating_line,model_tender_floating_line,base.group_user,1,1,1,1
 
-access_tender_purchase,access_tender_purchase,model_tender_purchase,base.group_user,1,1,1,1
-access_tender_purchase_line,access_tender_purchase_line,model_tender_purchase_line,base.group_user,1,1,1,1
-
-access_tender_selection,access_tender_selection,model_tender_selection,base.group_user,1,1,1,1
-
 access_bank_guarantee,access_bank_guarantee,model_bank_guarantee,base.group_user,1,1,1,1
 
 access_joint_venture,access_joint_venture,model_joint_venture,base.group_user,1,1,1,1

@@ -8,46 +8,68 @@
             <field name="arch" type="xml">
                 <form>
                     <header>
-                        <button name="action_publish" string="Confirm" type="object" class="btn-primary"
-                                invisible="state in ('published','cancel')"/>
-                        <button name="generate_po" string="Generate PO" type="object" class="btn-primary"
-                                invisible="state in ('draft','cancel')"/>
-                        <button name="generate_money_requisition" string="Generate Money Req" type="object" class="btn-primary"
-                                invisible="state in ('draft','cancel')"/>
+                        <button name="action_confirmed" string="Confirm" type="object" class="btn-primary"
+                                invisible="state in ('confirmed','purchased','cancel')"/>
+
+<!--                        <button name="action_purchased" string="Purchase" type="object" class="btn-primary"-->
+<!--                                invisible="state in ('draft','purchased','cancel')"/>-->
+
+                        <button name="generate_po" string="Create Purchase Order" type="object" class="btn-primary"
+                                invisible="state in ('draft','purchased','cancel')" confirm="Are you sure you want to Purchase this Tender?"/>
+
+                        <button name="generate_money_requisition" string="Create Money Requisition" type="object"
+                                class="btn-info"
+                                invisible="state in ('draft','purchased','cancel') or money_requisition_id"/>
+
+                        <button name="action_selected" string="Participate" type="object" class="btn-success" icon="fa-check"
+                                invisible="state != 'purchased' or selection_state in ('selected','not_selected')"
+                                confirm="Are you sure you want to participate in this tender?"/>
+
+                        <button name="action_not_selected" string="Do not Participate" type="object" class="btn-warning" icon="fa-close"
+                                invisible="state != 'purchased' or selection_state in ('selected','not_selected')"/>
+
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
-                                invisible="state in ('published','cancel')"/>
-                        <field name="state" widget="statusbar" statusbar_visible="draft,published"/>
+                                invisible="state in ('cancel')" confirm="Are you sure you want to cancel this tender?"/>
+
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,purchased"/>
                     </header>
                     <sheet>
-                        <!-- Add smart button for purchases -->
                         <div class="oe_button_box" name="button_box">
                             <button class="oe_stat_button"
                                     name="action_view_money_requisition"
                                     type="object"
-                                    icon="fa-money">
+                                    icon="fa-money" invisible="money_requisition_id == False">
                                 Money Requisition
                             </button>
 
                             <button class="oe_stat_button"
                                     name="action_view_purchase_order"
                                     type="object"
-                                    icon="fa-shopping-basket">
+                                    icon="fa-shopping-basket"
+                                    invisible="purchase_order_id == False">
                                 Purchase Order
                             </button>
                         </div>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" readonly="1" force_save="1"/>
+                            </h1>
+                        </div>
                         <group>
                             <group>
-                                <field name="name" readonly="1" force_save="1"/>
                                 <field name="pe_name"/>
-                                <field name="company_id"/>
-                                <field name="requested_by"/>
+                                <field name="company_id" readonly="1" force_save="1"/>
+                                <field name="requested_by" readonly="1" force_save="1"/>
                                 <field name="bid_package_no"/>
                             </group>
                             <group>
-                                <field name="vendor_id"/>
+                                <field name="client_id" readonly="state in ('purchased','cancel')"/>
                                 <field name="source_of_fund"/>
                                 <field name="submission_datetime"/>
-                                <field name="tender_price"/>
+                                <field name="tender_price" readonly="state in ('purchased','cancel')"/>
+                                <field name="selection_state" readonly="1" force_save="1"/>
+                                <field name="purchase_order_id" invisible="1"/>
+                                <field name="money_requisition_id" invisible="1"/>
                             </group>
                         </group>
                         <notebook>
@@ -79,27 +101,77 @@
             <field name="name">tender.floating.list</field>
             <field name="model">tender.floating</field>
             <field name="arch" type="xml">
-                <list>
+                <list decoration-success="selection_state == 'selected' and state == 'purchased'" decoration-info="state == 'purchased' and selection_state != 'selected'"
+                      decoration-danger="selection_state == 'not_selected' or state == 'cancel'" decoration-warning="state == 'confirmed'">
                     <field name="name"/>
                     <field name="company_id"/>
                     <field name="pe_name"/>
                     <field name="bid_package_no"/>
-                    <field name="vendor_id"/>
+                    <field name="client_id"/>
                     <field name="submission_datetime"/>
-                    <field name="state"/>
+                    <field name="tender_price"/>
+                    <field name="selection_state" widget="badge" decoration-success="selection_state == 'selected'" decoration-danger="selection_state == 'not_selected'"/>
+                    <field name="state" widget="badge" decoration-info="state == 'purchased'" decoration-success="selection_state == 'selected'"
+                           decoration-danger="selection_state == 'not_selected' or state == 'cancel'" decoration-warning="state == 'confirmed'"/>
                 </list>
+            </field>
+        </record>
+
+        <record id="tender_floating_search" model="ir.ui.view">
+            <field name="name">tender.floating.search</field>
+            <field name="model">tender.floating</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name" filter_domain="[('name', 'ilike', self)]"/>
+                    <field name="pe_name"/>
+                    <field name="client_id"/>
+                    <field name="tender_price"/>
+                    <field name="selection_state"/>
+                    <field name="state"/>
+                    <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                    <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                    <filter name="purchased" string="Purchased" domain="[('state', '=', 'purchased')]"/>
+                    <filter name="cancel" string="Cancelled" domain="[('state', '=', 'cancel')]"/>
+                    <separator/>
+                    <filter name="selected" string="Selected" domain="[('selection_state', '=', 'selected')]"/>
+                    <filter name="not_selected" string="Not Selected" domain="[('selection_state', '=', 'not_selected')]"/>
+                </search>
             </field>
         </record>
 
         <record id="tender_floating_act_window" model="ir.actions.act_window">
             <field name="name">Tender Floating</field>
             <field name="res_model">tender.floating</field>
-            <field name="view_mode">list,form</field>
+            <field name="view_mode">list,form,search</field>
+            <field name="domain">['|', ('state','in',('draft','confirmed','cancel')), ('selection_state','=','not_selected')]</field>
+        </record>
+
+        <record id="tender_purchased_act_window" model="ir.actions.act_window">
+            <field name="name">Purchased Tenders</field>
+            <field name="res_model">tender.floating</field>
+            <field name="view_mode">list,form,search</field>
+            <field name="domain">[('state','=','purchased')]</field>
+        </record>
+
+        <record id="tender_selection_state_act_window" model="ir.actions.act_window">
+            <field name="name">Selected Tenders</field>
+            <field name="res_model">tender.floating</field>
+            <field name="view_mode">list,form,search</field>
+            <field name="domain">[('selection_state','=', 'selected')]</field>
         </record>
 
         <menuitem name="Tender" id="tender_main_menu" web_icon="pasha_tender,static/description/icon.png"/>
-        <menuitem name="Tender Floating" id="tender_floating_menu" parent="pasha_tender.tender_main_menu"
+
+        <menuitem name="Tender" id="tender_manu" parent="pasha_tender.tender_main_menu" sequence="1"/>
+
+        <menuitem name="Tender Floating" id="tender_floating_menu" parent="pasha_tender.tender_manu"
                   action="tender_floating_act_window" sequence="1"/>
+
+        <menuitem name="Purchased Tenders" id="tender_purchased_menu" parent="pasha_tender.tender_manu"
+                  action="tender_purchased_act_window" sequence="2"/>
+
+        <menuitem name="Selected Tenders" id="tender_selection_state_menu" parent="pasha_tender.tender_manu"
+                  action="tender_selection_state_act_window" sequence="3"/>
 
     </data>
 </odoo>

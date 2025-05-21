@@ -19,9 +19,13 @@
                         <field name="state" widget="statusbar" statusbar_visible="draft,paid"/>
                     </header>
                     <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" readonly="1" force_save="1"/>
+                            </h1>
+                        </div>
                         <group>
                             <group>
-                                <field name="name" readonly="1" force_save="1"/>
                                 <field name="company_id"/>
                                 <field name="requested_by"/>
                                 <field name="payment_status" readonly="1" force_save="1"/>

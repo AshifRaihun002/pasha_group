@@ -15,8 +15,12 @@
                         <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
                     </header>
                     <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" readonly="1" force_save="1"/>
+                            </h1>
+                        </div>
                         <group>
-                            <field name="name" readonly="1" force_save="1"/>
                             <field name="company_id"/>
                             <field name="user_id"/>
                             <field name="tender_id"/>
@@ -28,7 +32,6 @@
                             <field name="guest_ids" widget="many2many_tags"/>
                             <field name="questionnaire"/>
                             <field name="attachment_ids" widget="many2many_tags"/>
-                            <field name="is_required"/>
                         </group>
                     </sheet>
                     <chatter/>
@@ -59,8 +62,8 @@
         </record>
 
         <!-- Pre-Bid Meeting Menu -->
-        <menuitem name="Pre-Bid Meeting" id="prebid_meeting_menu" parent="pasha_tender.tender_main_menu"
-                  action="prebid_meeting_act_window" sequence="6"/>
+<!--        <menuitem name="Pre-Bid Meeting" id="prebid_meeting_menu" parent="pasha_tender.tender_main_menu"-->
+<!--                  action="prebid_meeting_act_window" sequence="6"/>-->
 
     </data>
 </odoo>
