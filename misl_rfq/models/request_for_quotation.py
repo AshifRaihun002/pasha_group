@@ -57,7 +57,7 @@ class RequestForQuotation(models.Model):
         [
             ('cash_purchase', 'Cash Purchase'),
             ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Payment Type",
+        ], string="Purchase  Type",
         default="cash_purchase", required=True
     )
 
