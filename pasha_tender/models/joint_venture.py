@@ -7,12 +7,13 @@ class JointVenture(models.Model):
     _description = 'Joint Venture/Partner Information'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    name = fields.Char('SI No.', default="New", required=True)
-    tender_id = fields.Many2one('tender.floating', string='Tender Reference', required=True)
-    company_id = fields.Many2one('res.company', string='Company Name', default=lambda self: self.env.company)
+    name = fields.Char(string='Reference', default="New", required=True)
+    tender_id = fields.Many2one('tender.floating', string='Tender Reference', required=True,
+                                domain="['|', ('selection_state', '!=', 'not_selected'), ('state', '!=', 'cancel')]")
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     user_id = fields.Many2one('res.users', string='Created By', default=lambda self: self.env.user,
                               tracking=True)
-    jv_company_id = fields.Many2one('res.partner', domain=[('is_joint_venture', '=', True)], string='JV Company Name')
+    jv_company_id = fields.Many2one('res.partner', domain=[('is_joint_venture', '=', True)], string='Joint Venture Company')
     project_name = fields.Char('Project Name')
     address = fields.Text('Address')
     contact_info = fields.Text('Contact Information')
@@ -24,7 +25,7 @@ class JointVenture(models.Model):
         ('confirmed', 'Confirmed'),
         ('cancel', 'Cancel')],
         default='draft',
-        string='State',
+        string='Status',
         tracking=True
     )
 
@@ -33,7 +34,7 @@ class JointVenture(models.Model):
         for vals in vals_list:
             if vals.get('name', _("New")) == _("New"):
                 requested_date = datetime.today().date()
-                new_seq = self.env['ir.sequence'].next_by_code(self._name, requested_date) or '/'
+                new_seq = self.env['ir.sequence'].next_by_code('joint.venture', requested_date) or '/'
                 vals['name'] = new_seq
         return super(JointVenture, self).create(vals_list)
 
@@ -42,3 +43,9 @@ class JointVenture(models.Model):
 
     def action_cancel(self):
         self.write({'state': 'cancel'})
+
+    @api.onchange('tender_id')
+    def onchange_tender_id(self):
+        for rec in self:
+            if rec.tender_id:
+                rec.project_name = rec.tender_id.pe_name
