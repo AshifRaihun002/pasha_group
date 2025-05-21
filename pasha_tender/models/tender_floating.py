@@ -10,7 +10,7 @@ class TenderFloating(models.Model):
     _order = 'id desc'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    name = fields.Char(string='Tender Name', default="New", tracking=True)
+    name = fields.Char(string='Reference', default="New", tracking=True)
     company_id = fields.Many2one(
         'res.company', string='Company', default=lambda self: self.env.company, tracking=True)
     requested_by = fields.Many2one(
@@ -30,25 +30,36 @@ class TenderFloating(models.Model):
         ('confirmed', 'Confirmed'),
         ('purchased', 'Purchased'),
         ('cancel', 'Cancel')
-    ], default='draft', tracking=True)
+    ], default='draft', tracking=True, string='Status')
     selection_state = fields.Selection([
         ('selected', 'Selected'),
         ('not_selected', 'Not Selected'),
-    ], tracking=True)
-    purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
+    ], string='Selection Status', tracking=True)
+    # purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
     tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', string='Tender Lines')
     tender_price = fields.Float(string='Tender Price', tracking=True)
+    purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order', tracking=True)
+    money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', tracking=True)
 
     def generate_po(self):
         """Generate PO Wizard action"""
         tender_product_id = self.env.company.tender_product_id
         if not tender_product_id:
-            raise ValidationError(_("Please set the tender product in the company settings."))
+            raise ValidationError(_("Please select the tender product in the company settings."))
+
+        if not self.tender_price:
+            raise ValidationError(_("Please select the tender price!"))
+
+        if not self.client_id:
+            raise ValidationError(_("Please select the client!"))
+
         po_line = []
         po_line.extend([(0, 0, {
             'tender_id': self.id,
             'product_id': tender_product_id.product_variant_id.id,
             'product_qty': 1,
+            'product_uom': tender_product_id.product_variant_id.uom_id.id,
+            'price_unit': self.tender_price
         })])
 
         return {
@@ -58,7 +69,8 @@ class TenderFloating(models.Model):
             'target': 'current',
             'view_mode': 'form',
             'context': {
-                'default_tender_ids': self.ids,
+                'default_partner_id': self.client_id.id,
+                'default_tender_id': self.id,
                 "default_order_line": po_line,
             }
         }
@@ -70,7 +82,7 @@ class TenderFloating(models.Model):
             'name': _('Purchase Order'),
             'res_model': 'purchase.order',
             'view_mode': 'list,form',
-            'domain': [('tender_ids', 'in', self.ids)],
+            'domain': [('tender_id', '=', self.id)],
             'context': {'create': False, 'edit': False, 'delete': False}
         }
 
@@ -90,9 +102,10 @@ class TenderFloating(models.Model):
         self.ensure_one()
         tender_product_id = self.env.company.tender_product_id
         if not tender_product_id:
-            raise ValidationError(_("Please set the tender product in the company settings."))
+            raise ValidationError(_("Please select the tender product in the settings!"))
+
         if not self.tender_price:
-            raise ValidationError(_("Please set the tender price."))
+            raise ValidationError(_("Please set the tender price!"))
 
         money_requisition_model = self.env['money.requisition']
 
@@ -106,6 +119,8 @@ class TenderFloating(models.Model):
                 'price_unit': self.tender_price,
             })],
         }])
+
+        self.money_requisition_id = money_requisition.id
 
         return {
             'type': 'ir.actions.act_window',
@@ -152,9 +167,7 @@ class TenderFloating(models.Model):
 
     def action_cancel(self):
         for tender in self:
-            if tender.state not in ['draft', 'published']:
-                raise ValidationError(_("Only draft or published tenders can be canceled."))
-            tender.state = 'canceled'
+            tender.state = 'cancel'
             tender.message_post(body=_("Tender has been canceled."))
 
 
