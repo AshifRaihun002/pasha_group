@@ -8,12 +8,11 @@ class BankGuarantee(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
     name = fields.Char('Name', default="New", required=True)
-    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, tracking=True)
-    user_id = fields.Many2one('res.users', string='Created By', default=lambda self: self.env.user,
-                                   tracking=True)
+    company_id = fields.Many2one(
+        'res.company', string='Company', default=lambda self: self.env.company, tracking=True)
+    user_id = fields.Many2one(
+        'res.users', string='Created By', default=lambda self: self.env.user, tracking=True)
     tender_id = fields.Many2one('tender.floating', required=True)
-    tender_purchase_id = fields.Many2one('tender.purchase', string='Purchase Reference', required=True)
-    reference = fields.Char(string='Tender Reference', related='tender_id.bid_package_no')
     pe_name = fields.Char(related='tender_id.pe_name')
     procuring_entity = fields.Char(string='Procuring Entity Name')
     guarantee_reference = fields.Char('Guarantee Reference')
@@ -22,7 +21,6 @@ class BankGuarantee(models.Model):
     project_name = fields.Char('Project Name')
     expiry_date = fields.Date('Expiry Date')
     guarantee_amount = fields.Float('Guarantee Amount or Percentage')
-    # currency_id = fields.Many2one('res.currency', related='tender_id.currency_id')
     bg_extension = fields.Boolean('BG Extension Required')
     evaluated_loss_price = fields.Float('Total Evaluated Loss Capitalization Price')
     state = fields.Selection([

@@ -76,6 +76,7 @@
                     <field name="company_id"/>
                     <field name="rfq_id"/>
                     <field name="partner_id"/>
+                    <field name="state"/>
                     <field name="purchase_order_id"/>
                 </list>
             </field>

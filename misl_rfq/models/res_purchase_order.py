@@ -10,11 +10,19 @@ class InheritPurchaseOrder(models.Model):
 
     rfq_id = fields.Many2one('request.for.quotation', string='RFQ ID')
     approval_config_id = fields.Many2one(
-        'approval.config', string='Approval Type', domain="[('approval_type', '=', 'po')]"
+        'approval.config', string='Approval Type', compute='_compute_approval_config_id', store=True
     )
+
+    def _get_default_approval_stage(self):
+        return self.env['approval.line'].search(
+            [('config_id.approval_type', '=', 'po'), ('company_id', '=', self.env.company.id)],
+            order="sequence asc", limit=1
+        ).id
+
     stage_id = fields.Many2one(
         "approval.line", "Approval Stage",
-        domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]",
+        domain="[('config_id', '=', approval_config_id), ('company_id', '=', company_id), ('config_id', '!=', False)]",
+        default=_get_default_approval_stage,
         copy=False, tracking=True,
     )
     approval_history_line_ids = fields.One2many(
@@ -43,6 +51,22 @@ class InheritPurchaseOrder(models.Model):
         default="cash_purchase", required=True
     )
 
+    @api.depends('company_id')
+    def _compute_approval_config_id(self):
+        for record in self:
+            approval = self.env['approval.config'].search(
+                [('approval_type', '=', 'po'), ('company_id', '=', record.company_id.id)], limit=1,
+            )
+            record.approval_config_id = approval.id if approval else False
+
+    @api.onchange('approval_config_id')
+    def onchange_approval_config_id(self):
+        for rec in self:
+            if rec.approval_config_id:
+                rec.stage_id = self.env["approval.line"].search([
+                    ('config_id', '=', rec.approval_config_id.id)
+                ], limit=1).id
+
     @api.onchange('rfq_id')
     def _onchange_rfq_id(self):
         if self.rfq_id:
@@ -55,9 +79,9 @@ class InheritPurchaseOrder(models.Model):
 
         # Customize the output based on your requirements
         if self.currency_id.name == 'BDT':
-            amount_in_words = 'BDT '+ amount_in_words.upper() +' ONLY.'
+            amount_in_words = 'BDT ' + amount_in_words.upper() + ' ONLY.'
         elif self.currency_id.name == 'USD':
-            amount_in_words = 'USD '+ amount_in_words.upper() +' ONLY.'
+            amount_in_words = 'USD ' + amount_in_words.upper() + ' ONLY.'
         # Add more currencies as needed
         return amount_in_words
 
@@ -104,14 +128,6 @@ class InheritPurchaseOrder(models.Model):
             },
         }
 
-    @api.onchange('approval_config_id')
-    def onchange_approval_config_id(self):
-        for rec in self:
-            if rec.approval_config_id:
-                rec.stage_id = self.env["approval.line"].search([
-                    ('config_id', '=', rec.approval_config_id.id)
-                ], limit=1).id
-
     def approve_po(self):
         for record in self:
             # Validation: Check if there are any product lines in the purchase order
@@ -120,8 +136,6 @@ class InheritPurchaseOrder(models.Model):
 
             # Validation: Check if the approval config exists
             approval_config = record.approval_config_id
-            if not approval_config:
-                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
             current_stage_sequence = record.stage_id.sequence
 
@@ -129,6 +143,7 @@ class InheritPurchaseOrder(models.Model):
             next_stage = self.env['approval.line'].sudo().search(
                 [
                     ('config_id', '=', approval_config.id),
+                    ('company_id', '=', record.company_id.id),
                     ('sequence', '>', current_stage_sequence),
                 ],
                 order='sequence asc',  # Ensure it's ascending to get the immediate next stage

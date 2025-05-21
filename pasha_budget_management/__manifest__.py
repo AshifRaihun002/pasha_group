@@ -1,6 +1,6 @@
 {
     'name': 'Budget Management',
-    'version': '18.0.0.0',
+    'version': '18.0.0.3',
     'summary': 'Manage Budget & Costing',
     'description': """
         Manage Budget & Calculate Costing
@@ -9,17 +9,24 @@
     'website': 'https://mirinfosys.com',
     'category': 'Accounting',
     'depends': [
+        'sale_management',
+        'sale_project',
         'sale',
         'mrp',
         'account_budget',
+        'project',
         'analytic',
-        'purchase'
+        'purchase',
+        'nm_approval'
     ],
     'data': [
         'data/sequence.xml',
         'security/budget_security.xml',
         'security/ir.model.access.csv',
+        'report/budget_cost_report.xml',
+        'views/budget_report.xml',
         'views/budget_views.xml',
+        'wizard/sent_back_budget_wizard_view.xml',
         'views/menu.xml',
     ],
     'installable': True,

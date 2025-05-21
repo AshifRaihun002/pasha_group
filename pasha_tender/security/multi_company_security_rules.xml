@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data noupdate="0">
+        <record id="tender_floating_multi_company_rule" model="ir.rule">
+            <field name="name">TF: Multi-company</field>
+            <field name="model_id" ref="pasha_tender.model_tender_floating"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="tender_bank_guarantee_multi_company_rule" model="ir.rule">
+            <field name="name">BG: Multi-company</field>
+            <field name="model_id" ref="pasha_tender.model_bank_guarantee"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="tender_joint_venture_multi_company_rule" model="ir.rule">
+            <field name="name">JV: Multi-company</field>
+            <field name="model_id" ref="pasha_tender.model_joint_venture"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+<!--        <record id="tender_prebid_meeting_multi_company_rule" model="ir.rule">-->
+<!--            <field name="name">Pre Bid Meeting: Multi-company</field>-->
+<!--            <field name="model_id" ref="pasha_tender.model_prebid_meeting"/>-->
+<!--            <field name="domain_force">[('company_id', 'in', company_ids)]</field>-->
+<!--            <field name="groups" eval="[(4, ref('base.group_user'))]"/>-->
+<!--        </record>-->
+
+        <record id="tender_tender_preparation_multi_company_rule" model="ir.rule">
+            <field name="name">Tender Preparation: Multi-company</field>
+            <field name="model_id" ref="pasha_tender.model_tender_preparation"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+    </data>
+</odoo>
