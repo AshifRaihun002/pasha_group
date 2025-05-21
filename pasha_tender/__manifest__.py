@@ -7,9 +7,9 @@
     "website": "https://www.misl.com",
     # for the full list
     "category": "report",
-    "version": "18.0.1.0.5",
+    "version": "18.0.1.0.6",
     # any module necessary for this one to work correctly
-    "depends": ["base", "product", "purchase", "misl_money_requisition"],
+    "depends": ["base", "product", "purchase", "misl_money_requisition", "calendar"],
     # always loaded
     "data": [
         "security/ir.model.access.csv",
@@ -32,6 +32,7 @@
         "views/res_purchase_order.xml",
         "views/res_money_requisition_view.xml",
         "views/res_partner.xml",
+        "views/prebid_meeting_view.xml",
     ],
     "license": "LGPL-3",
 }
