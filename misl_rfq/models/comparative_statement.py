@@ -36,15 +36,21 @@ class ComparativeStatement(models.Model):
         string="Status",
         readonly=True,
     )
+    approval_config_id = fields.Many2one(
+        'approval.config', string='Approval Type', compute='_compute_approval_config_id', store=True
+    )
+
+    def _get_default_approval_stage(self):
+        return self.env['approval.line'].search(
+            [('config_id.approval_type', '=', 'cs'), ('company_id', '=', self.env.company.id)],
+            order="sequence asc", limit=1
+        ).id
+
     approval_stage_id = fields.Many2one(
-        "approval.line",
-        string="Approval Stage",
-        domain="[('config_id.approval_type', '=', 'cs')]",
-        readonly=True,
-        help="Current approval stage.",
-        default=lambda self: self.env["approval.line"].search(
-            [("config_id.approval_type", "=", "cs")], order="sequence asc", limit=1
-        ),
+        "approval.line", "Approval Stage",
+        domain="[('config_id', '=', approval_config_id), ('company_id', '=', company_id), ('config_id', '!=', False)]",
+        default=_get_default_approval_stage,
+        copy=False, tracking=True,
     )
     approval_history_line_ids = fields.One2many(
         "cs.approval.history", "cs_id", string="Approval History"
@@ -70,6 +76,22 @@ class ComparativeStatement(models.Model):
     selected_partner_id = fields.Many2one("res.partner", string="Selected Vendor")
     purchase_order_id = fields.Many2one("purchase.order", string="Purchase Order")
     requisition_master_ids = fields.Many2many('requisition.master', string="Requisition Master")
+
+    @api.depends('company_id')
+    def _compute_approval_config_id(self):
+        for record in self:
+            approval = self.env['approval.config'].search(
+                [('approval_type', '=', 'cs'), ('company_id', '=', self.env.company.id)], limit=1,
+            )
+            record.approval_config_id = approval.id if approval else False
+
+    @api.onchange('approval_config_id')
+    def onchange_approval_config_id(self):
+        for rec in self:
+            if rec.approval_config_id:
+                rec.approval_stage_id = self.env["approval.line"].search([
+                    ('config_id', '=', rec.approval_config_id.id)
+                ], limit=1).id
 
     def final_approved(self):
         for rec in self:
@@ -134,9 +156,10 @@ class ComparativeStatement(models.Model):
             .search(
                 [
                     ("config_id.approval_type", "=", "cs"),
+                    ('company_id', '=', self.company_id.id),
                     ("sequence", ">", current_stage.sequence),
                 ],
-                order="sequence",
+                order="sequence asc",
                 limit=1,
             )
         )

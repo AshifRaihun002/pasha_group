@@ -16,7 +16,8 @@ class RequestForQuotation(models.Model):
     department_name = fields.Many2one(
         'hr.department', string='Department', default=lambda self: self.env.user.department_id.id
     )
-    requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today, help='Requisition Date.')
+    requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today,
+                                   help='Requisition Date.')
     state = fields.Selection(
         [
             ('draft', "Draft"), ('approval_pending', "Approval Pending"),
@@ -32,7 +33,8 @@ class RequestForQuotation(models.Model):
         comodel_name='rfq.approval.history', inverse_name='rfq_id', string="Approval History", copy=True, auto_join=True
     )
     approval_config_id = fields.Many2one(
-        'approval.config', string='Approval Type', domain="[('approval_type', '=', 'rfq')]"
+        'approval.config', string='Approval Type',
+        domain="[('approval_type', '=', 'rfq'), ('company_id', '=', company_id)]",
     )
     stage_id = fields.Many2one(
         "approval.line", "Approval Stage", copy=False, tracking=True,

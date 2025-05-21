@@ -13,8 +13,15 @@
                             invisible="state != 'confirmed'"/>
                     <button name="action_close" string="Close" type="object"
                             invisible="state != 'approved'"/>
-                    <button name="action_draft" string="Reset to Draft" type="object"
+                    <button name="action_cancel" string="Cancel" type="object"
                             invisible="state not in ['confirmed', 'approved', 'closed']"/>
+
+                    <!-- Add this inside the <header> tag of your form view -->
+                    <button name="print_budget_report"
+                        string="Print Budget Report"
+                        type="object"
+                        class="btn-primary"
+                        icon="fa-print"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed"/>
                 </header>
                 <sheet>
@@ -26,9 +33,9 @@
                     <group>
                         <group>
                             <field name="budget_type"/>
-                            <field name="sale_order_id" required="budget_type == 'sale_order'"/>
                             <field name="project_id" required="budget_type == 'project'"/>
-                            <field name="product_id" required="budget_type == 'product'"/>
+                            <field name="sale_order_id" required="budget_type == 'sale_order'"/>
+                            <field name="product_id" required="budget_type == 'product'" />
                         </group>
                         <group>
                             <field name="date_from"/>
@@ -48,7 +55,7 @@
                                     <field name="quantity"/>
                                     <field name="uom_id" invisible="is_section"/>
                                     <field name="unit_price" invisible="is_section"/>
-                                    <field name="sale_price" invisible="is_section"/>
+<!--                                    <field name="sale_price" invisible="is_section"/>-->
                                     <field name="subtotal" invisible="is_section"/>
                                 </list>
                             </field>
@@ -56,12 +63,25 @@
                                 <field name="total_raw_material_cost" readonly="1"/>
                             </group>
                         </page>
+                         <page string="Finish Product">
+                            <field name="finish_product_line_ids">
+                                <list editable="bottom">
+                                    <field name="product_id" />
+                                    <field name="quantity"/>
+                                    <field name="uom_id" />
+                                    <field name="unit_price" />
+                                    <field name="sale_price" />
+                                    <field name="subtotal" />
+                                </list>
+                            </field>
+                        </page>
                         <page string="Other Costs">
                             <field name="other_cost_line_ids">
                                 <list editable="bottom">
+                                    <field name="product_id"/>
                                     <field name="name"/>
-                                    <field name="cost_type"/>
-                                    <field name="analytic_account_id"/>
+
+                                    <field name="account_id"/>
                                     <field name="amount"/>
                                 </list>
                             </field>
@@ -87,19 +107,29 @@
         </field>
     </record>
 
-    <record id="view_budget_management_list" model="ir.ui.view">
-        <field name="name">budget.management.list</field>
-        <field name="model">budget.management</field>
-        <field name="arch" type="xml">
-            <list>
-                <field name="name"/>
-                <field name="budget_type"/>
-                <field name="sale_order_id"/>
-                <field name="total_budget"/>
-                <field name="state"/>
-            </list>
-        </field>
-    </record>
+<record id="view_budget_management_list" model="ir.ui.view">
+    <field name="name">budget.management.list</field>
+    <field name="model">budget.management</field>
+    <field name="arch" type="xml">
+        <list>
+            <header>
+                <button name="action_merge_budgets"
+                        string="Merge Budgets"
+                        type="object"
+                        class="btn-primary"
+                        icon="fa-object-group"
+                        confirm="Are you sure you want to merge selected budgets?"
+                        groups="project.group_project_manager"/>
+            </header>
+            <field name="name"/>
+            <field name="budget_type"/>
+            <field name="project_id"/>
+            <field name="sale_order_id"/>
+            <field name="total_budget"/>
+            <field name="state"/>
+        </list>
+    </field>
+</record>
 
      <!-- Example of corrected syntax -->
     <record id="view_budget_management_search" model="ir.ui.view">

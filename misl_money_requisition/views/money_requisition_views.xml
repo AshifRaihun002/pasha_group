@@ -262,13 +262,9 @@
                 <xpath expr="//list" position="attributes">
                     <attribute name="multi_edit">1</attribute>
                 </xpath>
-                <xpath expr="//list" position="inside">
-                    <header>
-                        <button name="action_open_money_requisition_wizard"
-                                string="Create Money Requisition"
-                                type="object"
-                                class="oe_highlight"/>
-                    </header>
+                <xpath expr="//list/header" position="inside">
+                    <button name="action_open_money_requisition_wizard" string="Create Money Requisition"
+                            type="object" class="oe_highlight"/>
                 </xpath>
             </field>
         </record>

@@ -1,66 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-        <!-- Form View -->
-        <record id="prebid_meeting_form_view" model="ir.ui.view">
-            <field name="name">Pre-Bid Meeting Form</field>
-            <field name="model">prebid.meeting</field>
+        <record id="calendar_event_view_form_pasha_tender" model="ir.ui.view">
+            <field name="name">calendar.event.view.form.inherit.pasha.tender</field>
+            <field name="model">calendar.event</field>
+            <field name="inherit_id" ref="calendar.view_calendar_event_form"/>
             <field name="arch" type="xml">
-                <form>
-                    <header>
-                        <button name="action_done" string="Approved" type="object" class="btn-primary"
-                                invisible="state in ('approved','cancel')"/>
-                        <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
-                                invisible="state in ('approved','cancel')"/>
-                        <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
-                    </header>
-                    <sheet>
-                        <group>
-                            <field name="name" readonly="1" force_save="1"/>
-                            <field name="company_id"/>
-                            <field name="user_id"/>
-                            <field name="tender_id"/>
-                            <field name="meeting_date"/>
-                            <field name="meeting_time"/>
-                            <field name="place"/>
-                            <field name="agenda"/>
-                            <field name="host_id"/>
-                            <field name="guest_ids" widget="many2many_tags"/>
-                            <field name="questionnaire"/>
-                            <field name="attachment_ids" widget="many2many_tags"/>
-                            <field name="is_required"/>
-                        </group>
-                    </sheet>
-                    <chatter/>
-                </form>
+                <field name="start_date" position="before">
+                    <field name="is_pre_bid_meeting"/>
+                    <field name="tender_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"
+                           invisible="is_pre_bid_meeting == False"/>
+                    <field name="client_id" invisible="is_pre_bid_meeting == False"/>
+                </field>
+
+                <field name="description" position="after">
+                    <field name="pre_bid_questionnaire" invisible="is_pre_bid_meeting == False"/>
+                    <field name="pre_bid_attachment" invisible="is_pre_bid_meeting == False"/>
+                </field>
+
+                <xpath expr="//sheet/group[1]/group[1]/field[@name='recurrency']" position="attributes">
+                    <attribute name="invisible">is_pre_bid_meeting == True</attribute>
+                </xpath>
             </field>
         </record>
 
-        <!-- List View -->
-        <record id="prebid_meeting_list" model="ir.ui.view">
-            <field name="name">Pre-Bid Meeting</field>
-            <field name="model">prebid.meeting</field>
-            <field name="arch" type="xml">
-                <list>
-                    <field name="name"/>
-                    <field name="tender_id"/>
-                    <field name="meeting_date"/>
-                    <field name="meeting_time"/>
-                    <field name="place"/>
-                    <field name="state"/>
-                </list>
-            </field>
-        </record>
-
-        <record id="prebid_meeting_act_window" model="ir.actions.act_window">
-            <field name="name">Pre-Bid Meeting</field>
-            <field name="res_model">prebid.meeting</field>
+        <record id="action_calendar_event_pasha_tender" model="ir.actions.act_window">
+            <field name="name">Pre Bid Meetings</field>
+            <field name="res_model">calendar.event</field>
             <field name="view_mode">list,form</field>
+            <field name="domain">[('is_pre_bid_meeting', '=', True)]</field>
+            <field name="context">{'default_is_pre_bid_meeting': True}</field>
         </record>
 
-        <!-- Pre-Bid Meeting Menu -->
-        <menuitem name="Pre-Bid Meeting" id="prebid_meeting_menu" parent="pasha_tender.tender_main_menu"
-                  action="prebid_meeting_act_window" sequence="6"/>
-
+        <menuitem name="Pre-Bid Meeting"
+                  id="prebid_meeting_menu"
+                  parent="pasha_tender.tender_main_menu"
+                  action="action_calendar_event_pasha_tender"
+                  sequence="3"/>
     </data>
 </odoo>
