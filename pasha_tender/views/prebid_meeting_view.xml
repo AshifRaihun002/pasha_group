@@ -62,8 +62,8 @@
         </record>
 
         <!-- Pre-Bid Meeting Menu -->
-        <menuitem name="Pre-Bid Meeting" id="prebid_meeting_menu" parent="pasha_tender.tender_main_menu"
-                  action="prebid_meeting_act_window" sequence="6"/>
+<!--        <menuitem name="Pre-Bid Meeting" id="prebid_meeting_menu" parent="pasha_tender.tender_main_menu"-->
+<!--                  action="prebid_meeting_act_window" sequence="6"/>-->
 
     </data>
 </odoo>

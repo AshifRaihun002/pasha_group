@@ -20,7 +20,7 @@
     </record>
 
     <!-- Menu for is_joint_venture customer -->
-    <menuitem name="Joint Venture Customers" id="tender_is_joint_venture_menu" parent="pasha_tender.tender_main_menu"
+    <menuitem name="Joint Ventures" id="tender_is_joint_venture_menu" parent="pasha_tender.tender_main_menu"
               action="action_res_partner_form_inherit_tender" sequence="10"/>
 
 </odoo>
