@@ -1,5 +1,4 @@
 from . import tender_floating
-from . import tender_selection
 from . import bank_guarantee
 from . import joint_venture
 from . import prebid_meeting
@@ -7,3 +6,4 @@ from . import tender_preparation
 from . import res_purchase_order
 from . import res_config_settings
 from . import res_money_requisition
+from . import res_partner

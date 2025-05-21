@@ -21,8 +21,9 @@ class TenderFloating(models.Model):
     )
     pe_name = fields.Char(string='PE Name', required=True, tracking=True)
     bid_package_no = fields.Char(string='BID Package/Lot No/Sub package No/e-GP ID', tracking=True)
-    vendor_id = fields.Many2one('res.partner', string='Client', required=True, domain=[('is_company', '=', True)],
-                                tracking=True)
+    client_id = fields.Many2one(
+        'res.partner', string='Client', required=True,
+        domain=[('is_company', '=', True)], tracking=True)
     source_of_fund = fields.Char(string='Source of Fund', tracking=True)
     submission_datetime = fields.Datetime(string='Submission Date & Time', tracking=True)
     state = fields.Selection([

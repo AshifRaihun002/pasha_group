@@ -24,7 +24,6 @@
         "data/tender_preparation_seq.xml",
 
         "views/tender_floating_view.xml",
-        "views/tender_selection_view.xml",
         "views/bank_guarantee_view.xml",
         "views/joint_venture_view.xml",
         "views/prebid_meeting_view.xml",
@@ -32,6 +31,7 @@
         "views/res_config_settings.xml",
         "views/res_purchase_order.xml",
         "views/res_money_requisition_view.xml",
+        "views/res_partner.xml",
     ],
     "license": "LGPL-3",
 }

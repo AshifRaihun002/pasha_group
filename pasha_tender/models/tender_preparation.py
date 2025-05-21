@@ -5,12 +5,12 @@ from odoo.exceptions import ValidationError
 class TenderPreparation(models.Model):
     _name = 'tender.preparation'
     _description = 'Tender Preparation'
+    _order = 'id desc'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
     # Basic Information
     name = fields.Char(string='Reference', default=lambda self: _('New'))
     tender_id = fields.Many2one('tender.floating', string='Related Tender', required=True)
-    tender_selection_id = fields.Many2one('tender.selection', required=True)
     preparation_date = fields.Date(string='Preparation Date', default=fields.Date.today)
     responsible_id = fields.Many2one('res.users', string='Responsible', default=lambda self: self.env.user)
     state = fields.Selection([

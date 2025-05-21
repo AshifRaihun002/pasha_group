@@ -55,7 +55,7 @@
                                 <field name="bid_package_no"/>
                             </group>
                             <group>
-                                <field name="vendor_id"/>
+                                <field name="client_id"/>
                                 <field name="selection_state" readonly="1" force_save="1"/>
                                 <field name="source_of_fund"/>
                                 <field name="submission_datetime"/>
@@ -96,7 +96,7 @@
                     <field name="company_id"/>
                     <field name="pe_name"/>
                     <field name="bid_package_no"/>
-                    <field name="vendor_id"/>
+                    <field name="client_id"/>
                     <field name="submission_datetime"/>
                     <field name="state"/>
                 </list>
@@ -140,7 +140,7 @@
         <menuitem name="Purchased Tender" id="tender_purchased_menu" parent="pasha_tender.tender_manu"
                   action="tender_purchased_act_window" sequence="2"/>
         <menuitem name="Purchased Selected" id="tender_selection_state_menu" parent="pasha_tender.tender_manu"
-                  action="tender_selection_state_act_window" sequence="2"/>
+                  action="tender_selection_state_act_window" sequence="3"/>
 
     </data>
 </odoo>

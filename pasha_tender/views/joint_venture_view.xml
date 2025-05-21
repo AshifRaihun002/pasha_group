@@ -9,10 +9,10 @@
                 <form>
                     <header>
                         <button name="action_done" string="Approved" type="object" class="btn-primary"
-                                invisible="state in ('approved','cancel')"/>
+                                invisible="state in ('confirmed','cancel')"/>
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
-                                invisible="state in ('approved','cancel')"/>
-                        <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
+                                invisible="state in ('confirmed','cancel')"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
                     </header>
                     <sheet>
                         <div class="oe_title">
