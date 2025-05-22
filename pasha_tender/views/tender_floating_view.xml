@@ -46,7 +46,7 @@
                             </button>
 
                             <button class="oe_stat_button"
-                                    name="action_view_money_requisition"
+                                    name="action_view_purchase_order"
                                     type="object"
                                     icon="fa-shopping-basket"
                                     invisible="purchase_order_id == False">
