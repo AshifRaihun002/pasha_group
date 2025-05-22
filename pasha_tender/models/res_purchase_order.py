@@ -15,6 +15,17 @@ class InheritPurchaseOrder(models.Model):
 
         return res
 
+    def action_view_tender(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Purchased Tender'),
+            'res_model': 'tender.floating',
+            'view_mode': 'list,form',
+            'domain': [('id', '=', self.tender_id.id)],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
+
 
 class PurchaseOrderLineExt(models.Model):
     _inherit = 'purchase.order.line'
