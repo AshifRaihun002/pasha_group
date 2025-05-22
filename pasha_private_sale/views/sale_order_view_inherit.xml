@@ -32,6 +32,19 @@
                 <xpath expr="//field[@name='state']" position="after">
                     <field name="sales_stage_id" widget="statusbar"/>
                 </xpath>
+                 <!-- Hide Send by Email button -->
+                <xpath expr="//button[@id='send_by_email_primary']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//button[@id='send_by_email']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <!-- Hide Preview button -->
+                <xpath expr="//button[@name='action_preview_sale_order']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
             </field>
         </record>
     </data>
