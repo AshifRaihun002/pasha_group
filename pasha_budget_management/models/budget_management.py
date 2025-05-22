@@ -70,6 +70,26 @@ class BudgetManagement(models.Model):
 
     notes = fields.Text(string='Notes')
 
+    merged_budget_ids = fields.One2many(
+        'budget.management',
+        'merged_from_budget_id',
+        string="Merged Budgets"
+    )
+
+    merged_from_budget_id = fields.Many2one(
+        'budget.management',
+        string="Merged From Budget"
+    )
+
+    merged_budget_count = fields.Integer(
+        string="Merged Budgets Count",
+        compute='_compute_merged_budget_count'
+    )
+
+    def _compute_merged_budget_count(self):
+        for record in self:
+            record.merged_budget_count = len(record.merged_budget_ids)
+
     allowed_product_ids = fields.Many2many(
         'product.product',
         string='Allowed Products',
@@ -542,12 +562,35 @@ class BudgetManagement(models.Model):
                     'budget_management_id': new_budget.id,
                 })
 
+        # Set merge relationships
+        new_budget.write({
+            'merged_budget_ids': [(6, 0, self.ids)]
+        })
+        self.write({
+            'merged_from_budget_id': new_budget.id
+        })
+
         return {
             'name': _('Merged Budget'),
             'type': 'ir.actions.act_window',
             'res_model': 'budget.management',
             'res_id': new_budget.id,
             'view_mode': 'form',
+            'target': 'current',
+            'context': {
+                'form_view_initial_mode': 'edit',
+                'show_merged_budgets': True
+            },
+        }
+
+    def action_show_merged_budgets(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Merged Budgets'),
+            'res_model': 'budget.management',
+            'domain': [('id', 'in', self.merged_budget_ids.ids)],
+            'view_mode': 'list,form',
             'target': 'current',
         }
 

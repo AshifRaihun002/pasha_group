@@ -31,6 +31,15 @@
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_show_merged_budgets"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-object-group"
+                                invisible ="merged_budget_count == 0">
+                            <field name="merged_budget_count" widget="statinfo" string="Merged Budgets"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="name" class="oe_inline"/>
