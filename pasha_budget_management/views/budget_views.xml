@@ -7,6 +7,12 @@
                 <header>
                     <button name="action_update_prices" string="Update Prices" type="object" class="btn-secondary"
                             invisible="state not in ['draft', 'confirmed']"/>
+                    <button name="action_update_sales_order"
+                        string="Update Sales Order"
+                        type="object"
+                        class="btn-primary"
+                        invisible="sale_order_id == 'False'"
+                        confirm="This will replace all products in the sales order. Continue?"/>
                     <button name="action_confirm" string="Confirm" type="object" class="btn-primary"
                             invisible="state != 'draft'"/>
                     <button name="action_approve" string="Approve" type="object" class="btn-primary"
@@ -49,14 +55,14 @@
                         <page string="Raw Materials">
                             <field name="raw_material_line_ids">
                                 <list editable="bottom">
-                                    <field name="is_section" column_invisible="1"/>
-                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>
-                                    <field name="product_id" invisible="is_section"/>
+<!--                                    <field name="is_section" column_invisible="1"/>-->
+<!--                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>-->
+                                    <field name="product_id" />
                                     <field name="quantity"/>
-                                    <field name="uom_id" invisible="is_section"/>
-                                    <field name="unit_price" invisible="is_section"/>
+                                    <field name="uom_id" />
+                                    <field name="unit_price" />
 <!--                                    <field name="sale_price" invisible="is_section"/>-->
-                                    <field name="subtotal" invisible="is_section"/>
+                                    <field name="subtotal" />
                                 </list>
                             </field>
                             <group class="oe_subtotal_footer oe_right fw-bold">
