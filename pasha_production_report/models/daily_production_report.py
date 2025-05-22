@@ -74,9 +74,9 @@ class ProductionPlanningReport(models.AbstractModel):
 
         for mo in mos:
             for daily_line in mo.daily_production_ids:
-                if date_from and daily_line.date < date_from:
+                if date_from and daily_line.date <= date_from:
                     continue
-                if date_to and daily_line.date > date_to:
+                if date_to and daily_line.date >= date_to:
                     continue
                 line = {
                     'mrp': mo.name,

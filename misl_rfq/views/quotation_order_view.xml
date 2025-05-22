@@ -31,7 +31,8 @@
                                 <field name="total_price" readonly="state == 'approved'" force_save="1"/>
                                 <field name="vat_and_tax" readonly="state == 'approved'" force_save="1"/>
                                 <field name="payment_terms" readonly="state == 'approved'" force_save="1"/>
-                                <field name="purchase_requisition_ids" widget="many2many_tags" readonly="1" force_save="1"/>
+                                <field name="purchase_requisition_ids" widget="many2many_tags" readonly="1"
+                                       force_save="1"/>
                             </group>
                         </group>
                         <notebook>
@@ -61,6 +62,7 @@
                             </page>
                         </notebook>
                     </sheet>
+                    <chatter/>
                 </form>
             </field>
         </record>

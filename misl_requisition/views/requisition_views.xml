@@ -152,15 +152,15 @@
                                        widget="statinfo"
                                        string="Agreements"/>
                             </button>
-                            <button name="%(action_po_list)d"
-                                    type="action"
-                                    class="oe_stat_button"
-                                    icon="fa-list-alt"
-                                    invisible="po_count == 0 or requisition_type != 'purchase'">
-                                <field name="po_count"
-                                       widget="statinfo"
-                                       string="RFQs/Orders"/>
-                            </button>
+<!--                            <button name="%(action_po_list)d"-->
+<!--                                    type="action"-->
+<!--                                    class="oe_stat_button"-->
+<!--                                    icon="fa-list-alt"-->
+<!--                                    invisible="po_count == 0 or requisition_type != 'purchase'">-->
+<!--                                <field name="po_count"-->
+<!--                                       widget="statinfo"-->
+<!--                                       string="RFQs/Orders"/>-->
+<!--                            </button>-->
 
                             <button name="%(action_internal_transfer_list)d"
                                     type="action"
@@ -324,7 +324,7 @@
                                         <!--                                               string="PO Qty"-->
                                         <!--                                               attrs="{'invisible': ['|',('requisition_type', '!=', 'purchase'),('requisition_type', '=', 'use')]}"-->
                                         <!--                                               readonly="1"/>-->
-                                        <field name="purchase_order_qty" width="40" force_save="1" optional="hide"
+                                        <field name="purchase_order_qty" width="40" optional="hide"
                                                column_invisible="parent.requisition_type not in ('purchase')"
                                                string="PO Qty"/>
 
