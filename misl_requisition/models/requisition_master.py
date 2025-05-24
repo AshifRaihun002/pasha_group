@@ -46,6 +46,16 @@ class RequisitionMain(models.Model):
         ], string="Purchase Type",
         default="cash_purchase", required=True, tracking=True
     )
+    has_master_linked_ids = fields.Boolean(
+        string="Has Linked Store Requisitions",
+        compute="_compute_has_master_linked_ids",
+        store=True,
+    )
+
+    @api.depends('master_requisition_linked_ids')
+    def _compute_has_master_linked_ids(self):
+        for rec in self:
+            rec.has_master_linked_ids = bool(rec.master_requisition_linked_ids)
 
     def _default_employee(self):
         return self.env["hr.employee"].search(
@@ -85,7 +95,6 @@ class RequisitionMain(models.Model):
                 rec.master_requisition_linked_domain_ids = filtered
             else:
                 rec.master_requisition_linked_domain_ids = False
-
 
     requisition_master_rel = fields.Many2one('requisition.master', string='Money-Requisition.',
                                              domain=[('requisition_type', 'in', ('purchase', 'inventory'))],
@@ -221,7 +230,6 @@ class RequisitionMain(models.Model):
         tracking=True,
     )
 
-
     # creating PR from SR-form view Button:
     def create_purchase_requisition(self):
         purchase_requisition_model = self.env['requisition.master']
@@ -276,7 +284,7 @@ class RequisitionMain(models.Model):
             "requisition_type": 'purchase',
 
             'description': self.description,
-            'requesting_warehouse': self.requesting_warehouse.id ,
+            'requesting_warehouse': self.requesting_warehouse.id,
             'location_id': self.location_id.id,
             'master_requisition_linked_ids': [(6, 0, linked_store_req_prs.ids)],
             'product_service_req_id': [(0, 0, line) for line in all_lines],
@@ -1032,7 +1040,8 @@ class RequisitionMain(models.Model):
                     order="sequence asc", limit=1,
                 )
                 if not approval:
-                    raise UserError(_("You cannot create This Requisition without Approval Stages of the Active company!"))
+                    raise UserError(
+                        _("You cannot create This Requisition without Approval Stages of the Active company!"))
                 # record['approval_stage_id'] = approval.id  # Set manually since compute hasn't run yet
 
             if not record.get("product_service_req_id"):
@@ -1057,6 +1066,26 @@ class RequisitionMain(models.Model):
                     "misl_requisition.misl_requisition_manpower"
             ):
                 raise UserError(_("You dont have access to create Manpower Requisition"))
+
+            # restrict aad a line feature when already sr tagged to create Pr (during - create):
+            linked_ids = record.get('master_requisition_linked_ids', [(6, 0, [])])
+            product_lines = record.get('product_service_req_id', [])
+            linked_ids = linked_ids[0][2] if linked_ids and linked_ids[0][0] == 6 else []
+
+            if linked_ids and product_lines:
+                # Get valid product_ids from linked master requisitions
+                linked_requisitions = self.env['requisition.master'].browse(linked_ids)
+                allowed_product_ids = linked_requisitions.mapped('product_service_req_id.master_requisition_id.id')
+
+                for cmd in product_lines:
+                    if cmd[0] == 0:  # Manual new line
+                        line_vals = cmd[2]
+                        master_requisition_id = line_vals.get('master_requisition_id')
+                        if master_requisition_id not in allowed_product_ids and self.requisition_type == 'purchase':
+                            raise UserError(
+                                _("You cannot add new lines manually when Store Requisition(s) are linked."))
+
+        # restrict aad a line feature when already sr tagged to create Pr(during - create) ends:
 
         requisition = super(RequisitionMain, self).create(vals_list)
 
@@ -1091,11 +1120,11 @@ class RequisitionMain(models.Model):
             approval_history_dict_list = []
             if rec.approval_history_ids:
                 for approval in reversed(rec.approval_history_ids):
-                    if approval.action_type == 'approval' and approval.to_stage.final_stage:
+                    if approval.action_type == 'approval' and approval.to_stage:
                         action = 'final_approval'
-                    elif approval.action_type == 'approval' and not approval.to_stage.final_stage:
+                    elif approval.action_type == 'approval' and not approval.to_stage:
                         action = 'approval'
-                    elif approval.action_type == 'sent_back' and not approval.to_stage.final_stage:
+                    elif approval.action_type == 'sent_back' and not approval.to_stage:
                         action = 'sent_back'
                     elif approval.action_type == 'reset':
                         action = 'reset'
@@ -1108,10 +1137,9 @@ class RequisitionMain(models.Model):
                         'employee': approver_employee_id,
                         'user': approval.user_id,
                         'action': action,
-                        'signature': approver_employee_id.sudo().signature if approver_employee_id else False,
+                        # 'signature': approver_employee_id.sudo().signature if approver_employee_id else False,
                         'job': approver_employee_id.sudo().job_title if approver_employee_id else False,
                         'department': approver_employee_id.sudo().department_id.name if approver_employee_id else False,
-
                     }
                     approval_history_dict_list.append(approval_history_dict)
             return approval_history_dict_list
@@ -1147,3 +1175,13 @@ class RequisitionMain(models.Model):
             self.state = 'confirmed'
         else:
             raise UserError(_("You are not allowed to send this record back to the previous stage."))
+
+    # restrict aad a line feature when already sr tagged to create Pr(during edit):
+    def write(self, vals):
+        for rec in self:
+            if rec.master_requisition_linked_ids and 'product_service_req_id' in vals:
+                for command in vals['product_service_req_id']:
+                    if isinstance(command, (list, tuple)) and command[0] == 0:
+                        raise UserError(
+                            _("You cannot add new requisition lines when Store Requisition(s) are already linked."))
+        return super(RequisitionMain, self).write(vals)
