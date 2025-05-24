@@ -21,11 +21,11 @@ class RFQWizard(models.TransientModel):
         [
             ('cash_purchase', 'Cash Purchase'),
             ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Payment Type",
+        ], string="Purchase Type",
         default="cash_purchase", required=True
     )
     is_pp_type_change = fields.Boolean(
-        string="Is Purchase Payment Type default",
+        string="Is Purchase Type default",
         default=True,
         help="""If select multiple PR items purchase_payment_type can change.
         else purchase_payment_type field will be readonly.""")

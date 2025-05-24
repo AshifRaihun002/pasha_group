@@ -70,7 +70,7 @@ class StockPicking(models.Model):
         for rec in self:
             if rec.custom_requisition_id:
                 requisition = rec.custom_requisition_id
-                #rec.picking_type_id = requisition.requester_operating_unit.warehouse_id.int_type_id.id
+                # rec.picking_type_id = requisition.requester_operating_unit.warehouse_id.int_type_id.id
 
                 # rec.picking_type_id = requisition.warehouse_id.int_type_id.id
                 rec.origin = requisition.name
@@ -136,6 +136,32 @@ class StockPicking(models.Model):
         self.received_by_id = self.env.user
         self.received_time = fields.Datetime.now()
         # p = self._create_approval_history('approval','confirmed_by','approval')
+
+        # received_qty update in Store requisition from Stock Move
+        for picking in self:
+            if picking.picking_type_id.code == 'incoming':
+                total_po_qty = 0
+                for move in picking.move_ids:
+                    po_line = move.purchase_line_id
+                    if po_line and po_line.order_id.requisition_master_ids:
+
+                        for requisition in po_line.order_id.requisition_master_ids:
+                            for req_line in requisition.product_service_req_id:
+                                if req_line.product_id == po_line.product_id:
+
+                                    req_line.received_qty = sum(
+                                        pl.qty_received
+                                        # for pl in req_line.purchase_line_ids
+                                        for pl in po_line
+                                        if pl.order_id.state in ('purchase', 'done')
+                                    )
+
+                                    req_line.purchase_order_qty = sum(
+                                        pn.product_qty
+                                        for pn in po_line
+                                        if pn.order_id.state in ('purchase', 'done')
+                                    )
+        # received_qty update in Store requisition from Stock Move(ends)
         return res
 
     @api.depends('custom_requisition_id.approval_history_ids')

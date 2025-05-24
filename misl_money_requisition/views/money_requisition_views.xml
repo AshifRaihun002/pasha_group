@@ -63,7 +63,7 @@
                         <!--  adjusting amount()-->
 
                         <field name="state" widget="statusbar"
-                               statusbar_visible="draft,confirmed,approved,disbursed,adjusted,closed,cancel"/>
+                               statusbar_visible="draft,approved,disbursed,closed,cancel"/>
                         <field name="approval_stage_id" widget="statusbar"/>
                     </header>
 
@@ -262,9 +262,13 @@
                 <xpath expr="//list" position="attributes">
                     <attribute name="multi_edit">1</attribute>
                 </xpath>
-                <xpath expr="//list/header" position="inside">
-                    <button name="action_open_money_requisition_wizard" string="Create Money Requisition"
-                            type="object" class="oe_highlight"/>
+                <xpath expr="//header" position="inside">
+<!--                    <header>-->
+                        <button name="action_open_money_requisition_wizard"
+                                string="Create Money Requisition"
+                                type="object"
+                                class="oe_highlight"/>
+<!--                    </header>-->
                 </xpath>
             </field>
         </record>

@@ -27,6 +27,7 @@
                             invisible="state in ('draft', 'confirmed', 'cancel', 'closed') or requisition_type!='purchase'"
                     />
                     <button name="generate_rfq_with_multiple_requisition" string="Generate RFQ" type="object"
+                            invisible="state in ('draft', 'confirmed', 'cancel', 'closed') or requisition_type!='purchase'"
                             class="oe_highlight"/>
                 </xpath>
 
