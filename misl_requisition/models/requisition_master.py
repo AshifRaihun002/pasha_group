@@ -46,17 +46,6 @@ class RequisitionMain(models.Model):
         ], string="Purchase Type",
         default="cash_purchase", required=True, tracking=True
     )
-    has_master_linked_ids = fields.Boolean(
-        string="Has Linked Store Requisitions",
-        compute="_compute_has_master_linked_ids",
-        store=True,
-    )
-
-    @api.depends('master_requisition_linked_ids')
-    def _compute_has_master_linked_ids(self):
-        for rec in self:
-            rec.has_master_linked_ids = bool(rec.master_requisition_linked_ids)
-
     def _default_employee(self):
         return self.env["hr.employee"].search(
             [("user_id", "=", self.env.user.id)], limit=1
@@ -1132,7 +1121,7 @@ class RequisitionMain(models.Model):
                         break
 
                     approver_employee_id = self.env['hr.employee'].sudo().search(
-                        [('user_id', '=', approval.user_id.id)])
+                        [('user_id', '=', approval.user_id.id)],  limit=1)
                     approval_history_dict = {
                         'employee': approver_employee_id,
                         'user': approval.user_id,
