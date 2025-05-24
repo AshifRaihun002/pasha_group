@@ -115,7 +115,7 @@
 
                         <div class="col-4" style="text-align: center">
                             <t t-set="creator"
-                               t-value="docs.env['hr.employee'].sudo().search([('user_id', '=', o.initiator_id.id)])"/>
+                               t-value="docs.env['hr.employee'].sudo().search([('user_id', '=', o.initiator_id.id)], limit=1)"/>
                             <!--                            <t t-if="creator and creator.sudo().signature">-->
                             <!--                                <img style="float: center;width: 80%;"-->
                             <!--                                     t-att-src="image_data_uri(creator.sudo().signature)"/>-->
