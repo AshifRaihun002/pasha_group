@@ -74,7 +74,7 @@ class StockPicking(models.Model):
 
                 # rec.picking_type_id = requisition.warehouse_id.int_type_id.id
                 rec.origin = requisition.name
-                rec.is_internal = True if requisition.requisition_type == 'inventory' else False
+                rec.is_internal = True if requisition.requisition_type in('use', 'inventory') else False
 
                 # rec.location_dest_id = requisition.requester_operating_unit.warehouse_id.int_type_id.default_location_dest_id.id
                 rec.location_dest_id = requisition.warehouse_id.int_type_id.default_location_dest_id.id
@@ -180,5 +180,4 @@ class StockPicking(models.Model):
         if res.get('is_internal'):
             res['picking_type_id'] = self.env['stock.picking.type'].search(
                 [('code', '=', 'internal'), ('company_id', '=', self.env.company.id)], limit=1).id
-
         return res
