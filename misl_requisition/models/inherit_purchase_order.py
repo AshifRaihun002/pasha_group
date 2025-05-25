@@ -6,6 +6,7 @@ class InheritPurchaseOrder(models.Model):
     _order = 'id desc'
     _inherit = 'purchase.order'
 
+    requisition_master_ids = fields.Many2many('requisition.master', string="Purchase Requisition", store=True)
     custom_requisition_id = fields.Many2one('requisition.master', string="Requisition Reference", ondelete='restrict')
 
     #coometn-for-upgrade

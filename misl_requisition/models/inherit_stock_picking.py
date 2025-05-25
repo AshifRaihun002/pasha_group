@@ -1,4 +1,6 @@
-from odoo import models, fields, api
+
+from odoo import models, fields, api, _
+from odoo.exceptions import ValidationError
 
 
 class StockPicking(models.Model):
@@ -74,7 +76,7 @@ class StockPicking(models.Model):
 
                 # rec.picking_type_id = requisition.warehouse_id.int_type_id.id
                 rec.origin = requisition.name
-                rec.is_internal = True if requisition.requisition_type in('use', 'inventory') else False
+                rec.is_internal = True if requisition.requisition_type in ('use', 'inventory') else False
 
                 # rec.location_dest_id = requisition.requester_operating_unit.warehouse_id.int_type_id.default_location_dest_id.id
                 rec.location_dest_id = requisition.warehouse_id.int_type_id.default_location_dest_id.id
@@ -116,9 +118,34 @@ class StockPicking(models.Model):
     def action_confirm(self):
         # Call the original confirm method
         res = super(StockPicking, self).action_confirm()
+        for picking in self:
+            for move in picking.move_ids_without_package:
+                requisition_line = move.requisition_line_id  # This must exist
+                if requisition_line:
+                    requested_qty = requisition_line.product_qty
+                    if move.product_uom_qty > requested_qty:
+                        raise ValidationError(_( "Transfer quantity ({:.2f}) for product '{}' cannot"
+                                               " exceed the Requisition Quantity ({:.2f}).".format(
+                                          move.product_uom_qty, move.product_id.display_name, requested_qty)
+                                               )
+                                              )
         # Set confirmed_by_id
         # self.confirmed_by_id = self.env.user
         return res
+
+    # @api.constrains('move_ids_without_package')
+    # def _check_transfer_quantity_vs_requisition(self):
+    #     for picking in self:
+    #         for move in picking.move_ids_without_package:
+    #             requisition_line = move.requisition_line_id
+    #             if requisition_line and move.product_uom_qty > requisition_line.product_qty:
+    #                 raise ValidationError(
+    #                     _("Transfer quantity ({:.2f}) for product '{}' cannot exceed the Requisition Quantity ({:.2f}).").format(
+    #                         move.product_uom_qty,
+    #                         move.product_id.display_name,
+    #                         requisition_line.product_qty
+    #                     )
+    #                 )
 
     # def button_approve_source_destination(self):
     #     # Custom method for source-destination approval
@@ -148,7 +175,6 @@ class StockPicking(models.Model):
                         for requisition in po_line.order_id.requisition_master_ids:
                             for req_line in requisition.product_service_req_id:
                                 if req_line.product_id == po_line.product_id:
-
                                     req_line.received_qty = sum(
                                         pl.qty_received
                                         # for pl in req_line.purchase_line_ids

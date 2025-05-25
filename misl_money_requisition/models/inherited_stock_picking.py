@@ -2,7 +2,7 @@ from odoo import api,models,fields,_
 
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
-    _description = 'Inherited Transfer Money Requisition appearance on Stock Picking/Transfer Form View'
+    # _description = 'Inherited Transfer Money Requisition appearance on Stock Picking/Transfer Form View'
 
     money_requisitions_ids = fields.Many2many(
         'money.requisition',
