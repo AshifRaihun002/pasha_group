@@ -42,6 +42,28 @@ class TenderFloating(models.Model):
     money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', tracking=True)
     event_ids = fields.One2many('calendar.event', 'tender_id', string='Events')
     event_count = fields.Integer(compute='_compute_event_count', string='Event Count')
+    joint_venture_ids = fields.One2many('joint.venture', 'tender_id', string='Joint Ventures')
+    joint_venture_count = fields.Integer(compute='_compute_joint_venture_count', string='Joint Venture Count')
+
+    @api.depends('joint_venture_ids')
+    def _compute_joint_venture_count(self):
+        for rec in self:
+            joint_venture_count = len(rec.joint_venture_ids)
+            if joint_venture_count > 0:
+                rec.joint_venture_count = joint_venture_count
+            else:
+                rec.joint_venture_count = 0
+
+    def action_view_joint_venture(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Joint Ventures'),
+            'res_model': 'joint.venture',
+            'target': 'current',
+            'view_mode': 'list,form',
+            'domain': [('tender_id', '=', self.id)],
+        }
 
     @api.depends('event_ids')
     def _compute_event_count(self):
