@@ -14,10 +14,12 @@
         'project'
     ],
     'data': [
+        'security/ir.model.access.csv',
         'views/crm_pipeline_view_inherit.xml',
         'views/crm_stage_view_inherit.xml',
         'views/sale_order_view_inherit.xml',
-        # 'security/ir.model.access.csv',
+        'views/sales_stage_views.xml',
+        'data/sales_stage_data.xml',
     ],
 
     'demo': [

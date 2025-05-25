@@ -1,5 +1,6 @@
 from odoo import fields, models
 import base64
+from odoo.exceptions import UserError
 
 
 class SaleOrder(models.Model):
@@ -12,6 +13,17 @@ class SaleOrder(models.Model):
     tender_reference = fields.Char(string='Tender Reference')
     is_outside_manufacture = fields.Boolean(string='Is Outside Manufacture')
     name_of_outside_manufacture = fields.Char(string='Name of Outside Manufacture')
+    sales_stage_id = fields.Many2one(
+        'sales.stage',
+        string='Sales Stage',
+        default=lambda self: self.env['sales.stage'].search([], order='sequence', limit=1)
+    )
+    is_offering = fields.Boolean(related='sales_stage_id.is_offering')
+    is_negotiation = fields.Boolean(related='sales_stage_id.is_negotiation')
+    is_costing = fields.Boolean(related='sales_stage_id.is_costing')
+    is_to_be_approved = fields.Boolean(string='Is To Be Approved')
+    is_final_approved = fields.Boolean(string='Is Approved')
+    is_initial_stage = fields.Boolean(string='Initial Stage', default=True)
 
     def action_log_negotiation(self):
         report = self.env.ref('sale.action_report_saleorder')
@@ -32,3 +44,62 @@ class SaleOrder(models.Model):
             body=f"Negotiate Quotation for {self.partner_id.name} generated on {fields.Date.today()} and attached.",
             attachment_ids=[attachment.id],
         )
+
+    def button_create_costing(self):
+        for rec in self:
+            current_stage = rec.sales_stage_id
+            next_stage = rec.env['sales.stage'].search([
+                 ('is_costing', '=', True),
+                # ('sequence', '>', current_stage.sequence)
+            ], order='sequence', limit=1)
+            if next_stage and rec.env.user in current_stage.user_ids:
+                # rec._create_history_data('approval', current_stage, next_stage)
+                rec.sales_stage_id = next_stage.id
+                rec.is_initial_stage = False
+            elif next_stage and not rec.env.user in current_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage!")
+
+    def check_quotation(self):
+        for rec in self:
+            rec.sales_stage_id = self.env['sales.stage'].search([('is_negotiation', '=', True)], limit=1)
+
+    def approve_quotation(self):
+        for rec in self:
+            current_stage = rec.sales_stage_id
+            next_stage = rec.env['sales.stage'].search([
+                ('is_offering', '!=', True),('is_costing', '!=', True),('is_negotiation', '!=', True),
+                ('sequence', '>', current_stage.sequence)
+            ], order='sequence', limit=1)
+            next_next_stage = rec.env['sales.stage'].search([
+                ('is_offering', '!=', True),('is_costing', '!=', True),('is_negotiation', '!=', True),
+                ('sequence', '>', next_stage.sequence)
+            ], order='sequence', limit=1)
+            # if not next_next_stage:
+            #     rec.is_final_approved = True
+            if next_stage and rec.env.user in current_stage.user_ids:
+                # rec._create_history_data('approval', current_stage, next_stage)
+                rec.sales_stage_id = next_stage.id
+            #     rec.state = 'confirmed'
+            if not next_stage:
+                rec.is_final_approved = True
+                rec.sales_stage_id = self.env['sales.stage'].search([('is_offering', '=', True)], limit=1)
+            elif next_stage and not rec.env.user in current_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage!")
+            elif not next_stage and not rec.env.user in current_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
+            # else:
+            #     rec._create_history_data('approval', current_stage, next_stage)
+            #     rec.write({
+            #         'is_approved': True,
+            #         'state': 'approved'
+            #     })
+
+    def button_offer(self):
+        for rec in self:
+            current_stage = rec.sales_stage_id
+            next_stage = self.env['sales.stage'].search([('is_negotiation', '=', True)], limit=1)
+            if next_stage and rec.env.user in current_stage.user_ids:
+                # rec._create_history_data('approval', current_stage, next_stage)
+                rec.sales_stage_id = next_stage.id
+            elif next_stage and not rec.env.user in current_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage!")
