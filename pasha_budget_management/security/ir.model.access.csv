@@ -9,3 +9,4 @@ access_budget_finish_product_line,budget.finish.product.line,model_budget_finish
 
 access_budget_other_product_line,budget.other.product.line,model_budget_other_product_line,account.group_account_user,1,1,1,1
 
+access_budget_creation_wizard,budget.creation.wizard,model_budget_creation_wizard,base.group_user,1,1,1,1
