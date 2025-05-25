@@ -292,9 +292,8 @@
                             <page id="requi_tab_product" string="Product Details"
                                   invisible=" not item_type or item_type not in ('consu','service')">
                                 <!--                                <field name="product_service_req_id" attrs="{'readonly': [('state', 'in', ('approved', 'closed', 'cancel'))]}">-->
-                                <field name="product_service_req_id"
-                                       readonly="state in ('approved','closed', 'cancel')">
-                                    <list string="Requisition Lines" editable="bottom">
+                                <field name="product_service_req_id">
+                                    <list string="Requisition Lines"  editable="bottom">
                                         <field name="requisition_type" column_invisible="1"/>
                                         <!--    -->
                                         <!--  <field name="master_requisition_operating_unit_id" column_invisible="1"/>-->

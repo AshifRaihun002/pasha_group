@@ -19,13 +19,13 @@
                                     <span style="padding-left: 4px; font-weight:bold;" t-esc="o.name"/>
                                 </t>
                             </div>
-<!--                            <t t-if="o.requester_operating_unit">-->
-<!--                                <div>-->
-<!--                                    <span style="padding-left: 7px; font-weight:bold;">Project Name:</span>-->
-<!--                                    <span style="padding-left: 4px; font-weight:bold;"-->
-<!--                                          t-esc="o.requester_operating_unit.name"/>-->
-<!--                                </div>-->
-<!--                            </t>-->
+                            <!--                            <t t-if="o.requester_operating_unit">-->
+                            <!--                                <div>-->
+                            <!--                                    <span style="padding-left: 7px; font-weight:bold;">Project Name:</span>-->
+                            <!--                                    <span style="padding-left: 4px; font-weight:bold;"-->
+                            <!--                                          t-esc="o.requester_operating_unit.name"/>-->
+                            <!--                                </div>-->
+                            <!--                            </t>-->
                             <t t-if="o.master_requisition">
                                 <div>
                                     <span style="padding-left: 7px; font-weight:bold;">Store Requisition:</span>
@@ -49,19 +49,20 @@
                                           t-esc="o.requisition_date.strftime('%d/%m/%Y')"/>
                                 </t>
                             </div>
-<!--                            <div style="padding-left: 40px">-->
-<!--                                <t t-if="o.requester_operating_unit.street">-->
-<!--                                    <span style="font-weight:bold;">Location:</span>-->
-<!--                                    <span style="padding-left: 4px; font-weight:bold;"-->
-<!--                                          t-esc="o.requester_operating_unit.street"/>-->
-<!--                                </t>-->
-<!--                            </div>-->
+                            <!--                            <div style="padding-left: 40px">-->
+                            <!--                                <t t-if="o.requester_operating_unit.street">-->
+                            <!--                                    <span style="font-weight:bold;">Location:</span>-->
+                            <!--                                    <span style="padding-left: 4px; font-weight:bold;"-->
+                            <!--                                          t-esc="o.requester_operating_unit.street"/>-->
+                            <!--                                </t>-->
+                            <!--                            </div>-->
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-12">
                             <t t-if="o.description">
-                                <span style="font-weight:bold;">Description</span><br/>
+                                <span style="font-weight:bold;">Description</span>
+                                <br/>
                                 <span t-esc="o.description"/>
                                 <br/>
                                 <br/>
@@ -114,13 +115,15 @@
 
                         <div class="col-4" style="text-align: center">
                             <t t-set="creator"
-                               t-value="docs.env['hr.employee'].sudo().search([('user_id', '=', o.initiator_id.id)])"/>
-<!--                            <t t-if="creator and creator.sudo().signature">-->
-<!--                                <img style="float: center;width: 80%;"-->
-<!--                                     t-att-src="image_data_uri(creator.sudo().signature)"/>-->
-<!--                            </t>-->
+                               t-value="docs.env['hr.employee'].sudo().search([('user_id', '=', o.initiator_id.id)], limit=1)"/>
+                            <!--                            <t t-if="creator and creator.sudo().signature">-->
+                            <!--                                <img style="float: center;width: 80%;"-->
+                            <!--                                     t-att-src="image_data_uri(creator.sudo().signature)"/>-->
+                            <!--                            </t>-->
                             <br/>
-                            <hr style="border-top: 2px solid black;"/>
+                            <hr style="border-top: 2px solid black !important; width: 160px;"/>
+
+                            <!--  Prepare Approval Section-->
                             <div style="text-align: left; font-size: 13px;">
                                 <span>Prepared By:</span>
                                 <br/>
@@ -145,13 +148,14 @@
                                 <t t-if="line['action'] == 'approval' and not found_approval">
                                     <t t-set="found_approval" t-value="True"/>
 
-                                    <t t-if="line['employee'] and line['employee'].sudo().signature">
-                                        <img style="width: 80%;"
-                                             t-att-src="image_data_uri(line['employee'].sudo().signature)"/>
-                                    </t>
+                                    <!--                                    <t t-if="line['employee'] and line['employee'].sudo().signature">-->
+                                    <!--                                        <img style="width: 80%;"-->
+                                    <!--                                             t-att-src="image_data_uri(line['employee'].sudo().signature)"/>-->
+                                    <!--                                    </t>-->
                                     <br/>
-                                    <hr style="border-top: 2px solid black;"/>
+                                    <hr style="border-top: 2px solid black; width: 160px;"/>
 
+                                    <!--   Checking Approval Section -->
                                     <div style="text-align: left; font-size: 13px;">
                                         <span>Checked By:</span>
                                         <br/>
@@ -177,12 +181,14 @@
                             <t t-set="approval_lines" t-value="o.get_approval_history()"/>
                             <t t-foreach="approval_lines" t-as="line">
                                 <t t-if="line['action']=='final_approval'">
-                                    <t t-if="line['employee'] and line['signature']">
-                                        <img style="float: center;width: 80%;"
-                                             t-att-src="image_data_uri(line['signature'])"/>
-                                    </t>
+                                    <!--                                    <t t-if="line['employee'] and line['signature']">-->
+                                    <!--                                        <img style="float: center;width: 80%;"-->
+                                    <!--                                             t-att-src="image_data_uri(line['signature'])"/>-->
+                                    <!--                                    </t>-->
                                     <br/>
-                                    <hr style="border-top: 2px solid black;"/>
+                                    <hr style="border-top: 2px solid black; width: 160px;"/>
+
+                                    <!--   Passed By Approval Section -->
                                     <div style="text-align: left; font-size: 13px;">
                                         <span>Passed By:</span>
                                         <br/>
