@@ -8,6 +8,14 @@ class InheritPurchaseOrder(models.Model):
     _order = 'id desc'
     _inherit = 'purchase.order'
 
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('sent', 'PO Sent'),
+        ('to approve', 'To Approve'),
+        ('purchase', 'Approved'),
+        ('done', 'Locked'),
+        ('cancel', 'Cancelled')
+    ], string='Status', readonly=True, index=True, copy=False, default='draft', tracking=True)
     rfq_id = fields.Many2one('request.for.quotation', string='RFQ ID')
     approval_config_id = fields.Many2one(
         'approval.config', string='Approval Type', compute='_compute_approval_config_id', store=True
