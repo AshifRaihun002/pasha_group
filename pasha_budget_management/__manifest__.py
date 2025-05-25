@@ -1,6 +1,6 @@
 {
     'name': 'Budget Management',
-    'version': '18.0.0.6',
+    'version': '18.0.0.7',
     'summary': 'Manage Budget & Costing',
     'description': """
         Manage Budget & Calculate Costing
@@ -17,7 +17,8 @@
         'project',
         'analytic',
         'purchase',
-        'nm_approval'
+        'nm_approval',
+        'pasha_private_sale',
     ],
     'data': [
         'data/sequence.xml',

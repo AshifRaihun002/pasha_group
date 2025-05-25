@@ -8,6 +8,10 @@
                 <xpath expr="//button[@name='action_view_sale_quotation']" position="attributes">
                     <attribute name="invisible">type == 'lead' or not is_crm_quotation</attribute>
                 </xpath>
+                <xpath expr="//button[@name='action_sale_quotations_new']" position="attributes">
+                <attribute
+                        name="invisible">1</attribute>
+            </xpath>
             </field>
         </record>
     </odoo>

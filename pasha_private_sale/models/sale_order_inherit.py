@@ -45,19 +45,19 @@ class SaleOrder(models.Model):
             attachment_ids=[attachment.id],
         )
 
-    def button_create_costing(self):
-        for rec in self:
-            current_stage = rec.sales_stage_id
-            next_stage = rec.env['sales.stage'].search([
-                 ('is_costing', '=', True),
-                # ('sequence', '>', current_stage.sequence)
-            ], order='sequence', limit=1)
-            if next_stage and rec.env.user in current_stage.user_ids:
-                # rec._create_history_data('approval', current_stage, next_stage)
-                rec.sales_stage_id = next_stage.id
-                rec.is_initial_stage = False
-            elif next_stage and not rec.env.user in current_stage.user_ids:
-                raise UserError("You are not allowed to approve this stage!")
+    # def button_create_costing(self):
+    #     for rec in self:
+    #         current_stage = rec.sales_stage_id
+    #         next_stage = rec.env['sales.stage'].search([
+    #              ('is_costing', '=', True),
+    #             # ('sequence', '>', current_stage.sequence)
+    #         ], order='sequence', limit=1)
+    #         if next_stage and rec.env.user in current_stage.user_ids:
+    #             # rec._create_history_data('approval', current_stage, next_stage)
+    #             rec.sales_stage_id = next_stage.id
+    #             rec.is_initial_stage = False
+    #         elif next_stage and not rec.env.user in current_stage.user_ids:
+    #             raise UserError("You are not allowed to approve this stage!")
 
     def check_quotation(self):
         for rec in self:

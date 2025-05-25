@@ -24,6 +24,7 @@
                         name="action_create_budget"
                         string="Create Budget"
                         type="object"
+                        invisible="not is_initial_stage"
                         class="btn-primary"/>
                 </xpath>
             </field>
