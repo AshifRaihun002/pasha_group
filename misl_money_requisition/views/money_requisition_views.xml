@@ -218,7 +218,7 @@
                             <!--   approval history of money requisition(ends) -->
 
                             <!--                            adjustment history from pay-->
-                            <page string="IOU Adjustments">
+                            <page string="IOU Adjustments History">
                                 <field name="adjustment_line_ids" readonly="True">
                                     <list no_open="1">
                                         <field name="bill_id" string="Bill No" width="20"/>
