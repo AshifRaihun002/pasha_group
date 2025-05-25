@@ -12,7 +12,7 @@ class RequisitionWizard(models.TransientModel):
         "purchase.req.wizard.line", "requisition_id", copy=True
     )
 
-    warehouse_id = fields.Many2one('stock.warehouse', 'Source-Location',
+    warehouse_id = fields.Many2one('stock.warehouse', 'Source-Warehouse',
                                    default=lambda self: self.env.context.get('default_warehouse_id', False))
 
     requesting_warehouse = fields.Many2one(
@@ -22,7 +22,7 @@ class RequisitionWizard(models.TransientModel):
     )
     location_id = fields.Many2one(
         "stock.location",
-        string="Location",
+        string="DEstination Location",
     )
     initiator_id = fields.Many2one(
         "res.users", string="Creator", default=lambda self: self.env.user, readonly=True)

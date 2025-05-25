@@ -10,6 +10,11 @@ class CRMLead(models.Model):
     crm_count = fields.Integer(
         string="Quotation", compute="get_quotation_count")
     is_crm_quotation = fields.Boolean('Is CRM Quotation')
+    is_won_stage = fields.Boolean(
+        related='stage_id.is_won',
+        string='Is Won Stage',
+        store=True
+    )
 
     def action_quotations_view(self):
         order_line = []

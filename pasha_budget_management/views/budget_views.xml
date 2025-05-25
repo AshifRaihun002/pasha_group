@@ -5,32 +5,49 @@
         <field name="arch" type="xml">
             <form string="Budget Management">
                 <header>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state not in ['confirmed', 'approved', 'closed']"/>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
                     <button name="action_update_prices" string="Update Prices" type="object" class="btn-secondary"
                             invisible="state not in ['draft', 'confirmed']"/>
                     <button name="action_update_sales_order"
                         string="Update Sales Order"
                         type="object"
                         class="btn-primary"
-                        invisible="sale_order_id == 'False'"
+                        invisible="sale_order_id == 'False' or   budget_type == 'product'"
                         confirm="This will replace all products in the sales order. Continue?"/>
-                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary"
-                            invisible="state != 'draft'"/>
+
                     <button name="action_approve" string="Approve" type="object" class="btn-primary"
                             invisible="state != 'confirmed'"/>
                     <button name="action_close" string="Close" type="object"
                             invisible="state != 'approved'"/>
-                    <button name="action_cancel" string="Cancel" type="object"
-                            invisible="state not in ['confirmed', 'approved', 'closed']"/>
 
-                    <!-- Add this inside the <header> tag of your form view -->
-                    <button name="print_budget_report"
-                        string="Print Budget Report"
+                     <button
+                        name="action_create_budget"
+                        string="Create Product Wise Budget"
                         type="object"
-                        class="btn-primary"
-                        icon="fa-print"/>
+                        invisible="budget_type == 'product'"
+                        class="btn-primary"/>
+
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                         <!-- Add this inside the <header> tag of your form view -->
+                        <button name="print_budget_report"
+                            string="Print Budget Report"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-print"/>
+                        <button name="action_show_merged_budgets"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-object-group"
+                                invisible ="merged_budget_count == 0">
+                            <field name="merged_budget_count" widget="statinfo" string="Merged Budgets"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="name" class="oe_inline"/>
@@ -52,23 +69,6 @@
                     </group>
 
                     <notebook>
-                        <page string="Raw Materials">
-                            <field name="raw_material_line_ids">
-                                <list editable="bottom">
-<!--                                    <field name="is_section" column_invisible="1"/>-->
-<!--                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>-->
-                                    <field name="product_id" />
-                                    <field name="quantity"/>
-                                    <field name="uom_id" />
-                                    <field name="unit_price" />
-<!--                                    <field name="sale_price" invisible="is_section"/>-->
-                                    <field name="subtotal" />
-                                </list>
-                            </field>
-                            <group class="oe_subtotal_footer oe_right fw-bold">
-                                <field name="total_raw_material_cost" readonly="1"/>
-                            </group>
-                        </page>
                        <page string="Manufacturing Products">
                             <field name="finish_product_line_ids">
                                 <list editable="bottom">
@@ -87,11 +87,8 @@
                                            attrs="{'invisible': [('margin_price', '!=', 0)]}"
                                            options="{'always_reload': True}"/>
 
-
                                     <field name="subtotal" readonly="1"/>
 
-                                    <!-- Hidden tracking field -->
-                                    <field name="last_edited_field" column_invisible="1"/>
                                 </list>
                             </field>
                            <group class="oe_subtotal_footer oe_right">
@@ -115,19 +112,14 @@
                                     <field name="margin_percent"
                                            attrs="{'invisible': [('margin_price', '!=', 0)]}"
                                            options="{'always_reload': True}"/>
-
-
                                     <field name="subtotal" readonly="1"/>
-
-                                    <!-- Hidden tracking field -->
-                                    <field name="last_edited_field" column_invisible="1"/>
                                 </list>
                             </field>
                             <group class="oe_subtotal_footer oe_right">
                                 <field name="total_other_product_cost" readonly="1"/>
                             </group>
                         </page>
-                        <page string="Other Overhead Cost">
+                        <page string="Overhead Costs">
                             <field name="other_cost_line_ids">
                                 <list editable="bottom">
                                     <field name="product_id"/>
@@ -137,42 +129,50 @@
                                     <field name="quantity"/>
                                     <field name="uom_id"/>
                                     <field name="unit_price"/>
-                                     <!-- Calculated Fields -->
-                                    <field name="sale_price" readonly="1"/>
-
-                                    <!-- Margin Input Fields -->
-                                    <field name="margin_price"
-                                           attrs="{'invisible': [('margin_percent', '!=', 0)]}"
-                                           options="{'always_reload': True}"/>
-                                    <field name="margin_percent"
-                                           attrs="{'invisible': [('margin_price', '!=', 0)]}"
-                                           options="{'always_reload': True}"/>
-
 
                                     <field name="subtotal" readonly="1"/>
 
-                                    <!-- Hidden tracking field -->
-                                    <field name="last_edited_field" column_invisible="1"/>
                                 </list>
                             </field>
                             <group class="oe_subtotal_footer oe_right">
                                 <field name="total_other_cost" readonly="1"/>
                             </group>
                         </page>
+                        <page string="Raw Materials">
+                            <field name="raw_material_line_ids">
+                                <list editable="bottom">
+<!--                                    <field name="is_section" column_invisible="1"/>-->
+<!--                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>-->
+                                    <field name="product_id" />
+                                    <field name="quantity"/>
+                                    <field name="uom_id" />
+                                    <field name="unit_price" />
+<!--                                    <field name="sale_price" invisible="is_section"/>-->
+                                    <field name="subtotal" />
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right fw-bold">
+                                <field name="total_raw_material_cost" readonly="1"/>
+                            </group>
+                        </page>
                         <page string="Summary">
                             <group>
+
                                 <group>
-                                    <field name="total_raw_material_cost" readonly="1"/>
+
                                     <field name="total_finish_product_cost" readonly="1"/>
                                     <field name="total_other_product_cost" readonly="1"/>
-
                                     <field name="total_other_cost" readonly="1"/>
+
                                     <field name="total_budget" readonly="1" class="oe_subtotal_footer oe_right"/>
+                                </group>
+                                 <group>
+                                    <field name="total_raw_material_cost" readonly="1"/>
                                 </group>
                             </group>
                         </page>
                         <page string="Notes">
-                            <field name="notes"/>
+                            <field name="notes" string="Describe your important notes."/>
                         </page>
                     </notebook>
                 </sheet>

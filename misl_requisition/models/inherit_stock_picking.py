@@ -1,4 +1,3 @@
-
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 
@@ -42,6 +41,18 @@ class StockPicking(models.Model):
     approval_history_ids = fields.One2many('approval.history', 'requisition_id', string='Approval History',
                                            readonly=True)
 
+    # location_dest_id = fields.Many2one(
+    #     'stock.location', 'Destination Location',
+    #     related="custom_requisition_id.location_id", required=True)
+    @api.model
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
+        cr_id = self.env.context.get('default_custom_requisition_id')
+        if cr_id and 'location_dest_id' in fields_list:
+            cr = self.env['requisition.master'].browse(cr_id)
+            res['location_dest_id'] = cr.location_id.id
+        return res
+
     # @api.constrains('move_line_ids_without_package')
     # def _validate_done_quantity_on_save(self):
     #     for record in self:
@@ -79,7 +90,9 @@ class StockPicking(models.Model):
                 rec.is_internal = True if requisition.requisition_type in ('use', 'inventory') else False
 
                 # rec.location_dest_id = requisition.requester_operating_unit.warehouse_id.int_type_id.default_location_dest_id.id
-                rec.location_dest_id = requisition.warehouse_id.int_type_id.default_location_dest_id.id
+                # rec.location_dest_id = requisition.warehouse_id.int_type_id.default_location_dest_id.id
+
+                rec.location_dest_id = requisition.location_id.id
 
                 # comment-for-update ????(need to update below code:)
                 # rec.dest_operating_unit_id = requisition.requester_operating_unit.id
@@ -124,11 +137,11 @@ class StockPicking(models.Model):
                 if requisition_line:
                     requested_qty = requisition_line.product_qty
                     if move.product_uom_qty > requested_qty:
-                        raise ValidationError(_( "Transfer quantity ({:.2f}) for product '{}' cannot"
-                                               " exceed the Requisition Quantity ({:.2f}).".format(
-                                          move.product_uom_qty, move.product_id.display_name, requested_qty)
-                                               )
-                                              )
+                        raise ValidationError(_("Transfer quantity ({:.2f}) for product '{}' cannot"
+                                                " exceed the Requisition Quantity ({:.2f}).".format(
+                            move.product_uom_qty, move.product_id.display_name, requested_qty)
+                        )
+                        )
         # Set confirmed_by_id
         # self.confirmed_by_id = self.env.user
         return res
