@@ -22,7 +22,7 @@ class SaleOrder(models.Model):
     is_negotiation = fields.Boolean(related='sales_stage_id.is_negotiation')
     is_costing = fields.Boolean(related='sales_stage_id.is_costing')
     is_to_be_approved = fields.Boolean(string='Is To Be Approved')
-    is_final_approved = fields.Boolean(string='Is Approved')
+    is_approval_toggle = fields.Boolean(string='Is Approved', default=True)
     is_initial_stage = fields.Boolean(string='Initial Stage', default=True)
 
     def action_log_negotiation(self):
@@ -75,13 +75,13 @@ class SaleOrder(models.Model):
                 ('sequence', '>', next_stage.sequence)
             ], order='sequence', limit=1)
             # if not next_next_stage:
-            #     rec.is_final_approved = True
+            #     rec.is_approval_toggle = True
             if next_stage and rec.env.user in current_stage.user_ids:
                 # rec._create_history_data('approval', current_stage, next_stage)
                 rec.sales_stage_id = next_stage.id
             #     rec.state = 'confirmed'
             if not next_stage:
-                rec.is_final_approved = True
+                rec.is_approval_toggle = True
                 rec.sales_stage_id = self.env['sales.stage'].search([('is_offering', '=', True)], limit=1)
             elif next_stage and not rec.env.user in current_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage!")

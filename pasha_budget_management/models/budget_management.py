@@ -646,6 +646,14 @@ class BudgetManagement(models.Model):
 
             # Then add the new lines
             self.sale_order_id.write({'order_line': order_lines})
+            current_stage = self.sale_order_id.sales_stage_id
+            sales_order_next_stage = self.env['sales.stage'].search([
+                ('is_offering', '!=', True), ('is_costing', '!=', True), ('is_negotiation', '!=', True),
+                ('sequence', '>', current_stage.sequence)
+            ], order='sequence', limit=1)
+
+            self.sale_order_id.sales_stage_id = sales_order_next_stage.id
+            self.sale_order_id.is_approval_toggle = False
 
             # Show success notification
             message = _("Sales Order updated successfully with %d products") % len(order_lines)
