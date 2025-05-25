@@ -261,7 +261,7 @@ class MislMoneyRequisition(models.Model):
             if  not rec.employee_id:
                 raise ValidationError(_('Please Select Employee Before Confirm.'))
             if not rec.iou_journal_id:
-                raise ValidationError(_('Please Select IOU Journal Before Confirm.'))
+                raise ValidationError(_('Please Set The IOU Journal From Employee Settings .'))
             rec.sudo().write({"state": "confirmed"})
 
     def approve(self):
