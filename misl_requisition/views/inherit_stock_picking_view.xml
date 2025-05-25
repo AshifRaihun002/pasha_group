@@ -9,7 +9,8 @@
                 <field name="is_internal" invisible="1"/>
                 <field name="custom_requisition_id"
                        domain="[('requisition_type', '=', 'inventory'), ('state', '=', 'approved')]"
-                       invisible="picking_type_code != 'internal' and not is_internal" readonly="state != 'draft'"/>
+                       invisible="picking_type_code != 'internal' and not is_internal"
+                       options="{'no_create_edit': True, 'no_open': True, 'no_create':True}" readonly="True" />
 
                 <field name="challan_ref" string="Challan No" readonly="state == 'done'"/>
                 <field name="delivery_vechicle" readonly="state == 'done'"/>

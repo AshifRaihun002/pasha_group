@@ -16,8 +16,18 @@ class RequisitionMain(models.Model):
     _description = "Requisition"
 
     # warehouse_id = fields.Many2one('stock.warehouse', string="Warehouse")
-    warehouse_id = fields.Many2one('stock.warehouse', 'Source-Location', store=True, ondelete='cascade',
+    warehouse_id = fields.Many2one('stock.warehouse', 'Source-Warehouse', store=True, ondelete='cascade',
                                    help='Default Warehouse ID', readonly=True)
+    source_location_id = fields.Many2one(
+        "stock.location",
+        string="Source Location",
+        domain="[('id', 'in', allowed_source_location_ids)]",
+    )
+    allowed_source_location_ids = fields.Many2many(
+        "stock.location",
+        compute="_compute_allowed_source_location_ids",
+        store=False,
+    )
 
     name = fields.Char(string="Requisition ID", copy=False, default=False)
     master_requisition = fields.Many2one(
@@ -84,6 +94,24 @@ class RequisitionMain(models.Model):
                 rec.master_requisition_linked_domain_ids = filtered
             else:
                 rec.master_requisition_linked_domain_ids = False
+
+    def action_create_internal_transfer(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Internal Transfer',
+            'res_model': 'stock.picking',
+            'view_mode': 'form,list',
+            'target': 'current',
+            'context': {
+                'default_custom_requisition_id': self.id,
+                'default_user_id': self.env.uid,
+                'default_is_internal': True,
+                'default_location_id': self.source_location_id.id if self.source_location_id else False,
+                'default_location_dest_id': self.location_id.id if self.location_id else False,
+            },
+            'domain': [('custom_requisition_id', '=', self.id)],
+        }
 
     requisition_master_rel = fields.Many2one('requisition.master', string='Money-Requisition.',
                                              domain=[('requisition_type', 'in', ('purchase', 'inventory'))],
@@ -153,7 +181,7 @@ class RequisitionMain(models.Model):
 
     location_id = fields.Many2one(
         "stock.location",
-        string="Location",
+        string="Destination Location",
         domain="[('id', 'in', allowed_location_ids)]",
     )
 
@@ -162,6 +190,17 @@ class RequisitionMain(models.Model):
         compute="_compute_allowed_locations",
         store=False,
     )
+
+    @api.depends('warehouse_id')
+    def _compute_allowed_source_location_ids(self):
+        for rec in self:
+            if rec.warehouse_id:
+                rec.allowed_source_location_ids = self.env['stock.location'].search([
+                    ('id', 'child_of', rec.warehouse_id.view_location_id.id),
+                    ('usage', '=', 'internal')
+                ])
+            else:
+                rec.allowed_source_location_ids = self.env['stock.location'].browse([])
 
     @api.depends('requesting_warehouse')
     def _compute_allowed_locations(self):
@@ -433,6 +472,9 @@ class RequisitionMain(models.Model):
     purchase_requisition_count = fields.Integer(
         compute="_compute_purchase_requisition", string="No of Purchase Requisition"
     )
+    sr_stock_transfer_count = fields.Integer(
+        compute="_compute_transfer_count", string="No of SR Transfer"
+    )
     inventory_requisition_ids = fields.One2many(
         "requisition.master",
         "master_requisition",
@@ -589,6 +631,25 @@ class RequisitionMain(models.Model):
                                                               ('master_requisition_linked_ids', 'in', requisition.id),
                                                               ])
             )
+
+    def _compute_transfer_count(self):
+        for srt in self:
+            srt.sr_stock_transfer_count = self.env['stock.picking'].sudo().search_count([
+                ('custom_requisition_id.master_requisition_linked_ids', 'in', srt.id)
+            ])
+
+    def action_store_requisition_transfer_list_counter(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Stock Transfer'),
+            'res_model': 'stock.picking',
+            'target': 'current',
+            'view_mode': 'list,form',
+            'domain': [('custom_requisition_id.master_requisition_linked_ids', 'in', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
+
+
 
     def _compute_inventory_requisition(self):
         for requisition in self:

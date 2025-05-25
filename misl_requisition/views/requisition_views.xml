@@ -54,19 +54,19 @@
             </field>
         </record>
 
-        <record model="ir.actions.act_window" id="action_internal_transfer">
-            <field name="name">Stock Picking</field>
-            <field name="type">ir.actions.act_window</field>
-            <field name="res_model">stock.picking</field>
-            <field name="view_mode">form,list</field>
-            <field name="domain">[('custom_requisition_id','=',active_id)]</field>
-            <field name="context">{
-                "default_custom_requisition_id":active_id,
-                "default_user_id": uid,
-                "default_is_internal": True
-                }
-            </field>
-        </record>
+        <!--        <record model="ir.actions.act_window" id="action_internal_transfer">-->
+        <!--            <field name="name">Stock Picking</field>-->
+        <!--            <field name="type">ir.actions.act_window</field>-->
+        <!--            <field name="res_model">stock.picking</field>-->
+        <!--            <field name="view_mode">form,list</field>-->
+        <!--            <field name="domain">[('custom_requisition_id','=',active_id)]</field>-->
+        <!--            <field name="context">{-->
+        <!--                "default_custom_requisition_id":active_id,-->
+        <!--                "default_user_id": uid,-->
+        <!--                "default_is_internal": True-->
+        <!--                }-->
+        <!--            </field>-->
+        <!--        </record>-->
 
         <record model="ir.actions.act_window" id="action_internal_transfer_list">
             <field name="name">Stock Picking</field>
@@ -116,8 +116,8 @@
                                 invisible="state != 'cancel'"
                                 name="action_draft"
                                 type="object"/>
-                        <button name="%(action_internal_transfer)d"
-                                type="action"
+                        <button name="action_create_internal_transfer"
+                                type="object"
                                 string="Create Transfer"
                                 invisible="requisition_type not in ('use','inventory') or is_fully_received or state != 'approved'"
                                 class="oe_highlight"/>
@@ -152,21 +152,34 @@
                                        widget="statinfo"
                                        string="Agreements"/>
                             </button>
-<!--                            <button name="%(action_po_list)d"-->
-<!--                                    type="action"-->
-<!--                                    class="oe_stat_button"-->
-<!--                                    icon="fa-list-alt"-->
-<!--                                    invisible="po_count == 0 or requisition_type != 'purchase'">-->
-<!--                                <field name="po_count"-->
-<!--                                       widget="statinfo"-->
-<!--                                       string="RFQs/Orders"/>-->
-<!--                            </button>-->
+
+                            <button name="action_store_requisition_transfer_list_counter"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    style="height: 60px;"
+                                    icon="fa-list-alt"
+                                    invisible="requisition_type != 'use' or sr_stock_transfer_count == 0">
+                                <div class="o_field_widget o_stat_info px-2">
+                                    <field name="sr_stock_transfer_count" widget="statinfo" nolabel="1"/>
+                                    <span class="o_stat_text">Transfer of Store Requisitions</span>
+                                </div>
+                            </button>
+
+                            <!--                            <button name="%(action_po_list)d"-->
+                            <!--                                    type="action"-->
+                            <!--                                    class="oe_stat_button"-->
+                            <!--                                    icon="fa-list-alt"-->
+                            <!--                                    invisible="po_count == 0 or requisition_type != 'purchase'">-->
+                            <!--                                <field name="po_count"-->
+                            <!--                                       widget="statinfo"-->
+                            <!--                                       string="RFQs/Orders"/>-->
+                            <!--                            </button>-->
 
                             <button name="%(action_internal_transfer_list)d"
                                     type="action"
                                     class="oe_stat_button"
                                     icon="fa-list-alt"
-                                    invisible="transfer_count ==0 or requisition_type not in ('inventory', 'consume')">
+                                    invisible="transfer_count == 0 or requisition_type not in ('inventory', 'consume')">
                                 <field name="transfer_count" widget="statinfo" string="Transfers"/>
                             </button>
 
@@ -197,6 +210,10 @@
                                 <field name="warehouse_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                        readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"/>
+
+                                <field name="source_location_id"
+                                       options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
+
                                 <field name="is_fully_received" invisible="1"/>
                             </group>
 
@@ -293,7 +310,7 @@
                                   invisible=" not item_type or item_type not in ('consu','service')">
                                 <!--                                <field name="product_service_req_id" attrs="{'readonly': [('state', 'in', ('approved', 'closed', 'cancel'))]}">-->
                                 <field name="product_service_req_id">
-                                    <list string="Requisition Lines"  editable="bottom">
+                                    <list string="Requisition Lines" editable="bottom">
                                         <field name="requisition_type" column_invisible="1"/>
                                         <!--    -->
                                         <!--  <field name="master_requisition_operating_unit_id" column_invisible="1"/>-->
