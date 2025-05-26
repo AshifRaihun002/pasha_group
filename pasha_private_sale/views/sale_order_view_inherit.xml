@@ -12,13 +12,11 @@
                     <field name="is_private_sale" widget="boolean_toggle"/>
                     <field name="is_tender_sale" widget="boolean_toggle"/>
                     <field name="tender_reference"/>
-
                 </xpath>
                 <xpath expr="//field[@name='payment_term_id']" position="after">
                     <field name="is_outside_manufacture" widget="boolean_toggle"/>
                     <field name="name_of_outside_manufacture"/>
                 </xpath>
-
                 <xpath expr="//button[@name='action_quotation_send']" position="after">
                     <field name="is_negotiation" invisible="True"/>
                     <field name="is_approval_toggle" invisible="True"/>
@@ -32,20 +30,36 @@
                 <xpath expr="//field[@name='state']" position="after">
                     <field name="sales_stage_id" widget="statusbar"/>
                 </xpath>
+                <xpath expr="//list//field[@name='price_total']" position="after">
+                    <field name="part_section"/>
+                </xpath>
                  <!-- Hide Send by Email button -->
                 <xpath expr="//button[@id='send_by_email_primary']" position="attributes">
                     <attribute name="invisible">1</attribute>
                 </xpath>
-
                 <xpath expr="//button[@id='send_by_email']" position="attributes">
                     <attribute name="invisible">1</attribute>
                 </xpath>
-
                 <!-- Hide Preview button -->
                 <xpath expr="//button[@name='action_preview_sale_order']" position="attributes">
                     <attribute name="invisible">1</attribute>
                 </xpath>
+                <!--                <xpath expr="//button[@name='action_confirm'][2]" position="attributes">-->
+                <!--                    <attribute name="invisible"></attribute>-->
+                <!--                </xpath>-->
+                <xpath expr="//page[last()]" position="after">
+                    <page string="Quotation Section" name="quotation_selection_page">
+                        <field name="quotation_selection_id">
+                            <list editable="bottom">
+                                <field name="part_section"/>
+                                <field name="description"/>
+                            </list>
+                        </field>
+                    </page>
+                </xpath>
             </field>
+
         </record>
     </data>
 </odoo>
+
