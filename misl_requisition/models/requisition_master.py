@@ -15,12 +15,8 @@ class RequisitionMain(models.Model):
     _order = "id desc"
     _description = "Requisition"
 
-    warehouse_id = fields.Many2one('stock.warehouse', 'Source-Warehouse', store=True,
-                                   ondelete='cascade',
-                                   help='Default Warehouse ID',
-                                   efault=lambda self: self.env.company.id and self.env['stock.warehouse'].search(
-                                       [('company_id', '=', self.env.company.id)], limit=1),
-                                   domain=lambda self: [('company_id', '=', self.env.company.id)],readonly=True)
+    warehouse_id = fields.Many2one('stock.warehouse', 'Source-Warehouse', store=True, ondelete='cascade',
+                                   help='Default Warehouse ID', readonly=True)
     source_location_id = fields.Many2one(
         "stock.location",
         string="Source Location",
@@ -64,18 +60,18 @@ class RequisitionMain(models.Model):
             [("user_id", "=", self.env.user.id)], limit=1
         )
 
-    # def _get_default_warehouse(self):
-    #     for record in self:
-    #         employee = self.env["hr.employee"].search([("user_id", "=", record.create_uid.id)], limit=1)
+    def _get_default_warehouse(self):
+        for record in self:
+            employee = self.env["hr.employee"].search([("user_id", "=", record.create_uid.id)], limit=1)
 
-            # if employee:
-            #     warehouse = self.env["stock.warehouse"].search(
-            #         [], limit=1
-            #     )
-            #     record.requesting_warehouse = warehouse.id if warehouse else False
-            #
-            # else:
-            #     record.requesting_warehouse = False
+            if employee:
+                warehouse = self.env["stock.warehouse"].search(
+                    [], limit=1
+                )
+                record.requesting_warehouse = warehouse.id if warehouse else False
+
+            else:
+                record.requesting_warehouse = False
 
     def _get_default_department(self):
         emp = self.env["hr.employee"].search(
@@ -179,11 +175,9 @@ class RequisitionMain(models.Model):
         "stock.warehouse",
         string="Destination Warehouse",
         required=True,
-        default=lambda self: self.env.company.id and self.env['stock.warehouse'].search(
-            [('company_id', '=', self.env.company.id)], limit=1),
-        domain=lambda self: [('company_id', '=', self.env.company.id)],
-        tracking=True
+        compute=lambda self: self._get_default_warehouse(), tracking=True
     )
+
 
     location_id = fields.Many2one("stock.location", string="Destination Location",
         domain="[('id', 'in', allowed_location_ids), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"
