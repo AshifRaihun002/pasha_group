@@ -8,7 +8,7 @@
             <field name="inherit_id" ref="base.res_config_settings_view_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//form[hasclass('oe_form_configuration')]" position="inside">
-                    <div class="app_settings_block" data-string="Requisition Settings" string="Requisition"
+                    <div class="app_settings_block" id="requisition_plugging_section" data-string="Requisition Settings" string="Requisition"
                          data-key="misl_requisition" groups="base.group_erp_manager">
                         <h2>Requisition</h2>
                         <div class="row mt16 o_settings_container" name="operations_setting_container">

@@ -6,10 +6,12 @@
         <field name="inherit_id" ref="stock.view_picking_form"/>
         <field name="arch" type="xml">
 
-            <xpath expr="//notebook/page[1]/field[@name='move_ids_without_package']/list/field[@name='location_dest_id']" position="after">
+            <xpath expr="//notebook/page[1]/field[@name='move_ids_without_package']/list/field[@name='location_dest_id']"
+                   position="after">
                 <field name="requisition_line_id" column_invisible="1"/>
             </xpath>
-            <xpath expr="//notebook/page[@name='operations']/field[@name='move_ids_without_package']/list" position="attributes">
+            <xpath expr="//notebook/page[@name='operations']/field[@name='move_ids_without_package']/list"
+                   position="attributes">
                 <attribute name="create">False</attribute>
             </xpath>
 
@@ -17,11 +19,16 @@
                 <attribute name="invisible">is_internal</attribute>
             </xpath>
 
+            <xpath expr="//sheet//field[@name='location_dest_id'][@groups='stock.group_stock_multi_locations']"
+                   position="attributes">
+                <attribute name="readonly">is_internal</attribute>
+            </xpath>
 
-<!--            <xpath expr="//notebook/page[2]/field[@name='move_ids_without_package']" position="attributes">-->
-<!--                <attribute name="attrs">{'readonly': [('custom_requisition_id.requisition_type', '=', 'consumption')]}-->
-<!--                </attribute>-->
-<!--            </xpath>-->
+
+            <!--            <xpath expr="//notebook/page[2]/field[@name='move_ids_without_package']" position="attributes">-->
+            <!--                <attribute name="attrs">{'readonly': [('custom_requisition_id.requisition_type', '=', 'consumption')]}-->
+            <!--                </attribute>-->
+            <!--            </xpath>-->
 
         </field>
     </record>

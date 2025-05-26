@@ -212,7 +212,8 @@
                                        readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"/>
 
                                 <field name="source_location_id"
-                                       options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
+                                       options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
+                                       invisible="requisition_type not in ['inventory']"   readonly="state !=  'draft'"/>
 
                                 <field name="is_fully_received" invisible="1"/>
                             </group>
