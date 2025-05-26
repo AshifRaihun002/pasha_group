@@ -9,7 +9,7 @@
     "category": "report",
     "version": "18.0.1.0.9",
     # any module necessary for this one to work correctly
-    "depends": ["base", "product", "purchase", "misl_money_requisition", "calendar"],
+    "depends": ["base", "mail", "product", "purchase", "misl_money_requisition", "calendar"],
     # always loaded
     "data": [
         "security/ir.model.access.csv",
