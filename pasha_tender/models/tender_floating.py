@@ -20,7 +20,10 @@ class TenderFloating(models.Model):
         tracking=True
     )
     pe_name = fields.Char(string='PE Name', required=True, tracking=True)
-    bid_package_no = fields.Char(string='BID Package/Lot No/Sub package No/e-GP ID', tracking=True)
+    bid_package_no = fields.Char(string='BID Package', tracking=True)
+    lot_no = fields.Char(string='Lot No', tracking=True)
+    sub_package_no = fields.Char(string='Sub package No', tracking=True)
+    e_gp_id = fields.Char(string='e-GP ID', tracking=True)
     client_id = fields.Many2one(
         'res.partner', string='Client', domain=[('is_company', '=', True)], tracking=True)
     source_of_fund = fields.Char(string='Source of Fund', tracking=True)
@@ -44,6 +47,38 @@ class TenderFloating(models.Model):
     event_count = fields.Integer(compute='_compute_event_count', string='Event Count')
     joint_venture_ids = fields.One2many('joint.venture', 'tender_id', string='Joint Ventures')
     joint_venture_count = fields.Integer(compute='_compute_joint_venture_count', string='Joint Venture Count')
+    procurement_type = fields.Selection([
+        ('nct', 'National Competitive Tender'),
+        ('ict', 'International Competitive Tender'),
+    ], string='Procurement Type', default='nct', tracking=True)
+    tender_type = fields.Selection([
+        ('local_tender', 'Local Tender'),
+        ('international_tender', 'International Tender'),
+    ], string='Tender Type', default='local_tender', tracking=True)
+    tender_submission_type = fields.Selection([
+        ('online', 'Online'),
+        ('offline', 'Offline'),
+    ], string='Tender Submission Type', default='online', tracking=True)
+    estimated_total_cost_price = fields.Float(
+        string='Estimated Cost Total Price', compute='_compute_estimated_total_cost_price', tracking=True)
+    actual_est_total_price = fields.Float(
+        string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', tracking=True)
+
+    @api.depends('tender_line_ids.estimated_total_cost')
+    def _compute_estimated_total_cost_price(self):
+        for rec in self:
+            total_price = 0.0
+            for line in rec.tender_line_ids:
+                total_price += line.estimated_total_cost
+            rec.estimated_total_cost_price = total_price
+
+    @api.depends('tender_line_ids.actual_est_total_price')
+    def _compute_actual_est_total_price(self):
+        for rec in self:
+            total_price = 0.0
+            for line in rec.tender_line_ids:
+                total_price += line.actual_est_total_price
+            rec.actual_est_total_price = total_price
 
     @api.depends('joint_venture_ids')
     def _compute_joint_venture_count(self):
@@ -91,20 +126,24 @@ class TenderFloating(models.Model):
         if not tender_product_id:
             raise ValidationError(_("Please select the tender product in the company settings."))
 
-        if not self.tender_price:
-            raise ValidationError(_("Please select the tender price!"))
+        for rec in self:
+            if not rec.tender_price:
+                raise ValidationError(_("Please select the tender price!"))
 
-        if not self.client_id:
-            raise ValidationError(_("Please select the client!"))
+            if not rec.client_id:
+                raise ValidationError(_("Please select the client!"))
 
         po_line = []
         po_line.extend([(0, 0, {
-            'tender_id': self.id,
+            'tender_ids': self.ids,
             'product_id': tender_product_id.product_variant_id.id,
             'product_qty': 1,
-            'product_uom': tender_product_id.product_variant_id.uom_id.id,
-            'price_unit': self.tender_price
+            'product_uom': tender_product_id.product_variant_id.uom_id.id
         })])
+
+        """keep client in partner_id is selected items client_id is same as client_id"""
+        client_ids = self.mapped('client_id')
+        partner_id = client_ids[0].id if all(client_id == client_ids[0] for client_id in client_ids) else None
 
         return {
             'type': 'ir.actions.act_window',
@@ -113,8 +152,8 @@ class TenderFloating(models.Model):
             'target': 'current',
             'view_mode': 'form',
             'context': {
-                'default_partner_id': self.client_id.id,
-                'default_tender_id': self.id,
+                'default_partner_id': partner_id,
+                'default_tender_ids': self.ids,
                 "default_order_line": po_line,
             }
         }
@@ -143,28 +182,32 @@ class TenderFloating(models.Model):
 
     def generate_money_requisition(self):
         """Generate Money requisition action"""
-        self.ensure_one()
         tender_product_id = self.env.company.tender_product_id
         if not tender_product_id:
             raise ValidationError(_("Please select the tender product in the settings!"))
 
-        if not self.tender_price:
-            raise ValidationError(_("Please set the tender price!"))
+        for rec in self:
+            if not rec.tender_price:
+                raise ValidationError(_("Please set the tender price!"))
+
+            if not rec.tender_price:
+                raise ValidationError(_("Please set the tender price!"))
 
         money_requisition_model = self.env['money.requisition']
 
         money_requisition = money_requisition_model.create([{
-            'tender_id': self.id,
+            'tender_ids': self.ids,
             'product_service_money_req_ids': [(0, 0, {
-                'tender_id': self.id,
+                'tender_ids': self.ids,
                 'product_id': tender_product_id.product_variant_id.id,
                 'product_qty': 1,
                 'product_uom_id': tender_product_id.uom_id.id,
-                'price_unit': self.tender_price,
+                'price_unit': sum([rec.tender_price for rec in self]),
             })],
         }])
 
-        self.money_requisition_id = money_requisition.id
+        for rec in self:
+            rec.money_requisition_id = money_requisition.id
 
         return {
             'type': 'ir.actions.act_window',
@@ -226,7 +269,8 @@ class TenderFloatingLine(models.Model):
     description = fields.Text(string='Description')
     quantity = fields.Float(string='Quantity', tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
-    currency_id = fields.Many2one('res.currency', default=lambda self: self.env.company.currency_id, string='Currency', tracking=True)
+    currency_id = fields.Many2one('res.currency', default=lambda self: self.env.company.currency_id, string='Currency',
+                                  tracking=True)
     estimated_unit_cost = fields.Float(string='Estimated Unit Cost From APP/DPP/BOM', tracking=True)
     estimated_total_cost = fields.Float(string='Estimated Cost From APP/DPP/BOM', tracking=True)
 
