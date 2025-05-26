@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+        <record id="paperformat_offer_letter" model="report.paperformat">
+          <field name="name">Offer Letter Format</field>
+          <field name="default" eval="False"/>
+          <field name="format">A4</field>
+          <field name="orientation">Portrait</field>
+          <field name="margin_top">15</field>
+          <field name="margin_bottom">15</field>
+          <field name="margin_left">25</field>     <!-- Wider left margin -->
+          <field name="margin_right">15</field>    <!-- Wider right margin -->
+          <field name="header_line" eval="False"/>
+          <field name="dpi">90</field>
+        </record>
+
+        <record id="paperformat_hr_employee_badge" model="report.paperformat">
+          <field name="name">Badge(s)</field>
+          <field name="default" eval="True"/>
+          <field name="disable_shrinking" eval="True"/>
+          <field name="dpi">96</field>
+          <field name="format">A4</field>
+          <field name="orientation">Portrait</field>
+          <field name="margin_top">5</field>
+          <field name="margin_bottom">0</field>
+          <field name="margin_left">0</field>
+          <field name="margin_right">0</field>
+        </record>
+
+  <record id="pasha_private_sale_quotation" model="ir.actions.report">
+            <field name="name">Sales Quotation/Offer</field>
+            <field name="model">sale.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">pasha_private_sale.sales_quotation</field>
+            <field name="report_file">pasha_private_sale.sales_quotation</field>
+            <field name="binding_model_id" ref="sale.model_sale_order"/>
+            <field name="paperformat_id" ref="pasha_private_sale.paperformat_offer_letter"/>
+            <field name="binding_type">report</field>
+        </record>
+
+
+    <template id="sales_quotation">
+    <t t-call="web.external_layout">
+      <main class="page" style="font-family: 'Arial'; font-size: 15px;">
+
+        <!-- Header Logo and Title -->
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <img t-att-src="'/your_module_name/static/src/img/pasha_logo.png'" style="height: 60px;"/>
+          <h2 style="text-align: right;">TRANSFORMERS <i>LTD.</i></h2>
+        </div>
+
+        <!-- Reference and Date -->
+        <div style="margin-top: 10px;">
+          <strong>Ref:</strong> PTL/CHL/Shahina/26052024-129<br/>
+          <strong>Date:</strong> 26.05.2024
+        </div>
+
+        <!-- Recipient Info -->
+        <p style="margin-top: 10px;">
+          The Managing Director<br/>
+          Credence Houshing Limited<br/>
+          Dhanmondi, Dhaka
+        </p>
+
+        <!-- Subject -->
+        <p style="font-weight: bold; text-decoration: underline;">
+          Sub: Offer for Supply, Installation, Testing &amp; Commissioning of 150KVA Sub Station.
+        </p>
+
+        <!-- Body -->
+        <p>
+          Dear Sir,<br/><br/>
+          We are very proud and pleased to introduce <strong>PASHA Transformers Ltd.</strong> a Sister Concern of PASHA GROUP...
+          <!-- (rest of the paragraph content continues as seen in your image) -->
+        </p>
+
+        <!-- Terms & Conditions -->
+        <h4><u>Terms &amp; Conditions:</u></h4>
+        <ol>
+          <li><strong>Price:</strong> Our price is Including of VAT &amp; AIT.</li>
+          <li><strong>Payment:</strong>
+            <ul style="list-style: lower-alpha;">
+              <li>50% of total value will be paid as advance with work order.</li>
+              <li>40% will be paid after satisfactory inspection at our factory.</li>
+              <li>10% will be paid after commissioning within 01 Month.</li>
+            </ul>
+          </li>
+          <li><strong>Offer Validity:</strong> 30 (Thirty) days from the date of offering.</li>
+          <li><strong>Time of Delivery:</strong> 35 days from the date of signing...</li>
+          <li><strong>Warranty:</strong> Standard warranty for 12 months from delivery.</li>
+        </ol>
+
+        <!-- Footer -->
+        <p>
+          Thanking you and assuring you of our best attention at all times.<br/><br/>
+          For <strong>PASHA Transformers Ltd.</strong>
+        </p>
+
+        <div style="display: flex; justify-content: space-between;">
+          <div>
+            <strong>Engr. Shahina Khatun</strong><br/>
+            Assistant Manager (Marketing &amp; Sales)<br/>
+            Mobile: 01827425502
+          </div>
+          <div>
+            <strong>Sonjoy Kumar Das</strong><br/>
+            Assistant General Manager (Marketing &amp; Sales)<br/>
+            Mobile: 01715155054
+          </div>
+        </div>
+
+        <!-- Contact Info -->
+        <div style="margin-top: 20px; font-size: 12px; border-top: 1px solid #ccc; padding-top: 10px;">
+          <table width="100%" >
+            <tr>
+              <td><strong>Head Office:</strong> South Avenue Tower, Gulshan-1, Dhaka</td>
+              <td><strong>Factory:</strong> Mawna, Shailat Bazar Road, Sreepur, Gazipur</td>
+              <td><strong>PH:</strong> +88 02 8835409<br/><strong>Email:</strong> info@pashagroup.com.bd<br/><strong>Web:</strong> www.pashagroup.com.bd</td>
+            </tr>
+          </table>
+        </div>
+
+      </main>
+    </t>
+  </template>
+</odoo>

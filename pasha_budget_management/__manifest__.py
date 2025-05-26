@@ -1,6 +1,6 @@
 {
     'name': 'Budget Management',
-    'version': '18.0.0.4',
+    'version': '18.0.0.7',
     'summary': 'Manage Budget & Costing',
     'description': """
         Manage Budget & Calculate Costing
@@ -17,7 +17,8 @@
         'project',
         'analytic',
         'purchase',
-        'nm_approval'
+        'nm_approval',
+        'pasha_private_sale',
     ],
     'data': [
         'data/sequence.xml',
@@ -26,7 +27,9 @@
         'report/budget_cost_report.xml',
         'views/budget_report.xml',
         'views/budget_views.xml',
+        'views/sale_order_view_inherit.xml',
         'wizard/sent_back_budget_wizard_view.xml',
+        'wizard/budget_creation_wizard.xml',
         'views/menu.xml',
     ],
     'installable': True,

@@ -34,7 +34,7 @@ class MislMoneyRequisition(models.Model):
         'hr.employee',
         "Employee",
         default=lambda self: self._default_employee(),
-        required=True,
+        required=False,
     )
     company_id = fields.Many2one(
         "res.company",
@@ -50,7 +50,7 @@ class MislMoneyRequisition(models.Model):
                                      help='This journal from HR Employee->Setting Tab->'
                                           'Employee IOU Accounting:'
                                           'Selection of Available Journal',
-                                     tracking=True, required=True)
+                                     tracking=True)
     iou_account_id = fields.Many2one(related="employee_id.employee_iou_account_id",
                                      string="Iou Account", tracking=True, store=True)
     account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', readonly=True)
@@ -182,7 +182,7 @@ class MislMoneyRequisition(models.Model):
 
     def _default_employee(self):
         return self.env["hr.employee"].search(
-            [("user_id", "=", self.env.user.id)], limit=1
+            [("user_id", "=", self.env.user.id), ('company_id', '=', self.company_id.id)], limit=1
         )
 
     @api.onchange('company_id')
@@ -258,6 +258,10 @@ class MislMoneyRequisition(models.Model):
 
     def confirm(self):
         for rec in self:
+            if  not rec.employee_id:
+                raise ValidationError(_('Please Select Employee Before Confirm.'))
+            if not rec.iou_journal_id:
+                raise ValidationError(_('Please Set The IOU Journal From Employee Settings .'))
             rec.sudo().write({"state": "confirmed"})
 
     def approve(self):

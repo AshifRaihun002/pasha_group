@@ -10,7 +10,6 @@ class BudgetManagement(models.Model):
     name = fields.Char(string='Budget Reference', required=True, copy=False, readonly=True,
                        default=lambda self: _('New'))
     budget_type = fields.Selection([
-        ('company', 'Company Wise'),
         ('project', 'Project Wise'),
         ('product', 'Product Wise'),
         ('sale_order', 'Sales Order Wise')
@@ -36,7 +35,7 @@ class BudgetManagement(models.Model):
     total_other_product_cost = fields.Float(string='Total Other Products Cost', compute='_compute_totals', store=True)
 
 
-    total_other_cost = fields.Float(string='Total Other Overhead Cost', compute='_compute_totals', store=True)
+    total_other_cost = fields.Float(string='Total Overhead Cost', compute='_compute_totals', store=True)
 
     total_budget = fields.Float(string='Total Budget', compute='_compute_totals', store=True)
 
@@ -69,6 +68,26 @@ class BudgetManagement(models.Model):
                                               )
 
     notes = fields.Text(string='Notes')
+
+    merged_budget_ids = fields.One2many(
+        'budget.management',
+        'merged_from_budget_id',
+        string="Merged Budgets"
+    )
+
+    merged_from_budget_id = fields.Many2one(
+        'budget.management',
+        string="Merged From Budget"
+    )
+
+    merged_budget_count = fields.Integer(
+        string="Merged Budgets Count",
+        compute='_compute_merged_budget_count'
+    )
+
+    def _compute_merged_budget_count(self):
+        for record in self:
+            record.merged_budget_count = len(record.merged_budget_ids)
 
     allowed_product_ids = fields.Many2many(
         'product.product',
@@ -105,7 +124,7 @@ class BudgetManagement(models.Model):
             budget.total_other_product_cost = sum(line.subtotal for line in budget.other_product_line_ids)
 
             budget.total_other_cost = sum(line.subtotal for line in budget.other_cost_line_ids)
-            budget.total_budget = budget.total_raw_material_cost + budget.total_finish_product_cost + budget.total_other_product_cost +  budget.total_other_cost
+            budget.total_budget = budget.total_finish_product_cost + budget.total_other_product_cost +  budget.total_other_cost
 
     @api.onchange('project_id')
     def _onchange_project_analytic_account(self):
@@ -159,6 +178,7 @@ class BudgetManagement(models.Model):
                         'uom_id': order_line.product_uom.id,
                         'unit_price': finish_product_cost / order_line.product_uom_qty if order_line.product_uom_qty else 0,
                         'sale_price': order_line.price_unit,
+                        'margin_price': 0
                     }))
 
             # Create merged raw material lines
@@ -423,7 +443,7 @@ class BudgetManagement(models.Model):
         # Create new merged budget
         new_budget = self.env['budget.management'].create({
             'name': self.env['ir.sequence'].next_by_code('budget.management'),
-            'budget_type': 'project',
+            'budget_type': 'sale_order',
             'project_id': self[0].project_id.id,
             'sale_order_id': self[0].sale_order_id.id,
             'date_from': min(self.mapped('date_from')),
@@ -465,9 +485,9 @@ class BudgetManagement(models.Model):
                              line.unit_price * line.quantity) /
                             (finish_products[key]['quantity'] + line.quantity)
                     )
+                    finish_products[key]['sale_price'] = line.sale_price
                     finish_products[key]['margin_price'] = line.margin_price
                     finish_products[key]['margin_percent'] = line.margin_percent
-                    finish_products[key]['sale_price'] = line.sale_price
                     finish_products[key]['subtotal']= line.subtotal
                 else:
                     finish_products[key] = {
@@ -475,9 +495,10 @@ class BudgetManagement(models.Model):
                         'quantity': line.quantity,
                         'uom_id': line.uom_id.id,
                         'unit_price': line.unit_price,
+                        'sale_price': line.sale_price,
                         'margin_price': line.margin_price,
                         'margin_percent': line.margin_percent,
-                        'sale_price': line.sale_price,
+
                     }
 
             # Merge other product lines
@@ -490,9 +511,9 @@ class BudgetManagement(models.Model):
                              line.unit_price * line.quantity) /
                             (other_products[key]['quantity'] + line.quantity)
                     )
+                    other_products[key]['sale_price'] = line.sale_price
                     other_products[key]['margin_price'] = line.margin_price
                     other_products[key]['margin_percent'] = line.margin_percent
-                    other_products[key]['sale_price'] = line.sale_price
                     other_products[key]['subtotal'] = line.subtotal
                 else:
                     other_products[key] = {
@@ -500,9 +521,9 @@ class BudgetManagement(models.Model):
                         'quantity': line.quantity,
                         'uom_id': line.uom_id.id,
                         'unit_price': line.unit_price,
+                        'sale_price': line.sale_price,
                         'margin_price': line.margin_price,
                         'margin_percent': line.margin_percent,
-                        'sale_price': line.sale_price,
                     }
 
             # Merge other cost lines
@@ -515,6 +536,7 @@ class BudgetManagement(models.Model):
                              line.unit_price * line.quantity) /
                             (other_costs[key]['quantity'] + line.quantity)
                     )
+
                 else:
                     other_costs[key] = {
                         'product_id': line.product_id.id,
@@ -523,8 +545,6 @@ class BudgetManagement(models.Model):
                         'quantity': line.quantity,
                         'uom_id': line.uom_id.id,
                         'unit_price': line.unit_price,
-                        'margin_price': line.margin_price,
-                        'margin_percent': line.margin_percent,
                     }
 
         # Create merged lines in new budget
@@ -542,12 +562,35 @@ class BudgetManagement(models.Model):
                     'budget_management_id': new_budget.id,
                 })
 
+        # Set merge relationships
+        new_budget.write({
+            'merged_budget_ids': [(6, 0, self.ids)]
+        })
+        self.write({
+            'merged_from_budget_id': new_budget.id
+        })
+
         return {
             'name': _('Merged Budget'),
             'type': 'ir.actions.act_window',
             'res_model': 'budget.management',
             'res_id': new_budget.id,
             'view_mode': 'form',
+            'target': 'current',
+            'context': {
+                'form_view_initial_mode': 'edit',
+                'show_merged_budgets': True
+            },
+        }
+
+    def action_show_merged_budgets(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Merged Budgets'),
+            'res_model': 'budget.management',
+            'domain': [('id', 'in', self.merged_budget_ids.ids)],
+            'view_mode': 'list,form',
             'target': 'current',
         }
 
@@ -603,6 +646,14 @@ class BudgetManagement(models.Model):
 
             # Then add the new lines
             self.sale_order_id.write({'order_line': order_lines})
+            current_stage = self.sale_order_id.sales_stage_id
+            sales_order_next_stage = self.env['sales.stage'].search([
+                ('is_offering', '!=', True), ('is_costing', '!=', True), ('is_negotiation', '!=', True),
+                ('sequence', '>', current_stage.sequence)
+            ], order='sequence', limit=1)
+
+            self.sale_order_id.sales_stage_id = sales_order_next_stage.id
+            self.sale_order_id.is_approval_toggle = False
 
             # Show success notification
             message = _("Sales Order updated successfully with %d products") % len(order_lines)
@@ -625,6 +676,22 @@ class BudgetManagement(models.Model):
 
         except Exception as e:
             raise UserError(_("Error updating sales order: %s") % str(e))
+
+    def action_create_budget(self):
+        self.ensure_one()
+        return {
+            'name': _('Create Budget'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'budget.creation.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_parent_budget_id': self.id,
+                'default_project_id': self.project_id.id if self.project_id else False,
+                'default_sale_order_id': self.sale_order_id.id,
+                'default_budget_type': 'product',
+            }
+        }
 
 
 
@@ -668,20 +735,24 @@ class BudgetFinishProductLine(models.Model):
     margin_price = fields.Float(
         string='Margin (Amount)',
         digits='Product Price',
-        help="Enter margin as fixed amount"
+        help="Enter margin as fixed amount",
+        compute='_compute_margin_fields',
+        inverse='_inverse_margin_price',
+        store=True
     )
     margin_percent = fields.Float(
         string='Margin (%)',
         digits='Discount',
-        help="Enter margin as percentage"
+        help="Enter margin as percentage",
+        compute='_compute_margin_fields',
+        inverse='_inverse_margin_percent',
+        store=True
     )
-
-    # Computed fields
     sale_price = fields.Float(
         string='Sales Price',
-        compute='_compute_prices',
-        store=True,
-        digits='Product Price'
+        digits='Product Price',
+        compute='_compute_sale_price',
+        store=True
     )
     subtotal = fields.Float(
         string='Subtotal',
@@ -690,60 +761,73 @@ class BudgetFinishProductLine(models.Model):
         digits='Product Price'
     )
 
-    # Track which field was last edited
-    last_edited_field = fields.Char(
-        string='Last Edited Field',
-        help="Track which margin field was last edited"
-    )
-
     @api.depends('quantity', 'sale_price')
     def _compute_subtotal(self):
         for line in self:
             line.subtotal = line.quantity * line.sale_price
 
-    @api.depends('unit_price', 'margin_price', 'margin_percent', 'last_edited_field')
-    def _compute_prices(self):
+    @api.depends('unit_price', 'margin_price', 'margin_percent')
+    def _compute_sale_price(self):
         for line in self:
             if line.unit_price <= 0:
                 line.sale_price = 0
-                line.margin_price = 0
-                line.margin_percent = 0
-                continue
-
-            if line.last_edited_field == 'margin_price':
-                # User entered margin amount - calculate percentage and sales price
-                line.sale_price = line.unit_price + line.margin_price
-                if line.unit_price != 0:
-                    line.margin_percent = (line.margin_price / line.unit_price) * 100
-                else:
-                    line.margin_percent = 0
-
-            elif line.last_edited_field == 'margin_percent':
-                # User entered margin percentage - calculate amount and sales price
-                margin_amount = (line.unit_price * line.margin_percent) / 100
-                line.margin_price = margin_amount
-                line.sale_price = line.unit_price + margin_amount
-
             else:
-                # Default case - calculate from unit price only
-                line.sale_price = line.unit_price
+                # Calculate based on which margin field was most recently set
+                if line._origin.margin_price != line.margin_price:
+                    line.sale_price = line.unit_price + line.margin_price
+                elif line._origin.margin_percent != line.margin_percent:
+                    margin_amount = (line.unit_price * line.margin_percent) / 100
+                    line.sale_price = line.unit_price + margin_amount
+                else:
+                    # Default to unit price if no margin specified
+                    line.sale_price = line.unit_price
+
+    @api.depends('unit_price', 'sale_price')
+    def _compute_margin_fields(self):
+        for line in self:
+            if line.unit_price <= 0:
                 line.margin_price = 0
                 line.margin_percent = 0
+            else:
+                margin_amount = line.sale_price - line.unit_price
+                line.margin_price = margin_amount
+                line.margin_percent = (margin_amount / line.unit_price) * 100 if line.unit_price else 0
+
+    def _inverse_margin_price(self):
+        for line in self:
+            if line.unit_price <= 0:
+                line.sale_price = 0
+            else:
+                line.sale_price = line.unit_price + line.margin_price
+
+    def _inverse_margin_percent(self):
+        for line in self:
+            if line.unit_price <= 0:
+                line.sale_price = 0
+            else:
+                margin_amount = (line.unit_price * line.margin_percent) / 100
+                line.sale_price = line.unit_price + margin_amount
 
     @api.onchange('margin_price')
     def _onchange_margin_price(self):
-        self.last_edited_field = 'margin_price'
-        self._compute_prices()
+        """Ensure proper calculation when changed via form"""
+        self._inverse_margin_price()
 
     @api.onchange('margin_percent')
     def _onchange_margin_percent(self):
-        self.last_edited_field = 'margin_percent'
-        self._compute_prices()
+        """Ensure proper calculation when changed via form"""
+        self._inverse_margin_percent()
 
     @api.onchange('unit_price')
     def _onchange_unit_price(self):
-        self.last_edited_field = False
-        self._compute_prices()
+        """Recalculate when cost price changes"""
+        if self.unit_price > 0:
+            if self.margin_price != 0:
+                self._inverse_margin_price()
+            elif self.margin_percent != 0:
+                self._inverse_margin_percent()
+            else:
+                self.sale_price = self.unit_price
 
     @api.constrains('margin_percent')
     def _check_margin_percent(self):
@@ -756,7 +840,6 @@ class BudgetFinishProductLine(models.Model):
         for line in self:
             if line.margin_price < -line.unit_price:
                 raise ValidationError(_("Margin amount cannot make sales price negative"))
-
 
 class BudgetOtherProductLine(models.Model):
     _name = 'budget.other.product.line'
@@ -772,20 +855,24 @@ class BudgetOtherProductLine(models.Model):
     margin_price = fields.Float(
         string='Margin (Amount)',
         digits='Product Price',
-        help="Enter margin as fixed amount"
+        help="Enter margin as fixed amount",
+        compute='_compute_margin_fields',
+        inverse='_inverse_margin_price',
+        store=True
     )
     margin_percent = fields.Float(
         string='Margin (%)',
         digits='Discount',
-        help="Enter margin as percentage"
+        help="Enter margin as percentage",
+        compute='_compute_margin_fields',
+        inverse='_inverse_margin_percent',
+        store=True
     )
-
-    # Computed fields
     sale_price = fields.Float(
         string='Sales Price',
-        compute='_compute_prices',
-        store=True,
-        digits='Product Price'
+        digits='Product Price',
+        compute='_compute_sale_price',
+        store=True
     )
     subtotal = fields.Float(
         string='Subtotal',
@@ -794,60 +881,73 @@ class BudgetOtherProductLine(models.Model):
         digits='Product Price'
     )
 
-    # Track which field was last edited
-    last_edited_field = fields.Char(
-        string='Last Edited Field',
-        help="Track which margin field was last edited"
-    )
-
     @api.depends('quantity', 'sale_price')
     def _compute_subtotal(self):
         for line in self:
             line.subtotal = line.quantity * line.sale_price
 
-    @api.depends('unit_price', 'margin_price', 'margin_percent', 'last_edited_field')
-    def _compute_prices(self):
+    @api.depends('unit_price', 'margin_price', 'margin_percent')
+    def _compute_sale_price(self):
         for line in self:
             if line.unit_price <= 0:
                 line.sale_price = 0
-                line.margin_price = 0
-                line.margin_percent = 0
-                continue
-
-            if line.last_edited_field == 'margin_price':
-                # User entered margin amount - calculate percentage and sales price
-                line.sale_price = line.unit_price + line.margin_price
-                if line.unit_price != 0:
-                    line.margin_percent = (line.margin_price / line.unit_price) * 100
-                else:
-                    line.margin_percent = 0
-
-            elif line.last_edited_field == 'margin_percent':
-                # User entered margin percentage - calculate amount and sales price
-                margin_amount = (line.unit_price * line.margin_percent) / 100
-                line.margin_price = margin_amount
-                line.sale_price = line.unit_price + margin_amount
-
             else:
-                # Default case - calculate from unit price only
-                line.sale_price = line.unit_price
+                # Calculate based on which margin field was most recently set
+                if line._origin.margin_price != line.margin_price:
+                    line.sale_price = line.unit_price + line.margin_price
+                elif line._origin.margin_percent != line.margin_percent:
+                    margin_amount = (line.unit_price * line.margin_percent) / 100
+                    line.sale_price = line.unit_price + margin_amount
+                else:
+                    # Default to unit price if no margin specified
+                    line.sale_price = line.unit_price
+
+    @api.depends('unit_price', 'sale_price')
+    def _compute_margin_fields(self):
+        for line in self:
+            if line.unit_price <= 0:
                 line.margin_price = 0
                 line.margin_percent = 0
+            else:
+                margin_amount = line.sale_price - line.unit_price
+                line.margin_price = margin_amount
+                line.margin_percent = (margin_amount / line.unit_price) * 100 if line.unit_price else 0
+
+    def _inverse_margin_price(self):
+        for line in self:
+            if line.unit_price <= 0:
+                line.sale_price = 0
+            else:
+                line.sale_price = line.unit_price + line.margin_price
+
+    def _inverse_margin_percent(self):
+        for line in self:
+            if line.unit_price <= 0:
+                line.sale_price = 0
+            else:
+                margin_amount = (line.unit_price * line.margin_percent) / 100
+                line.sale_price = line.unit_price + margin_amount
 
     @api.onchange('margin_price')
     def _onchange_margin_price(self):
-        self.last_edited_field = 'margin_price'
-        self._compute_prices()
+        """Ensure proper calculation when changed via form"""
+        self._inverse_margin_price()
 
     @api.onchange('margin_percent')
     def _onchange_margin_percent(self):
-        self.last_edited_field = 'margin_percent'
-        self._compute_prices()
+        """Ensure proper calculation when changed via form"""
+        self._inverse_margin_percent()
 
     @api.onchange('unit_price')
     def _onchange_unit_price(self):
-        self.last_edited_field = False
-        self._compute_prices()
+        """Recalculate when cost price changes"""
+        if self.unit_price > 0:
+            if self.margin_price != 0:
+                self._inverse_margin_price()
+            elif self.margin_percent != 0:
+                self._inverse_margin_percent()
+            else:
+                self.sale_price = self.unit_price
 
     @api.constrains('margin_percent')
     def _check_margin_percent(self):
@@ -888,25 +988,7 @@ class BudgetOtherCostLine(models.Model):
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', digits='Product Price')
 
-    # Fields for user input
-    margin_price = fields.Float(
-        string='Margin (Amount)',
-        digits='Product Price',
-        help="Enter margin as fixed amount"
-    )
-    margin_percent = fields.Float(
-        string='Margin (%)',
-        digits='Discount',
-        help="Enter margin as percentage"
-    )
 
-    # Computed fields
-    sale_price = fields.Float(
-        string='Sales Price',
-        compute='_compute_prices',
-        store=True,
-        digits='Product Price'
-    )
     subtotal = fields.Float(
         string='Subtotal',
         compute='_compute_subtotal',
@@ -914,72 +996,11 @@ class BudgetOtherCostLine(models.Model):
         digits='Product Price'
     )
 
-    # Track which field was last edited
-    last_edited_field = fields.Char(
-        string='Last Edited Field',
-        help="Track which margin field was last edited"
-    )
 
-    @api.depends('quantity', 'sale_price')
+    @api.depends('quantity', 'unit_price')
     def _compute_subtotal(self):
         for line in self:
-            line.subtotal = line.quantity * line.sale_price
-
-    @api.depends('unit_price', 'margin_price', 'margin_percent', 'last_edited_field')
-    def _compute_prices(self):
-        for line in self:
-            if line.unit_price <= 0:
-                line.sale_price = 0
-                line.margin_price = 0
-                line.margin_percent = 0
-                continue
-
-            if line.last_edited_field == 'margin_price':
-                # User entered margin amount - calculate percentage and sales price
-                line.sale_price = line.unit_price + line.margin_price
-                if line.unit_price != 0:
-                    line.margin_percent = (line.margin_price / line.unit_price) * 100
-                else:
-                    line.margin_percent = 0
-
-            elif line.last_edited_field == 'margin_percent':
-                # User entered margin percentage - calculate amount and sales price
-                margin_amount = (line.unit_price * line.margin_percent) / 100
-                line.margin_price = margin_amount
-                line.sale_price = line.unit_price + margin_amount
-
-            else:
-                # Default case - calculate from unit price only
-                line.sale_price = line.unit_price
-                line.margin_price = 0
-                line.margin_percent = 0
-
-    @api.onchange('margin_price')
-    def _onchange_margin_price(self):
-        self.last_edited_field = 'margin_price'
-        self._compute_prices()
-
-    @api.onchange('margin_percent')
-    def _onchange_margin_percent(self):
-        self.last_edited_field = 'margin_percent'
-        self._compute_prices()
-
-    @api.onchange('unit_price')
-    def _onchange_unit_price(self):
-        self.last_edited_field = False
-        self._compute_prices()
-
-    @api.constrains('margin_percent')
-    def _check_margin_percent(self):
-        for line in self:
-            if line.margin_percent < -100:
-                raise ValidationError(_("Margin percentage cannot be less than -100%"))
-
-    @api.constrains('margin_price')
-    def _check_margin_price(self):
-        for line in self:
-            if line.margin_price < -line.unit_price:
-                raise ValidationError(_("Margin amount cannot make sales price negative"))
+            line.subtotal = line.quantity * line.unit_price
 
     @api.onchange('product_id')
     def _onchange_product_id(self):

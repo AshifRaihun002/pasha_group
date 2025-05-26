@@ -65,10 +65,10 @@ class BudgetReport(models.AbstractModel):
             margin =  line.subtotal - (line.unit_price * line.quantity)
             costs.append({
                 'name': line.name or line.product_id.name,
-                'sales_value':line.sale_price * line.quantity,
+                # 'sales_value':line.sale_price * line.quantity,
                 'cost':  line.unit_price * line.quantity,
-                'margin': margin,
-                'margin_percent': line.margin_percent,
+                # 'margin': margin,
+                # 'margin_percent': line.margin_percent,
             })
         return costs
 
@@ -86,9 +86,9 @@ class BudgetReport(models.AbstractModel):
         other_prod_cost = sum(p['cost'] for p in other_products)
         other_prod_margin = sum(p['margin'] for p in other_products)
 
-        other_cost_sales = sum(c['sales_value'] for c in other_costs)
+        # other_cost_sales = sum(c['sales_value'] for c in other_costs)
         other_cost_cost = sum(c['cost'] for c in other_costs)
-        other_cost_margin = sum(c['margin'] for c in other_costs)
+        # other_cost_margin = sum(c['margin'] for c in other_costs)
 
         total_sales = mfg_sales + other_prod_sales
         total_cost = mfg_cost + other_prod_cost
@@ -108,10 +108,10 @@ class BudgetReport(models.AbstractModel):
                 'margin_percent': (other_prod_margin / other_prod_sales * 100) if other_prod_sales else 0,
             },
             'other_costs': {
-                'sales': other_cost_sales,
+                # 'sales': other_cost_sales,
                 'cost': other_cost_cost,
-                'margin': other_cost_margin,
-                'margin_percent': (other_cost_margin / other_cost_sales * 100) if other_cost_sales else 0,
+                # 'margin': other_cost_margin,
+                # 'margin_percent': (other_cost_margin / other_cost_sales * 100) if other_cost_sales else 0,
             },
             'grand': {
                 'sales': total_sales,

@@ -1,8 +1,8 @@
 {
-    "name" : "Pipeline Product to Sales Order | CRM Product to Quotation",
+    "name" : "Pipeline/CRM Product to Quotation",
     "version" : "18.0.0.0.1",
     "category" : "Sales",
-    'summary': 'Pipeline Product to Quotation CRM Product to Sales Order CRM Product to Sale Order add products on pipeline to quotation add product on pipeline to sales order product from lead add product on lead to quotation add product on crm pipeline to quote product',
+    'summary': 'Pipeline Product to Quotation CRM Product to Sales Order',
     "description": """
        CRM Product to Quotation Odoo App helps users to easily create, manage, and track quotation directly from the pipeline view. This app integrates seamlessly with the CRM, allowing users to add multiple product to lead or pipeline, and create sales quotation directly from the CRM. This makes it easy to create accurate and detailed quotation that are tailored to the specific needs of each customer. In addition, the app allows users to track the quotation from CRM using smart buttons.
     """,

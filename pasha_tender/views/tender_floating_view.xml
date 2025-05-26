@@ -58,6 +58,12 @@
                                     icon="fa-calendar" invisible="event_count == 0">
                                 <field string="Events" name="event_count" widget="statinfo"/>
                             </button>
+
+                            <button class="oe_stat_button" type="object"
+                                    name="action_view_joint_venture"
+                                    icon="fa-handshake-o" invisible="joint_venture_count == 0">
+                                <field string="Joint Ventures" name="joint_venture_count" widget="statinfo"/>
+                            </button>
                         </div>
                         <div class="oe_title">
                             <h1>

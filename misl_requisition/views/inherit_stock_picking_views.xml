@@ -9,6 +9,9 @@
             <xpath expr="//notebook/page[1]/field[@name='move_ids_without_package']/list/field[@name='location_dest_id']" position="after">
                 <field name="requisition_line_id" column_invisible="1"/>
             </xpath>
+            <xpath expr="//notebook/page[@name='operations']/field[@name='move_ids_without_package']/list" position="attributes">
+                <attribute name="create">False</attribute>
+            </xpath>
 
             <xpath expr="//field[@name='picking_type_id']" position="attributes">
                 <attribute name="invisible">is_internal</attribute>
