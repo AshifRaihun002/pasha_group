@@ -31,3 +31,13 @@ class PurchaseOrderLineExt(models.Model):
     _inherit = 'purchase.order.line'
 
     tender_id = fields.Many2one('tender.floating', string='Tender Floating')
+
+    @api.depends('tender_id')
+    def _compute_price_unit_and_date_planned_and_name(self):
+        res = super()._compute_price_unit_and_date_planned_and_name()
+        for line in self:
+            if line.order_id.tender_id:
+                line.price_unit = line.tender_id.tender_price
+            else:
+                line.price_unit = 0.0
+        return res

@@ -37,9 +37,6 @@ class InheritPurchaseOrder(models.Model):
         'po.approval.history', 'po_id', string="Approval History")
     is_user_approver = fields.Boolean(string='Is User Approver', compute='_compute_is_user_approver')
     qo_id = fields.Many2one('quotation.order', string='Quotation Order')
-    vat_and_tax = fields.Selection(
-        [('including', 'Including'), ('excluding', 'Excluding')], string="VAT and Tax", tracking=True)
-    payment_terms = fields.Html(string="Payment Term")
     requisition_master_ids = fields.Many2many(
         'requisition.master', string="Purchase Requisition", store=True)
     comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")

@@ -159,7 +159,7 @@ class RequisitionLineExt(models.Model):
     """This mode used for Store Requisition line."""
     _inherit = "requisition.product.service"
 
-    unit_price = fields.Float(string="Unit Price")
+    unit_price = fields.Float(string="Unit Price", tracking=True)
     price_subtotal = fields.Float(string="Subtotal")
     last_vendor_id = fields.Many2one(
         'res.partner', string='Last PO Vendor', compute='_get_po_last_vendor_id', store=True)
