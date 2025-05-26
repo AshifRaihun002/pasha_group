@@ -21,11 +21,6 @@ class QuotationOrder(models.Model):
     rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation", readonly=True)
     partner_id = fields.Many2one('res.partner', string="Vendor")
     total_price = fields.Float(string="Total Price", compute='_compute_total_price', store=True)
-    vat_and_tax = fields.Selection(
-        [('including', 'Including'), ('excluding', 'Excluding')],
-        string="VAT and Tax", tracking=True
-    )
-    payment_terms = fields.Html(string="Payment Terms")
     purchase_order_id = fields.Many2one('purchase.order', string="Purchase Order")
     terms_and_condition = fields.Html(string='Terms & Condition')
     purchase_requisition_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
@@ -95,9 +90,6 @@ class QuotationOrderLine(models.Model):
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string="UoM")
     rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation", readonly=True)
     rfq_line_id = fields.Many2one('request.for.quotation.line', string="RFQ Line", readonly=True)
-    # qo_payment_method = fields.Selection(related='quotation_id.payment_method', string="Payment Method")
-    qo_payment_terms = fields.Html(related='quotation_id.payment_terms', string="Payment Terms")
-    qo_vat_tax = fields.Selection(related='quotation_id.vat_and_tax', string="VAT and Tax")
     qo_partner_id = fields.Many2one('res.partner', related='quotation_id.partner_id', string="QO Vendor")
     remarks = fields.Text(string="Remarks")
     purchase_requisition_id = fields.Many2one('requisition.master', string="Purchase Requisition")
