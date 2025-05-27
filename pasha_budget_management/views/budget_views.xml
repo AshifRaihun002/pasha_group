@@ -58,7 +58,7 @@
                             <field name="budget_type"/>
                             <field name="project_id" required="budget_type == 'project'"/>
                             <field name="sale_order_id" required="budget_type == 'sale_order'"/>
-                            <field name="product_id" required="budget_type == 'product'" />
+                            <field name="product_id" required="budget_type == 'product'" invisible="budget_type == 'sale_order'" />
                         </group>
                         <group>
                             <field name="date_from"/>
@@ -69,7 +69,7 @@
                     </group>
 
                     <notebook>
-                       <page string="Manufacturing Products">
+                       <page string="Manufacturing Products" invisible="budget_type == 'product'">
                             <field name="finish_product_line_ids">
                                 <list editable="bottom">
                                     <field name="product_id"/>
@@ -99,18 +99,18 @@
                             <field name="other_product_line_ids">
                                 <list editable="bottom">
                                     <field name="product_id"/>
-                                    <field name="quantity"/>
+                                    <field name="quantity" readonly="False"/>
                                     <field name="uom_id"/>
                                     <field name="unit_price"/>
                                      <!-- Calculated Fields -->
-                                    <field name="sale_price" readonly="1"/>
+                                    <field name="sale_price" readonly="1" column_invisible="parent.budget_type == 'product'"/>
 
                                     <!-- Margin Input Fields -->
                                     <field name="margin_price"
-                                           attrs="{'invisible': [('margin_percent', '!=', 0)]}"
+                                          column_invisible="parent.budget_type == 'product'"
                                            options="{'always_reload': True}"/>
                                     <field name="margin_percent"
-                                           attrs="{'invisible': [('margin_price', '!=', 0)]}"
+                                           column_invisible="parent.budget_type == 'product'"
                                            options="{'always_reload': True}"/>
                                     <field name="subtotal" readonly="1"/>
                                 </list>
@@ -126,7 +126,7 @@
                                     <field name="name"/>
 
                                     <field name="account_id"/>
-                                    <field name="quantity"/>
+                                    <field name="quantity" readonly="False"/>
                                     <field name="uom_id"/>
                                     <field name="unit_price"/>
 
@@ -144,7 +144,7 @@
 <!--                                    <field name="is_section" column_invisible="1"/>-->
 <!--                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>-->
                                     <field name="product_id" />
-                                    <field name="quantity"/>
+                                    <field name="quantity" readonly="False"/>
                                     <field name="uom_id" />
                                     <field name="unit_price" />
 <!--                                    <field name="sale_price" invisible="is_section"/>-->
