@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 
 
 class TenderFloating(models.Model):
@@ -63,6 +63,13 @@ class TenderFloating(models.Model):
         string='Estimated Cost Total Price', compute='_compute_estimated_total_cost_price', tracking=True)
     actual_est_total_price = fields.Float(
         string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', tracking=True)
+    tender_publication_date = fields.Date(string='Tender Publication Date', tracking=True)
+    total_quantity = fields.Float(string='Total Quantity', compute='_compute_total_quantity', tracking=True)
+
+    @api.depends('tender_line_ids.quantity')
+    def _compute_total_quantity(self):
+        for rec in self:
+            rec.total_quantity = sum([line.quantity for line in rec.tender_line_ids])
 
     @api.depends('tender_line_ids.estimated_total_cost')
     def _compute_estimated_total_cost_price(self):
@@ -165,7 +172,7 @@ class TenderFloating(models.Model):
             'name': _('Purchase Order'),
             'res_model': 'purchase.order',
             'view_mode': 'list,form',
-            'domain': [('tender_id', '=', self.id)],
+            'domain': [('tender_ids', 'in', self.ids)],
             'context': {'create': False, 'edit': False, 'delete': False}
         }
 
@@ -176,7 +183,7 @@ class TenderFloating(models.Model):
             'name': _('Money Requisition'),
             'res_model': 'money.requisition',
             'view_mode': 'list,form',
-            'domain': [('tender_id', '=', self.id)],
+            'domain': [('tender_ids', 'in', self.ids)],
             'context': {'create': False, 'edit': False, 'delete': False}
         }
 
@@ -224,6 +231,10 @@ class TenderFloating(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            tender_line_ids = vals.get('tender_line_ids')
+            if not tender_line_ids:
+                raise UserError(_("Please select the tender line!"))
+
             if vals.get('name', _("New")) == _("New"):
                 requested_date = datetime.today().date()
                 new_seq = self.env['ir.sequence'].next_by_code(self._name, requested_date) or '/'

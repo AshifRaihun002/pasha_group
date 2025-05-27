@@ -82,6 +82,7 @@
                                 <field name="lot_no" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="sub_package_no" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="e_gp_id" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="tender_publication_date" readonly="1" force_save="1"/>
                             </group>
                             <group>
                                 <field name="client_id" readonly="state in ('purchased','cancel')" force_save="1"/>
@@ -93,6 +94,7 @@
                                 <field name="money_requisition_id" invisible="1"/>
                                 <field name="estimated_total_cost_price" force_save="1"/>
                                 <field name="actual_est_total_price" force_save="1"/>
+                                <field name="total_quantity" force_save="1"/>
                             </group>
                         </group>
                         <notebook>
