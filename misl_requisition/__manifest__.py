@@ -32,7 +32,7 @@
         "views/expense_config_view.xml",
         "views/approval_config_view.xml",
         "views/requisition_menus.xml",
-        # "views/res_config.xml",
+        "views/res_config.xml",
         "views/inherit_purchase_order_view.xml",
         "views/inherit_stock_picking_view.xml",
         "views/inherit_stock_picking_views.xml",

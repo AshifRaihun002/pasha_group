@@ -7,61 +7,73 @@
             <field name="priority" eval="0"/>
             <field name="inherit_id" ref="base.res_config_settings_view_form"/>
             <field name="arch" type="xml">
-                <xpath expr="//form[hasclass('oe_form_configuration')]" position="inside">
-                    <div class="app_settings_block" id="requisition_plugging_section" data-string="Requisition Settings" string="Requisition"
-                         data-key="misl_requisition" groups="base.group_erp_manager">
-                        <h2>Requisition</h2>
-                        <div class="row mt16 o_settings_container" name="operations_setting_container">
+                <xpath expr="//form" position="inside">
+                    <app data-string="Requisition Settings"
+                         string="Requisition"
+                         name="requisition_settings"
+                         logo="/misl_requisition/static/description/requisition_setting_icon.png">
+                        <block name="requisition_module" title="Requisition Settings">
+                            <div class="app_settings_block" id="requisition_plugging_section"
+                                 data-string="Requisition Settings"
+                                 string="Requisition"
+                                 data-key="misl_requisition" groups="base.group_erp_manager">
+                                <h2>Requisition</h2>
+                                <div class="row mt16 o_settings_container" name="operations_setting_container">
 
-                            <div class="col-6 o_setting_box misl_requisition_apps">
-                                <!--                            <div class="col-6 o_setting_box">-->
-                                <div class="col-12 o_setting_box"
-                                     id="requisition_sale_order"
-                                     title="Create Requisition From Sales Order">
-                                    <div class="o_setting_left_pane">
-                                        <field name="module_misl_requisition_sale_order"/>
-                                    </div>
-                                    <div class="o_setting_right_pane">
-                                        <label for="module_misl_requisition_sale_order"/>
-                                        <div class="text-muted">
-                                            Create Requisition From Sales Order
+                                    <div class="col-6 o_setting_box misl_requisition_apps">
+                                        <!--                            <div class="col-6 o_setting_box">-->
+                                        <div class="col-12 o_setting_box"
+                                             id="requisition_sale_order"
+                                             title="Create Requisition From Sales Order">
+                                            <div class="o_setting_left_pane">
+                                                <field name="module_misl_requisition_sale_order"/>
+                                            </div>
+                                            <div class="o_setting_right_pane">
+                                                <label for="module_misl_requisition_sale_order"/>
+                                                <div class="text-muted">
+                                                    Create Requisition From Sales Order
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
 
-                                <div class="col-12 o_setting_box"
-                                     id="requisition_mo"
-                                     title="Use Requisition for Manufacturing Order">
-                                    <div class="o_setting_left_pane">
-                                        <field name="module_misl_requisition_mo"/>
-                                    </div>
-                                    <div class="o_setting_right_pane">
-                                        <label for="module_misl_requisition_mo"/>
-                                        <div class="text-muted">
-                                            Use Requisition for Manufacturing Order
+                                        <div class="col-12 o_setting_box"
+                                             id="requisition_mo"
+                                             title="Use Requisition for Manufacturing Order">
+                                            <div class="o_setting_left_pane">
+                                                <field name="module_misl_requisition_mo"/>
+                                            </div>
+                                            <div class="o_setting_right_pane">
+                                                <label for="module_misl_requisition_mo"/>
+                                                <div class="text-muted">
+                                                    Use Requisition for Manufacturing Order
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
 
-                                <div class="col-12 o_setting_box"
-                                     id="requisition_mo"
-                                     title="Use Requisition for Vendor Bill Register Payment">
-                                    <div class="o_setting_left_pane">
-                                        <field name="module_misl_requisition_bill"/>
-                                    </div>
-                                    <div class="o_setting_right_pane">
-                                        <label for="module_misl_requisition_bill"/>
-                                        <div class="text-muted">
-                                            Use Requisition for Vendor Bill Register Payment
+                                        <div class="col-12 o_setting_box"
+                                             id="requisition_mo"
+                                             title="Use Requisition for Vendor Bill Register Payment">
+                                            <div class="o_setting_left_pane">
+                                                <field name="module_misl_requisition_bill"/>
+                                            </div>
+                                            <div class="o_setting_right_pane">
+                                                <label for="module_misl_requisition_bill"/>
+                                                <div class="text-muted">
+                                                    Use Requisition for Vendor Bill Register Payment
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
+
+                        </block>
+                    </app>
+
                 </xpath>
             </field>
         </record>
+
         <record id="view_res_config_settings_misl_requisition_bill" model="ir.ui.view">
             <field name="name">res.config.settings.misl.money.requisition</field>
             <field name="model">res.config.settings</field>
