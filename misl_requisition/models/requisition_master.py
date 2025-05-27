@@ -60,18 +60,18 @@ class RequisitionMain(models.Model):
             [("user_id", "=", self.env.user.id)], limit=1
         )
 
-    def _get_default_warehouse(self):
-        for record in self:
-            employee = self.env["hr.employee"].search([("user_id", "=", record.create_uid.id)], limit=1)
-
-            if employee:
-                warehouse = self.env["stock.warehouse"].search(
-                    [], limit=1
-                )
-                record.requesting_warehouse = warehouse.id if warehouse else False
-
-            else:
-                record.requesting_warehouse = False
+    # def _get_default_warehouse(self):
+    #     for record in self:
+    #         employee = self.env["hr.employee"].search([("user_id", "=", record.create_uid.id)], limit=1)
+    #
+    #         if employee:
+    #             warehouse = self.env["stock.warehouse"].search(
+    #                 [], limit=1
+    #             )
+    #             record.requesting_warehouse = warehouse.id if warehouse else False
+    #
+    #         else:
+    #             record.requesting_warehouse = False
 
     def _get_default_department(self):
         emp = self.env["hr.employee"].search(
@@ -175,8 +175,9 @@ class RequisitionMain(models.Model):
         "stock.warehouse",
         string="Destination Warehouse",
         required=True,
-        compute=lambda self: self._get_default_warehouse(), tracking=True
+        tracking=True
     )
+    # compute = lambda self: self._get_default_warehouse(),
 
 
     location_id = fields.Many2one("stock.location", string="Destination Location",
