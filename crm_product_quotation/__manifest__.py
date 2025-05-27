@@ -1,6 +1,6 @@
 {
     "name" : "Pipeline/CRM Product to Quotation",
-    "version" : "18.0.0.0.1",
+    "version" : "18.0.0.0.2",
     "category" : "Sales",
     'summary': 'Pipeline Product to Quotation CRM Product to Sales Order',
     "description": """
@@ -8,7 +8,7 @@
     """,
     "author": "MISL",
     'website': 'https://www.mirinfosys.com',
-    "depends" : ['base','crm','product','account','sale_management','sale_crm'],
+    "depends" : ['base','crm','product','account','sale_management','sale_crm', 'pasha_private_sale'],
     "data": [
           'security/ir.model.access.csv',
           'views/crm_lead_inherit.xml',

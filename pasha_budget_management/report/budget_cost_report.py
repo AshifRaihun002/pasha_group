@@ -113,10 +113,18 @@ class BudgetReport(models.AbstractModel):
                 # 'margin': other_cost_margin,
                 # 'margin_percent': (other_cost_margin / other_cost_sales * 100) if other_cost_sales else 0,
             },
+            'total_cost':{
+                'cost': total_cost,
+                'sales': other_prod_sales+mfg_sales,
+                'margin': other_prod_margin + mfg_margin,
+                'margin_percent': ((other_prod_margin+mfg_margin) / (other_prod_sales+mfg_sales) * 100)
+
+            },
             'grand': {
                 'sales': total_sales,
-                'cost': total_cost,
+                'cost': total_cost+other_cost_cost,
                 'margin': total_margin,
+                'net_margin': total_margin-other_cost_cost,
                 'margin_percent': (total_margin / total_sales * 100) if total_sales else 0,
             }
         }
