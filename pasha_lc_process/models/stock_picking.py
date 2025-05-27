@@ -8,7 +8,7 @@ class StockPicking(models.Model):
     _inherit = "stock.picking"
 
     lc_id = fields.Many2one(
-        related="purchase_id.lc_id", store=False, readonly=True, invisible=True
+        related="purchase_id.lc_id", store=False, readonly=True
     )
 
     def button_validate(self):
