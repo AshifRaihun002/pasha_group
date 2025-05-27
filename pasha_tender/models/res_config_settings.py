@@ -9,41 +9,41 @@ class ResCompany(models.Model):
         string='Tender Product'
     )
     bg_commission_percentage = fields.Float(
-        string='Commission Percentage',
+        string='BG Commission Percentage',
         default=0.0
     )
     bg_margin_percentage = fields.Float(
-        string='Margin Percentage',
+        string='BG Margin Percentage',
         default=0.0
     )
     bg_vat_percentage = fields.Float(
-        string='VAT Percentage',
+        string='BG VAT Percentage',
         default=0.0
     )
 
     pg_commission_percentage = fields.Float(
-        string='Commission Percentage',
+        string='PG Commission Percentage',
         default=0.0
     )
     pg_margin_percentage = fields.Float(
-        string='Margin Percentage',
+        string='PG Margin Percentage',
         default=0.0
     )
     pg_vat_percentage = fields.Float(
-        string='VAT Percentage',
+        string='PG VAT Percentage',
         default=0.0
     )
 
     apg_commission_percentage = fields.Float(
-        string='Commission Percentage',
+        string='APG Commission Percentage',
         default=0.0
     )
     apg_margin_percentage = fields.Float(
-        string='Margin Percentage',
+        string='APG Margin Percentage',
         default=0.0
     )
     apg_vat_percentage = fields.Float(
-        string='VAT Percentage',
+        string='APG VAT Percentage',
         default=0.0
     )
 
@@ -58,18 +58,18 @@ class ResConfigSettings(models.TransientModel):
     )
 
     bg_commission_percentage = fields.Float(
-        string='Commission Percentage',
+        string='BG Commission Percentage',
         config_parameter='pasha_tender.bg_commission_percentage',
         default=0.0
     )
 
     bg_margin_percentage = fields.Float(
-        string='Margin Percentage',
+        string='BG Margin Percentage',
         config_parameter='pasha_tender.bg_margin_percentage',
         default=0.0
     )
     bg_vat_percentage = fields.Float(
-        string='VAT Percentage',
+        string='BG VAT Percentage',
         config_parameter='pasha_tender.bg_vat_percentage',
         default=0.0
     )
@@ -81,35 +81,35 @@ class ResConfigSettings(models.TransientModel):
     )
 
     pg_commission_percentage = fields.Float(
-        string='Commission Percentage',
+        string='PG Commission Percentage',
         config_parameter='pasha_tender.pg_commission_percentage',
         default=0.0
     )
 
     pg_margin_percentage = fields.Float(
-        string='Margin Percentage',
+        string='PG Margin Percentage',
         config_parameter='pasha_tender.pg_margin_percentage',
         default=0.0
     )
     pg_vat_percentage = fields.Float(
-        string='VAT Percentage',
+        string='PG VAT Percentage',
         config_parameter='pasha_tender.pg_vat_percentage',
         default=0.0
     )
 
     apg_commission_percentage = fields.Float(
-        string='Commission Percentage',
+        string='APG Commission Percentage',
         config_parameter='pasha_tender.apg_commission_percentage',
         default=0.0
     )
 
     apg_margin_percentage = fields.Float(
-        string='Margin Percentage',
+        string='APG Margin Percentage',
         config_parameter='pasha_tender.apg_margin_percentage',
         default=0.0
     )
     apg_vat_percentage = fields.Float(
-        string='VAT Percentage',
+        string='APG VAT Percentage',
         config_parameter='pasha_tender.apg_vat_percentage',
         default=0.0
     )

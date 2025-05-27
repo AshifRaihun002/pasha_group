@@ -11,7 +11,7 @@
                         <button name="action_done" string="Confirmed" type="object" class="btn-primary"
                                 invisible="state in ('confirm','cancel')"/>
                         <button name="action_account_move" string="Post Journal Entry" type="object" class="btn-primary"
-                                invisible="state not in ('confirm')"/>
+                                invisible="state not in ('confirm') and move_count!=0"/>
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
                                 invisible="state in ('confirm','cancel')"/>
                         <field name="state" widget="statusbar" statusbar_visible="draft,confirm,expired"/>

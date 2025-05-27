@@ -49,9 +49,9 @@ class BankGuarantee(models.Model):
         default=lambda self: float(self.env['ir.config_parameter'].sudo().get_param('pasha_tender.bg_vat_percentage')))
     vat_amount = fields.Float(string='VAT Amount', tracking=True)
     journal_id = fields.Many2one('account.journal', string='Journal')
-    margin_debit_account_id = fields.Many2one('account.account', string='Margin Debit Account')
-    commission_debit_account_id = fields.Many2one('account.account', string='Commission Debit Account')
-    vat_debit_account_id = fields.Many2one('account.account', string='VAT Debit Account')
+    margin_debit_account_id = fields.Many2one('account.account', string='Margin Account')
+    commission_debit_account_id = fields.Many2one('account.account', string='Commission Account')
+    vat_debit_account_id = fields.Many2one('account.account', string='VAT Account')
     no_of_quarters = fields.Integer(string='Number of Quarters', default=1)
     total_bank_guarantee_amount = fields.Float(string='Total Bank Guarantee Amount', compute='_compute_total_bank_guarantee_amount', store=True)
     move_ids = fields.One2many('account.move', 'bank_guarantee_id', string='Account Moves')
@@ -89,24 +89,24 @@ class BankGuarantee(models.Model):
             'line_ids': [
                 (0, 0, {
                     'account_id': self.margin_debit_account_id.id,
-                    'debit': self.margin_amount,
+                    'debit': (self.margin_amount * self.no_of_quarters),
                     'credit': 0.0,
                     'name': 'Margin Debit',
                 }),
                 (0, 0, {
                     'account_id': self.commission_debit_account_id.id,
-                    'debit': self.commission_amount,
+                    'debit': (self.commission_amount * self.no_of_quarters),
                     'credit': 0.0,
                     'name': 'Commission Debit',
                 }),
                 (0, 0, {
                     'account_id': self.vat_debit_account_id.id,
-                    'debit': self.vat_amount,
+                    'debit': (self.vat_amount * self.no_of_quarters),
                     'credit': 0.0,
                     'name': 'VAT Debit',
                 }),
                 (0, 0, {
-                    'account_id': self.margin_debit_account_id.id,
+                    'account_id': self.journal_id.default_account_id.id,
                     'debit': 0.0,
                     'credit': self.total_bank_guarantee_amount,
                     'name': 'Account Credit',
@@ -114,7 +114,7 @@ class BankGuarantee(models.Model):
             ]
         }])
         account_move.sudo().action_post()
-        self.move_ids = account_move.id
+        self.move_ids = account_move.ids
 
     @api.depends('margin_amount', 'commission_amount', 'vat_amount', 'no_of_quarters')
     def _compute_total_bank_guarantee_amount(self):
@@ -133,7 +133,7 @@ class BankGuarantee(models.Model):
         bank_vat_pct = float(config.get_param('pasha_tender.bank_vat_percentage', default='0.0'))
 
         for rec in self:
-            if rec.actual_est_total_price:
+            if rec.tender_id:
                 rec.margin_amount = (rec.actual_est_total_price * margin_pct) / 100
                 rec.commission_amount = (rec.actual_est_total_price * commission_pct) / 100
                 bank_vat_amount = (rec.actual_est_total_price * bank_vat_pct) / 100
