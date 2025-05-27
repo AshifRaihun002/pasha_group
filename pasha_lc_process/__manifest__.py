@@ -1,7 +1,7 @@
 {
     'name': 'LC Management',
 
-    'version': '18.0.4.4',
+    'version': '18.0.4.5',
 
     'category': 'Purchase',
     'sequence': 1,
@@ -25,4 +25,5 @@
 
     ],
     'application': True,
+    'license': 'LGPL-3',
 }
