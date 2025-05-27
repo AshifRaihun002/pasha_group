@@ -25,6 +25,9 @@ class SaleOrder(models.Model):
     is_approval_toggle = fields.Boolean(string='Is Approved', default=True)
     is_initial_stage = fields.Boolean(string='Initial Stage', default=True)
 
+    quotation_selection_id = fields.One2many('quotation.selection.description', 'sale_order_id')
+    quotation_title = fields.Char(string='Quotation Title', required=True, default='Quotation')
+
     def action_log_negotiation(self):
         report = self.env.ref('sale.action_report_saleorder')
         pdf_content, _ = report._render_qweb_pdf(report.id, [self.id])
@@ -67,11 +70,11 @@ class SaleOrder(models.Model):
         for rec in self:
             current_stage = rec.sales_stage_id
             next_stage = rec.env['sales.stage'].search([
-                ('is_offering', '!=', True),('is_costing', '!=', True),('is_negotiation', '!=', True),
+                ('is_offering', '!=', True), ('is_costing', '!=', True), ('is_negotiation', '!=', True),
                 ('sequence', '>', current_stage.sequence)
             ], order='sequence', limit=1)
             next_next_stage = rec.env['sales.stage'].search([
-                ('is_offering', '!=', True),('is_costing', '!=', True),('is_negotiation', '!=', True),
+                ('is_offering', '!=', True), ('is_costing', '!=', True), ('is_negotiation', '!=', True),
                 ('sequence', '>', next_stage.sequence)
             ], order='sequence', limit=1)
             # if not next_next_stage:
@@ -103,3 +106,14 @@ class SaleOrder(models.Model):
                 rec.sales_stage_id = next_stage.id
             elif next_stage and not rec.env.user in current_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage!")
+
+
+class SaleOrderLine(models.Model):
+    _inherit = 'sale.order.line'
+
+    part_section = fields.Selection([
+        ('Part-A', 'Part-A'),
+        ('Part-B', 'Part-B'),
+        ('Part-C', 'Part-C'),
+        ('Part-D', 'Part-D'),
+    ], string='Quot. Section', default='Part-A', required=True)

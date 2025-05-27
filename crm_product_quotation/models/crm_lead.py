@@ -31,6 +31,7 @@ class CRMLead(models.Model):
                 if record.product_id and record.name:
                     sale_create_obj = self.env['sale.order'].create({
                         'partner_id': self.partner_id.id,
+                        'quotation_title': self.name,
                         'opportunity_id': self.id,
                         'state': "draft",
                         'order_line': order_line,

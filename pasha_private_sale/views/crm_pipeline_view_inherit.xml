@@ -27,8 +27,9 @@
                 </xpath>
 
                 <!--   new notebook for sales offer: offer & costing-->
+                <!-- TODO: Remove this after final review -->
                 <xpath expr="//notebook/page[@name='lead']" position="after">
-                    <page name="custom_offer_costing" string="Offer &amp; Costing">
+                    <page name="custom_offer_costing" string="Offer &amp; Costing" invisible="1">
                         <group string="Sales Preparation Details">
                             <group>
                                 <field name="estimated_manpower_cost"/>
@@ -77,3 +78,4 @@
 
     </data>
 </odoo>
+
