@@ -63,6 +63,7 @@ class TenderFloating(models.Model):
         string='Estimated Cost Total Price', compute='_compute_estimated_total_cost_price', tracking=True)
     actual_est_total_price = fields.Float(
         string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', tracking=True)
+    tender_publication_date = fields.Date(string='Tender Publication Date', tracking=True)
 
     @api.depends('tender_line_ids.estimated_total_cost')
     def _compute_estimated_total_cost_price(self):
