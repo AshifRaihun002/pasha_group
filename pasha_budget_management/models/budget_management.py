@@ -631,6 +631,15 @@ class BudgetManagement(models.Model):
                     'price_unit': line.subtotal,
                     'product_uom': line.uom_id.id,
                 }))
+            for line in self.other_cost_line_ids:
+                if not line.product_id:
+                    continue
+                order_lines.append((0, 0, {
+                    'product_id': line.product_id.id,
+                    'product_uom_qty': line.quantity,
+                    'price_unit': line.subtotal,
+                    'product_uom': line.uom_id.id,
+                }))
 
             # First remove all existing lines
             self.sale_order_id.write({'order_line': [(5, 0, 0)]})
