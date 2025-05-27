@@ -38,6 +38,21 @@
                                 <field name="user_id" readonly="1" force_save="1" invisible="1"/>
                             </group>
                         </group>
+                        <notebook>
+                            <page string="Joint Venture Line">
+                                <field name="jv_venture_line_ids">
+                                    <list editable="bottom">
+                                        <field name="product_id"/>
+                                        <field name="quantity"/>
+                                        <field name="estimated_total_cost"/>
+                                        <field name="actual_est_total_price"/>
+                                        <field name="sharing_type"/>
+                                        <field name="ws_quantity"/>
+                                        <field name="value"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
                     </sheet>
                     <chatter/>
                 </form>

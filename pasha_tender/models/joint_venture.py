@@ -1,5 +1,6 @@
 from datetime import datetime
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError, ValidationError
 
 
 class JointVenture(models.Model):
@@ -13,7 +14,8 @@ class JointVenture(models.Model):
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     user_id = fields.Many2one('res.users', string='Created By', default=lambda self: self.env.user,
                               tracking=True)
-    jv_company_id = fields.Many2one('res.partner', domain=[('is_joint_venture', '=', True)], string='Joint Venture Company')
+    jv_company_id = fields.Many2one('res.partner', domain=[('is_joint_venture', '=', True)],
+                                    string='Joint Venture Company')
     project_name = fields.Char('Project Name')
     address = fields.Text('Address')
     contact_info = fields.Text('Contact Information')
@@ -28,10 +30,36 @@ class JointVenture(models.Model):
         string='Status',
         tracking=True
     )
+    jv_venture_line_ids = fields.One2many(
+        'joint.venture.line', 'joint_venture_id', string='Joint Venture Lines')
+
+    @api.onchange('tender_id')
+    def _onchange_jv_venture_line_ids(self):
+        td_line = []
+        for rec in self:
+            # Set default values for jv_venture_line_ids None
+            rec.jv_venture_line_ids = None
+            tender_obj = rec.tender_id
+
+            td_line.extend([(0, 0, {
+                'product_id': tenter_line.product_id.id,
+                'quantity': tenter_line.quantity,
+                'estimated_total_cost': tenter_line.estimated_total_cost,
+                'actual_est_total_price': tenter_line.actual_est_total_price,
+            }) for tenter_line in tender_obj.tender_line_ids])
+
+            rec.jv_venture_line_ids = td_line
+
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            # Check Joint Venture line
+            jv_venture_line_ids = vals.get('jv_venture_line_ids', [])
+            if jv_venture_line_ids:
+                raise ValidationError(_("Please provide at least one Joint Venture Line."))
+
+            # create jv Reference
             if vals.get('name', _("New")) == _("New"):
                 requested_date = datetime.today().date()
                 new_seq = self.env['ir.sequence'].next_by_code('joint.venture', requested_date) or '/'
@@ -49,3 +77,34 @@ class JointVenture(models.Model):
         for rec in self:
             if rec.tender_id:
                 rec.project_name = rec.tender_id.pe_name
+
+
+class JointVentureLine(models.Model):
+    _name = 'joint.venture.line'
+    _description = 'Joint Venture/Partner Information Line'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+
+    joint_venture_id = fields.Many2one('joint.venture', string='Joint Venture')
+    product_id = fields.Many2one(comodel_name='product.product', string='Product', ondelete='restrict', tracking=True)
+    quantity = fields.Float(string='Quantity', tracking=True)
+    estimated_total_cost = fields.Float(string='Estimated Cost From APP/DPP/BOM', tracking=True)
+    actual_est_total_price = fields.Float(string='Actual Estimated Total Price', tracking=True)
+    sharing_type = fields.Selection([
+        ('quantity', 'Quantity'),
+        ('value', 'Value')
+    ], string='Sharing Type', default='quantity')
+    ws_quantity = fields.Float(string='Work Sharing Quantity', tracking=True)
+    value = fields.Float(string='Value', tracking=True)
+
+    @api.onchange('ws_quantity')
+    def onchange_ws_quantity(self):
+        for rec in self:
+            if rec.ws_quantity > rec.quantity:
+                raise ValidationError(_("Work Sharing Quantity cannot be greater than Quantity."))
+
+    @api.onchange('value')
+    def onchange_value_quantity(self):
+        for rec in self:
+            if rec.value > rec.quantity:
+                raise ValidationError(_("Value cannot be greater than Quantity."))
+

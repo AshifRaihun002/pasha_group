@@ -72,19 +72,29 @@
                         </div>
                         <group>
                             <group>
-                                <field name="pe_name"/>
+                                <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
                                 <field name="requested_by" readonly="1" force_save="1"/>
-                                <field name="bid_package_no"/>
+                                <field name="procurement_type" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="tender_type" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="tender_submission_type" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="bid_package_no" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="lot_no" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="sub_package_no" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="e_gp_id" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="tender_publication_date" readonly="1" force_save="1"/>
                             </group>
                             <group>
-                                <field name="client_id" readonly="state in ('purchased','cancel')"/>
-                                <field name="source_of_fund"/>
-                                <field name="submission_datetime"/>
-                                <field name="tender_price" readonly="state in ('purchased','cancel')"/>
+                                <field name="client_id" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="source_of_fund" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="submission_datetime" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="tender_price" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="selection_state" readonly="1" force_save="1"/>
                                 <field name="purchase_order_id" invisible="1"/>
                                 <field name="money_requisition_id" invisible="1"/>
+                                <field name="estimated_total_cost_price" force_save="1"/>
+                                <field name="actual_est_total_price" force_save="1"/>
+                                <field name="total_quantity" force_save="1"/>
                             </group>
                         </group>
                         <notebook>
@@ -92,15 +102,15 @@
                                 <field name="tender_line_ids">
                                     <list editable="bottom">
                                         <field name="tender_id" column_invisible="1"/>
-                                        <field name="product_id"/>
-                                        <field name="description"/>
-                                        <field name="quantity"/>
-                                        <field name="uom_id"/>
-                                        <field name="currency_id"/>
-                                        <field name="estimated_unit_cost"/>
-                                        <field name="estimated_total_cost"/>
-                                        <field name="actual_est_unit_price"/>
-                                        <field name="actual_est_total_price"/>
+                                        <field name="product_id" readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                        <field name="description" readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                        <field name="quantity" readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                        <field name="uom_id" readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                        <field name="currency_id" readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                        <field name="estimated_unit_cost" readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                        <field name="estimated_total_cost" readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                        <field name="actual_est_unit_price" readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                        <field name="actual_est_total_price" readonly="parent.state in ('purchased','cancel')" force_save="1"/>
                                     </list>
                                 </field>
                             </page>
@@ -120,10 +130,16 @@
                       decoration-info="state == 'purchased' and selection_state != 'selected'"
                       decoration-danger="selection_state == 'not_selected' or state == 'cancel'"
                       decoration-warning="state == 'confirmed'">
+                    <header>
+                        <button string="Generate Money Req." name="generate_money_requisition" type="object"
+                            class="oe_highlight"/>
+                        <button string="Generate PO" name="generate_po" type="object"
+                            class="oe_highlight btn btn-info"/>
+                    </header>
                     <field name="name"/>
                     <field name="company_id"/>
                     <field name="pe_name"/>
-                    <field name="bid_package_no"/>
+                    <field name="tender_price"/>
                     <field name="client_id"/>
                     <field name="submission_datetime"/>
                     <field name="tender_price"/>

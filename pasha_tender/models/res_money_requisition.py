@@ -5,10 +5,10 @@ from odoo.exceptions import ValidationError
 class InheritPurchaseOrder(models.Model):
     _inherit = 'money.requisition'
 
-    tender_id = fields.Many2one('tender.floating', string='Tender Floating')
+    tender_ids = fields.Many2many('tender.floating', string='Tender Floating')
 
 
 class PurchaseOrderLineExt(models.Model):
     _inherit = 'money.requisition.product.line'
 
-    tender_id = fields.Many2one('tender.floating', string='Tender Floating')
+    tender_ids = fields.Many2many('tender.floating', string='Tender Floating')

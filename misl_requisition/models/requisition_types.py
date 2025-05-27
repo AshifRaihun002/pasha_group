@@ -7,6 +7,7 @@ class ProductServiceRequisition(models.Model):
     _name = 'requisition.product.service'
     _order = 'id'
     _description = 'This model is used for product and service requisition management.'
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _rec_name = "requisition_id"
 
     def _default_employee(self):

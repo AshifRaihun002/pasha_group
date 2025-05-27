@@ -15,7 +15,6 @@ class RequisitionMain(models.Model):
     _order = "id desc"
     _description = "Requisition"
 
-    # warehouse_id = fields.Many2one('stock.warehouse', string="Warehouse")
     warehouse_id = fields.Many2one('stock.warehouse', 'Source-Warehouse', store=True, ondelete='cascade',
                                    help='Default Warehouse ID', readonly=True)
     source_location_id = fields.Many2one(
@@ -43,7 +42,7 @@ class RequisitionMain(models.Model):
         'dest_id',
         string='Store Requisitions'
     )
-    # master_requisition_linked_domain_ids = fields.Binary(compute='_compute_master_requisition_domain_linked_ids')
+
     master_requisition_linked_domain_ids = fields.Many2many(
         'requisition.master',
         compute='_compute_master_requisition_domain_linked_ids',
@@ -179,10 +178,9 @@ class RequisitionMain(models.Model):
         compute=lambda self: self._get_default_warehouse(), tracking=True
     )
 
-    location_id = fields.Many2one(
-        "stock.location",
-        string="Destination Location",
-        domain="[('id', 'in', allowed_location_ids)]",
+
+    location_id = fields.Many2one("stock.location", string="Destination Location",
+        domain="[('id', 'in', allowed_location_ids), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"
     )
 
     allowed_location_ids = fields.Many2many(
