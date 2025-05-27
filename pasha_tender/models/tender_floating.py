@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 
 
 class TenderFloating(models.Model):
@@ -64,6 +64,12 @@ class TenderFloating(models.Model):
     actual_est_total_price = fields.Float(
         string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', tracking=True)
     tender_publication_date = fields.Date(string='Tender Publication Date', tracking=True)
+    total_quantity = fields.Float(string='Total Quantity', compute='_compute_total_quantity', tracking=True)
+
+    @api.depends('tender_line_ids.quantity')
+    def _compute_total_quantity(self):
+        for rec in self:
+            rec.total_quantity = sum([line.quantity for line in rec.tender_line_ids])
 
     @api.depends('tender_line_ids.estimated_total_cost')
     def _compute_estimated_total_cost_price(self):
@@ -225,6 +231,10 @@ class TenderFloating(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            tender_line_ids = vals.get('tender_line_ids')
+            if not tender_line_ids:
+                raise UserError(_("Please select the tender line!"))
+
             if vals.get('name', _("New")) == _("New"):
                 requested_date = datetime.today().date()
                 new_seq = self.env['ir.sequence'].next_by_code(self._name, requested_date) or '/'
