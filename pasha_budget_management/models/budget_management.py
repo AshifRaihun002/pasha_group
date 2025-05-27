@@ -142,6 +142,7 @@ class BudgetManagement(models.Model):
             # Dictionary to aggregate raw materials by product
             raw_materials = {}
             finish_lines = []
+            other_product_lines = []
 
             for order_line in self.sale_order_id.order_line:
                 if order_line.product_id and order_line.product_id.bom_ids:
@@ -181,6 +182,15 @@ class BudgetManagement(models.Model):
                         'sale_price': order_line.price_unit,
                         'margin_price': 0
                     }))
+                else:
+                    other_product_lines.append((0, 0, {
+                        'product_id': order_line.product_id.id,
+                        'quantity': order_line.product_uom_qty,
+                        'uom_id': order_line.product_uom.id,
+                        'unit_price': order_line.price_unit,
+                        'sale_price': order_line.price_unit,
+                        'margin_price': 0
+                    }))
 
             # Create merged raw material lines
             raw_lines = [(0, 0, {
@@ -193,6 +203,7 @@ class BudgetManagement(models.Model):
 
             self.raw_material_line_ids = raw_lines
             self.finish_product_line_ids = finish_lines
+            self.other_product_line_ids = other_product_lines
 
     @api.onchange('product_id')
     def _onchange_product_id(self):
