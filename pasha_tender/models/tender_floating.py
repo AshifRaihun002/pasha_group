@@ -60,11 +60,11 @@ class TenderFloating(models.Model):
         ('offline', 'Offline'),
     ], string='Tender Submission Type', default='online', tracking=True)
     estimated_total_cost_price = fields.Float(
-        string='Estimated Cost Total Price', compute='_compute_estimated_total_cost_price', tracking=True)
+        string='Estimated Cost Total Price', compute='_compute_estimated_total_cost_price', store=True, tracking=True)
     actual_est_total_price = fields.Float(
-        string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', tracking=True)
+        string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', store=True, tracking=True)
     tender_publication_date = fields.Date(string='Tender Publication Date', tracking=True)
-    total_quantity = fields.Float(string='Total Quantity', compute='_compute_total_quantity', tracking=True)
+    total_quantity = fields.Float(string='Total Quantity', compute='_compute_total_quantity', store=True, tracking=True)
 
     @api.depends('tender_line_ids.quantity')
     def _compute_total_quantity(self):
