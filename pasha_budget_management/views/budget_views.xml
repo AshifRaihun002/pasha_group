@@ -103,14 +103,14 @@
                                     <field name="uom_id"/>
                                     <field name="unit_price"/>
                                      <!-- Calculated Fields -->
-                                    <field name="sale_price" readonly="1"/>
+                                    <field name="sale_price" readonly="1" column_invisible="parent.budget_type == 'product'"/>
 
                                     <!-- Margin Input Fields -->
                                     <field name="margin_price"
-                                           attrs="{'invisible': [('margin_percent', '!=', 0)]}"
+                                          column_invisible="parent.budget_type == 'product'"
                                            options="{'always_reload': True}"/>
                                     <field name="margin_percent"
-                                           attrs="{'invisible': [('margin_price', '!=', 0)]}"
+                                           column_invisible="parent.budget_type == 'product'"
                                            options="{'always_reload': True}"/>
                                     <field name="subtotal" readonly="1"/>
                                 </list>
