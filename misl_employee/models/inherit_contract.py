@@ -84,7 +84,7 @@ class HrContract(models.Model):
 
 
     @api.onchange("probation_period", "employee_id", "date_start", "job_status")
-    def _onchange_job_status(self):
+    def onchange_job_status(self):
         for rec in self:
             if rec.job_status:
                 if rec.job_status in ["terminate", "resign"]:
