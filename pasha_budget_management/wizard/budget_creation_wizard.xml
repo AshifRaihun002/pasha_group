@@ -6,9 +6,9 @@
             <form string="Create Budget">
                 <sheet>
                     <group>
-                        <field name="budget_type" widget="radio" options="{'horizontal': true}"/>
-                        <field name="sale_order_id"/>
-                        <field name="project_id" invisible="budget_type != 'project'" required="budget_type == 'project'"/>
+                        <field name="budget_type" widget="radio" options="{'horizontal': true}" invisible="1"/>
+                        <field name="sale_order_id" readonly="1"/>
+<!--                        <field name="project_id" invisible="budget_type != 'project'" required="budget_type == 'project'"/>-->
                         <field name="product_id" invisible="budget_type != 'product'" required="budget_type == 'product'"/>
                     </group>
                 </sheet>
