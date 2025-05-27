@@ -1,6 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_misl_loan_misl_loan,misl_loan.misl_loan,model_misl_loan,base.group_user,1,1,1,1
-access_misl_loan_misl_loan_breakdown,misl_loan.misl_loan_breakdown,model_misl_loan_breakdown,base.group_user,1,1,1,1
-access_misl_loan_misl_loan_config,misl_loan.misl_loan_config,model_misl_loan_config,base.group_user,1,1,1,1
-access_misl_loan_misl_loan_config_line,misl_loan.misl_loan_config_line,model_misl_loan_config_line,base.group_user,1,1,1,1
-access_misl_loan_misl_loan_modification,misl_loan.misl_loan_modification,model_misl_loan_modify,base.group_user,1,1,1,1
