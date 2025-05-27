@@ -3,6 +3,7 @@ from collections import defaultdict
 
 class CustomOfferQuotation(models.AbstractModel):
     _name = 'report.pasha_private_sale.sales_quotation'
+    _description = 'Custom Offer Quotation Report'
 
     def _get_report_values(self, docids, data=None):
         docs = self.env['sale.order'].browse(docids)
