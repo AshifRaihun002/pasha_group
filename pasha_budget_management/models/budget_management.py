@@ -1,3 +1,5 @@
+from openpyxl.styles.builtins import total
+
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 
@@ -115,13 +117,12 @@ class BudgetManagement(models.Model):
             }
         return {}
 
-    @api.depends('raw_material_line_ids.subtotal', 'other_cost_line_ids.subtotal')
+    @api.depends('raw_material_line_ids.subtotal','other_product_line_ids.subtotal','other_cost_line_ids.subtotal', 'other_cost_line_ids.subtotal')
     def _compute_totals(self):
         for budget in self:
-            budget.total_raw_material_cost = sum(
-                line.subtotal for line in budget.raw_material_line_ids if not line.is_section)
-            budget.total_finish_product_cost = sum(line.subtotal for line in budget.finish_product_line_ids)
-            budget.total_other_product_cost = sum(line.subtotal for line in budget.other_product_line_ids)
+            budget.total_raw_material_cost = sum(line.subtotal for line in budget.raw_material_line_ids)
+            budget.total_finish_product_cost = sum(line.unit_price*line.quantity for line in budget.finish_product_line_ids)
+            budget.total_other_product_cost = sum(line.unit_price*line.quantity for line in budget.other_product_line_ids)
 
             budget.total_other_cost = sum(line.subtotal for line in budget.other_cost_line_ids)
             budget.total_budget = budget.total_finish_product_cost + budget.total_other_product_cost +  budget.total_other_cost
@@ -631,16 +632,6 @@ class BudgetManagement(models.Model):
                     'product_uom': line.uom_id.id,
                 }))
 
-            # Add other costs as service products
-            # for line in self.other_cost_line_ids:
-            #     if line.product_id:  # Only add if it's a product
-            #         order_lines.append((0, 0, {
-            #             'product_id': line.product_id.id,
-            #             'product_uom_qty': line.quantity,
-            #             'price_unit': line.sale_price,
-            #             'product_uom': line.uom_id.id,
-            #         }))
-
             # First remove all existing lines
             self.sale_order_id.write({'order_line': [(5, 0, 0)]})
 
@@ -701,7 +692,7 @@ class BudgetRawMaterialLine(models.Model):
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product')
-    quantity = fields.Float(string='Quantity', default=1.0)
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price')
     sale_price = fields.Float(string='Sales Price')
@@ -712,7 +703,90 @@ class BudgetRawMaterialLine(models.Model):
     finished_product_id = fields.Many2one('product.product', string='Finished Product')
     sale_order_line_id = fields.Many2one('sale.order.line', string='Sale Order Line')
 
-    @api.depends('quantity', 'unit_price')
+
+    @api.depends('budget_id.merged_budget_ids.raw_material_line_ids.product_id','budget_id.merged_budget_ids.raw_material_line_ids.quantity', 'budget_id.merged_budget_ids.raw_material_line_ids.unit_price')
+    def _compute_quantity(self):
+        for line in self:
+            if line.budget_id.merged_budget_ids:
+                sum_qty = 0
+
+                for child_budget in line.budget_id.merged_budget_ids:
+                    child_line = child_budget.raw_material_line_ids.filtered(
+                        lambda l: l.product_id == line.product_id
+                    )
+                    sum_qty += child_line.quantity
+
+                    total_price = 0
+                    for mfg in child_budget.finish_product_line_ids:
+                        for raw in child_budget.raw_material_line_ids:
+                            total_price += raw.subtotal
+                        mfg.write({
+                            'unit_price': total_price,
+                            'sale_price': total_price+((total_price * mfg.margin_percent) / 100),
+                            'margin_price': ((total_price * mfg.margin_percent) / 100)
+                        })
+                    total_finish_price = 0
+
+                    for finish in child_budget.merged_from_budget_id.finish_product_line_ids:
+                        if finish.product_id == child_budget.product_id:
+                            is_finish_in = True
+                            for raw in child_budget.raw_material_line_ids:
+                                total_finish_price += raw.subtotal
+                            finish.write({'unit_price': total_finish_price, 'sale_price': total_finish_price+( (total_finish_price * finish.margin_percent) / 100), 'margin_price': (total_finish_price * finish.margin_percent) / 100})
+                            total_finish_price = 0
+
+                line.quantity = sum_qty
+
+    def unlink(self):
+        for line in self:
+            product_info ={
+                'id': line.product_id,
+                'qty': line.quantity
+            }
+            parent=line.budget_id.merged_from_budget_id
+
+
+            for raw_line in parent.raw_material_line_ids:
+                if raw_line.product_id == product_info['id']:
+                    current_qty = raw_line.quantity - product_info['qty']
+                    if current_qty == 0:
+                        raw_line.unlink()
+                    else:
+                        raw_line.quantity = current_qty
+
+        result = super().unlink()
+        return result
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+
+        # Prepare all parent updates in a single operation
+        parent_updates = []
+        for record, vals in zip(records, vals_list):
+            parent = record.budget_id.merged_from_budget_id
+            if not parent:
+                continue
+
+            existing_product_ids = parent.raw_material_line_ids.mapped('product_id').ids
+            if vals['product_id'] not in existing_product_ids:
+                parent_updates.append({
+                    'product_id': vals['product_id'],
+                    'quantity': vals['quantity'],
+                    'unit_price': vals['unit_price'],
+                    'uom_id': vals['uom_id'],
+                    'budget_id': parent.id
+                })
+
+        # Create all missing lines in one operation
+        if parent_updates:
+            self.env['budget.raw.material.line'].create(parent_updates)
+
+        return records
+
+
+
+    @api.depends('quantity', 'unit_price', 'unit_price')
     def _compute_subtotal(self):
         for line in self:
             if line.is_section:
@@ -736,98 +810,57 @@ class BudgetFinishProductLine(models.Model):
         string='Margin (Amount)',
         digits='Product Price',
         help="Enter margin as fixed amount",
-        compute='_compute_margin_fields',
-        inverse='_inverse_margin_price',
-        store=True
     )
     margin_percent = fields.Float(
         string='Margin (%)',
         digits='Discount',
         help="Enter margin as percentage",
-        compute='_compute_margin_fields',
-        inverse='_inverse_margin_percent',
-        store=True
     )
+    # Computed fields
     sale_price = fields.Float(
         string='Sales Price',
         digits='Product Price',
-        compute='_compute_sale_price',
+        compute='_compute_prices',
         store=True
     )
     subtotal = fields.Float(
         string='Subtotal',
-        compute='_compute_subtotal',
+        compute='_compute_prices',
         store=True,
         digits='Product Price'
     )
 
-    @api.depends('quantity', 'sale_price')
-    def _compute_subtotal(self):
+    @api.depends('unit_price', 'margin_price', 'margin_percent', 'quantity')
+    def _compute_prices(self):
+        """Simplified price calculation in single method"""
         for line in self:
-            line.subtotal = line.quantity * line.sale_price
-
-    @api.depends('unit_price', 'margin_price', 'margin_percent')
-    def _compute_sale_price(self):
-        for line in self:
-            if line.unit_price <= 0:
-                line.sale_price = 0
-            else:
-                # Calculate based on which margin field was most recently set
-                if line._origin.margin_price != line.margin_price:
-                    line.sale_price = line.unit_price + line.margin_price
-                elif line._origin.margin_percent != line.margin_percent:
-                    margin_amount = (line.unit_price * line.margin_percent) / 100
-                    line.sale_price = line.unit_price + margin_amount
-                else:
-                    # Default to unit price if no margin specified
-                    line.sale_price = line.unit_price
-
-    @api.depends('unit_price', 'sale_price')
-    def _compute_margin_fields(self):
-        for line in self:
-            if line.unit_price <= 0:
-                line.margin_price = 0
-                line.margin_percent = 0
-            else:
-                margin_amount = line.sale_price - line.unit_price
-                line.margin_price = margin_amount
-                line.margin_percent = (margin_amount / line.unit_price) * 100 if line.unit_price else 0
-
-    def _inverse_margin_price(self):
-        for line in self:
-            if line.unit_price <= 0:
-                line.sale_price = 0
-            else:
+            # Calculate sale price based on which margin field was changed last
+            if line.margin_price:
                 line.sale_price = line.unit_price + line.margin_price
-
-    def _inverse_margin_percent(self):
-        for line in self:
-            if line.unit_price <= 0:
-                line.sale_price = 0
-            else:
+                line.margin_percent = (line.margin_price / line.unit_price * 100) if line.unit_price else 0
+            elif line.margin_percent:
                 margin_amount = (line.unit_price * line.margin_percent) / 100
                 line.sale_price = line.unit_price + margin_amount
+                line.margin_price = margin_amount
+            else:
+                line.sale_price = line.unit_price
+                line.margin_price = 0
+                line.margin_percent = 0
+
+            # Calculate subtotal
+            line.subtotal = line.quantity * line.sale_price
 
     @api.onchange('margin_price')
     def _onchange_margin_price(self):
-        """Ensure proper calculation when changed via form"""
-        self._inverse_margin_price()
+        """Clear percent when value is entered"""
+        if self.margin_price:
+            self.margin_percent = 0
 
     @api.onchange('margin_percent')
     def _onchange_margin_percent(self):
-        """Ensure proper calculation when changed via form"""
-        self._inverse_margin_percent()
-
-    @api.onchange('unit_price')
-    def _onchange_unit_price(self):
-        """Recalculate when cost price changes"""
-        if self.unit_price > 0:
-            if self.margin_price != 0:
-                self._inverse_margin_price()
-            elif self.margin_percent != 0:
-                self._inverse_margin_percent()
-            else:
-                self.sale_price = self.unit_price
+        """Clear value when percent is entered"""
+        if self.margin_percent:
+            self.margin_price = 0
 
     @api.constrains('margin_percent')
     def _check_margin_percent(self):
@@ -841,13 +874,14 @@ class BudgetFinishProductLine(models.Model):
             if line.margin_price < -line.unit_price:
                 raise ValidationError(_("Margin amount cannot make sales price negative"))
 
+
 class BudgetOtherProductLine(models.Model):
     _name = 'budget.other.product.line'
     _description = 'Budget Other Product Line'
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product')
-    quantity = fields.Float(string='Quantity', default=1.0)
+    quantity = fields.Float(string='Quantity', default=1.0,  compute='_compute_quantity', store=True, recursive=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', digits='Product Price')
 
@@ -856,98 +890,130 @@ class BudgetOtherProductLine(models.Model):
         string='Margin (Amount)',
         digits='Product Price',
         help="Enter margin as fixed amount",
-        compute='_compute_margin_fields',
-        inverse='_inverse_margin_price',
-        store=True
     )
     margin_percent = fields.Float(
         string='Margin (%)',
         digits='Discount',
         help="Enter margin as percentage",
-        compute='_compute_margin_fields',
-        inverse='_inverse_margin_percent',
-        store=True
     )
+    # Computed fields
     sale_price = fields.Float(
         string='Sales Price',
         digits='Product Price',
-        compute='_compute_sale_price',
+        compute='_compute_prices',
         store=True
     )
     subtotal = fields.Float(
         string='Subtotal',
-        compute='_compute_subtotal',
+        compute='_compute_prices',
         store=True,
         digits='Product Price'
     )
 
-    @api.depends('quantity', 'sale_price')
-    def _compute_subtotal(self):
+    def unlink(self):
         for line in self:
-            line.subtotal = line.quantity * line.sale_price
+            product_info = {
+                'id': line.product_id,
+                'qty': line.quantity
+            }
+            parent = line.budget_id.merged_from_budget_id
 
-    @api.depends('unit_price', 'margin_price', 'margin_percent')
-    def _compute_sale_price(self):
-        for line in self:
-            if line.unit_price <= 0:
-                line.sale_price = 0
-            else:
-                # Calculate based on which margin field was most recently set
-                if line._origin.margin_price != line.margin_price:
-                    line.sale_price = line.unit_price + line.margin_price
-                elif line._origin.margin_percent != line.margin_percent:
-                    margin_amount = (line.unit_price * line.margin_percent) / 100
-                    line.sale_price = line.unit_price + margin_amount
-                else:
-                    # Default to unit price if no margin specified
-                    line.sale_price = line.unit_price
+            if parent:
+                for other_line in parent.other_product_line_ids:
+                    if other_line.product_id == product_info['id']:
+                        current_qty = other_line.quantity - product_info['qty']
+                        if current_qty == 0:
+                            other_line.unlink()
+                        else:
+                            other_line.quantity = current_qty
 
-    @api.depends('unit_price', 'sale_price')
-    def _compute_margin_fields(self):
-        for line in self:
-            if line.unit_price <= 0:
-                line.margin_price = 0
-                line.margin_percent = 0
-            else:
-                margin_amount = line.sale_price - line.unit_price
-                line.margin_price = margin_amount
-                line.margin_percent = (margin_amount / line.unit_price) * 100 if line.unit_price else 0
+        return super().unlink()
 
-    def _inverse_margin_price(self):
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+
+        # Prepare all parent updates in a single operation
+        parent_updates = []
+        for record, vals in zip(records, vals_list):
+            parent = record.budget_id.merged_from_budget_id
+            if not parent:
+                continue
+
+            existing_product_ids = parent.other_product_line_ids.mapped('product_id').ids
+            if vals.get('product_id') not in existing_product_ids:
+                parent_updates.append({
+                    'product_id': vals['product_id'],
+                    'quantity': vals.get('quantity', 1.0),
+                    'uom_id': vals.get('uom_id'),
+                    'unit_price': vals.get('unit_price', 0),
+                    'sale_price': vals.get('sale_price', 0),
+                    'budget_id': parent.id
+                })
+
+        # Create all missing lines in one operation
+        if parent_updates:
+            self.env['budget.other.product.line'].create(parent_updates)
+
+        return records
+
+    @api.depends('budget_id.merged_budget_ids.other_product_line_ids.product_id',
+                 'budget_id.merged_budget_ids.other_product_line_ids.quantity',
+                 'budget_id.merged_budget_ids.other_product_line_ids.unit_price')
+    def _compute_quantity(self):
         for line in self:
-            if line.unit_price <= 0:
-                line.sale_price = 0
-            else:
+            if line.budget_id.merged_budget_ids:
+                sum_qty = 0
+                sum_price = 0
+                count = 0
+                sum_margin_price = 0
+
+                for child_budget in line.budget_id.merged_budget_ids:
+                    child_line = child_budget.other_product_line_ids.filtered(
+                        lambda l: l.product_id == line.product_id
+                    )
+                    if child_line:
+                        sum_qty += child_line.quantity
+                        sum_price += child_line.unit_price * child_line.quantity
+                        sum_margin_price += child_line.margin_price
+                        count += 1
+
+                if sum_qty > 0:
+                    line.quantity = sum_qty
+                    line.unit_price = sum_price / sum_qty if sum_qty else 0
+                    line.margin_percent = sum_margin_price/count
+
+    @api.depends('unit_price', 'margin_price', 'margin_percent', 'quantity')
+    def _compute_prices(self):
+        """Simplified price calculation in single method"""
+        for line in self:
+            # Calculate sale price based on which margin field was changed last
+            if line.margin_price:
                 line.sale_price = line.unit_price + line.margin_price
-
-    def _inverse_margin_percent(self):
-        for line in self:
-            if line.unit_price <= 0:
-                line.sale_price = 0
-            else:
+                line.margin_percent = (line.margin_price / line.unit_price * 100) if line.unit_price else 0
+            elif line.margin_percent:
                 margin_amount = (line.unit_price * line.margin_percent) / 100
                 line.sale_price = line.unit_price + margin_amount
+                line.margin_price = margin_amount
+            else:
+                line.sale_price = line.unit_price
+                line.margin_price = 0
+                line.margin_percent = 0
+
+            # Calculate subtotal
+            line.subtotal = line.quantity * line.sale_price
 
     @api.onchange('margin_price')
     def _onchange_margin_price(self):
-        """Ensure proper calculation when changed via form"""
-        self._inverse_margin_price()
+        """Clear percent when value is entered"""
+        if self.margin_price:
+            self.margin_percent = 0
 
     @api.onchange('margin_percent')
     def _onchange_margin_percent(self):
-        """Ensure proper calculation when changed via form"""
-        self._inverse_margin_percent()
-
-    @api.onchange('unit_price')
-    def _onchange_unit_price(self):
-        """Recalculate when cost price changes"""
-        if self.unit_price > 0:
-            if self.margin_price != 0:
-                self._inverse_margin_price()
-            elif self.margin_percent != 0:
-                self._inverse_margin_percent()
-            else:
-                self.sale_price = self.unit_price
+        """Clear value when percent is entered"""
+        if self.margin_percent:
+            self.margin_price = 0
 
     @api.constrains('margin_percent')
     def _check_margin_percent(self):
@@ -975,7 +1041,7 @@ class BudgetOtherCostLine(models.Model):
     )
     name = fields.Char(
         string='Cost Description',
-        required=True,
+        required=False,
         help="Detailed description of the cost"
     )
     account_id = fields.Many2one(
@@ -984,7 +1050,7 @@ class BudgetOtherCostLine(models.Model):
         domain="[('account_type', 'in', ('expense', 'expense_depreciation', 'expense_direct_cost'))]",
         help="Accounting entry for this cost"
     )
-    quantity = fields.Float(string='Quantity', default=1.0)
+    quantity = fields.Float(string='Quantity', default=1.0,  compute='_compute_quantity', store=True, recursive=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', digits='Product Price')
 
@@ -995,6 +1061,90 @@ class BudgetOtherCostLine(models.Model):
         store=True,
         digits='Product Price'
     )
+
+    def unlink(self):
+        for line in self:
+            cost_info = {
+                'product_id': line.product_id.id,
+                'name': line.name,
+                'account_id': line.account_id.id
+            }
+            parent = line.budget_id.merged_from_budget_id
+
+            if parent:
+                for cost_line in parent.other_cost_line_ids:
+                    if (cost_line.product_id.id == cost_info['product_id'] and
+                            cost_line.name == cost_info['name'] and
+                            cost_line.account_id.id == cost_info['account_id']):
+                        current_qty = cost_line.quantity - line.quantity
+                        if current_qty == 0:
+                            cost_line.unlink()
+                        else:
+                            cost_line.quantity = current_qty
+
+        return super().unlink()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+
+        # Prepare all parent updates in a single operation
+        parent_updates = []
+        for record, vals in zip(records, vals_list):
+            parent = record.budget_id.merged_from_budget_id
+            if not parent:
+                continue
+
+            # Check if this cost line already exists in parent
+            existing_line = parent.other_cost_line_ids.filtered(
+                lambda l: (l.product_id.id == vals.get('product_id') and
+                           l.name == vals.get('name') and
+                           l.account_id.id == vals.get('account_id'))
+            )
+
+            if not existing_line:
+                parent_updates.append({
+                    'product_id': vals.get('product_id'),
+                    'name': vals.get('name'),
+                    'account_id': vals.get('account_id'),
+                    'quantity': vals.get('quantity', 1.0),
+                    'uom_id': vals.get('uom_id'),
+                    'unit_price': vals.get('unit_price', 0),
+                    'budget_id': parent.id
+                })
+
+        # Create all missing lines in one operation
+        if parent_updates:
+            self.env['budget.other.cost.line'].create(parent_updates)
+
+        return records
+
+    @api.depends('budget_id.merged_budget_ids.other_cost_line_ids.product_id',
+                 'budget_id.merged_budget_ids.other_cost_line_ids.name',
+                 'budget_id.merged_budget_ids.other_cost_line_ids.account_id',
+                 'budget_id.merged_budget_ids.other_cost_line_ids.quantity',
+                 'budget_id.merged_budget_ids.other_cost_line_ids.unit_price')
+    def _compute_quantity(self):
+        for line in self:
+            if line.budget_id.merged_budget_ids:
+                sum_qty = 0
+                sum_price = 0
+                count = 0
+
+                for child_budget in line.budget_id.merged_budget_ids:
+                    child_lines = child_budget.other_cost_line_ids.filtered(
+                        lambda l: (l.product_id == line.product_id and
+                                   l.name == line.name and
+                                   l.account_id == line.account_id)
+                    )
+                    for child_line in child_lines:
+                        sum_qty += child_line.quantity
+                        sum_price += child_line.unit_price * child_line.quantity
+                        count += 1
+
+                if sum_qty > 0:
+                    line.quantity = sum_qty
+                    line.unit_price = sum_price / sum_qty if sum_qty else 0
 
 
     @api.depends('quantity', 'unit_price')
