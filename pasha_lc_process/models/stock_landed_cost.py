@@ -310,7 +310,6 @@ class InheritLandedCostLines(models.Model):
         readonly=True,
         default=False,
         copy=False,
-        invisible=True,
     )
 
     @api.depends("product_id", "price_unit", "state")
