@@ -165,7 +165,7 @@ class TenderFloating(models.Model):
             'name': _('Purchase Order'),
             'res_model': 'purchase.order',
             'view_mode': 'list,form',
-            'domain': [('tender_id', '=', self.id)],
+            'domain': [('tender_ids', 'in', self.ids)],
             'context': {'create': False, 'edit': False, 'delete': False}
         }
 
@@ -176,7 +176,7 @@ class TenderFloating(models.Model):
             'name': _('Money Requisition'),
             'res_model': 'money.requisition',
             'view_mode': 'list,form',
-            'domain': [('tender_id', '=', self.id)],
+            'domain': [('tender_ids', 'in', self.ids)],
             'context': {'create': False, 'edit': False, 'delete': False}
         }
 
