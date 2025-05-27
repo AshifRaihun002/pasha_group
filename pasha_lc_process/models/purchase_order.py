@@ -158,7 +158,7 @@ class PurchaseOrderLine(models.Model):
     # requisition_line_id = fields.Many2one('brac.purchase.requisition.line', string='Requisition Line id', readonly=True, tracking=True)
 
     foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0, compute='compute_foreign_currency',compute_sudo=True,
-                                    store=False)
+                                    store=True)
     # foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
     foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0, compute='compute_foreign_currency', compute_sudo=True)
 
