@@ -26,6 +26,7 @@ class SaleOrder(models.Model):
     is_initial_stage = fields.Boolean(string='Initial Stage', default=True)
 
     quotation_selection_id = fields.One2many('quotation.selection.description', 'sale_order_id')
+    quotation_title = fields.Char(string='Quotation Title', required=True, default='Quotation')
 
     def action_log_negotiation(self):
         report = self.env.ref('sale.action_report_saleorder')

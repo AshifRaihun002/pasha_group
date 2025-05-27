@@ -54,7 +54,7 @@
 
             <!-- Subject -->
             <p style="font-weight: bold; text-decoration: underline;">
-              Sub: Offer for Supply, Installation, Testing &amp; Commissioning of 150KVA Sub Station.
+              Sub: Offer for Supply, Installation, Testing &amp; Commissioning of <t t-esc="doc.quotation_title.upper()"/>.
             </p>
 
             <!-- Body -->
@@ -109,7 +109,7 @@
             <div style="text-align: center;">
               <img t-att-src="doc.company_id.logo or '/web/static/src/img/logo.png'" style="height: 60px;"/>
               <h2 style="font-weight: bold;">TRANSFORMERS LTD.</h2>
-              <h3 style="border: 1px solid #000; padding: 5px;">PRICE PROPOSAL FOR <t t-esc="doc.name"/></h3>
+              <h3 style="border: 1px solid #000; padding: 5px;">PRICE PROPOSAL FOR <t t-esc="doc.quotation_title.upper()"/></h3>
             </div>
 
 
@@ -204,21 +204,166 @@
                 </td>
               </tr>
             </table>
+
+            <div style="page-break-after: always;"></div>
+
+
+      <div>
+
+        <style>
+         tr, th, td{
+            border: 1px solid #000;
+            border-collapse: collapse;
+            padding: 5px;
+          }
+
+          th {
+            background-color: #f2f2f2;
+          }
+
+          h2, h3, h4 {
+            margin: 10px 0;
+          }
+
+          ul {
+            list-style-type: disc;
+            margin-left: 20px;
+          }
+
+          .table-bordered {
+            width: 100%;
+            border-collapse: collapse;
+          }
+
+         table {
+           border: 1px solid #000 !important;
+         }
+
+         .center-row {
+           border-left: 1px solid black !important;
+           border-right: 1px solid black !important;
+           border-top: none;
+           border-bottom: none;
+           padding-top: 0;
+           padding-bottom: 0;
+           text-align: center;
+         }
+
+
+        </style>
+
+        <h2 style="text-align: center;">TECHNICAL SPECIFICATION</h2>
+
+        <table class="table table-bordered" style="width: 100%;">
+          <thead>
+            <tr style="border: 1px solid #000; background-color: #f5f5f5;">
+              <th style="width: 10%;">Sl. No.</th>
+              <th style="width: 10%;">Qty.</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <t t-foreach="grouped_products" t-as="product">
+              <tr style="page-break-inside: avoid; border-bottom: none" >
+                <td class="text-center" style="border-bottom: none"><t t-esc="product['serial']"></t></td>
+                <td style="border-bottom: none"></td>
+                <td style="border-bottom: none">
+                  <span>
+                    <t t-esc="product['technical_specification']"></t>
+                  </span>
+                  <br/>
+                  <t t-if="product['has_raw_material']">
+                    <strong>Raw Materials</strong>
+                  </t>
+
+                </td>
+              </tr>
+              <t t-if="product['none_type']">
+                <t t-foreach="product['none_type']" t-as="none_type">
+                  <tr style="border: none">
+                    <td style="border: none"></td>
+                    <td style="border: none" class="center-row"><t t-esc="none_type.quantity"></t></td>
+                    <td style="border: none">
+                      <span>
+                        <t t-esc="none_type.product_id.name"></t> <br/>
+                        <t t-esc="none_type.raw_material_description"></t>
+                      </span>
+                    </td>
+                  </tr>
+              </t>
+              </t>
+
+              <t t-if="product['incoming_raw_materials']">
+                <tr style="border: none">
+                  <td style="border: none"></td>
+                  <td style="border: none" class="center-row"></td>
+                  <td style="border: none"><strong style="border-bottom: 1px solid black;">Incoming</strong></td>
+                </tr>
+                <t t-foreach="product['incoming_raw_materials']" t-as="incoming">
+                  <tr style="border: none">
+                    <td style="border: none"></td>
+                    <td style="border: none" class="center-row"><t t-esc="incoming.quantity"></t></td>
+                    <td style="border: none">
+                      <span>
+                        <t t-esc="incoming.product_id.name"></t>
+                      </span>
+                      <br/>
+                        <span>
+                            <t t-esc="incoming.raw_material_description"></t>
+                        </span>
+                    </td>
+                  </tr>
+                </t>
+              </t>
+              <t t-if="product['outgoing_raw_materials']">
+                <tr style="border: none">
+                  <td style="border: none"></td>
+                  <td style="border: none" class="center-row"></td>
+                  <td style="border: none"><strong style="border-bottom: 1px solid black;">Outgoing</strong></td>
+                </tr>
+                <t t-foreach="product['outgoing_raw_materials']" t-as="outgoing">
+                  <tr style="border: none">
+                    <td style="border: none"></td>
+                    <td style="border: none" class="center-row"><t t-esc="outgoing.quantity"></t></td>
+                    <td style="border: none">
+                      <span>
+                        <t t-esc="outgoing.product_id.name"></t>
+                      </span>
+                      <br/>
+                      <span>
+                        <t t-esc="outgoing.raw_material_description"></t>
+                      </span>
+                    </td>
+                  </tr>
+                </t>
+              </t>
+
+
+            </t>
+
+
+
+          </tbody>
+        </table>
+
+      </div>
+
+
+
             <div class="footer" style="margin-top: 20px; font-size: 15px; border-top: 5px solid #ccc; padding-top: 10px;">
-              <table width="100%">
-                <tr>
-                  <td>
-                    <strong>Head Office:</strong> South Avenue Tower<br/>
+              <table width="100%" style="border: none;">
+                <tr style="border: none;">
+                  <td style="border: none;">
                     <strong>Head Office:</strong> South Avenue Tower<br/>
                     Block-B (2nd Floor), H# 50, R# 03<br/>
                     Gulshan-1, Dhaka 1212, Bangladesh
                   </td>
-                  <td><strong>Factory:</strong> Plot # 1664-1672,<br/>
+                  <td style="border: none;"><strong>Factory:</strong> Plot # 1664-1672,<br/>
                     Mawna, Shailat Bazar Road, <br/>
                     Sreepur, Gazipur, Bangladesh
 
                   </td>
-                  <td><strong>PH:</strong> +88 02 8835409, Fax: 8835410 <br/>
+                  <td style="border: none;"><strong>PH:</strong> +88 02 8835409, Fax: 8835410 <br/>
                     <strong>Email:</strong>
                     info@pashagroup.com.bd<br/>
                     <strong>Web:</strong> www.pashagroup.com.bd

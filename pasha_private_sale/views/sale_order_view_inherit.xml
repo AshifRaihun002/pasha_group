@@ -57,6 +57,12 @@
                         </field>
                     </page>
                 </xpath>
+
+                <xpath expr="//field[@name='validity_date']" position="before">
+                    <field name="quotation_title"/>
+                </xpath>
+
+
             </field>
 
         </record>
