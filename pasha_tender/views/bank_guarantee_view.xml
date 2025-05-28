@@ -8,27 +8,36 @@
             <field name="arch" type="xml">
                 <form>
                     <header>
-                        <button name="action_done" string="Approved" type="object" class="btn-primary"
-                                invisible="state in ('approved','cancel')"/>
+                        <button name="action_done" string="Confirmed" type="object" class="btn-primary"
+                                invisible="state in ('confirm','cancel')"/>
+                        <button name="action_account_move" string="Post Journal Entry" type="object" class="btn-primary"
+                                invisible="state not in ('confirm') and move_count!=0"/>
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
-                                invisible="state in ('approved','cancel')"/>
-                        <field name="state" widget="statusbar" statusbar_visible="draft,approved,expired"/>
+                                invisible="state in ('confirm','cancel')"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirm,expired"/>
                     </header>
                     <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_account_moves"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-pencil-square-o"
+                                    invisible="move_count == 0">
+                                <field name="move_count" widget="statinfo" string="Journal Entries"/>
+                            </button>
+                        </div>
+
                         <div class="oe_title">
                             <h1>
                                 <field name="name" readonly="1" force_save="1"/>
                             </h1>
                         </div>
                         <group>
-                            <group>
-
-                                <field name="company_id"/>
-                                <field name="user_id"/>
+                            <group string="General Information">
+                                <field name="company_id" readonly="1" force_save="1"/>
+                                <field name="user_id" readonly="1" force_save="1"/>
                                 <field name="tender_id"/>
                                 <field name="pe_name"/>
-                            </group>
-                            <group>
                                 <field name="procuring_entity"/>
                                 <field name="guarantee_reference"/>
                                 <field name="bank_id"/>
@@ -38,6 +47,24 @@
                                 <field name="guarantee_amount"/>
                                 <field name="bg_extension"/>
                                 <field name="evaluated_loss_price"/>
+                            </group>
+                            <group string="Financial Information">
+                                <field name="actual_est_total_price" readonly="1" force_save="1"/>
+                                <field name="margin_percentage" readonly="1" force_save="1"/>
+                                <field name="margin_amount" readonly="1" force_save="1"/>
+                                <field name="commission_percentage" readonly="1" force_save="1"/>
+                                <field name="commission_amount" readonly="1" force_save="1"/>
+                                <field name="vat_percentage" readonly="1" force_save="1"/>
+                                <field name="vat_amount" readonly="1" force_save="1"/>
+                                <field name="no_of_quarters"/>
+                                <field name="total_bank_guarantee_amount"/>
+                            </group>
+                            <group string="Account Information">
+                                <field name="date"/>
+                                <field name="journal_id"/>
+                                <field name="margin_debit_account_id"/>
+                                <field name="commission_debit_account_id"/>
+                                <field name="vat_debit_account_id"/>
                             </group>
                         </group>
                     </sheet>

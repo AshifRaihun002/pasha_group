@@ -10,11 +10,33 @@
                     <app data-string="Tender Management" string="Tender Management"
                          name="tender_settings" logo="/pasha_tender/static/description/icon.png">
                         <block title="Tender Product" name="tender_product">
-                            <sheet>
-                                <group>
-                                    <field name="tender_product_id" options="{'no_create': True}"/>
-                                </group>
-                            </sheet>
+                            <group>
+                                <field name="tender_product_id" options="{'no_create': True}"/>
+                            </group>
+                        </block>
+                        <block title="Bank Guarantee">
+                            <group>
+                                <field name="bg_margin_percentage"/>
+                                <field name="bg_commission_percentage"/>
+                                <field name="bank_vat_percentage"/>
+                                <field name="bg_vat_percentage"/>
+                            </group>
+                        </block>
+
+                        <block title="Performance Guarantee">
+                            <group>
+                                <field name="pg_commission_percentage"/>
+                                <field name="pg_margin_percentage"/>
+                                <field name="pg_vat_percentage"/>
+                            </group>
+                        </block>
+
+                        <block title="Advance Performance Guarantee">
+                            <group>
+                                <field name="apg_commission_percentage"/>
+                                <field name="apg_margin_percentage"/>
+                                <field name="apg_vat_percentage"/>
+                            </group>
                         </block>
                     </app>
                 </xpath>

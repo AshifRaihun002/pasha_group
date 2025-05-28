@@ -37,8 +37,6 @@ class PurchaseOrderLineExt(models.Model):
     def _compute_price_unit_and_date_planned_and_name(self):
         res = super()._compute_price_unit_and_date_planned_and_name()
         for line in self:
-            if line.order_id.tender_ids:
+            if line.tender_ids:
                 line.price_unit = sum([tender.tender_price for tender in line.tender_ids])
-            else:
-                line.price_unit = 0.0
         return res

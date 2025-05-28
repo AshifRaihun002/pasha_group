@@ -56,7 +56,7 @@ class JointVenture(models.Model):
         for vals in vals_list:
             # Check Joint Venture line
             jv_venture_line_ids = vals.get('jv_venture_line_ids', [])
-            if jv_venture_line_ids:
+            if not jv_venture_line_ids:
                 raise ValidationError(_("Please provide at least one Joint Venture Line."))
 
             # create jv Reference

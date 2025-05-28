@@ -7,9 +7,9 @@
     "website": "https://www.misl.com",
     # for the full list
     "category": "report",
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.1.2",
     # any module necessary for this one to work correctly
-    "depends": ["base", "mail", "product", "purchase", "misl_money_requisition", "calendar"],
+    "depends": ["base", "mail", "account", "product", "purchase", "misl_money_requisition", "calendar"],
     # always loaded
     "data": [
         "security/ir.model.access.csv",
