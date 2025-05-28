@@ -82,7 +82,7 @@ class RequisitionMasterExt(models.Model):
                 'remarks': line.reason,
             }) for line in req.product_service_req_id])
 
-        purchase_payment_type = self.mapped('purchase_requisition_type')
+        # purchase_payment_type = self.mapped('purchase_requisition_type')
         return {
             'type': 'ir.actions.act_window',
             'name': _('Purchase Requisition Wizard'),
@@ -93,10 +93,10 @@ class RequisitionMasterExt(models.Model):
                 # 'default_requisition_master_id': first_requisition.id,
                 'default_purchase_requisition_ids': self.ids,
                 # 'default_company_id': self.env.user.company_id.id,
-                "default_purchase_payment_type": purchase_payment_type[0] if all(
-                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
-                "default_is_pp_type_change": False if all(
-                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
+                # "default_purchase_payment_type": purchase_payment_type[0] if all(
+                #     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
+                # "default_is_pp_type_change": False if all(
+                #     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
                 'default_pr_wizard_line_ids': pr_lines,
             }
         }
@@ -137,7 +137,7 @@ class RequisitionMasterExt(models.Model):
                 'price_unit': line.unit_price,
                 'price_subtotal': line.price_subtotal
             }) for line in req.product_service_req_id])
-        purchase_payment_type = self.mapped('purchase_requisition_type')
+        # purchase_payment_type = self.mapped('purchase_requisition_type')
         return {
             'type': 'ir.actions.act_window',
             'name': _('Generate PO'),
@@ -146,10 +146,10 @@ class RequisitionMasterExt(models.Model):
             'view_mode': 'form',
             'context': {
                 'default_purchase_requisition_ids': self.ids,
-                "default_purchase_payment_type": purchase_payment_type[0] if all(
-                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
-                "default_is_pp_type_change": False if all(
-                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
+                # "default_purchase_payment_type": purchase_payment_type[0] if all(
+                #     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
+                # "default_is_pp_type_change": False if all(
+                #     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
                 "default_po_wizard_line_ids": po_line,
             }
         }

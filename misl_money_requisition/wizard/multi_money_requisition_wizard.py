@@ -19,13 +19,7 @@ class RequisitionWizard(models.TransientModel):
         domain=[('state', '=', 'approved')],
         default=lambda self: self.env.context.get('default_requisition_ids', [])
     )
-    purchase_requisition_type = fields.Selection(
-        [
-            ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Type",
-        default=lambda self: self.env.context.get('default_purchase_requisition_type', ''),
-    )
+
     total_amount = fields.Float("Total Amount", compute='_compute_total_amount')
 
     @api.depends("line_ids", "line_ids.money_amount")
