@@ -594,10 +594,6 @@ class InheritMasterRequisition(models.Model):
                 'context': {
                     'default_initiator_id': self.initiator_id,
                     'default_requisition_ids': self.ids,
-                    'default_purchase_requisition_type': self.mapped('purchase_requisition_type')[0]
-                    if (all(p_tye == self.mapped('purchase_requisition_type')[0] for p_tye in
-                            self.mapped('purchase_requisition_type')))
-                    else '',
                     'default_warehouse_id': self.warehouse_id,
                     'default_requesting_warehouse': self.requesting_warehouse,
                     'default_requisition_type': "money",

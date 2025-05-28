@@ -230,8 +230,7 @@
                                        force_save="1"
                                        invisible="requisition_type in ('use')"
                                        readonly="state == 'approved'"/>
-                                <field name="purchase_requisition_type" readonly="state == 'approved'" force_save="1"
-                                       invisible="requisition_type not in ('purchase')"/>
+
 
                                 <!--                                <field name="master_requisition" options="{'no_create_edit': True, 'no_create':True}"-->
                                 <!--                                       invisible="requisition_type in ('use', 'budget') or  master_requisition_linked_ids"-->
