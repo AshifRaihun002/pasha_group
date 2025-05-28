@@ -22,7 +22,7 @@ class PRToPOWizard(models.TransientModel):
             ('cash_purchase', 'Cash Purchase'),
             ('credit_purchase', 'Credit Purchase')
         ], string="Purchase Type",
-        default="cash_purchase", required=True
+        default="cash_purchase"
     )
     # is_pp_type_change = fields.Boolean(
     #     string="Is Purchase Type default",
