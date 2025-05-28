@@ -200,7 +200,7 @@
                                     Requester Information
                                 </h3>
                                 <field name="initiator_id" readonly="1"/>
-                                <field name="employee_id" readonly="state !=  'draft'"/>
+                                <field name="employee_id" readonly="state !=  'draft'" domain="[('company_id', '=', company_id)]"/>
                                 <field name="company_id"/>
                                 <!--                                <field name="can_create_purchase_requisition" column_invisible="1"/>-->
 

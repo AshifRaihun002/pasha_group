@@ -57,7 +57,7 @@ class RequisitionMain(models.Model):
     )
     def _default_employee(self):
         return self.env["hr.employee"].search(
-            [("user_id", "=", self.env.user.id)], limit=1
+            [("user_id", "=", self.env.user.id), ('company_id', '=', self.env.company.id)], limit=1
         )
 
     # def _get_default_warehouse(self):
