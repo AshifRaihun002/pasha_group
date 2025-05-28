@@ -10,7 +10,7 @@
                         <group>
                             <field name="purchase_requisition_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                             <field name="company_id" readonly="1" force_save="1"/>
-<!--                            <field name="purchase_payment_type" readonly="is_pp_type_change == False" force_save="1"/>-->
+                            <field name="purchase_payment_type"/>
 <!--                            <field name="is_pp_type_change" invisible="1"/>-->
                         </group>
                         <notebook>

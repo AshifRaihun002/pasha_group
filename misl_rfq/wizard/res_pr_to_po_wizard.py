@@ -17,13 +17,13 @@ class PRToPOWizard(models.TransientModel):
         default=lambda self: self.env.company,
         index=True,
     )
-    # purchase_payment_type = fields.Selection(
-    #     [
-    #         ('cash_purchase', 'Cash Purchase'),
-    #         ('credit_purchase', 'Credit Purchase')
-    #     ], string="Purchase Type",
-    #     default="cash_purchase", required=True
-    # )
+    purchase_payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Type",
+        default="cash_purchase", required=True
+    )
     # is_pp_type_change = fields.Boolean(
     #     string="Is Purchase Type default",
     #     default=True,
@@ -52,7 +52,7 @@ class PRToPOWizard(models.TransientModel):
             'view_mode': 'form',
             'context': {
                 'default_requisition_master_ids': self.purchase_requisition_ids.ids,
-                # "default_purchase_payment_type": self.purchase_payment_type,
+                "default_purchase_payment_type": self.purchase_payment_type,
                 "default_order_line": po_line,
             }
         }
@@ -78,7 +78,7 @@ class RFQWizardLine(models.TransientModel):
     price_unit = fields.Float(string="Unit Price", default=1.0)
     price_subtotal = fields.Float(string="Subtotal")
 
-    @api.onchange('product_qty', 'unit_price')
+    @api.onchange('product_qty', 'price_unit')
     def _compute_price_subtotal(self):
         for rec in self:
             if rec.product_qty and rec.price_unit:
