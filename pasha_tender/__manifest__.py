@@ -7,7 +7,7 @@
     "website": "https://www.misl.com",
     # for the full list
     "category": "report",
-    "version": "18.0.1.1.2",
+    "version": "18.0.1.1.4",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "account", "product", "purchase", "misl_money_requisition", "calendar"],
     # always loaded
@@ -16,12 +16,7 @@
         "security/multi_company_security_rules.xml",
 
         "data/tender_submission_email_template.xml",
-        "data/tender_floating_seq.xml",
-        "data/tender_selection_seq.xml",
-        "data/bank_guarantee_seq.xml",
-        "data/joint_venture_seq.xml",
-        "data/prebid_meeting_seq.xml",
-        "data/tender_preparation_seq.xml",
+        "data/tender_seq.xml",
 
         "views/tender_floating_view.xml",
         "views/bank_guarantee_view.xml",
@@ -33,6 +28,8 @@
         "views/res_money_requisition_view.xml",
         "views/res_partner.xml",
         "views/performance_guarantee_view.xml",
+        "views/tender_opening_view.xml",
+
         "wizard/bg_extension_view.xml"
     ],
     "license": "LGPL-3",

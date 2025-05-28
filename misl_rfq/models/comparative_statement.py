@@ -7,19 +7,11 @@ class ComparativeStatement(models.Model):
     _inherit = ["mail.thread", "mail.activity.mixin", "image.mixin"]
     _description = "Comparative Statement"
 
-    name = fields.Char(
-        string="Name", readonly=True, default="New", required=True, copy=False
-    )
+    name = fields.Char(string="Name", readonly=True, default="New", copy=False)
     date = fields.Date(string="Date", default=fields.Date.context_today, tracking=True)
-    company_id = fields.Many2one(
-        "res.company", string="Company", default=lambda self: self.env.company
-    )
-    user_id = fields.Many2one(
-        "res.users", string="Requested By", default=lambda self: self.env.user
-    )
-    rfq_id = fields.Many2one(
-        "request.for.quotation", string="Request for Quotation", readonly=True
-    )
+    company_id = fields.Many2one("res.company", string="Company", default=lambda self: self.env.company)
+    user_id = fields.Many2one("res.users", string="Requested By", default=lambda self: self.env.user)
+    rfq_id = fields.Many2one("request.for.quotation", string="Request for Quotation")
     cs_line_ids = fields.One2many(
         "comparative.statement.line",
         "comparative_statement_id",
@@ -32,9 +24,7 @@ class ComparativeStatement(models.Model):
             ("approved", "Approved"),
             ("cancel", "Cancelled"),
         ],
-        default="draft",
-        string="Status",
-        readonly=True,
+        default="draft", string="Status"
     )
     approval_config_id = fields.Many2one(
         'approval.config', string='Approval Type', compute='_compute_approval_config_id', store=True
