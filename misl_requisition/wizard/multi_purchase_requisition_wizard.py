@@ -223,11 +223,14 @@ class RequisitionWizard(models.TransientModel):
         if not all_lines:
             raise UserError(_("No remaining quantity is available for the selected requisition lines."))
 
+        employee_ids = self.master_requisition_ids.mapped('employee_id.id')
+
         # Create the merged purchase requisition
         inventory_requisition = inventory_requisition_model.create({
             'name': 'Merged Inventory Requisition',
             'state': 'draft',
-            'employee_id': self.env.user.id,
+            'employee_id': employee_ids[0] if employee_ids and all(
+                eid == employee_ids[0] for eid in employee_ids) else False,
             'company_id': self.master_requisition_ids[0].company_id.id,
             "requisition_type": self.requisition_type,
             'warehouse_id': self.warehouse_id.id,

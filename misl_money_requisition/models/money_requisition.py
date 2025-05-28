@@ -91,6 +91,8 @@ class MislMoneyRequisition(models.Model):
         compute="_compute_purchase_requisition", string="No. of Purchase Requisition"
     )
 
+    is_from_wizard = fields.Boolean(string='Is From Wizard', default=False)
+
     # total iou line money amount:
     @api.depends('product_service_money_req_ids.price_subtotal')
     def _compute_iou_total_amount(self):
