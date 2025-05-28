@@ -98,7 +98,6 @@ class RequisitionMain(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Internal Transfer',
             'res_model': 'stock.picking',
             'view_mode': 'form,list',
             'target': 'current',
@@ -306,7 +305,7 @@ class RequisitionMain(models.Model):
         purchase_requisition = purchase_requisition_model.create({
             'state': 'draft',
             'initiator_id': self.env.user.id,
-            'employee_id': self.env["hr.employee"].search([("user_id", "=", self.env.user.id)], limit=1).id,
+            'employee_id': self.employee_id.id,
             'company_id': linked_store_req_prs[0].company_id.id,
             "requisition_type": 'purchase',
 
