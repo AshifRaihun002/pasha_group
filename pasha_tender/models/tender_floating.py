@@ -65,8 +65,25 @@ class TenderFloating(models.Model):
         string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', store=True, tracking=True)
     tender_publication_date = fields.Date(string='Tender Publication Date', tracking=True)
     total_quantity = fields.Float(string='Total Quantity', compute='_compute_total_quantity', store=True, tracking=True)
+    bank_guarantee_ids = fields.One2many('bank.guarantee', 'tender_id', string='Bank Guarantees')
+    bank_guarantee_count = fields.Integer(compute='_compute_bank_guarantee_count', string='Bank Guarantee Count')
     tender_opening_ids = fields.One2many('tender.opening', 'tender_id', string='Tender Opening')
 
+    @api.depends('bank_guarantee_ids')
+    def _compute_bank_guarantee_count(self):
+        for rec in self:
+            rec.bank_guarantee_count = len(rec.bank_guarantee_ids) if rec.bank_guarantee_ids else 0
+
+    def action_view_bank_guarantee(self):
+        self.ensure_one()
+        return {
+            'name': 'Bank Guarantees',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'list,form',
+            'res_model': 'bank.guarantee',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
     def action_view_tender_opening(self):
         self.ensure_one()
         return {

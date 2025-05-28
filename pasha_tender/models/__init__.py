@@ -8,4 +8,5 @@ from . import res_money_requisition
 from . import res_partner
 from . import calendar_event
 from . import res_account_move
+from . import performance_guarantee
 from . import tender_opening

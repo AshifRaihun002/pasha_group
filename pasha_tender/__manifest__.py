@@ -27,6 +27,8 @@
         "views/res_purchase_order.xml",
         "views/res_money_requisition_view.xml",
         "views/res_partner.xml",
+        "views/performance_guarantee_view.xml",
+        "wizard/bg_extension_view.xml"
         "views/tender_opening_view.xml",
     ],
     "license": "LGPL-3",
