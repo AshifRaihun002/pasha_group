@@ -162,10 +162,10 @@ class RequisitionLineExt(models.Model):
     unit_price = fields.Float(string="Unit Price", tracking=True)
     price_subtotal = fields.Float(string="Subtotal")
     last_vendor_id = fields.Many2one(
-        'res.partner', string='Last PO Vendor', compute='_get_po_last_vendor_id', store=True)
+        'res.partner', string='Last PO Vendor', compute='_get_po_last_vendor_id', store=False)
     last_cs_id = fields.Many2one('comparative.statement', string=" Last PO CS",
-                                 compute='_get_po_last_cs_id', store=True)
-    po_unit_price = fields.Float(string="Last PO Unit Price", compute='_get_po_unit_price', store=True)
+                                 compute='_get_po_last_cs_id', store=False)
+    po_unit_price = fields.Float(string="Last PO Unit Price", compute='_get_po_unit_price', store=False)
 
     @api.onchange('product_qty', 'unit_price')
     def _compute_price_subtotal(self):

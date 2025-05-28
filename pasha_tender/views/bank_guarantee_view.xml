@@ -38,7 +38,6 @@
                                 <field name="user_id" readonly="1" force_save="1"/>
                                 <field name="tender_id"/>
                                 <field name="pe_name"/>
-                                <field name="procuring_entity"/>
                                 <field name="guarantee_reference"/>
                                 <field name="bank_id"/>
                                 <field name="guarantee_period"/>

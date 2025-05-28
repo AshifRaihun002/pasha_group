@@ -9,7 +9,7 @@ class BankGuarantee(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'id desc'
 
-    name = fields.Char('Name', default="New", required=True)
+    name = fields.Char('Name', default="New")
     date = fields.Date(string='Date', tracking=True)
     company_id = fields.Many2one(
         'res.company', string='Company', default=lambda self: self.env.company, tracking=True)
@@ -17,7 +17,6 @@ class BankGuarantee(models.Model):
         'res.users', string='Created By', default=lambda self: self.env.user, tracking=True)
     tender_id = fields.Many2one('tender.floating', required=True)
     pe_name = fields.Char(related='tender_id.pe_name')
-    procuring_entity = fields.Char(string='Procuring Entity Name')
     guarantee_reference = fields.Char('Guarantee Reference')
     bank_id = fields.Many2one('res.bank', string='Bank Name')
     guarantee_period = fields.Integer('Guarantee Period (Days)')

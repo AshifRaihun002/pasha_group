@@ -8,3 +8,6 @@ access_joint_venture,access_joint_venture,model_joint_venture,base.group_user,1,
 access_joint_venture_line,access_joint_venture_line,model_joint_venture_line,base.group_user,1,1,1,1
 
 access_tender_preparation,access_tender_preparation,model_tender_preparation,base.group_user,1,1,1,1
+
+access_tender_opening,access_tender_opening,model_tender_opening,base.group_user,1,1,1,1
+access_tender_opening_line,access_tender_opening_line,model_tender_opening_line,base.group_user,1,1,1,1

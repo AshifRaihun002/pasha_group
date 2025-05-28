@@ -19,7 +19,7 @@ class TenderFloating(models.Model):
         default=lambda self: self.env.user,
         tracking=True
     )
-    pe_name = fields.Char(string='PE Name', required=True, tracking=True)
+    pe_name = fields.Char(string='PE Name', tracking=True)
     bid_package_no = fields.Char(string='BID Package', tracking=True)
     lot_no = fields.Char(string='Lot No', tracking=True)
     sub_package_no = fields.Char(string='Sub package No', tracking=True)
@@ -65,6 +65,30 @@ class TenderFloating(models.Model):
         string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', store=True, tracking=True)
     tender_publication_date = fields.Date(string='Tender Publication Date', tracking=True)
     total_quantity = fields.Float(string='Total Quantity', compute='_compute_total_quantity', store=True, tracking=True)
+    tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening', tracking=True)
+
+    def action_view_tender_opening(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Tender Opening',
+            'res_model': 'tender.opening',
+            'view_mode': 'list,form',
+            'res_id': self.tender_opening_id.id,
+        }
+
+    def create_tender_opening(self):
+        for rec in self:
+            if rec.tender_opening_id:
+                raise ValidationError(_('You can not create more than one tender opening.'))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Tender Opening',
+            'view_mode': 'form',
+            'res_model': 'tender.opening',
+            'target': 'current',
+            'context': {'default_tender_id': self.id},
+        }
 
     @api.depends('tender_line_ids.quantity')
     def _compute_total_quantity(self):

@@ -22,6 +22,10 @@
                                 class="btn-info"
                                 invisible="state in ('draft','purchased','cancel') or money_requisition_id"/>
 
+                        <button name="create_tender_opening" string="Create Tender Opening"
+                                type="object" class="btn-info"
+                                invisible="state in ('draft', 'cancel') or tender_opening_id"/>
+
                         <button name="action_selected" string="Participate" type="object" class="btn-success"
                                 icon="fa-check"
                                 invisible="state != 'purchased' or selection_state in ('selected','not_selected')"
@@ -51,6 +55,14 @@
                                     icon="fa-shopping-basket"
                                     invisible="purchase_order_id == False">
                                 Purchase Order
+                            </button>
+
+                            <button class="oe_stat_button"
+                                    name="action_view_tender_opening"
+                                    type="object"
+                                    icon="fa-coins"
+                                    >
+                                Tender Opening
                             </button>
 
                             <button class="oe_stat_button" type="object"
