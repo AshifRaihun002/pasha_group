@@ -48,13 +48,6 @@ class RequisitionMain(models.Model):
         compute='_compute_master_requisition_domain_linked_ids',
         store=False
     )
-    purchase_requisition_type = fields.Selection(
-        [
-            ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Type",
-        default="cash_purchase", required=True, tracking=True
-    )
     def _default_employee(self):
         return self.env["hr.employee"].search(
             [("user_id", "=", self.env.user.id), ('company_id', '=', self.env.company.id)], limit=1
