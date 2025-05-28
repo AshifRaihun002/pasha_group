@@ -224,17 +224,6 @@ class MislMoneyRequisition(models.Model):
     money_requisition_approval_history_ids = fields.One2many('money.requisition.approval.history',
                                                              'money_requisition_id', string='Approval History',
                                                              readonly=True)
-    item_type = fields.Selection(
-        [
-            ("consu", "Product/Goods"),
-            ("service", "Service"),
-            ("manpower", "Manpower"),
-            ("money", "Money"),
-        ],
-        default="consu",
-        string="Item Type",
-        required=True, tracking=True
-    )
 
     purchase_requisition_linked_domain_ids = fields.Many2many(
         'requisition.master',
@@ -407,8 +396,7 @@ class MislMoneyRequisition(models.Model):
         for rec in self:
             all_ids = self.env['requisition.master'].search([
                 ("requisition_type", "=", "purchase"),
-                ("state", "=", "approved"),
-                ("item_type", "in", ("consu", "service")),
+                ("state", "=", "approved")
             ])
             selected_ids = rec.purchase_requisition_reference_ids.ids
             filtered = all_ids.filtered(lambda r: r.id not in selected_ids)

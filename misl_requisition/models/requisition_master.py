@@ -78,8 +78,7 @@ class RequisitionMain(models.Model):
             if rec.requisition_type == 'purchase' or rec.requisition_type == 'inventory':
                 all_ids = self.env['requisition.master'].search([
                     ("requisition_type", "=", "use"),
-                    ("state", "=", "approved"),
-                    ("item_type", "in", ("consu", "service")),
+                    ("state", "=", "approved")
                 ])
                 selected_ids = rec.master_requisition_linked_ids.ids
                 filtered = all_ids.filtered(lambda r: r.id not in selected_ids)
@@ -100,6 +99,8 @@ class RequisitionMain(models.Model):
                 'default_is_internal': True,
                 'default_location_id': self.source_location_id.id if self.source_location_id else False,
                 'default_location_dest_id': self.location_id.id if self.location_id else False,
+                'default_picking_type_id': self.warehouse_id.int_type_id.id
+
             },
             'domain': [('custom_requisition_id', '=', self.id)],
         }
@@ -108,12 +109,7 @@ class RequisitionMain(models.Model):
                                              domain=[('requisition_type', 'in', ('purchase', 'inventory'))],
                                              ondelete='restrict')
 
-    requisition_line_ids = fields.One2many(
-        "requisition.line", "requisition_id", string="Requisition Line"
-    )
-    manpower_requisition_id = fields.One2many("requisition.manpower", "requisition_id")
-    money_requisition_id = fields.One2many("requisition.money", "requisition_id",
-                                           string="Money-Requisition")
+
     product_service_req_id = fields.One2many(
         "requisition.product.service", "requisition_id", copy=True
     )
@@ -145,17 +141,6 @@ class RequisitionMain(models.Model):
         related="employee_id.job_title", string="Designation", index=True, readonly=True
     )
 
-    item_type = fields.Selection(
-        [
-            ("consu", "Product/Goods"),
-            ("service", "Service"),
-            ("manpower", "Manpower"),
-            ("money", "Money"),
-        ],
-        default="consu",
-        string="Item Type",
-        required=True, tracking=True
-    )
     requisition_date = fields.Datetime(
         "Requisition Date", copy=False, default=fields.Datetime.now, index=True, tracking=True
     )
@@ -171,10 +156,9 @@ class RequisitionMain(models.Model):
     )
     # compute = lambda self: self._get_default_warehouse(),
 
-
     location_id = fields.Many2one("stock.location", string="Destination Location",
-        domain="[('id', 'in', allowed_location_ids), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"
-    )
+                                  domain="[('id', 'in', allowed_location_ids), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"
+                                  )
 
     allowed_location_ids = fields.Many2many(
         "stock.location",
@@ -212,19 +196,12 @@ class RequisitionMain(models.Model):
 
     requester_department_id = fields.Many2one('hr.department', string='Requesting Department',
                                               default=_get_default_department, tracking=True)
-    requested_amount = fields.Float(
-        "Requested Amount", compute="_compute_total_amount", store=True
-    )
-    total_amount = fields.Float(
-        "Approved Amount", compute="_compute_total_amount", store=True
-    )
     # comment-for-upgrade
     requisition_type = fields.Selection(
         [
             ("use", "Store"),
             ("inventory", "Inventory"),
             ("purchase", "Purchase"),
-            ('budget', "Budget")
         ],
         default="use",
         string="Requisition Type",
@@ -256,9 +233,10 @@ class RequisitionMain(models.Model):
         # Dictionary to track remaining quantities per Store Requisition line
         remaining_qty_map = {}
         for line in self.product_service_req_id:
+            # total_requested_qty = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
             total_requested_qty = sum(
                 line.requisition_line_ids.filtered(
-                    lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
+                    lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('inventory')
                 ).mapped('product_qty')
             )
             remaining_qty = line.product_qty - total_requested_qty
@@ -308,23 +286,6 @@ class RequisitionMain(models.Model):
             'master_requisition_linked_ids': [(6, 0, linked_store_req_prs.ids)],
             'product_service_req_id': [(0, 0, line) for line in all_lines],
         })
-
-        # Checking each parent store requisition if all lines are consumed
-
-        no_remaining_qty = True
-        for line in self.product_service_req_id:
-            total_used = sum(
-                line.requisition_line_ids.filtered(
-                    lambda l: l.requisition_id.state != 'cancel' and
-                              l.requisition_type in ('purchase', 'inventory')
-                ).mapped('product_qty')
-            )
-            if line.product_qty - total_used > 0:
-                no_remaining_qty = False
-                break
-
-        if no_remaining_qty:
-            self.write({'state': 'closed'})
 
         return {
             'type': 'ir.actions.act_window',
@@ -389,7 +350,8 @@ class RequisitionMain(models.Model):
                     'default_initiator_id': self.initiator_id,
                     'default_requisition_ids': self.ids,
                     'default_warehouse_id': self.warehouse_id,
-                    'default_requesting_warehouse': self.requesting_warehouse,
+                    'default_requesting_warehouse': self.requesting_warehouse.id,
+                    'default_location_id': self.location_id.id,
                     'default_requisition_type': "inventory",
                 }
             }
@@ -498,11 +460,7 @@ class RequisitionMain(models.Model):
     manpower_requisition_count = fields.Integer(
         compute="_compute_manpower_requisition", string="No of Purchase Requisitions"
     )
-    budget_requisition_id = fields.Many2one('requisition.master', string='Budget', ondelete='restrict',
-                                            domain=[('requisition_type', '=', 'budget')])
-    master_requisition_ids = fields.One2many('requisition.master', 'budget_requisition_id',
-                                             string='Store Requisitions List',
-                                             domain=[('requisition_type', '=', 'use')])
+
 
     master_requisition_count = fields.Integer(compute='compute_master_requisition_count',
                                               string='No. of Store Requisitions')
@@ -517,9 +475,6 @@ class RequisitionMain(models.Model):
         ], string='Requisition Method', default='internal', tracking=True
     )
     master_requisition_domain_ids = fields.Binary(compute='_compute_master_requisition_domain_ids')
-    total_received_money = fields.Float(string='Total Received Money', compute='_compute_total_received_money',
-                                        store=True)
-    remaining_amount = fields.Float(string='Total Remaining Amount', compute='_compute_remaining_amount', store=True)
     receiving_status = fields.Selection(selection=RECEIVING_STATUS, string='Receiving Status',
                                         compute='_compute_receiving_status', store=True)
     money_purchase_id = fields.Many2one("purchase.order", copy=False, string='Purchase Order')
@@ -540,35 +495,18 @@ class RequisitionMain(models.Model):
                 rec.receiving_status = 'full'
                 rec.action_close()
 
-    @api.depends('item_type', 'requisition_type', 'total_amount', 'total_received_money')
-    def _compute_remaining_amount(self):
-        for rec in self:
-            if rec.item_type == 'money' and rec.requisition_type == 'use':
-                rec.remaining_amount = rec.total_amount - rec.total_received_money
-            else:
-                rec.remaining_amount = 0
 
-    @api.depends('money_requisition_id.received_money', 'item_type', 'requisition_type')
-    def _compute_total_received_money(self):
-        for rec in self:
-            if rec.item_type == 'money' and rec.requisition_type == 'use':
-                rec.total_received_money = sum(line.received_money for line in rec.money_requisition_id)
-
-            else:
-                rec.total_received_money = 0
 
     @api.depends('requisition_type')
     def _compute_master_requisition_domain_ids(self):
         for rec in self:
             if rec.requisition_type == 'purchase':
                 domain = [("requisition_type", "=", "use"),
-                          ("state", "=", "approved"),
-                          ("item_type", "in", ("consu", "service"))]
+                          ("state", "=", "approved")]
 
             else:
                 domain = [("requisition_type", "=", "use"),
-                          ("state", "=", "approved"),
-                          ("item_type", "=", "consu")]
+                          ("state", "=", "approved")]
 
             master_requisition_linked_ids = self.env['requisition.master'].search(domain).ids
             rec.master_requisition_domain_ids = master_requisition_linked_ids
@@ -587,27 +525,11 @@ class RequisitionMain(models.Model):
     @api.depends('product_service_req_id.remaining_qty')
     def compute_is_fully_received(self):
         for rec in self:
-            if rec.item_type in ('consu', 'service'):
-                if any(rec.product_service_req_id.mapped('remaining_qty')):
-                    rec.is_fully_received = False
-                else:
-                    rec.is_fully_received = True
-
-            else:
+            if any(rec.product_service_req_id.mapped('remaining_qty')):
                 rec.is_fully_received = False
+            else:
+                rec.is_fully_received = True
 
-    @api.depends("money_requisition_id.amount", "money_requisition_id.line_state")
-    def _compute_total_amount(self):
-        for total in self:
-            total.total_amount = sum(
-                line.amount
-                for line in total.money_requisition_id
-                if line.line_state == "approved"
-            )
-            total.requested_amount = sum(
-                line.amount for line in total.money_requisition_id
-            )
-            print(total.total_amount, total.requested_amount)
 
     def _compute_po_number(self):
         for requisition in self:
@@ -639,8 +561,6 @@ class RequisitionMain(models.Model):
             'domain': [('custom_requisition_id.master_requisition_linked_ids', 'in', self.id)],
             'context': {'create': False, 'edit': False, 'delete': False}
         }
-
-
 
     def _compute_inventory_requisition(self):
         for requisition in self:
@@ -696,17 +616,6 @@ class RequisitionMain(models.Model):
         # )
         # return stages.browse(stage_ids)
 
-    @api.onchange("requisition_type", "item_type")
-    def onchange_type_id(self):
-        for rec in self:
-            # domain_approval_conf = [("approval_type", "=", rec.requisition_type),
-            #                         ('approval_module', '=', 'misl_requisition')]
-            # rec.stage_id = (
-            #     self.env["approval.config"].search(domain_approval_conf, limit=1).id
-            # )
-            if rec.requisition_type in ("inventory", "purchase"):
-                rec.item_type = "consu"
-
     def _compute_agreement_number(self):
         for requisition in self:
             requisition.agreement_count = len(requisition.agreement_ids)
@@ -714,10 +623,7 @@ class RequisitionMain(models.Model):
     @api.onchange("master_requisition")
     def onchange_master_requisition(self):
         for rec in self:
-            if rec.requisition_type != "use" and rec.item_type in (
-                    "consu",
-                    "service",
-            ):
+            if rec.requisition_type != "use":
                 req_type = rec.requisition_type
                 if rec.master_requisition:
                     rec.method = rec.master_requisition.method
@@ -736,86 +642,16 @@ class RequisitionMain(models.Model):
                     rec.product_service_req_id = [(6, 0, [])]
                     rec.master_requisition = False
                     rec.requisition_type = req_type
-            elif rec.requisition_type == "recruit" and rec.item_type == "manpower":
-                req_type = rec.requisition_type
-                if rec.master_requisition:
-                    rec.method = rec.master_requisition.method
-                    lines = [
-                        {
-                            "job_id": line.job_id,
-                            "no_of_employees": line.no_of_employees,
-                            "deadline": line.deadline,
-                            "reason": line.reason,
-                        }
-                        for line in rec.master_requisition.manpower_requisition_id
-                    ]
-
-                    rec.manpower_requisition_id = [(6, 0, [])]
-                    rec.manpower_requisition_id = [(0, 0, item) for item in lines]
-                    #
-                    # rec.requester_operating_unit = rec.master_requisition.requester_operating_unit.id
-
-                    rec.requester_department_id = rec.master_requisition.requester_department_id.id
-                else:
-                    rec.manpower_requisition_id = [(6, 0, [])]
-                    rec.master_requisition = False
-                    rec.requisition_type = req_type
-
-            elif rec.requisition_type == "money" and rec.item_type == "money":
-                req_type = rec.requisition_type
-                if rec.master_requisition and rec.master_requisition.item_type == 'money':
-                    rec.method = rec.master_requisition.method
-                    lines = [
-                        {
-                            "expense_config_id": line.expense_config_id,
-                            "product_id": line.product_id.id,
-                            "product_qty": line.product_qty,
-                            "amount": line.amount,
-                            "reason": line.reason,
-                            "master_requisition_line_id": line.id
-                        }
-                        for line in rec.master_requisition.money_requisition_id if line.line_state == 'approved'
-                    ]
-
-                    rec.money_requisition_id = [(6, 0, [])]
-                    rec.money_requisition_id = [(0, 0, item) for item in lines]
-                    #
-                    # rec.requester_operating_unit = rec.master_requisition.requester_operating_unit.id
-
-                    rec.requester_department_id = rec.master_requisition.requester_department_id.id
-                elif rec.master_requisition and rec.master_requisition.item_type in ('consu', 'service'):
-                    rec.method = rec.master_requisition.method
-                    expense = self.env.ref('misl_requisition.purchase_expense')
-                    lines = [
-                        {
-                            "expense_config_id": expense.id,
-                            "product_id": line.product_id.id,
-                            "product_qty": line.product_qty,
-                            "product_uom": line.product_uom_id.id,
-                            "reason": line.reason,
-                            "master_requisition_product_line_id": line.id
-                        }
-                        for line in rec.master_requisition.product_service_req_id
-                    ]
-                    rec.money_requisition_id = [(6, 0, [])]
-                    rec.money_requisition_id = [(0, 0, item) for item in lines]
-                    #
-                    # rec.requester_operating_unit = rec.master_requisition.requester_operating_unit.id
-
-                    rec.requester_department_id = rec.master_requisition.requester_department_id.id
-                else:
-                    rec.money_requisition_id = [(6, 0, [])]
-                    rec.master_requisition = False
-                    rec.requisition_type = req_type
 
     # onchange Store Requisitions lined ids for many selection
     def _prepare_linked_requisition_line_vals(self, rec):
         line_dict_list = []
         for requisition in rec.master_requisition_linked_ids:
             for line in requisition.product_service_req_id:
+                # actual_remaining = line.product_qty - sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
                 actual_remaining = line.product_qty - sum(
                     line.requisition_line_ids.filtered(
-                        lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
+                        lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('inventory')
                     ).mapped('product_qty')
                 )
 
@@ -830,7 +666,6 @@ class RequisitionMain(models.Model):
                         "reason": line.reason,
                         "purpose": line.purpose,
                         "master_requisition_line_id": line.id,
-                        "periodic_budget_qty": line.periodic_budget_qty,
                     })
 
         return line_dict_list
@@ -858,45 +693,6 @@ class RequisitionMain(models.Model):
                 rec.description = False
 
     # onchange Store Requisitions lined ids for many selection(ends)
-
-    @api.onchange('budget_requisition_id')
-    def onchange_budget_requisition_id(self):
-        for rec in self:
-            if rec.requisition_type == 'use' and rec.item_type in (
-                    "consu",
-                    "service",
-            ):
-                if rec.budget_requisition_id:
-                    line_dict_list = self._prepare_master_requisition_line_vals(rec)
-                    rec.product_service_req_id = [(6, 0, [])]
-                    rec.product_service_req_id = [
-                        (0, 0, dict_item) for dict_item in line_dict_list
-                    ]
-                    #
-                    # rec.requester_operating_unit = rec.budget_requisition_id.requester_operating_unit.id
-
-                    rec.requester_department_id = rec.budget_requisition_id.requester_department_id.id
-                else:
-                    rec.product_service_req_id = [(6, 0, [])]
-                    rec.budget_requisition_id = False
-
-    def _prepare_master_requisition_line_vals(self, rec):
-        line_dict_list = []
-        for line in rec.budget_requisition_id.product_service_req_id:
-            line_dict_list.append(
-                {
-                    "product_id": line.product_id,
-                    "product_uom_id": line.product_uom_id,
-                    "product_qty": line.rem_budget_qty,
-                    "requisition_id": rec.id,
-                    "budget_qty": line.budget_qty,
-                    "received_qty": 0,
-                    "reason": line.reason,
-                    "budget_requisition_line_id": line.id,
-                    'periodic_budget_qty': line.periodic_budget_qty
-                }
-            )
-        return line_dict_list
 
     @api.onchange("employee_id")
     def onchange_employee_id(self):
@@ -929,7 +725,6 @@ class RequisitionMain(models.Model):
                         "reason": line.reason,
                         "purpose": line.purpose,
                         "master_requisition_line_id": line.id,
-                        'periodic_budget_qty': line.periodic_budget_qty
                     }
                 )
         return line_dict_list
@@ -937,10 +732,9 @@ class RequisitionMain(models.Model):
     @api.constrains("product_service_req_id")
     def check_quantity(self):
         for rec in self:
-            if rec.requisition_type != 'budget':
-                for line in rec.product_service_req_id:
-                    if line.product_qty <= 0:
-                        raise ValidationError("Requesting Quantity can not be Zero or negative")
+            for line in rec.product_service_req_id:
+                if line.product_qty <= 0:
+                    raise ValidationError("Requesting Quantity can not be Zero or negative")
 
     def confirm(self):
         for records in self:
@@ -962,11 +756,6 @@ class RequisitionMain(models.Model):
 
     def approve(self):
         for rec in self:
-            # if records.item_type == 'money':
-            #     if any(state not in ('approved', 'refused') for state in
-            #            records.money_requisition_id.mapped('line_state')) and records.approve_money:
-            #         raise ValidationError(_('Before Approving the Requisition, You must approve/refuse every'
-            #                                 ' expense line'))
 
             rec.ensure_one()
             current_stage = rec.approval_stage_id
@@ -1066,12 +855,6 @@ class RequisitionMain(models.Model):
             elif record.get('requisition_type') == 'inventory':
                 sequence = self.env["ir.sequence"].next_by_code("requisition.master.inventory") or "/"
 
-            # if vals_list.get("employee_id"):
-            #     if vals.get('requester_department_id'):
-            #         dept_name = self.env["hr.department"].browse(vals.get('requester_department_id')).name[:3].upper()
-            #         code += dept_name + "-"
-            #
-            # code += sequence
             record["name"] = sequence
 
             if record.get('requisition_type'):
@@ -1099,10 +882,6 @@ class RequisitionMain(models.Model):
                     "misl_requisition.misl_requisition_inventory"
             ):
                 raise UserError(_("You dont have access to create Inventory Requisition"))
-            if record.get("item_type") == "money" and not self.env.user.has_group(
-                    "misl_requisition.misl_requisition_money"
-            ):
-                raise UserError(_("You dont have access to create Money Requisition"))
             if record.get("requisition_type") == "manpower" and not self.env.user.has_group(
                     "misl_requisition.misl_requisition_manpower"
             ):
@@ -1125,8 +904,6 @@ class RequisitionMain(models.Model):
                         if master_requisition_id not in allowed_product_ids and self.requisition_type == 'purchase':
                             raise UserError(
                                 _("You cannot add new lines manually when Store Requisition(s) are linked."))
-
-        # restrict aad a line feature when already sr tagged to create Pr(during - create) ends:
 
         requisition = super(RequisitionMain, self).create(vals_list)
 
@@ -1173,7 +950,7 @@ class RequisitionMain(models.Model):
                         break
 
                     approver_employee_id = self.env['hr.employee'].sudo().search(
-                        [('user_id', '=', approval.user_id.id)],  limit=1)
+                        [('user_id', '=', approval.user_id.id)], limit=1)
                     approval_history_dict = {
                         'employee': approver_employee_id,
                         'user': approval.user_id,
@@ -1225,4 +1002,34 @@ class RequisitionMain(models.Model):
                     if isinstance(command, (list, tuple)) and command[0] == 0:
                         raise UserError(
                             _("You cannot add new requisition lines when Store Requisition(s) are already linked."))
+
+
+            # Checking each parent store requisition if all lines are consumed
+
+            # for line in vals.get('product_service_req_id', []):
+            #     # total_used = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
+            #
+            #     if rec.master_requisition_linked_ids and self.requisition_type == 'inventory':
+            #         no_remaining_qty = True
+            #
+            #         for current_line in rec.master_requisition_linked_ids:
+            #             if rec.product_service_req_id[0].product_id == current_line.product_service_req_id[0].product_id:
+            #                 origin_qty = sum(
+            #                     current_line.product_service_req_id[0].filtered(lambda sr:
+            #                                                                  sr.requisition_id.state != 'cancel' and
+            #                                                                  sr.requisition_type in ('use')).mapped(
+            #                         'product_qty')
+            #                 )
+            #
+            #                 current_inventory_lines = sum(line.filtered(
+            #                     lambda l: l.requisition_type == 'inventory'
+            #                 ).mapped('product_qty'))
+            #
+            #                 if origin_qty - current_inventory_lines > 0:
+            #                     no_remaining_qty = False
+            #                     break
+            #
+            #             if no_remaining_qty:
+            #                 self.write({'state': 'closed'})
+
         return super(RequisitionMain, self).write(vals)

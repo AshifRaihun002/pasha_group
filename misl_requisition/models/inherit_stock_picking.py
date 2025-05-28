@@ -41,9 +41,6 @@ class StockPicking(models.Model):
     approval_history_ids = fields.One2many('approval.history', 'requisition_id', string='Approval History',
                                            readonly=True)
 
-    # location_dest_id = fields.Many2one(
-    #     'stock.location', 'Destination Location',
-    #     related="custom_requisition_id.location_id", required=True)
     @api.model
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
@@ -52,17 +49,6 @@ class StockPicking(models.Model):
             cr = self.env['requisition.master'].browse(cr_id)
             res['location_dest_id'] = cr.location_id.id
         return res
-
-    # @api.constrains('move_line_ids_without_package')
-    # def _validate_done_quantity_on_save(self):
-    #     for record in self:
-    #         for move_line in record.move_line_ids_without_package:
-    #             requisition_line = move_line.move_id.requisition_line_id  # Ensure this relation exists
-    #             if requisition_line and move_line.qty_done > requisition_line.product_qty:
-    #                 raise ValidationError(
-    #                     f"Done Quantity ({move_line.qty_done:.5f}) cannot exceed the Requisition Quantity "
-    #                     f"({requisition_line.product_qty:.5f}) for product {move_line.product_id.display_name}."
-    #                 )
 
     def _create_approval_history(self, action_type, from_stage, to_stage):
         for record in self:

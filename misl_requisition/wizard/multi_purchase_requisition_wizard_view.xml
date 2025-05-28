@@ -18,13 +18,11 @@
                                     required="True"/>
                             <field name="location_id" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
                             <field name="requisition_type" readonly="True" invisible="1"/>
-                            <field name="item_type" invisible="1"/>
                         </group>
                     </group>
                     <notebook>
                         <!--                <page id="requi_tab_product" string="Product Details" invisible=" not item_type or item_type not in ('product','service')">-->
-                        <page id="requi_tab_product" string="Product Details"
-                              invisible=" not item_type or item_type not in ('consu','service')">
+                        <page id="requi_tab_product" string="Product Details">
                             <field name="products_service_line_ids">
                                 <list string="Requisition Lines" editable="bottom">
                                     <!--                                    <field name="parent.requisition_type"/>-->
