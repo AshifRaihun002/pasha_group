@@ -34,22 +34,8 @@ class RequisitionWizard(models.TransientModel):
         default=lambda self: self.env.context.get('default_requisition_ids', [])
     )
 
-    # Store Requisition fields:
-    item_type = fields.Selection(
-        [
-            ("consu", "Product/Goods"),
-            ("service", "Service"),
-            ("manpower", "Manpower"),
-            ("money", "Money"),
-        ],
-        default="consu",
-        string="Item Type",
-        required=True
-    )
-
     requisition_type = fields.Selection(
         [
-            ('budget', "Budget"),
             ("use", "Store"),
             ("inventory", "Inventory"),
             ("purchase", "Purchase"),
@@ -66,7 +52,7 @@ class RequisitionWizard(models.TransientModel):
     @api.onchange("master_requisition_ids")
     def onchange_master_requisition_ids(self):
         for rec in self:
-            if rec.requisition_type != "use" and rec.item_type in ("consu", "service"):
+            if rec.requisition_type != "use":
                 req_type = rec.requisition_type
                 if rec.master_requisition_ids:
                     # rec.method = rec.master_requisition_ids[0].method
@@ -134,6 +120,7 @@ class RequisitionWizard(models.TransientModel):
         remaining_qty_map = {}
         for req in self.master_requisition_ids:
             for line in req.product_service_req_id:
+                # total_requested_qty = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
                 total_requested_qty = sum(
                     line.requisition_line_ids.filtered(
                         lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
@@ -175,6 +162,7 @@ class RequisitionWizard(models.TransientModel):
         for store_req in self.master_requisition_ids:
             all_consumed = True
             for line in store_req.product_service_req_id:
+                # total_used = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
                 total_used = sum(
                     line.requisition_line_ids.filtered(
                         lambda l: l.requisition_id.state != 'cancel' and
@@ -212,6 +200,7 @@ class RequisitionWizard(models.TransientModel):
         remaining_qty_map = {}
         for req in self.master_requisition_ids:
             for line in req.product_service_req_id:
+                # total_requested_qty = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
                 total_requested_qty = sum(
                     line.requisition_line_ids.filtered(
                         lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')

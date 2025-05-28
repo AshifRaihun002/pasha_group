@@ -76,17 +76,7 @@
 
                     <t t-if="o.requisition_type=='use'">
 
-                        <t t-if="o.item_type=='consu' or o.item_type=='service'">
-                            <t t-call="misl_requisition.master_requisition_table_layout"></t>
-                        </t>
-
-                        <t t-elif="o.item_type=='manpower'">
-                            <t t-call="misl_requisition.recruit_requisition_table_layout"></t>
-                        </t>
-
-                        <t t-elif="o.item_type=='money'">
-                            <t t-call="misl_requisition.money_requisition_table_layout"></t>
-                        </t>
+                        <t t-call="misl_requisition.master_requisition_table_layout"></t>
 
                     </t>
 
