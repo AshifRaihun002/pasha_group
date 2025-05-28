@@ -83,6 +83,22 @@
                                     icon="fa-bank" invisible="bank_guarantee_count == 0">
                                 <field string="Bank Guarantees" name="bank_guarantee_count" widget="statinfo"/>
                             </button>
+
+                            <button class="oe_stat_button"
+                                    name="action_view_performance_guarantee"
+                                    type="object"
+                                    icon="fa-gift" invisible="performance_guarantee_count == 0">
+                                <field string="Performance Guarantees" name="performance_guarantee_count"
+                                       widget="statinfo"/>
+                            </button>
+
+                            <button class="oe_stat_button"
+                                    name="action_view_adv_performance_guarantee"
+                                    type="object"
+                                    icon="fa-usd" invisible="adv_performance_guarantee_count == 0">
+                                <field string="Advance Performance Guarantees" name="adv_performance_guarantee_count"
+                                       widget="statinfo"/>
+                            </button>
                         </div>
                         <div class="oe_title">
                             <h1>

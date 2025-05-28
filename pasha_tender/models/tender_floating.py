@@ -68,6 +68,44 @@ class TenderFloating(models.Model):
     bank_guarantee_ids = fields.One2many('bank.guarantee', 'tender_id', string='Bank Guarantees')
     bank_guarantee_count = fields.Integer(compute='_compute_bank_guarantee_count', string='Bank Guarantee Count')
     tender_opening_ids = fields.One2many('tender.opening', 'tender_id', string='Tender Opening')
+    performance_guarantee_ids = fields.One2many('performance.guarantee', 'tender_id', string='Performance Guarantees')
+    performance_guarantee_count = fields.Integer(compute='_compute_performance_guarantee_count',
+                                                 string='Performance Guarantee Count')
+    adv_performance_guarantee_ids = fields.One2many('advance.performance.guarantee', 'tender_id', string='Advance Performance Guarantees')
+    adv_performance_guarantee_count = fields.Integer(compute='_compute_adv_performance_guarantee_count',
+                                                     string='Advance Performance Guarantee Count')
+
+    @api.depends('adv_performance_guarantee_ids')
+    def _compute_adv_performance_guarantee_count(self):
+        for rec in self:
+            rec.adv_performance_guarantee_count = len(rec.adv_performance_guarantee_ids) if rec.adv_performance_guarantee_ids else 0
+
+    def action_view_adv_performance_guarantee(self):
+        self.ensure_one()
+        return {
+            'name': 'Advance Performance Guarantees',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'list,form',
+            'res_model': 'advance.performance.guarantee',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
+
+    @api.depends('performance_guarantee_ids')
+    def _compute_performance_guarantee_count(self):
+        for rec in self:
+            rec.performance_guarantee_count = len(rec.performance_guarantee_ids) if rec.performance_guarantee_ids else 0
+
+    def action_view_performance_guarantee(self):
+        self.ensure_one()
+        return {
+            'name': 'Performance Guarantees',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'list,form',
+            'res_model': 'performance.guarantee',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
 
     @api.depends('bank_guarantee_ids')
     def _compute_bank_guarantee_count(self):

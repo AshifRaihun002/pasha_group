@@ -6,30 +6,32 @@
             <field name="arch" type="xml">
                 <form>
                     <header>
-<!--                        <button name="action_done" string="Confirm" type="object" class="btn-primary"-->
-<!--                                invisible="state in ('confirm','cancel')"/>-->
+                        <button name="action_confirm" string="Confirm" type="object" class="btn-primary"
+                                invisible="state != 'draft'"/>
 
-<!--                        <button name="action_account_move" string="Post Journal Entry" type="object" class="btn-success"-->
-<!--                                invisible="state not in ('confirm','cancel')"/>-->
+                        <button name="action_submit_performance_guarantee" string="Submit Performance Guarantee"
+                                type="object" class="btn-success"
+                                invisible="state not in ('confirm','cancel')"/>
 
-<!--                        <button name="action_open_extension_wizard" string="Extend BG" type="object" class="btn-info"-->
-<!--                                confirm="Are you sure want to extend this Bank Guarantee?" invisible="state != 'confirm'"/>-->
+                        <button name="action_open_extension_wizard" string="Extend PG" type="object" class="btn-info"
+                                confirm="Are you sure want to extend this Performance Guarantee?"
+                                invisible="state != 'submit'"/>
 
-<!--                        <button name="action_cancel" string="Cancel" type="object" class="btn-danger"-->
-<!--                                invisible="state in ('confirm','cancel')"/>-->
+                        <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
+                                invisible="state in ('confirm', 'submit', 'cancel', 'extended')"/>
 
-                        <field name="state" widget="statusbar" statusbar_visible="draft,confirm,expired"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirm,submit,cancel"/>
                     </header>
                     <sheet>
-<!--                        <div class="oe_button_box" name="button_box">-->
-<!--                            <button name="action_view_account_moves"-->
-<!--                                    type="object"-->
-<!--                                    class="oe_stat_button"-->
-<!--                                    icon="fa-pencil-square-o"-->
-<!--                                    invisible="move_count == 0">-->
-<!--                                <field name="move_count" widget="statinfo" string="Journal Entries"/>-->
-<!--                            </button>-->
-<!--                        </div>-->
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_account_moves"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-pencil-square-o"
+                                    invisible="move_count == 0">
+                                <field name="move_count" widget="statinfo" string="Journal Entries"/>
+                            </button>
+                        </div>
 
                         <div class="oe_title">
                             <h1>

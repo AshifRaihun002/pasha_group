@@ -16,3 +16,9 @@ pasha_tender.access_pg_extension_history,access_pg_extension_history,pasha_tende
 
 access_tender_opening,access_tender_opening,model_tender_opening,base.group_user,1,1,1,1
 access_tender_opening_line,access_tender_opening_line,model_tender_opening_line,base.group_user,1,1,1,1
+
+pasha_tender.access_pg_extension_wizard,access_pg_extension_wizard,pasha_tender.model_pg_extension_wizard,base.group_user,1,1,1,1
+
+pasha_tender.access_advance_performance_guarantee,access_advance_performance_guarantee,pasha_tender.model_advance_performance_guarantee,base.group_user,1,1,1,1
+pasha_tender.access_apg_extension_history,access_apg_extension_history,pasha_tender.model_apg_extension_history,base.group_user,1,1,1,0
+pasha_tender.access_apg_extension_wizard,access_apg_extension_wizard,pasha_tender.model_apg_extension_wizard,base.group_user,1,1,1,1
