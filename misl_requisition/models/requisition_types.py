@@ -28,8 +28,7 @@ class ProductServiceRequisition(models.Model):
     description = fields.Many2many(related='product_id.product_template_variant_value_ids', string="Description")
     product_qty = fields.Float('Requesting Quantity', digits='Product Unit of Measure', default=1, required=True)
     budget_qty = fields.Float('Budget Quantity', digits='Product Unit of Measure')
-    rem_budget_qty = fields.Float('Remaining Budget Quantity', digits='Product Unit of Measure',
-                                  compute='compute_rem_budget_qty', store=True)
+    rem_budget_qty = fields.Float('Remaining Budget Quantity', digits='Product Unit of Measure')
     remaining_qty = fields.Float('Remaining Quantity', digits='Product Unit of Measure',
                                  compute='_compute_remaining_qty', store=True)
     received_qty = fields.Float('Received Qty', digits='Product Unit of Measure',
@@ -120,26 +119,35 @@ class ProductServiceRequisition(models.Model):
         for line in self:
             # TODO: maybe one day, this should be done in SQL for performance sake
             if line.requisition_type == 'use':
-                line.received_qty = sum(l.received_qty for l in line.requisition_line_ids)
+                inventory_requisition_line_ids = line.requisition_line_ids.filtered(lambda r: r.requisition_type == 'inventory')
+                inventory_requisition_received_qty = sum(l.received_qty for l in inventory_requisition_line_ids)
+
+                direct_received_qty = self._get_transfered_qty(line)
+
+                line.received_qty = inventory_requisition_received_qty + direct_received_qty
+
             elif line.requisition_type == 'inventory':
-                qty = 0.0
-                outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
-                for move in outgoing_moves:
-                    if move.state != 'done':
-                        continue
-                    qty -= move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
-                                                              rounding_method='HALF-UP')
-                for move in incoming_moves:
-                    if move.state != 'done':
-                        continue
-                    qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
-                                                              rounding_method='HALF-UP')
+                qty = self._get_transfered_qty(line)
                 line.received_qty = qty
             elif line.requisition_type == 'purchase':
                 line.received_qty = sum(purchase_line.qty_received for purchase_line in line.purchase_line_ids)
             else:
                 line.received_qty = 0.0
 
+    def _get_transfered_qty(self, line):
+        qty = 0.0
+        outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
+        for move in outgoing_moves:
+            if move.state != 'done':
+                continue
+            qty -= move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+                                                      rounding_method='HALF-UP')
+        for move in incoming_moves:
+            if move.state != 'done':
+                continue
+            qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+                                                      rounding_method='HALF-UP')
+        return qty
 
     def action_open_quants(self):
         self.ensure_one()
@@ -238,15 +246,15 @@ class ProductServiceRequisition(models.Model):
 
         return super(ProductServiceRequisition, self).unlink()
 
-    @api.depends('received_qty', 'budget_qty')
-    def compute_rem_budget_qty(self):
-        for rec in self:
-            if rec.requisition_type == 'use':
-                rec.rem_budget_qty = rec.budget_requisition_line_id.rem_budget_qty \
-                    if rec.budget_requisition_line_id else 0
-            else:
-                if rec.master_requisition_line_id:
-                    rec.rem_budget_qty = rec.master_requisition_line_id.budget_requisition_line_id.rem_budget_qty \
-                        if rec.master_requisition_line_id.budget_requisition_line_id else 0
-                else:
-                    rec.rem_budget_qty = 0
+    # @api.depends('received_qty', 'budget_qty')
+    # def compute_rem_budget_qty(self):
+    #     for rec in self:
+    #         if rec.requisition_type == 'use':
+    #             rec.rem_budget_qty = rec.budget_requisition_line_id.rem_budget_qty \
+    #                 if rec.budget_requisition_line_id else 0
+    #         else:
+    #             if rec.master_requisition_line_id:
+    #                 rec.rem_budget_qty = rec.master_requisition_line_id.budget_requisition_line_id.rem_budget_qty \
+    #                     if rec.master_requisition_line_id.budget_requisition_line_id else 0
+    #             else:
+    #                 rec.rem_budget_qty = 0

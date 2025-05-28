@@ -107,6 +107,8 @@ class RequisitionMain(models.Model):
                 'default_is_internal': True,
                 'default_location_id': self.source_location_id.id if self.source_location_id else False,
                 'default_location_dest_id': self.location_id.id if self.location_id else False,
+                'default_picking_type_id': self.warehouse_id.int_type_id.id
+
             },
             'domain': [('custom_requisition_id', '=', self.id)],
         }
@@ -356,7 +358,8 @@ class RequisitionMain(models.Model):
                     'default_initiator_id': self.initiator_id,
                     'default_requisition_ids': self.ids,
                     'default_warehouse_id': self.warehouse_id,
-                    'default_requesting_warehouse': self.requesting_warehouse,
+                    'default_requesting_warehouse': self.requesting_warehouse.id,
+                    'default_location_id': self.location_id.id,
                     'default_requisition_type': "inventory",
                 }
             }
@@ -1007,6 +1010,7 @@ class RequisitionMain(models.Model):
                     if isinstance(command, (list, tuple)) and command[0] == 0:
                         raise UserError(
                             _("You cannot add new requisition lines when Store Requisition(s) are already linked."))
+
 
             # Checking each parent store requisition if all lines are consumed
 
