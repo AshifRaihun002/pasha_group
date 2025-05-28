@@ -7,7 +7,7 @@
     "website": "https://www.misl.com",
     # for the full list
     "category": "report",
-    "version": "18.0.1.1.3",
+    "version": "18.0.1.1.4",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "account", "product", "purchase", "misl_money_requisition", "calendar"],
     # always loaded
@@ -28,8 +28,9 @@
         "views/res_money_requisition_view.xml",
         "views/res_partner.xml",
         "views/performance_guarantee_view.xml",
-        "wizard/bg_extension_view.xml"
         "views/tender_opening_view.xml",
+
+        "wizard/bg_extension_view.xml"
     ],
     "license": "LGPL-3",
 }
