@@ -57,8 +57,8 @@
                         <group>
                             <field name="budget_type"/>
                             <field name="project_id" required="budget_type == 'project'"/>
-                            <field name="sale_order_id" required="budget_type == 'sale_order'"/>
-                            <field name="product_id" required="budget_type == 'product'" invisible="budget_type == 'sale_order'" />
+                            <field name="sale_order_id" required="budget_type == 'project'"/>
+                            <field name="product_id" required="budget_type == 'product'" invisible="budget_type == 'project'" />
                         </group>
                         <group>
                             <field name="date_from"/>

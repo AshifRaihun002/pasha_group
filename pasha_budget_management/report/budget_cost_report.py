@@ -1,3 +1,5 @@
+from openpyxl.styles.builtins import total
+
 from odoo import models, api
 
 
@@ -60,6 +62,15 @@ class BudgetReport(models.AbstractModel):
     def _get_other_cost_data(self, budget):
         """Get formatted data for other costs"""
         costs = []
+        manufacturing = self._get_manufacturing_data(budget)
+        other_products = self._get_other_product_data(budget)
+
+        mfg_sales = sum(p['sales_value'] for p in manufacturing)
+        other_prod_sales = sum(p['sales_value'] for p in other_products)
+
+        total_sales = mfg_sales+other_prod_sales
+
+
         for line in budget.other_cost_line_ids:
             cost =  line.unit_price * line.quantity,
             margin =  line.subtotal - (line.unit_price * line.quantity)
@@ -68,7 +79,7 @@ class BudgetReport(models.AbstractModel):
                 # 'sales_value':line.sale_price * line.quantity,
                 'cost':  line.unit_price * line.quantity,
                 # 'margin': margin,
-                # 'margin_percent': line.margin_percent,
+                'margin_percent': (line.unit_price * line.quantity)/total_sales *100,
             })
         return costs
 
@@ -125,6 +136,6 @@ class BudgetReport(models.AbstractModel):
                 'cost': total_cost+other_cost_cost,
                 'margin': total_margin,
                 'net_margin': total_margin-other_cost_cost,
-                'margin_percent': (total_margin / total_sales * 100) if total_sales else 0,
+                'margin_percent': ((total_margin-other_cost_cost)/total_sales  * 100),
             }
         }

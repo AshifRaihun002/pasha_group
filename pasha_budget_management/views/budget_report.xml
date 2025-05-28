@@ -160,8 +160,8 @@
 <!--                                                <td class="text-end" t-esc="'%.2f' % cost['sales_value']"/>-->
                                                 <td class="text-end" t-esc="'%.2f' % cost['cost']"/>
 <!--                                                <td class="text-end" t-esc="'%.2f' % cost['margin']"/>-->
-<!--                                                <td class="text-end" t-esc="'%.2f' % cost['margin_percent'] + ' %'"/>-->
-                                                <td></td>
+                                                <td class="text-end" t-esc="'%.2f' % cost['margin_percent'] + ' %'"/>
+<!--                                                <td></td>-->
 
                                             </tr>
                                         </t>
