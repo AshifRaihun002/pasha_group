@@ -17,10 +17,13 @@
                                 confirm="Are you sure want to extend this Advance Performance Guarantee?"
                                 invisible="state != 'submit'"/>
 
+                        <button name="button_release_apg" string="Release PG" type="object" class="btn-outline-success"
+                            invisible="state not in ('submit', 'extended')"/>
+
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
                                 invisible="state in ('confirm', 'submit', 'cancel', 'extended')"/>
 
-                        <field name="state" widget="statusbar" statusbar_visible="draft,confirm,submit,cancel"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirm,submit,released,cancel"/>
                     </header>
                     <sheet>
                         <div class="oe_button_box" name="button_box">

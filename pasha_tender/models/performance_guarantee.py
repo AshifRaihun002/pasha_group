@@ -24,6 +24,7 @@ class PerformanceGuarantee(models.Model):
         ('confirm', 'Confirmed'),
         ('submit', 'Submitted'),
         ('extended', 'Extended'),
+        ('released', 'Released'),
         ('expired', 'Expired'),
         ('cancel', 'Cancel')
     ],
@@ -64,6 +65,47 @@ class PerformanceGuarantee(models.Model):
     move_count = fields.Integer(string='Move Count', compute='_compute_move_count', store=True)
     pg_extension_line_ids = fields.One2many('pg.extension.history', 'performance_guarantee_id',
                                             string='Extension History')
+    total_margin_amount = fields.Float(string='Total Margin Amount', compute='_compute_total_margin_amount')
+
+    @api.depends('pg_extension_line_ids.extension_margin_amount', 'margin_amount')
+    def _compute_total_margin_amount(self):
+        for record in self:
+            extension_margin_amount = sum(
+                record.pg_extension_line_ids.mapped('extension_margin_amount')) if record.pg_extension_line_ids else 0
+            main_margin = record.margin_amount
+            if extension_margin_amount or main_margin:
+                record.total_margin_amount = extension_margin_amount + main_margin
+            else:
+                record.total_margin_amount = 0
+
+    def button_release_pg(self):
+        self.ensure_one()
+        if not self.margin_debit_account_id or not self.journal_id:
+            raise ValidationError(_('Please set the debit accounts for margin, commission, and VAT and Journal!'))
+
+        account_move = self.env['account.move'].create([{
+            'journal_id': self.journal_id.id,
+            'date': self.date or fields.Date.context_today(self),
+            'ref': self.name,
+            'performance_guarantee_id': self.id,
+            'line_ids': [
+                (0, 0, {
+                    'name': 'Released Bank Guarantee Margin',
+                    'account_id': self.margin_debit_account_id.id,
+                    'debit': 0,
+                    'credit': self.total_margin_amount,
+                }),
+                (0, 0, {
+                    'name': 'Released Bank Guarantee',
+                    'account_id': self.journal_id.default_account_id.id,
+                    'debit': self.total_margin_amount,
+                    'credit': 0,
+                }),
+            ],
+        }])
+
+        account_move.sudo().action_post()
+        self.write({'state': 'released', 'move_ids': [(4, account_move.id)]})
 
     @api.constrains('no_of_quarters')
     def _check_no_of_quarters(self):
