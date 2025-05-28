@@ -65,7 +65,7 @@ class TenderFloating(models.Model):
         string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', store=True, tracking=True)
     tender_publication_date = fields.Date(string='Tender Publication Date', tracking=True)
     total_quantity = fields.Float(string='Total Quantity', compute='_compute_total_quantity', store=True, tracking=True)
-    tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening', tracking=True)
+    tender_opening_ids = fields.One2many('tender.opening', 'tender_id', string='Tender Opening')
 
     def action_view_tender_opening(self):
         self.ensure_one()
@@ -74,12 +74,13 @@ class TenderFloating(models.Model):
             'name': 'Tender Opening',
             'res_model': 'tender.opening',
             'view_mode': 'list,form',
-            'res_id': self.tender_opening_id.id,
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'delete': False}
         }
 
     def create_tender_opening(self):
         for rec in self:
-            if rec.tender_opening_id:
+            if rec.tender_opening_ids:
                 raise ValidationError(_('You can not create more than one tender opening.'))
         return {
             'type': 'ir.actions.act_window',

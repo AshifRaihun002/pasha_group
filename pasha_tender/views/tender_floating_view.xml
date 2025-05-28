@@ -24,7 +24,7 @@
 
                         <button name="create_tender_opening" string="Create Tender Opening"
                                 type="object" class="btn-info"
-                                invisible="state in ('draft', 'cancel') or tender_opening_id"/>
+                                invisible="state in ('draft', 'cancel') or tender_opening_ids"/>
 
                         <button name="action_selected" string="Participate" type="object" class="btn-success"
                                 icon="fa-check"
@@ -60,8 +60,8 @@
                             <button class="oe_stat_button"
                                     name="action_view_tender_opening"
                                     type="object"
-                                    icon="fa-coins"
-                                    >
+                                    icon="fa-check"
+                                    invisible="tender_opening_ids == False">
                                 Tender Opening
                             </button>
 
@@ -84,6 +84,7 @@
                         </div>
                         <group>
                             <group>
+                                <field name="tender_opening_ids" invisible="1"/>
                                 <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
                                 <field name="requested_by" readonly="1" force_save="1"/>

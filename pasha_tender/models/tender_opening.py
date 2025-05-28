@@ -30,7 +30,8 @@ class TenderOpening(models.Model):
             'name': 'Tender',
             'res_model': 'tender.floating',
             'view_mode': 'list,form',
-            'res_id': self.tender_id.id,
+            'domain': [('tender_opening_ids', 'in', self.ids)],
+            'context': {'create': False, 'delete': False}
         }
 
     def action_confirmed(self):
