@@ -140,7 +140,7 @@ class RequisitionWizard(models.TransientModel):
             # 'domain': [('id', '=', money_requisition.id), ('requisition_type', '=', 'money')],
             'domain': [('id', '=', money_requisition.id)],
             'target': 'main',
-            'tag': 'reload'
+            # 'tag': 'reload'
         }
 
 
