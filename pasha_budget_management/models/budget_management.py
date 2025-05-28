@@ -14,8 +14,8 @@ class BudgetManagement(models.Model):
     budget_type = fields.Selection([
         ('project', 'Project Wise'),
         ('product', 'Product Wise'),
-        ('sale_order', 'Sales Order Wise')
-    ], string='Budget Type', required=True, default='sale_order')
+        # ('sale_order', 'Sales Order Wise')
+    ], string='Budget Type', required=True, default='project')
 
     project_id = fields.Many2one('project.project', string='Project')
     sale_order_id = fields.Many2one('sale.order', string='Sales Order', domain="[('state', 'in', ['draft', 'sent','sale', 'done']),('project_id', '=', project_id)]")
@@ -109,7 +109,7 @@ class BudgetManagement(models.Model):
 
     @api.onchange('project_id')
     def _onchange_project_id(self):
-        if self.budget_type == 'sale_order':
+        if self.budget_type == 'project':
             return {
                 'domain': {
                     'sale_order_id': [('project_id', '=', self.project_id.id)]
@@ -135,7 +135,7 @@ class BudgetManagement(models.Model):
 
     @api.onchange('sale_order_id')
     def _onchange_sale_order(self):
-        if (self.budget_type == 'sale_order' or self.budget_type == 'project') and self.sale_order_id:
+        if  self.budget_type == 'project' and self.sale_order_id:
             self.raw_material_line_ids = False
             self.finish_product_line_ids = False
 
@@ -455,7 +455,7 @@ class BudgetManagement(models.Model):
         # Create new merged budget
         new_budget = self.env['budget.management'].create({
             'name': self.env['ir.sequence'].next_by_code('budget.management'),
-            'budget_type': 'sale_order',
+            'budget_type': 'project',
             'project_id': self[0].project_id.id,
             'sale_order_id': self[0].sale_order_id.id,
             'date_from': min(self.mapped('date_from')),
@@ -642,15 +642,15 @@ class BudgetManagement(models.Model):
                     'price_unit': line.subtotal,
                     'product_uom': line.uom_id.id,
                 }))
-            for line in self.other_cost_line_ids:
-                if not line.product_id:
-                    continue
-                order_lines.append((0, 0, {
-                    'product_id': line.product_id.id,
-                    'product_uom_qty': line.quantity,
-                    'price_unit': line.subtotal,
-                    'product_uom': line.uom_id.id,
-                }))
+            # for line in self.other_cost_line_ids:
+            #     if not line.product_id:
+            #         continue
+            #     order_lines.append((0, 0, {
+            #         'product_id': line.product_id.id,
+            #         'product_uom_qty': line.quantity,
+            #         'price_unit': line.subtotal,
+            #         'product_uom': line.uom_id.id,
+            #     }))
 
             # First remove all existing lines
             self.sale_order_id.write({'order_line': [(5, 0, 0)]})

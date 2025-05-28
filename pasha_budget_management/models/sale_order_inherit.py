@@ -52,7 +52,7 @@ class SaleOrder(models.Model):
         self.ensure_one()
         budget_vals = {
             'sale_order_id': self.id,
-            'budget_type': 'sale_order',
+            'budget_type': 'project',
             'date_from': fields.Date.today(),
             'date_to': self.validity_date or fields.Date.add(fields.Date.today(), months=1),
         }
