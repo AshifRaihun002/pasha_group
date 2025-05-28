@@ -16,7 +16,8 @@
             </xpath>
 
             <xpath expr="//field[@name='picking_type_id']" position="attributes">
-                <attribute name="invisible">is_internal</attribute>
+                <attribute name="readonly">is_internal</attribute>
+                <attribute name="force_save">1</attribute>
             </xpath>
 
             <xpath expr="//sheet//field[@name='location_dest_id'][@groups='stock.group_stock_multi_locations']"

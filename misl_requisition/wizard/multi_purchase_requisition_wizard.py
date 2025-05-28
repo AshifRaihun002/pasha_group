@@ -22,7 +22,7 @@ class RequisitionWizard(models.TransientModel):
     )
     location_id = fields.Many2one(
         "stock.location",
-        string="DEstination Location",
+        string="Destination Location",
     )
     initiator_id = fields.Many2one(
         "res.users", string="Creator", default=lambda self: self.env.user, readonly=True)
@@ -34,22 +34,8 @@ class RequisitionWizard(models.TransientModel):
         default=lambda self: self.env.context.get('default_requisition_ids', [])
     )
 
-    # Store Requisition fields:
-    item_type = fields.Selection(
-        [
-            ("consu", "Product/Goods"),
-            ("service", "Service"),
-            ("manpower", "Manpower"),
-            ("money", "Money"),
-        ],
-        default="consu",
-        string="Item Type",
-        required=True
-    )
-
     requisition_type = fields.Selection(
         [
-            ('budget', "Budget"),
             ("use", "Store"),
             ("inventory", "Inventory"),
             ("purchase", "Purchase"),
@@ -66,7 +52,7 @@ class RequisitionWizard(models.TransientModel):
     @api.onchange("master_requisition_ids")
     def onchange_master_requisition_ids(self):
         for rec in self:
-            if rec.requisition_type != "use" and rec.item_type in ("consu", "service"):
+            if rec.requisition_type != "use":
                 req_type = rec.requisition_type
                 if rec.master_requisition_ids:
                     # rec.method = rec.master_requisition_ids[0].method
@@ -134,6 +120,7 @@ class RequisitionWizard(models.TransientModel):
         remaining_qty_map = {}
         for req in self.master_requisition_ids:
             for line in req.product_service_req_id:
+                # total_requested_qty = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
                 total_requested_qty = sum(
                     line.requisition_line_ids.filtered(
                         lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
@@ -175,6 +162,7 @@ class RequisitionWizard(models.TransientModel):
         for store_req in self.master_requisition_ids:
             all_consumed = True
             for line in store_req.product_service_req_id:
+                # total_used = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
                 total_used = sum(
                     line.requisition_line_ids.filtered(
                         lambda l: l.requisition_id.state != 'cancel' and
@@ -206,12 +194,13 @@ class RequisitionWizard(models.TransientModel):
         if not self.master_requisition_ids:
             raise UserError(_("No requisitions selected!"))
 
-        purchase_requisition_model = self.env['requisition.master']
+        inventory_requisition_model = self.env['requisition.master']
 
         # Dictionary to track remaining quantities per Store Requisition line
         remaining_qty_map = {}
         for req in self.master_requisition_ids:
             for line in req.product_service_req_id:
+                # total_requested_qty = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
                 total_requested_qty = sum(
                     line.requisition_line_ids.filtered(
                         lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
@@ -235,12 +224,13 @@ class RequisitionWizard(models.TransientModel):
             raise UserError(_("No remaining quantity is available for the selected requisition lines."))
 
         # Create the merged purchase requisition
-        purchase_requisition = purchase_requisition_model.create({
+        inventory_requisition = inventory_requisition_model.create({
             'name': 'Merged Inventory Requisition',
             'state': 'draft',
             'employee_id': self.env.user.id,
             'company_id': self.master_requisition_ids[0].company_id.id,
             "requisition_type": self.requisition_type,
+            'warehouse_id': self.warehouse_id.id,
             'master_requisition_linked_ids': self.master_requisition_ids,
             'product_service_req_id': [(0, 0, line) for line in all_lines],
         })
@@ -250,9 +240,9 @@ class RequisitionWizard(models.TransientModel):
             'name': 'Inventory Requisition',
             'res_model': 'requisition.master',
             'view_mode': 'form',
-            'res_id': purchase_requisition.id,
+            'res_id': inventory_requisition.id,
             'view_id': self.env.ref('misl_requisition.requisition_master_form').id,
-            'domain': [('id', '=', purchase_requisition.id), ('requisition_type', '=', 'inventory')],
+            'domain': [('id', '=', inventory_requisition.id), ('requisition_type', '=', 'inventory')],
             'target': 'main',
             'tag': 'reload'
         }

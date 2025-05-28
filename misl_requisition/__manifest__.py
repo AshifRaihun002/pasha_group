@@ -9,7 +9,7 @@
     "author": "MISL",
     "website": "",
     "category": "Purchase",
-    "version": "18.0.1.0.9",
+    "version": "18.0.1.1.0",
     "application": True,
     # any module necessary for this one to work correctly
     "depends": [
@@ -22,14 +22,9 @@
         "security/requisition_approval_security.xml",
         "security/ir.model.access.csv",
         "security/requisition_record_rules.xml",
-        # "data/approval_type.xml",
-        "data/expense_config.xml",
         "views/requisition_views.xml",
         "data/requisition_sequences.xml",
         "views/product_service_requisition_line_view.xml",
-        "views/money_requisition_line_view.xml",
-        "views/manpower_requisition_line_view.xml",
-        "views/expense_config_view.xml",
         "views/approval_config_view.xml",
         "views/requisition_menus.xml",
         "views/res_config.xml",

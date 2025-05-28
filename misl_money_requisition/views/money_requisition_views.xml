@@ -119,7 +119,6 @@
                                 <field name="date"
                                        readonly="state in ('approved', 'disbursed', 'cancel', 'adjusted',  'closed')"/>
 
-                                <field name="item_type" force_save="1" invisible="1" readonly="state != 'draft'"/>
                                 <field name="indentor_name"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="1"/>
