@@ -157,7 +157,6 @@ class RequisitionMain(models.Model):
     requesting_warehouse = fields.Many2one(
         "stock.warehouse",
         string="Destination Warehouse",
-        required=True,
         tracking=True
     )
     # compute = lambda self: self._get_default_warehouse(),

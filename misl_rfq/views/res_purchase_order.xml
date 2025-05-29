@@ -57,7 +57,7 @@
 
                 <xpath expr="//field[@name='partner_ref']" position="after">
                     <field name="approval_config_id" invisible="1"/>
-                    <field name="purchase_payment_type" readonly="state not in ['draft', 'sent', 'to approve']" force_save="1"/>
+                    <field name="purchase_payment_type" readonly="1" force_save="1"/>
                     <field name="rfq_id" readonly="1" force_save="1"/>
                     <field name="requisition_master_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                     <field name="qo_id" readonly="1" force_save="1"/>

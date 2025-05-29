@@ -132,10 +132,11 @@
                             </group>
 
                             <group>
+                                <field name="is_from_wizard" invisible="True"/>
                                 <field name="purchase_requisition_linked_domain_ids" invisible="1"/>
                                 <field name="purchase_requisition_reference_ids"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                       readonly="state in ['approved', 'adjusted','disbursed','closed', 'cancel']"
+                                       readonly="state in ['approved', 'adjusted','disbursed','closed', 'cancel'] or is_from_wizard"
                                        widget="many2many_tags"
                                        domain="[('id', 'in', purchase_requisition_linked_domain_ids)]"/>
                                 <!--                                       domain="[('requisition_type', '=', 'purchase'), ('state', '=', 'approved')]"/>-->

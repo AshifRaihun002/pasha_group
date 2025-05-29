@@ -2,7 +2,7 @@
 <odoo>
     <data>
         <record id="quotation_order_form_view" model="ir.ui.view">
-            <field name="name">quotation.order.form</field>
+            <field name="name">Quotation Order Form</field>
             <field name="model">quotation.order</field>
             <field name="arch" type="xml">
                 <form>
@@ -22,8 +22,8 @@
                                 <field name="quotation_date" readonly="state == 'approved'" force_save="1"/>
                                 <field name="requester_id" readonly="state == 'approved'" force_save="1"/>
                                 <field name="company_id" readonly="state == 'approved'" force_save="1"/>
-<!--                                <field name="purchase_payment_type" readonly="1" force_save="1"/>-->
-                                <field name="rfq_id"/>
+                                <field name="purchase_payment_type" readonly="state == 'approved'" force_save="1"/>
+                                <field name="rfq_id" readonly="1" force_save="1"/>
                                 <field name="partner_id" readonly="state == 'approved'" force_save="1" required="1"/>
                                 <field name="purchase_order_id" invisible="1"/>
                             </group>
@@ -64,7 +64,7 @@
         </record>
 
         <record id="quotation_order_tree_view" model="ir.ui.view">
-            <field name="name">quotation.order.tree</field>
+            <field name="name">Quotation Order List</field>
             <field name="model">quotation.order</field>
             <field name="arch" type="xml">
                 <list>
