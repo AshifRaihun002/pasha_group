@@ -22,7 +22,7 @@
                                 <field name="quotation_date" readonly="state == 'approved'" force_save="1"/>
                                 <field name="requester_id" readonly="state == 'approved'" force_save="1"/>
                                 <field name="company_id" readonly="state == 'approved'" force_save="1"/>
-                                <field name="purchase_payment_type" readonly="1" force_save="1"/>
+<!--                                <field name="purchase_payment_type" readonly="1" force_save="1"/>-->
                                 <field name="rfq_id"/>
                                 <field name="partner_id" readonly="state == 'approved'" force_save="1" required="1"/>
                                 <field name="purchase_order_id" invisible="1"/>

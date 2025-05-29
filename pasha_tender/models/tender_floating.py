@@ -19,7 +19,7 @@ class TenderFloating(models.Model):
         default=lambda self: self.env.user,
         tracking=True
     )
-    pe_name = fields.Char(string='PE Name', required=True, tracking=True)
+    pe_name = fields.Char(string='PE Name', tracking=True)
     bid_package_no = fields.Char(string='BID Package', tracking=True)
     lot_no = fields.Char(string='Lot No', tracking=True)
     sub_package_no = fields.Char(string='Sub package No', tracking=True)
@@ -60,11 +60,91 @@ class TenderFloating(models.Model):
         ('offline', 'Offline'),
     ], string='Tender Submission Type', default='online', tracking=True)
     estimated_total_cost_price = fields.Float(
-        string='Estimated Cost Total Price', compute='_compute_estimated_total_cost_price', tracking=True)
+        string='Estimated Cost Total Price', compute='_compute_estimated_total_cost_price', store=True, tracking=True)
     actual_est_total_price = fields.Float(
-        string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', tracking=True)
+        string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', store=True, tracking=True)
     tender_publication_date = fields.Date(string='Tender Publication Date', tracking=True)
-    total_quantity = fields.Float(string='Total Quantity', compute='_compute_total_quantity', tracking=True)
+    total_quantity = fields.Float(string='Total Quantity', compute='_compute_total_quantity', store=True, tracking=True)
+    bank_guarantee_ids = fields.One2many('bank.guarantee', 'tender_id', string='Bank Guarantees')
+    bank_guarantee_count = fields.Integer(compute='_compute_bank_guarantee_count', string='Bank Guarantee Count')
+    tender_opening_ids = fields.One2many('tender.opening', 'tender_id', string='Tender Opening')
+    performance_guarantee_ids = fields.One2many('performance.guarantee', 'tender_id', string='Performance Guarantees')
+    performance_guarantee_count = fields.Integer(compute='_compute_performance_guarantee_count',
+                                                 string='Performance Guarantee Count')
+    adv_performance_guarantee_ids = fields.One2many('advance.performance.guarantee', 'tender_id', string='Advance Performance Guarantees')
+    adv_performance_guarantee_count = fields.Integer(compute='_compute_adv_performance_guarantee_count',
+                                                     string='Advance Performance Guarantee Count')
+
+    @api.depends('adv_performance_guarantee_ids')
+    def _compute_adv_performance_guarantee_count(self):
+        for rec in self:
+            rec.adv_performance_guarantee_count = len(rec.adv_performance_guarantee_ids) if rec.adv_performance_guarantee_ids else 0
+
+    def action_view_adv_performance_guarantee(self):
+        self.ensure_one()
+        return {
+            'name': 'Advance Performance Guarantees',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'list,form',
+            'res_model': 'advance.performance.guarantee',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
+
+    @api.depends('performance_guarantee_ids')
+    def _compute_performance_guarantee_count(self):
+        for rec in self:
+            rec.performance_guarantee_count = len(rec.performance_guarantee_ids) if rec.performance_guarantee_ids else 0
+
+    def action_view_performance_guarantee(self):
+        self.ensure_one()
+        return {
+            'name': 'Performance Guarantees',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'list,form',
+            'res_model': 'performance.guarantee',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
+
+    @api.depends('bank_guarantee_ids')
+    def _compute_bank_guarantee_count(self):
+        for rec in self:
+            rec.bank_guarantee_count = len(rec.bank_guarantee_ids) if rec.bank_guarantee_ids else 0
+
+    def action_view_bank_guarantee(self):
+        self.ensure_one()
+        return {
+            'name': 'Bank Guarantees',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'list,form',
+            'res_model': 'bank.guarantee',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
+    def action_view_tender_opening(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Tender Opening',
+            'res_model': 'tender.opening',
+            'view_mode': 'list,form',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'delete': False}
+        }
+
+    def create_tender_opening(self):
+        for rec in self:
+            if rec.tender_opening_ids:
+                raise ValidationError(_('You can not create more than one tender opening.'))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Tender Opening',
+            'view_mode': 'form',
+            'res_model': 'tender.opening',
+            'target': 'current',
+            'context': {'default_tender_id': self.id},
+        }
 
     @api.depends('tender_line_ids.quantity')
     def _compute_total_quantity(self):

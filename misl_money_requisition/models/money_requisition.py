@@ -91,6 +91,8 @@ class MislMoneyRequisition(models.Model):
         compute="_compute_purchase_requisition", string="No. of Purchase Requisition"
     )
 
+    is_from_wizard = fields.Boolean(string='Is From Wizard', default=False)
+
     # total iou line money amount:
     @api.depends('product_service_money_req_ids.price_subtotal')
     def _compute_iou_total_amount(self):
@@ -224,17 +226,6 @@ class MislMoneyRequisition(models.Model):
     money_requisition_approval_history_ids = fields.One2many('money.requisition.approval.history',
                                                              'money_requisition_id', string='Approval History',
                                                              readonly=True)
-    item_type = fields.Selection(
-        [
-            ("consu", "Product/Goods"),
-            ("service", "Service"),
-            ("manpower", "Manpower"),
-            ("money", "Money"),
-        ],
-        default="consu",
-        string="Item Type",
-        required=True, tracking=True
-    )
 
     purchase_requisition_linked_domain_ids = fields.Many2many(
         'requisition.master',
@@ -407,8 +398,7 @@ class MislMoneyRequisition(models.Model):
         for rec in self:
             all_ids = self.env['requisition.master'].search([
                 ("requisition_type", "=", "purchase"),
-                ("state", "=", "approved"),
-                ("item_type", "in", ("consu", "service")),
+                ("state", "=", "approved")
             ])
             selected_ids = rec.purchase_requisition_reference_ids.ids
             filtered = all_ids.filtered(lambda r: r.id not in selected_ids)
@@ -606,10 +596,6 @@ class InheritMasterRequisition(models.Model):
                 'context': {
                     'default_initiator_id': self.initiator_id,
                     'default_requisition_ids': self.ids,
-                    'default_purchase_requisition_type': self.mapped('purchase_requisition_type')[0]
-                    if (all(p_tye == self.mapped('purchase_requisition_type')[0] for p_tye in
-                            self.mapped('purchase_requisition_type')))
-                    else '',
                     'default_warehouse_id': self.warehouse_id,
                     'default_requesting_warehouse': self.requesting_warehouse,
                     'default_requisition_type': "money",
@@ -699,7 +685,7 @@ class InheritMasterRequisition(models.Model):
             'view_id': self.env.ref('misl_money_requisition.money_requisition_master_form').id,
             'domain': [('id', '=', money_requisition.id)],
             'target': 'main',
-            'tag': 'reload'
+            # 'tag': 'reload'
         }
 
 

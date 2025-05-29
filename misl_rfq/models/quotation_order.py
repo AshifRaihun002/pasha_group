@@ -24,13 +24,13 @@ class QuotationOrder(models.Model):
     purchase_order_id = fields.Many2one('purchase.order', string="Purchase Order")
     terms_and_condition = fields.Html(string='Terms & Condition')
     purchase_requisition_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
-    purchase_payment_type = fields.Selection(
-        [
-            ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Type",
-        default="cash_purchase", required=True
-    )
+    # purchase_payment_type = fields.Selection(
+    #     [
+    #         ('cash_purchase', 'Cash Purchase'),
+    #         ('credit_purchase', 'Credit Purchase')
+    #     ], string="Purchase Type",
+    #     default="cash_purchase", required=True
+    # )
 
     def unlink(self):
         for rec in self:

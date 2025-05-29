@@ -22,13 +22,13 @@ class PRToPOWizard(models.TransientModel):
             ('cash_purchase', 'Cash Purchase'),
             ('credit_purchase', 'Credit Purchase')
         ], string="Purchase Type",
-        default="cash_purchase", required=True
+        default="cash_purchase"
     )
-    is_pp_type_change = fields.Boolean(
-        string="Is Purchase Type default",
-        default=True,
-        help="""If select multiple PR items purchase_payment_type can change.
-        else purchase_payment_type field will be readonly.""")
+    # is_pp_type_change = fields.Boolean(
+    #     string="Is Purchase Type default",
+    #     default=True,
+    #     help="""If select multiple PR items purchase_payment_type can change.
+    #     else purchase_payment_type field will be readonly.""")
 
     def generate_po(self):
         """Generate PO Wizard action"""
@@ -78,7 +78,7 @@ class RFQWizardLine(models.TransientModel):
     price_unit = fields.Float(string="Unit Price", default=1.0)
     price_subtotal = fields.Float(string="Subtotal")
 
-    @api.onchange('product_qty', 'unit_price')
+    @api.onchange('product_qty', 'price_unit')
     def _compute_price_subtotal(self):
         for rec in self:
             if rec.product_qty and rec.price_unit:

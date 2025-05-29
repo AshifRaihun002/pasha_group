@@ -9,7 +9,7 @@
                 <form string="Return Remaining Money Amount">
                     <group>
                         <group>
-                            <field name="money_requisition_id"/>
+                            <field name="money_requisition_id" readonly="True"/>
                             <field name="money_requisition_state" force_save="1" invisible="1"/>
                             <field name="payment_return_journal"/>
                         </group>

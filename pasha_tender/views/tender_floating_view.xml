@@ -22,6 +22,10 @@
                                 class="btn-info"
                                 invisible="state in ('draft','purchased','cancel') or money_requisition_id"/>
 
+                        <button name="create_tender_opening" string="Create Tender Opening"
+                                type="object" class="btn-info"
+                                invisible="state in ('draft', 'cancel') or tender_opening_ids"/>
+
                         <button name="action_selected" string="Participate" type="object" class="btn-success"
                                 icon="fa-check"
                                 invisible="state != 'purchased' or selection_state in ('selected','not_selected')"
@@ -53,6 +57,14 @@
                                 Purchase Order
                             </button>
 
+                            <button class="oe_stat_button"
+                                    name="action_view_tender_opening"
+                                    type="object"
+                                    icon="fa-check"
+                                    invisible="tender_opening_ids == False">
+                                Tender Opening
+                            </button>
+
                             <button class="oe_stat_button" type="object"
                                     name="action_view_calendar_event"
                                     icon="fa-calendar" invisible="event_count == 0">
@@ -64,6 +76,29 @@
                                     icon="fa-handshake-o" invisible="joint_venture_count == 0">
                                 <field string="Joint Ventures" name="joint_venture_count" widget="statinfo"/>
                             </button>
+
+                            <button class="oe_stat_button"
+                                    name="action_view_bank_guarantee"
+                                    type="object"
+                                    icon="fa-bank" invisible="bank_guarantee_count == 0">
+                                <field string="Bank Guarantees" name="bank_guarantee_count" widget="statinfo"/>
+                            </button>
+
+                            <button class="oe_stat_button"
+                                    name="action_view_performance_guarantee"
+                                    type="object"
+                                    icon="fa-gift" invisible="performance_guarantee_count == 0">
+                                <field string="Performance Guarantees" name="performance_guarantee_count"
+                                       widget="statinfo"/>
+                            </button>
+
+                            <button class="oe_stat_button"
+                                    name="action_view_adv_performance_guarantee"
+                                    type="object"
+                                    icon="fa-usd" invisible="adv_performance_guarantee_count == 0">
+                                <field string="Advance Performance Guarantees" name="adv_performance_guarantee_count"
+                                       widget="statinfo"/>
+                            </button>
                         </div>
                         <div class="oe_title">
                             <h1>
@@ -72,6 +107,7 @@
                         </div>
                         <group>
                             <group>
+                                <field name="tender_opening_ids" invisible="1"/>
                                 <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
                                 <field name="requested_by" readonly="1" force_save="1"/>

@@ -19,13 +19,7 @@ class RequisitionWizard(models.TransientModel):
         domain=[('state', '=', 'approved')],
         default=lambda self: self.env.context.get('default_requisition_ids', [])
     )
-    purchase_requisition_type = fields.Selection(
-        [
-            ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Type",
-        default=lambda self: self.env.context.get('default_purchase_requisition_type', ''),
-    )
+
     total_amount = fields.Float("Total Amount", compute='_compute_total_amount')
 
     @api.depends("line_ids", "line_ids.money_amount")
@@ -126,14 +120,18 @@ class RequisitionWizard(models.TransientModel):
         if not all_lines:
             raise UserError(_("No remaining quantity is available for the selected requisition lines."))
 
+        employee_ids = self.purchase_requisition_ids.mapped('employee_id.id')
+
         # Create the merged money requisition
         money_requisition = money_requisition_model.create({
             # 'name': 'Merged Money Requisition',
             'state': 'draft',
-            'employee_id': self.env.user.id,
+            'employee_id': employee_ids[0] if employee_ids and all(
+                eid == employee_ids[0] for eid in employee_ids) else False,
             'company_id': self.purchase_requisition_ids[0].company_id.id,
             'purchase_requisition_reference_ids': self.purchase_requisition_ids,
             'product_service_money_req_ids': [(0, 0, line) for line in all_lines],
+            'is_from_wizard':True
         })
 
         return {
@@ -146,7 +144,7 @@ class RequisitionWizard(models.TransientModel):
             # 'domain': [('id', '=', money_requisition.id), ('requisition_type', '=', 'money')],
             'domain': [('id', '=', money_requisition.id)],
             'target': 'main',
-            'tag': 'reload'
+            # 'tag': 'reload'
         }
 
 
