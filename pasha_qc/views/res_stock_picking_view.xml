@@ -11,7 +11,7 @@
             </xpath>
 
             <xpath expr="//button[@name='button_validate'][2]" position="attributes">
-                <attribute name="invisible">state in ('waiting', 'done', 'cancel') or (qc_state in
+                <attribute name="invisible">state in ('waiting', 'assigned', 'done', 'cancel') or (qc_state in
                     ('store_confirm','qc_failed','qc_pending') and picking_type_code == 'incoming')
                 </attribute>
             </xpath>
