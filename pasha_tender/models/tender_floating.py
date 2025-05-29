@@ -260,7 +260,7 @@ class TenderFloating(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Money Requisition'),
+            # 'name': _('Money Requisition'),
             'res_model': 'money.requisition',
             'view_mode': 'list,form',
             'domain': [('tender_ids', 'in', self.ids)],
@@ -298,7 +298,7 @@ class TenderFloating(models.Model):
 
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Money Requisition',
+            # 'name': 'Money Requisition',
             'res_model': 'money.requisition',
             'view_mode': 'form',
             'res_id': money_requisition.id,

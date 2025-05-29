@@ -207,13 +207,15 @@
                                 <!--   -->
                                 <!--                                <field name="operating_unit_id" options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"/>-->
                                 <field name="department_id"/>
+                                <field name="project_id" readonly="state !=  'draft'"/>
                                 <field name="warehouse_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                        readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"/>
 
                                 <field name="source_location_id"
                                        options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
-                                       invisible="requisition_type not in ['inventory']"   readonly="state !=  'draft'"/>
+                                       invisible="requisition_type not in ['inventory']"
+                                       readonly="state !=  'draft'" required="True"/>
 
                                 <field name="is_fully_received" invisible="1"/>
                             </group>
