@@ -672,7 +672,7 @@ class InheritMasterRequisition(models.Model):
             raise UserError(_("No approved Purchase Requisitions found for this warehouse."))
 
         money_requisition = money_requisition_model.create({
-            'name': 'Money Requisition',
+            # 'name': 'Money Requisition',
             'state': 'draft',
             'employee_id': self.employee_id.id,
             'company_id': linked_prs[0].company_id.id,
@@ -682,7 +682,7 @@ class InheritMasterRequisition(models.Model):
 
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Money Requisition',
+            # 'name': 'Money Requisition',
             'res_model': 'money.requisition',
             'view_mode': 'form',
             'res_id': money_requisition.id,
