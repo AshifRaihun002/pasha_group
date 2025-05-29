@@ -50,6 +50,15 @@ class StockPicking(models.Model):
             res['location_dest_id'] = cr.location_id.id
         return res
 
+    # if internal transfer from requisition, then user will choose the source location
+    @api.depends('picking_type_id', 'partner_id')
+    def _compute_location_id(self):
+        if self.is_internal:
+            return None
+        else:
+            return super(StockPicking, self)._compute_location_id()
+
+
     def _create_approval_history(self, action_type, from_stage, to_stage):
         for record in self:
             # Ensure a user is present (e.g., the user performing the action)
