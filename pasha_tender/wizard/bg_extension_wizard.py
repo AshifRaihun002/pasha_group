@@ -107,9 +107,11 @@ class BGExtensionWizard(models.TransientModel):
             account_move.sudo().action_post()
 
             bg.move_ids = [(4, account_move.id)]
+            bg.state = 'extended'
 
             self.env['extension.history'].create({
                 'bank_guarantee_id': bg.id,
+                'tender_id': bg.tender_id.id,
                 'extension_date': rec.extension_date,
                 'extension_amount': rec.total_extension_amount,
                 'no_of_quarters': rec.no_of_quarters,
