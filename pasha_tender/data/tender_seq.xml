@@ -55,5 +55,21 @@
             <field name="padding">5</field>
             <field name="company_id" eval="False"/>
         </record>
+
+        <record id="performance_guarantee_seq" model="ir.sequence">
+            <field name="name">Performance Guarantee</field>
+            <field name="code">performance.guarantee</field>
+            <field name="prefix">PG/%(year)s/%(month)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="adv_performance_guarantee_seq" model="ir.sequence">
+            <field name="name">Advance Performance Guarantee</field>
+            <field name="code">advance.performance.guarantee</field>
+            <field name="prefix">APG/%(year)s/%(month)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
     </data>
 </odoo>
