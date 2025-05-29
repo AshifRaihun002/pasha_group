@@ -15,13 +15,12 @@
                     <button name="action_compare_quotation_lines" type="object" string="Compare Product Lines"
                             class="btn-info"/>
                     <button name="create_purchase_order" type="object" string="Create Purchase Order"
-                            class="btn-info" invisible="state != 'approved'"/>
+                            class="btn-info" invisible="state != 'approved' or purchase_order_id == False"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,approval_pending,approved"/>
                     <field name="approval_stage_id" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <field name="purchase_order_id" invisible="True"/>
                         <button name="button_view_purchase_order" type="object" class="oe_stat_button" icon="fa-eye"
                                 invisible="purchase_order_id == False">
                             <div class="o_field_widget o_stat_info">
@@ -36,6 +35,7 @@
                     </div>
                     <group>
                         <group string="General Information">
+                            <field name="purchase_order_id" invisible="1"/>
                             <field name="date" readonly="state == 'approved'" force_save="1"/>
                             <field name="user_id" readonly="state == 'approved'" force_save="1"/>
                             <field name="company_id" readonly="state == 'approved'" force_save="1"/>
@@ -49,7 +49,8 @@
                             <field name="lowest_bidder_id"/>
                             <field name="lowest_bidding_price"/>
                             <field name="selected_partner_id" readonly="1" force_save="1"/>
-                            <field name="requisition_master_ids" string="Purchase Requisitions" widget="many2many_tags" readonly="1" force_save="1"/>
+                            <field name="requisition_master_ids" string="Purchase Requisitions" widget="many2many_tags"
+                                   readonly="1" force_save="1"/>
                         </group>
                     </group>
                     <notebook>
@@ -58,7 +59,8 @@
                                 <list edit="false" delete="false" create="false"
                                       decoration-success="status == 'chosen'">
                                     <field name="rfq_id"/>
-                                    <field name="requisition_master_ids" string="Purchase Requisition" widget="many2many_tags"/>
+                                    <field name="requisition_master_ids" string="Purchase Requisition"
+                                           widget="many2many_tags"/>
                                     <field name="quotation_order_id"/>
                                     <field name="partner_id"/>
                                     <field name="total_price"/>
