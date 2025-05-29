@@ -61,8 +61,10 @@ class ComparativeStatement(models.Model):
             ('cash_purchase', 'Cash Purchase'),
             ('credit_purchase', 'Credit Purchase')
         ], string="Purchase Type",
-        default="cash_purchase", required=True
+        default="cash_purchase"
     )
+    is_pp_type_change = fields.Boolean(string="Is Purchase Type default", default=True)
+
     selected_partner_id = fields.Many2one("res.partner", string="Selected Vendor")
     purchase_order_id = fields.Many2one("purchase.order", string="Purchase Order")
     requisition_master_ids = fields.Many2many('requisition.master', string="Requisition Master")
