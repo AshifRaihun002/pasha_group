@@ -1,4 +1,5 @@
-from odoo import models, fields
+from odoo import models, fields, api
+from odoo.exceptions import ValidationError
 
 
 class StockMove(models.Model):
@@ -6,11 +7,10 @@ class StockMove(models.Model):
 
     requisition_line_id = fields.Many2one('requisition.product.service', string='Requisition Line No')
 
-    # @api.constrains('quantity_done')
-    # def _check_quantity_done(self):
-    #     for record in self:
-    #         if record.requisition_line_id and record.quantity_done > record.requisition_line_id.product_qty:
-    #             raise ValidationError(
-    #                 f"Done Quantity ({record.quantity_done}) cannot exceed the Requisition Quantity "
-    #                 f"({record.requisition_line_id.product_qty}) for Requisition Line {record.requisition_line_id.name}."
-    #             )
+    @api.constrains('quantity')
+    def _check_quantity_done(self):
+        for record in self:
+            if record.quantity > record.product_uom_qty:
+                raise ValidationError(
+                    f"Done Quantity ({record.quantity}) cannot exceed the Demand Quantity "
+                )
