@@ -7,7 +7,7 @@
     "website": "https://www.misl.com",
     # for the full list
     "category": "report",
-    "version": "18.0.1.1.6",
+    "version": "18.0.1.1.7",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "account", "product", "purchase", "misl_money_requisition", "calendar"],
     # always loaded
@@ -17,6 +17,8 @@
 
         "data/tender_submission_email_template.xml",
         "data/tender_seq.xml",
+        "data/tender_opening_cron.xml",
+        "data/tender_contract_mail_template.xml",
 
         "views/tender_floating_view.xml",
         "views/bank_guarantee_view.xml",

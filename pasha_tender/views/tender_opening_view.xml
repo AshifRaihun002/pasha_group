@@ -8,8 +8,10 @@
             <field name="arch" type="xml">
                 <form string="ModelTitle">
                     <header>
-                        <button name="action_confirmed" string="Confirmed" class="btn btn-info" type="object" invisible="state in ['confirmed']"/>
-                        <button name="action_close" string="Close" class="btn btn-danger" type="object" invisible="state in ['closed']"/>
+                        <button name="action_confirmed" string="Confirmed" class="btn btn-info" type="object"
+                                invisible="state in ['confirmed']"/>
+                        <button name="action_close" string="Close" class="btn btn-danger" type="object"
+                                invisible="state in ['closed']"/>
                         <field name="state" widget="statusbar"/>
                     </header>
                     <sheet>
@@ -28,11 +30,19 @@
                             </h1>
                         </div>
                         <group>
-                            <field name="tender_id" readonly="1" force_save="1"/>
-                            <field name="pe_name"/>
-                            <field name="opening_date"/>
-                            <field name="company_id"/>
-                            <field name="create_by"/>
+                            <group>
+                                <field name="tender_id" readonly="1" force_save="1"/>
+                                <field name="pe_name"/>
+                                <field name="opening_date"/>
+                                <field name="company_id"/>
+                                <field name="create_by"/>
+                                <field name="is_cron_send_mail" invisible="1"/>
+                            </group>
+                            <group>
+                                <field name="estimated_total_cost_price"/>
+                                <field name="actual_est_total_price"/>
+                                <field name="total_quantity"/>
+                            </group>
                         </group>
                         <notebook>
                             <page string="Opening Details">
@@ -49,6 +59,14 @@
                                         <field name="remarks"/>
                                     </list>
                                 </field>
+                            </page>
+                            <page string="Contract Details">
+                                <group>
+                                    <field name="contract_number"/>
+                                    <field name="contract_price"/>
+                                    <field name="contract_document"/>
+                                    <field name="contract_date"/>
+                                </group>
                             </page>
                         </notebook>
                     </sheet>
