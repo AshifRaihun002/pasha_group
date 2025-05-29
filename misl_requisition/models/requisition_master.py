@@ -35,6 +35,12 @@ class RequisitionMain(models.Model):
         tracking=True, index=True, ondelete='restrict'
     )
 
+
+    project_id = fields.Many2one(
+        'project.project',
+        string='Project'
+    )
+
     master_requisition_linked_ids = fields.Many2many(
         'requisition.master',
         'requisition_master_rel',

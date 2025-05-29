@@ -90,6 +90,10 @@ class MislMoneyRequisition(models.Model):
     purchase_requisition_count = fields.Integer(
         compute="_compute_purchase_requisition", string="No. of Purchase Requisition"
     )
+    project_id = fields.Many2one(
+        'project.project',
+        string='Project'
+    )
 
     # total iou line money amount:
     @api.depends('product_service_money_req_ids.price_subtotal')
