@@ -254,6 +254,8 @@ class RequisitionWizard(models.TransientModel):
                     break
 
             if all_consumed:
+                # raise UserError(
+                #     _("Inventory requisition already exists.\nNow You can Transfer that Existed Inventory Requisition"))
                 store_req.write({'state': 'closed'})
 
         return {

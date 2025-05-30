@@ -93,7 +93,8 @@ class ProductServiceRequisition(models.Model):
     @api.constrains("master_requisition_line_id", "product_qty")
     def _check_product_line(self):
         for line in self:
-            if line.requisition_type in ('inventory', 'purchase') and line.master_requisition_line_id:
+            # if line.requisition_type in ('inventory', 'purchase') and line.master_requisition_line_id:
+            if line.requisition_type in ('inventory') and line.master_requisition_line_id:
                 # actual_remaining = line.master_requisition_line_id.product_qty - sum(line.master_requisition_line_id.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory') and l.id != line.id).mapped('product_qty'))
                 actual_remaining = line.master_requisition_line_id.product_qty - sum(
                     line.master_requisition_line_id.requisition_line_ids.filtered(

@@ -276,7 +276,7 @@ class RequisitionMain(models.Model):
         # Auto-derive PRs based on product lines or warehouse
         linked_store_req_prs = self.env['requisition.master'].search([
             ('warehouse_id', '=', self.warehouse_id.id),
-            ('state', '=', 'approved'),
+            ('state', 'in', ('approved', 'closed')),
             ('requisition_type', '=', 'use'),
             ('id', '=', self.id)
         ])
@@ -568,7 +568,9 @@ class RequisitionMain(models.Model):
     def _compute_transfer_count(self):
         for srt in self:
             srt.sr_stock_transfer_count = self.env['stock.picking'].sudo().search_count([
-                ('custom_requisition_id.master_requisition_linked_ids', 'in', srt.id)
+                ('state', 'not in', ['cancel',]),
+                 '|', ('custom_requisition_id.master_requisition_linked_ids', 'in', srt.id),
+                 ('custom_requisition_id', '=', srt.id)
             ])
 
     def action_store_requisition_transfer_list_counter(self):
@@ -578,7 +580,9 @@ class RequisitionMain(models.Model):
             'res_model': 'stock.picking',
             'target': 'current',
             'view_mode': 'list,form',
-            'domain': [('custom_requisition_id.master_requisition_linked_ids', 'in', self.id)],
+            'domain': [('state', 'not in', ['cancel',]),
+                 '|', ('custom_requisition_id.master_requisition_linked_ids', 'in', self.id),
+                    ('custom_requisition_id', '=', self.id)],
             'context': {'create': False, 'edit': False, 'delete': False}
         }
 
