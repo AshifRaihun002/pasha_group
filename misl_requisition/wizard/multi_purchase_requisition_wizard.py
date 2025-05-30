@@ -26,7 +26,7 @@ class RequisitionWizard(models.TransientModel):
     )
     initiator_id = fields.Many2one(
         "res.users", string="Creator", default=lambda self: self.env.user, readonly=True)
-    # description = fields.Text(string="Reason", tracking=True)
+    description = fields.Text(string="Reason", tracking=True)
 
     master_requisition_ids = fields.Many2many(
         'requisition.master',
@@ -80,24 +80,32 @@ class RequisitionWizard(models.TransientModel):
         """Prepares line values for the wizard based on selected requisitions."""
         line_dict_list = []
         for line in requisition.product_service_req_id:
-            actual_remaining = line.product_qty - sum(line.requisition_line_ids.filtered(
-                lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in (
-                'purchase', 'inventory')).mapped('product_qty'))
+            # actual_remaining = line.product_qty - sum(line.requisition_line_ids.filtered(
+            #     lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in (
+            #     'purchase', 'inventory')).mapped('product_qty'))
+            #
+            # if actual_remaining == 0:
+            #     pass
 
-            if actual_remaining == 0:
-                pass
-            if actual_remaining > 0:  # Ensure only non-zero remaining quantities are added
-                line_dict_list.append({
-                    "product_id": line.product_id.id,
-                    "product_uom_id": line.product_uom_id.id,
-                    "product_qty": actual_remaining,
-                    "requisition_id": requisition.id,  # Linking line to the correct requisition
+            ''' [NOTE: if actual_remaining > 0: ]
+                   # for project requirement actual_remaining and relevant code lines is commented,
+                   because from now on purchase requisition can be created as many time as user wish against
+                   a store requisition
+                   but
+                   from store to inventory requisition creation will be dependent on used vs remaining calculations 
+            '''
+            # if actual_remaining > 0:  # Ensure only non-zero remaining quantities are added
+            line_dict_list.append({
+                "product_id": line.product_id.id,
+                "product_uom_id": line.product_uom_id.id,
+                # "product_qty": actual_remaining,
+                "product_qty": line.product_qty,
+                "requisition_id": requisition.id,
 
-                    "reason": line.reason,
-                    # "purpose": line.purpose,
-                    "master_requisition_line_id": line._origin.id,
-                    # "periodic_budget_qty": line.periodic_budget_qty,
-                })
+                "reason": line.reason,
+                # "purpose": line.purpose,
+                "master_requisition_line_id": line._origin.id,
+            })
         return line_dict_list
 
     def _get_default_warehouse(self):
@@ -133,17 +141,23 @@ class RequisitionWizard(models.TransientModel):
 
         all_lines = []
         for line in self.products_service_line_ids:
-            if remaining_qty > 0:
-                all_lines.append({
-                    'product_id': line.product_id.id,
-                    'product_qty': line.product_qty,
-                    'product_uom_id': line.product_uom_id.id,
-                    'reason': line.reason,
-                    'master_requisition_line_id': line.master_requisition_line_id.id
-                })
+            ''' [NOTE: if remaining_qty > 0: ]
+                # for project requirement this line is commented,
+                because from now on purchase requisition can be created as many time as user wish against a store
+                requisition but from store to inventory requisition creation will be dependent on used vs remaining
+                 calculations 
+            '''
+            # if remaining_qty > 0: # for project requirement this line is commented
+            all_lines.append({
+                'product_id': line.product_id.id,
+                'product_qty': line.product_qty,
+                'product_uom_id': line.product_uom_id.id,
+                'reason': line.reason,
+                'master_requisition_line_id': line.master_requisition_line_id.id
+            })
 
         if not all_lines:
-            raise UserError(_("No remaining quantity is available for the selected requisition lines."))
+            raise UserError(_("No Remaining quantity/Requisition Line is available for the selected requisition lines."))
 
         # Create the merged purchase requisition
         purchase_requisition = purchase_requisition_model.create({
@@ -189,7 +203,7 @@ class RequisitionWizard(models.TransientModel):
                 # total_requested_qty = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
                 total_requested_qty = sum(
                     line.requisition_line_ids.filtered(
-                        lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
+                        lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('inventory')
                     ).mapped('product_qty')
                 )
                 remaining_qty = line.product_qty - total_requested_qty
@@ -207,7 +221,7 @@ class RequisitionWizard(models.TransientModel):
                 })
 
         if not all_lines:
-            raise UserError(_("No remaining quantity is available for the selected requisition lines."))
+            raise UserError(_("No Remaining quantity/Requisition Line is available for the selected requisition lines."))
 
         employee_ids = self.master_requisition_ids.mapped('employee_id.id')
 

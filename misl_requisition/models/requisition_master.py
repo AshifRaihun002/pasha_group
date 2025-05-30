@@ -250,16 +250,24 @@ class RequisitionMain(models.Model):
 
         for line in self.product_service_req_id:
             remaining_qty = remaining_qty_map.get(line.id, 0)
-            if remaining_qty > 0:
-                all_lines.append({
-                    'product_id': line.product_id.id,
-                    'master_requisition_id': line.id,
-                    # "requisition_id": self.id,
-                    "master_requisition_line_id": line.id,
-                    'product_qty': line.product_qty,
-                    'product_uom_id': line.product_uom_id.id,
-                    'reason': line.reason,
-                })
+            ''' [NOTE: if remaining_qty > 0: ]
+                # for project requirement this line is commented,
+                because from now on purchase requisition can be created as many time as user wish against
+                a store requisition
+                but
+                from store to inventory requisition creation will be dependent on used vs remaining calculations 
+            '''
+            # if remaining_qty > 0: # for project requirement this line is commented for unlimited purchase requisition
+
+            all_lines.append({
+                'product_id': line.product_id.id,
+                'master_requisition_id': line.id,
+                # "requisition_id": self.id,
+                "master_requisition_line_id": line.id,
+                'product_qty': line.product_qty,
+                'product_uom_id': line.product_uom_id.id,
+                'reason': line.reason,
+            })
 
         if not all_lines:
             raise UserError(_("No remaining quantity/requisition line is available for the selected requisition lines. "
@@ -323,7 +331,8 @@ class RequisitionMain(models.Model):
                     'default_warehouse_id': self.warehouse_id,
                     'default_requesting_warehouse': self.requesting_warehouse.id,
                     'default_location_id': self.location_id.id,
-                    'default_project_id': self.project_id.id
+                    'default_project_id': self.project_id.id,
+                    'default_description': self.description,
                 }
             else:
                 context = {
