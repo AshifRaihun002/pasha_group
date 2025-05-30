@@ -35,7 +35,6 @@ class RequisitionMain(models.Model):
         tracking=True, index=True, ondelete='restrict'
     )
 
-
     project_id = fields.Many2one(
         'project.project',
         string='Project'
@@ -54,6 +53,7 @@ class RequisitionMain(models.Model):
         compute='_compute_master_requisition_domain_linked_ids',
         store=False
     )
+
     def _default_employee(self):
         return self.env["hr.employee"].search(
             [("user_id", "=", self.env.user.id), ('company_id', '=', self.env.company.id)], limit=1
@@ -114,7 +114,6 @@ class RequisitionMain(models.Model):
     requisition_master_rel = fields.Many2one('requisition.master', string='Money-Requisition.',
                                              domain=[('requisition_type', 'in', ('purchase', 'inventory'))],
                                              ondelete='restrict')
-
 
     product_service_req_id = fields.One2many(
         "requisition.product.service", "requisition_id", copy=True
@@ -263,7 +262,7 @@ class RequisitionMain(models.Model):
                 })
 
         if not all_lines:
-            raise UserError(_("No remaining quantity is available for the selected requisition lines. "
+            raise UserError(_("No remaining quantity/requisition line is available for the selected requisition lines. "
                               "\nSince, already purchase requisition is created for this store requisition"))
 
         # Auto-derive PRs based on product lines or warehouse
@@ -324,10 +323,18 @@ class RequisitionMain(models.Model):
                     'default_warehouse_id': self.warehouse_id,
                     'default_requesting_warehouse': self.requesting_warehouse.id,
                     'default_location_id': self.location_id.id,
+                    'default_project_id': self.project_id.id
                 }
             else:
                 context = {
                     'default_requisition_ids': self.ids,
+                    'default_requesting_warehouse': self[0].requesting_warehouse.id if self and all(
+                        request_id.requesting_warehouse == self[0].requesting_warehouse for request_id in self) else False,
+                    'default_location_id': self[0].location_id.id if self and all(
+                        req_id.location_id == self[0].location_id for req_id in self) else False,
+                    'default_project_id': self[0].project_id.id
+                                            if self and all(pid.project_id == self[0].project_id for pid in self)
+                                            else False
                 }
 
             return {
@@ -356,6 +363,9 @@ class RequisitionMain(models.Model):
                     'default_requisition_ids': self.ids,
                     'default_warehouse_id': self.warehouse_id,
                     'default_requesting_warehouse': self.requesting_warehouse.id,
+                    'default_project_id': self[0].project_id.id
+                    if self and all(pid.project_id == self[0].project_id for pid in self)
+                    else False,
                     'default_location_id': self.location_id.id,
                     'default_requisition_type': "inventory",
                 }
@@ -466,7 +476,6 @@ class RequisitionMain(models.Model):
         compute="_compute_manpower_requisition", string="No of Purchase Requisitions"
     )
 
-
     master_requisition_count = fields.Integer(compute='compute_master_requisition_count',
                                               string='No. of Store Requisitions')
     color = fields.Integer(string="Color Index", help="Color")
@@ -500,8 +509,6 @@ class RequisitionMain(models.Model):
                 rec.receiving_status = 'full'
                 rec.action_close()
 
-
-
     @api.depends('requisition_type')
     def _compute_master_requisition_domain_ids(self):
         for rec in self:
@@ -534,7 +541,6 @@ class RequisitionMain(models.Model):
                 rec.is_fully_received = False
             else:
                 rec.is_fully_received = True
-
 
     def _compute_po_number(self):
         for requisition in self:
@@ -1007,7 +1013,6 @@ class RequisitionMain(models.Model):
                     if isinstance(command, (list, tuple)) and command[0] == 0:
                         raise UserError(
                             _("You cannot add new requisition lines when Store Requisition(s) are already linked."))
-
 
             # Checking each parent store requisition if all lines are consumed
 

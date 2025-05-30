@@ -26,6 +26,7 @@ class RequisitionWizard(models.TransientModel):
     )
     initiator_id = fields.Many2one(
         "res.users", string="Creator", default=lambda self: self.env.user, readonly=True)
+    # description = fields.Text(string="Reason", tracking=True)
 
     master_requisition_ids = fields.Many2many(
         'requisition.master',
@@ -33,6 +34,7 @@ class RequisitionWizard(models.TransientModel):
         domain=[('state', '=', 'approved')],
         default=lambda self: self.env.context.get('default_requisition_ids', [])
     )
+    project_id = fields.Many2one('project.project', string='Project')
 
     requisition_type = fields.Selection(
         [
@@ -123,7 +125,7 @@ class RequisitionWizard(models.TransientModel):
                 # total_requested_qty = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
                 total_requested_qty = sum(
                     line.requisition_line_ids.filtered(
-                        lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')
+                        lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('inventory')
                     ).mapped('product_qty')
                 )
                 remaining_qty = line.product_qty - total_requested_qty
@@ -151,30 +153,14 @@ class RequisitionWizard(models.TransientModel):
             'employee_id': self.env["hr.employee"].search([("user_id", "=", self.env.user.id)], limit=1).id,
             'company_id': self.master_requisition_ids[0].company_id.id,
             "requisition_type": self.requisition_type,
-
             'requesting_warehouse': self.requesting_warehouse.id if len(self.master_requisition_ids) == 1 else False,
             'location_id': self.location_id.id if len(self.master_requisition_ids)  == 1 else False,
+            'project_id': self.project_id.id,
+            'description': self.description if  len(self.master_requisition_ids) == 1 else False,
+
             'master_requisition_linked_ids': self.master_requisition_ids,
             'product_service_req_id': [(0, 0, line) for line in all_lines],
         })
-
-        # Checking each parent store requisition if all lines are consumed
-        for store_req in self.master_requisition_ids:
-            all_consumed = True
-            for line in store_req.product_service_req_id:
-                # total_used = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
-                total_used = sum(
-                    line.requisition_line_ids.filtered(
-                        lambda l: l.requisition_id.state != 'cancel' and
-                                  l.requisition_type in ('purchase', 'inventory')
-                    ).mapped('product_qty')
-                )
-                if line.product_qty - total_used > 0:
-                    all_consumed = False
-                    break
-
-            if all_consumed:
-                store_req.write({'state': 'closed'})
 
         return {
             'type': 'ir.actions.act_window',
@@ -237,6 +223,24 @@ class RequisitionWizard(models.TransientModel):
             'master_requisition_linked_ids': self.master_requisition_ids,
             'product_service_req_id': [(0, 0, line) for line in all_lines],
         })
+
+        # Checking each parent store requisition if all lines are consumed
+        for store_req in self.master_requisition_ids:
+            all_consumed = True
+            for line in store_req.product_service_req_id:
+                # total_used = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
+                total_used = sum(
+                    line.requisition_line_ids.filtered(
+                        lambda l: l.requisition_id.state != 'cancel' and
+                                  l.requisition_type in ('inventory')
+                    ).mapped('product_qty')
+                )
+                if line.product_qty - total_used > 0:
+                    all_consumed = False
+                    break
+
+            if all_consumed:
+                store_req.write({'state': 'closed'})
 
         return {
             'type': 'ir.actions.act_window',
