@@ -96,7 +96,6 @@ class MislMoneyRequisition(models.Model):
     )
 
     is_from_wizard = fields.Boolean(string='Is From Wizard', default=False)
-    project_id = fields.Many2one(comodel_name='project.project', string='Project',)
 
     # total iou line money amount:
     @api.depends('product_service_money_req_ids.price_subtotal')

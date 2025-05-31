@@ -129,7 +129,6 @@
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"
                                        invisible="1"/>
-                                <field name="project_id"/>
                             </group>
 
                             <group>
@@ -329,6 +328,7 @@
                 </xpath>
             </field>
         </record>
+        <!--        inherited po(ends)-->
 
         <record id="project_embedded_action_money_requisitions" model="ir.embedded.actions">
             <field name="parent_res_model">project.project</field>
@@ -339,6 +339,5 @@
             <field name="groups_ids" eval="[(4, ref('base.group_user'))]"/>
         </record>
 
-        <!--        inherited po(ends)-->
     </data>
 </odoo>
