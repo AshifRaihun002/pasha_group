@@ -1,4 +1,6 @@
 from datetime import datetime
+from num2words import num2words
+
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
@@ -8,6 +10,43 @@ class RequisitionMasterExt(models.Model):
 
     rfq_count = fields.Integer(string='RFQ count', default=0, compute='compute_rfq_count')
     po_count = fields.Integer(string='PO count', default=0, compute='_compute_po_count')
+
+    def get_user_department(self):
+        for rec in self:
+            employee = self.env['hr.employee'].sudo().search([('user_id', '=', rec.employee_id.id)], limit=1)
+
+            # Get department
+            if not employee.department_id.name:
+                return
+            return employee.department_id.name
+
+    def get_total_amount(self):
+        self.ensure_one()
+        total_amount = sum(self.product_service_money_req_ids.mapped('price_subtotal'))
+        return total_amount
+
+    def total_amount_inwords(self):
+        self.ensure_one()
+        # Convert the number to words using num2words
+
+        amount_in_words = num2words(self.get_total_amount(), lang='en')  # Use 'en_IN' for the Indian numbering system
+
+        # Customize the output based on your requirements
+        if self.env.company.currency_id.name == 'BDT':
+            amount_in_words = 'BDT ' + amount_in_words.upper() + ' ONLY.'
+        elif self.env.company.currency_id.name == 'USD':
+            amount_in_words = 'USD ' + amount_in_words.upper() + ' ONLY.'
+        # Add more currencies as needed
+        return amount_in_words
+
+    def final_approved(self):
+        for rec in self:
+            final_approved = self.env['approval.history'].search(
+                [('action_type', '=', 'final_approval')],
+                order='id desc',  # Ensure it's ascending to get the immediate next stage
+                limit=1
+            )
+            return final_approved.user_id.name
 
     def _get_pos_based_on_pr_line_and_product_wise(self, requisition_id=None, product_ids:list=None):
         """ Return a list of unique purchase orders related to this record.
