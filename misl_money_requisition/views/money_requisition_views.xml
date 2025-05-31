@@ -129,6 +129,7 @@
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"
                                        invisible="1"/>
+                                <field name="project_id"/>
                             </group>
 
                             <group>
@@ -327,6 +328,15 @@
                            force_save="1" widget="many2many_tags"/>
                 </xpath>
             </field>
+        </record>
+
+        <record id="project_embedded_action_money_requisitions" model="ir.embedded.actions">
+            <field name="parent_res_model">project.project</field>
+            <field name="sequence">95</field>
+            <field name="name">Money Requisitions</field>
+            <field name="parent_action_id" ref="project.act_project_project_2_project_task_all"/>
+            <field name="python_method">action_open_money_requisitions</field>
+            <field name="groups_ids" eval="[(4, ref('base.group_user'))]"/>
         </record>
 
         <!--        inherited po(ends)-->
