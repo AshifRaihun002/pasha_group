@@ -17,7 +17,7 @@
     'version': '18.0.1.0.9',
 
     # any module necessary for this one to work correctly
-    'depends': ['misl_requisition', 'account', 'misl_rfq'],
+    'depends': ['misl_requisition', 'account', 'misl_rfq', 'project'],
 
     # always loaded
     'data': [
