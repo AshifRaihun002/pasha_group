@@ -26,7 +26,7 @@ class RequisitionWizard(models.TransientModel):
     )
     initiator_id = fields.Many2one(
         "res.users", string="Creator", default=lambda self: self.env.user, readonly=True)
-    description = fields.Text(string="Reason", tracking=True)
+    description = fields.Text(string="Reason")
 
     master_requisition_ids = fields.Many2many(
         'requisition.master',
