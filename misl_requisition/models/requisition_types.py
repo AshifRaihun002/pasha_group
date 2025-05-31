@@ -63,7 +63,7 @@ class ProductServiceRequisition(models.Model):
             )
             rec.overall_received_qty = received_qty
 
-    @api.depends('requisition_id.location_id')
+    @api.depends('requisition_id.location_id', 'product_id')
     def _get_project_on_hand_qty(self):
         for rec in self:
             available_qty = self.env['stock.quant'].search([('product_id', '=', rec.product_id.id),
