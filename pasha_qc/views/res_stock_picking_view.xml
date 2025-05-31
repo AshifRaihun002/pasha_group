@@ -29,6 +29,9 @@
                 <field name="qc_state" widget="statusbar" statusbar_visible="store_confirm,qc_pending,qc_passed"
                        readonly="1" invisible="picking_type_code != 'incoming'"/>
             </xpath>
+            <xpath expr="//notebook/page[@name='operations']/field/list/field[@name='quantity']" position="attributes">
+                <attribute name="string">Received</attribute>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Quality Checking Info" invisible="picking_type_code != 'incoming'">
                     <group>
@@ -38,16 +41,16 @@
                         <field name="is_qc_process" readonly="1" force_save="1"/>
                     </group>
                 </page>
-                <page string="Approval History" invisible="picking_type_code != 'incoming'">
-                    <field name="grn_approval_history_ids" invisible="picking_type_code != 'incoming'"  readonly="true" force_save="1">
-                        <list>
-                            <field name="user_id"/>
-<!--                            <field name="action_type"/>-->
-                            <field name="stage_id"/>
-                            <field name="date"/>
-                        </list>
-                    </field>
-                </page>
+<!--                <page string="Approval History" invisible="picking_type_code != 'incoming'">-->
+<!--                    <field name="grn_approval_history_ids" invisible="picking_type_code != 'incoming'"  readonly="true" force_save="1">-->
+<!--                        <list>-->
+<!--                            <field name="user_id"/>-->
+<!--&lt;!&ndash;                            <field name="action_type"/>&ndash;&gt;-->
+<!--                            <field name="stage_id"/>-->
+<!--                            <field name="date"/>-->
+<!--                        </list>-->
+<!--                    </field>-->
+<!--                </page>-->
                 <page string="Quality Control History" invisible="picking_type_code != 'incoming'">
                     <field name="qc_product_line_ids" invisible="picking_type_code != 'incoming'">
                         <list editable="bottom" create="0">

@@ -104,7 +104,7 @@ class RequisitionMasterExt(models.Model):
             raise ValidationError("RFQ can't generate against Master Requisition.")
 
         if not all(state == 'approved' for state in self.mapped('state')):
-            raise ValidationError(_("You can create purchase requisitions only for Approved state!"))
+            raise ValidationError(_("You can create RFQ only for Approved Purchase Requisition."))
 
         # Prepare lines from all requisitions
         pr_lines = []
@@ -124,7 +124,7 @@ class RequisitionMasterExt(models.Model):
         # purchase_payment_type = self.mapped('purchase_requisition_type')
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Purchase Requisition Wizard'),
+            'name': _('Generate RFQ Wizard'),
             'res_model': 'purchase.requisition.wizard',
             'target': 'new',
             'view_mode': 'form',

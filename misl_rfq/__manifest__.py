@@ -11,7 +11,7 @@
     'maintainer': 'MISL',
     'license': 'LGPL-3',
 
-    'depends': ['misl_requisition'],
+    'depends': ['misl_requisition', 'project_purchase'],
 
     'data': [
         'security/ir.model.access.csv',
