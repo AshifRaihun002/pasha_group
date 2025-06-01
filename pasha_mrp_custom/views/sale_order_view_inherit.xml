@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="view_order_form_mrp_custom" model="ir.ui.view">
+            <field name="name">sale.order.form.mrp.custom</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <!-- Add planning Smart Button inside the button_box -->
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button
+                        name="action_view_plannings"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-ruler-horizontal"
+                        invisible="planning_count == 0">
+                        <field name="planning_count" widget="statinfo" string="Plannings"/>
+                    </button>
+                </xpath>
+
+                <!-- Optional: Add a "Create planning" button in the header -->
+                <xpath expr="//header/button[@name='action_confirm']" position="before">
+                    <button
+                        name="action_create_planning"
+                        string="Create planning"
+                        type="object"
+                        invisible="not is_initial_stage"
+                        class="btn-primary"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
