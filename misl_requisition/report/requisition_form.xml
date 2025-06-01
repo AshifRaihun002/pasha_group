@@ -14,7 +14,7 @@
                     <div class="row" style="font-size: 15px;">
                         <div class="col-9" style="padding:0px; margin-left:6px;">
                             <div>
-                                <span style="padding-left: 7px; font-weight:bold;">No:</span>
+                                <span style="padding-left: 5px; font-weight:bold;">No:</span>
                                 <t t-if="o.name">
                                     <span style="padding-left: 4px; font-weight:bold;" t-esc="o.name"/>
                                 </t>
@@ -61,8 +61,7 @@
                     <div class="row mt-2">
                         <div class="col-12">
                             <t t-if="o.description">
-                                <span style="font-weight:bold;">Description</span>
-                                <br/>
+                                <span style="font-weight:bold;">Description: </span>
                                 <span t-esc="o.description"/>
                                 <br/>
                                 <br/>
@@ -256,7 +255,8 @@
 
                         <div t-attf-class="mb-0" style="text-align: center; font-size: 20px;">
                             <t t-if="o.company_id.street">
-                                <span t-attf-style="font-weight:bold;">HEAD OFFICE:</span>
+<!--                                <span t-attf-style="font-weight:bold;">HEAD OFFICE:</span>-->
+                                <span t-attf-style="font-weight:bold;">Address:</span>
                                 <span t-esc="o.company_id.street"/>
                             </t>
                             <t t-if="o.company_id.street2">
