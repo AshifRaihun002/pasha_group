@@ -33,6 +33,36 @@ class JointVenture(models.Model):
     jv_venture_line_ids = fields.One2many(
         'joint.venture.line', 'joint_venture_id', string='Joint Venture Lines')
 
+    @api.onchange('jv_company_id')
+    def _onchange_address_and_contact_info(self):
+        """Get address and contact information from the selected joint venture company."""
+        for rec in self:
+            if rec.jv_company_id:
+                # Get address from the selected joint venture company
+                address = ""
+                if rec.jv_company_id.street:
+                    address += f"{rec.jv_company_id.street}, "
+                if rec.jv_company_id.street2:
+                        address += f"{rec.jv_company_id.street2}, "
+                if rec.jv_company_id.city:
+                        address += f"{rec.jv_company_id.city}, "
+                if rec.jv_company_id.state_id:
+                        address += f"{rec.jv_company_id.state_id.name}, "
+                if rec.jv_company_id.zip:
+                        address += f"{rec.jv_company_id.zip}, "
+                if rec.jv_company_id.country_id:
+                    address += f"{rec.jv_company_id.country_id.name}"
+                rec.address = address
+
+                # Get contact information from the selected joint venture company
+                contact_info = ""
+                if rec.jv_company_id.phone:
+                    contact_info += f"Phone: {rec.jv_company_id.phone}"
+                if rec.jv_company_id.email:
+                    contact_info += f"\nEmail: {rec.jv_company_id.email}"
+                rec.contact_info = contact_info
+
+
     @api.onchange('tender_id')
     def _onchange_jv_venture_line_ids(self):
         td_line = []

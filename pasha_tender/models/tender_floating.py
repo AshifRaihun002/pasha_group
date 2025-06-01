@@ -33,6 +33,7 @@ class TenderFloating(models.Model):
         ('draft', 'Draft'),
         ('confirmed', 'Confirmed'),
         ('purchased', 'Purchased'),
+        ('submitted', 'Submitted'),
         ('is_won', 'Won'),
         ('completed', 'Completed'),
         ('cancel', 'Cancel')
@@ -94,6 +95,11 @@ class TenderFloating(models.Model):
     warranty = fields.Binary(string='Warranty', tracking=True)
     tender_delivery_schedule_ids = fields.One2many('tender.delivery.schedule', 'tender_id', string='Delivery Schedule')
 
+    def action_tender_submit(self):
+        for rec in self:
+            rec.state = 'submitted'
+            rec.message_post(body=_("Tender has been Submitted!"))
+
     @api.depends('tender_opening_ids')
     def _compute_tender_opening_count(self):
         for rec in self:
@@ -138,19 +144,13 @@ class TenderFloating(models.Model):
             tender.is_contract_sign_mail_sent = True
 
     def pg_mail_send(self):
-        today = fields.Date.context_today(self)
-
         tenders_to_notify = self.sudo().search([
             ('state', '=', 'is_won'),
-            ('noa_receive_date', '!=', False),
-            ('is_pg_mail_sent', '=', False),
+            ('performance_guarantee_count', '=', 0),
         ])
-
         for tender in tenders_to_notify:
-            if tender.noa_receive_date + timedelta(days=14) == today:
-                mail_template = self.env.ref('pasha_tender.pg_reminder_mail_template')
-                mail_template.send_mail(tender.id, force_send=True)
-                tender.is_pg_mail_sent = True
+            mail_template = self.env.ref('pasha_tender.pg_reminder_mail_template')
+            mail_template.send_mail(tender.id, force_send=True)
 
     @api.depends('adv_performance_guarantee_ids')
     def _compute_adv_performance_guarantee_count(self):

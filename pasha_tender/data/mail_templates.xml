@@ -42,8 +42,12 @@
                 Dear Sir / Concern,
                 <br/>
                 <br/>
-                This is a gentle reminder that the Performance Guarantee (PG) is due
-                14 days after the NOA (Notice of Award) was received for the following tender:
+                This is a gentle reminder that the Performance Guarantee (PG) is due for the following tender:
+                <br/>
+                <strong>
+                    Tender Reference:
+                    <t t-out="object.name"/>
+                </strong>
                 <br/>
                 <strong>
                     Tender Name:
