@@ -19,7 +19,7 @@ class QuotationOrder(models.Model):
         'quotation.order.line', 'quotation_id', string="Quotation Lines"
     )
     rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation")
-    partner_id = fields.Many2one('res.partner', domain=[('is_company', '=', True)], string="Vendor")
+    partner_id = fields.Many2one('res.partner', string="Vendor")
     total_price = fields.Float(string="Total Price", compute='_compute_total_price', store=True)
     purchase_order_id = fields.Many2one('purchase.order', string="Purchase Order")
     terms_and_condition = fields.Html(string='Terms & Condition')
@@ -36,7 +36,6 @@ class QuotationOrder(models.Model):
         for rec in self:
             if rec.state not in ('draft', 'cancel'):
                 raise UserError(_('Quotation can only be deleted in draft and cancel stage!'))
-
         return super().unlink()
 
     def button_view_purchase_order(self):

@@ -180,7 +180,8 @@ class PurchaseOrderLine(models.Model):
                 continue
             rec.foreign_currency = rec.order_id.local_currency * rec.price_unit
 
-    @api.constrains("product_id", "order_id.state")
+    # @api.constrains("product_id", "order_id.state") # This is show warning
+    @api.constrains("product_id", "order_id")
     def _check_product_qty(self):
         for line in self:
             lc = line.order_id.lc_id
@@ -188,22 +189,12 @@ class PurchaseOrderLine(models.Model):
                 continue
             if line.requisition_line_id:
                 if line.product_qty > line.requisition_line_id.remaining_qty:
-                    raise ValidationError(
-                        _(
-                            "The product qty must be less than the requisition remaining qty."
-                        )
-                    )
-                if lc:
-                    lc_line = lc.lc_lines.filtered(
-                        lambda rec: rec.requisition_line_id
-                                    == line.requisition_line_id
-                    )
-                    if line.product_qty > (lc_line.product_qty - lc_line.ordered_qty):
-                        raise ValidationError(
-                            _(
-                                "The product qty must be less than the L/C remaining qty."
-                            )
-                        )
+                    raise ValidationError(_("The product qty must be less than the requisition remaining qty."))
+
+                lc_line = lc.lc_lines.filtered(lambda rec: rec.requisition_line_id == line.requisition_line_id)
+
+                if lc_line and line.product_qty > (lc_line.product_qty - lc_line.ordered_qty):
+                    raise ValidationError(_("The product qty must be less than the L/C remaining qty."))
 
 
 class CurrencyRateInherited(models.Model):
