@@ -23,9 +23,9 @@
                                         <field name="product_uom_qty" readonly="1" force_save="1"/>
                                         <field name="uom_id" readonly="1" force_save="1"/>
                                         <field name="unit_price" readonly="1" force_save="1"/>
-                                        <field name="price_subtotal"/>
-                                        <field name="remarks"/>
-                                        <field name="specification"/>
+                                        <field name="price_subtotal" readonly="1" force_save="1"/>
+                                        <field name="remarks" readonly="1" force_save="1"/>
+                                        <field name="specification" readonly="1" force_save="1"/>
                                     </list>
                                 </field>
                             </page>
