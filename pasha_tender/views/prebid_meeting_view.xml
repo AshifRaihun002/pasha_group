@@ -36,6 +36,6 @@
                   id="prebid_meeting_menu"
                   parent="pasha_tender.tender_main_menu"
                   action="action_calendar_event_pasha_tender"
-                  sequence="3"/>
+                  sequence="2"/>
     </data>
 </odoo>

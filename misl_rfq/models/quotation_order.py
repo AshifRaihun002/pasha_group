@@ -18,25 +18,24 @@ class QuotationOrder(models.Model):
     quotation_line_ids = fields.One2many(
         'quotation.order.line', 'quotation_id', string="Quotation Lines"
     )
-    rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation", readonly=True)
+    rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation")
     partner_id = fields.Many2one('res.partner', string="Vendor")
     total_price = fields.Float(string="Total Price", compute='_compute_total_price', store=True)
     purchase_order_id = fields.Many2one('purchase.order', string="Purchase Order")
     terms_and_condition = fields.Html(string='Terms & Condition')
     purchase_requisition_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
-    # purchase_payment_type = fields.Selection(
-    #     [
-    #         ('cash_purchase', 'Cash Purchase'),
-    #         ('credit_purchase', 'Credit Purchase')
-    #     ], string="Purchase Type",
-    #     default="cash_purchase", required=True
-    # )
+    purchase_payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase')
+        ], string="Purchase Type",
+        default="cash_purchase", required=True
+    )
 
     def unlink(self):
         for rec in self:
             if rec.state not in ('draft', 'cancel'):
                 raise UserError(_('Quotation can only be deleted in draft and cancel stage!'))
-
         return super().unlink()
 
     def button_view_purchase_order(self):

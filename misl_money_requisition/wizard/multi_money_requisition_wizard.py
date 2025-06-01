@@ -136,7 +136,7 @@ class RequisitionWizard(models.TransientModel):
 
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Money Requisition',
+            # 'name': 'Money Requisition',
             'res_model': 'money.requisition',
             'view_mode': 'form',
             'res_id': money_requisition.id,

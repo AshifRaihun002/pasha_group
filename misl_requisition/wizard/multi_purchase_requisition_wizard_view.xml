@@ -11,12 +11,16 @@
                             <field name="warehouse_id" invisible="requisition_type not in ['inventory']"
                                    required="True"/>
                             <field name="master_requisition_ids" widget="many2many_tags" readonly="1"/>
+                            <field name="description" invisible="1"/>
+                            <field name="project_id"/>
                         </group>
                         <group>
                             <field name="requesting_warehouse"
                                    options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
-                                    required="True"/>
-                            <field name="location_id" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
+                                    required="True" readonly="requesting_warehouse"/>
+                            <field name="location_id"
+                                   options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
+                                   readonly="location_id"/>
                             <field name="requisition_type" readonly="True" invisible="1"/>
                         </group>
                     </group>
