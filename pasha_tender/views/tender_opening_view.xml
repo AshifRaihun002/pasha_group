@@ -6,12 +6,14 @@
             <field name="name">Tender Opening</field>
             <field name="model">tender.opening</field>
             <field name="arch" type="xml">
-                <form string="ModelTitle">
+                <form string="">
                     <header>
-                        <button name="action_confirmed" string="Confirmed" class="btn btn-info" type="object"
+                        <button name="action_confirmed" string="Confirm" class="btn btn-info" type="object"
                                 invisible="state in ['confirmed']"/>
+
                         <button name="action_close" string="Close" class="btn btn-danger" type="object"
                                 invisible="state in ['closed']"/>
+
                         <field name="state" widget="statusbar"/>
                     </header>
                     <sheet>
@@ -30,18 +32,17 @@
                             </h1>
                         </div>
                         <group>
-                            <group>
+                            <group string="Tender Information">
                                 <field name="tender_id" readonly="1" force_save="1"/>
                                 <field name="pe_name"/>
-                                <field name="opening_date"/>
-                                <field name="company_id"/>
-                                <field name="create_by"/>
-                                <field name="is_cron_send_mail" invisible="1"/>
-                            </group>
-                            <group>
                                 <field name="estimated_total_cost_price"/>
                                 <field name="actual_est_total_price"/>
                                 <field name="total_quantity"/>
+                            </group>
+                            <group string="Opening Information">
+                                <field name="opening_date"/>
+                                <field name="company_id"/>
+                                <field name="create_by"/>
                             </group>
                         </group>
                         <notebook>
@@ -60,14 +61,14 @@
                                     </list>
                                 </field>
                             </page>
-                            <page string="Contract Details">
-                                <group>
-                                    <field name="contract_number"/>
-                                    <field name="contract_price"/>
-                                    <field name="contract_document"/>
-                                    <field name="contract_date"/>
-                                </group>
-                            </page>
+<!--                            <page string="Contract Details">-->
+<!--                                <group>-->
+<!--                                    <field name="contract_number"/>-->
+<!--                                    <field name="contract_price"/>-->
+<!--                                    <field name="contract_document"/>-->
+<!--                                    <field name="contract_date"/>-->
+<!--                                </group>-->
+<!--                            </page>-->
                         </notebook>
                     </sheet>
                     <chatter/>
@@ -111,7 +112,7 @@
 
         <!-- Tender Opening Menu -->
         <menuitem name="Tender Opening" id="tender_opening_menu" parent="pasha_tender.tender_main_menu"
-                  action="tender_opening_act_window" sequence="8"/>
+                  action="tender_opening_act_window" sequence="3"/>
 
     </data>
 </odoo>

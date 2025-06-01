@@ -90,6 +90,10 @@ class MislMoneyRequisition(models.Model):
     purchase_requisition_count = fields.Integer(
         compute="_compute_purchase_requisition", string="No. of Purchase Requisition"
     )
+    project_id = fields.Many2one(
+        'project.project',
+        string='Project'
+    )
 
     is_from_wizard = fields.Boolean(string='Is From Wizard', default=False)
 
@@ -475,7 +479,7 @@ class MoneyRequisitionAdjustmentLine(models.Model):
 
 class InheritedProductServiceLine(models.Model):
     _inherit = 'requisition.product.service'
-    _description = 'Product Service Inherited Line'
+    # _description = 'Product Service Inherited Line'
 
     money_money_requisition_line_ids = fields.One2many('money.requisition.product.line', 'money_requisition_lines_id',
                                                        string='Requisition Lines',
@@ -668,7 +672,7 @@ class InheritMasterRequisition(models.Model):
             raise UserError(_("No approved Purchase Requisitions found for this warehouse."))
 
         money_requisition = money_requisition_model.create({
-            'name': 'Money Requisition',
+            # 'name': 'Money Requisition',
             'state': 'draft',
             'employee_id': self.employee_id.id,
             'company_id': linked_prs[0].company_id.id,
@@ -678,7 +682,7 @@ class InheritMasterRequisition(models.Model):
 
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Money Requisition',
+            # 'name': 'Money Requisition',
             'res_model': 'money.requisition',
             'view_mode': 'form',
             'res_id': money_requisition.id,
@@ -691,7 +695,7 @@ class InheritMasterRequisition(models.Model):
 
 class InheritedHrEmployee(models.Model):
     _inherit = "hr.employee"
-    _description = "Inherited Hr Employee for Employee Charts of Account"
+    # _description = "Inherited Hr Employee for Employee Charts of Account"
     employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account')
     employee_iou_journal_id = fields.Many2one('account.journal',
                                               string='Employee IOU Journal', domain=[('is_cash_purchase', '=', True)])
@@ -699,7 +703,7 @@ class InheritedHrEmployee(models.Model):
 
 class InheritedPurchaseOrder(models.Model):
     _inherit = 'purchase.order'
-    _description = "Inherited Purchase Order for Money Requisition Reference"
+    # _description = "Inherited Purchase Order for Money Requisition Reference"
 
     all_money_requisitions_ids = fields.Many2many(
         'money.requisition',

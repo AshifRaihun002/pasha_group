@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+
 {
     "name": "PASHA Tender",
     "summary": "PASHA Tender.",
@@ -19,6 +20,7 @@
         "data/tender_seq.xml",
         "data/tender_opening_cron.xml",
         "data/tender_contract_mail_template.xml",
+        "data/mail_templates.xml",
 
         "views/tender_floating_view.xml",
         "views/bank_guarantee_view.xml",
@@ -37,3 +39,4 @@
     ],
     "license": "LGPL-3",
 }
+

@@ -6,7 +6,7 @@ from odoo.exceptions import UserError
 
 class InheritedAccountMove(models.Model):
     _inherit = 'account.move'
-    _description = 'Inherited Account Move for Money Requisition appearance on Billing Form View'
+    # _description = 'Inherited Account Move for Money Requisition appearance on Billing Form View'
 
     all_money_requisitions_ids = fields.Many2many(
         'money.requisition',

@@ -126,19 +126,32 @@ class StockPicking(models.Model):
     def action_confirm(self):
         # Call the original confirm method
         res = super(StockPicking, self).action_confirm()
-        for picking in self:
-            for move in picking.move_ids_without_package:
-                requisition_line = move.requisition_line_id  # This must exist
-                if requisition_line:
-                    requested_qty = requisition_line.product_qty
-                    if move.product_uom_qty > requested_qty:
-                        raise ValidationError(_("Transfer quantity ({:.2f}) for product '{}' cannot"
-                                                " exceed the Requisition Quantity ({:.2f}).".format(
-                            move.product_uom_qty, move.product_id.display_name, requested_qty)
-                        )
-                        )
-        # Set confirmed_by_id
-        # self.confirmed_by_id = self.env.user
+
+        # for picking in self:
+        #     product_quantity_map = {}
+        #
+        #     # Step 1: Collect all requisition lines across move lines
+        #     # requisition_lines = picking.move_ids_without_package.mapped('requisition_line_id').filtered(lambda l: l)
+        #     if picking.requisition_type in ('use', 'inventory'):
+        #         requisition_lines = picking.move_ids_without_package.picking_id.custom_requisition_id.product_service_req_id
+        #     else:
+        #         requisition_lines = False
+        #     # Step 2: Sum total requested quantity per product
+        #     for line in requisition_lines:
+        #         product = line.product_id
+        #         product_quantity_map[product] = (product_quantity_map.get(product, 0.0)
+        #                                          + sum(line.filtered(lambda l: l.product_id and l.requisition_type in
+        #                                                                        ('use', 'inventory')).mapped('product_qty')))
+        #
+        #     # Step 3: Validate each move line against total requested quantity
+        #     for move in picking.move_ids_without_package:
+        #         product = move.product_id
+        #         requested_qty = product_quantity_map.get(product, 0.0)
+        #         if move.product_uom_qty > requested_qty:
+        #             raise ValidationError(_(
+        #                 "Transfer quantity ({:.2f}) for product '{}' cannot exceed the total Requisition Quantity ({:.2f})."
+        #             ).format(move.product_uom_qty, product.display_name, requested_qty))
+
         return res
 
     # @api.constrains('move_ids_without_package')

@@ -39,44 +39,15 @@ class TenderOpening(models.Model):
         related='tender_id.total_quantity',
         store=True, tracking=True
     )
-    contract_number = fields.Char(string='Contract Number')
-    contract_price = fields.Float(string='Contract Price')
-    contract_document = fields.Binary(string='Contract Document')
-    contract_date = fields.Date(string='Contract Date')
-    is_cron_send_mail = fields.Boolean(string='Is Cron Send Mail', default=False)
+    # contract_number = fields.Char(string='Contract Number')
+    # contract_price = fields.Float(string='Contract Price')
+    # contract_document = fields.Binary(string='Contract Document')
+    # contract_date = fields.Date(string='Contract Date')
+    # is_cron_send_mail = fields.Boolean(string='Is Cron Send Mail', default=False)
 
-    @api.model
-    def contact_mail_send(self):
-        """NOTE:: need to work on it to send contract sign"""
-        """ This method is called from a cron job to update currency rates.
-        """
-        if not self.is_cron_send_mail:
-            self.is_cron_send_mail = True
-        template = self.env.ref('pasha_tender.tender_contract_mail_template')
-        if not template:
-            raise UserError("Email template not found!")
+    # @api.model
+    # def contact_mail_send(self):
 
-            # Compose the context for the email compose wizard
-        context = dict(self.env.context or {})
-        context.update({
-            'default_model': 'brac.purchase.requisition',
-            'default_res_ids': self.ids,
-            'default_template_id': template.id,
-            'default_composition_mode': 'comment',
-            'default_email_layout_xmlid': "mail.mail_notification_layout_with_responsible_signature"
-        })
-
-        # Define the action for opening the email compose wizard
-        return {
-            'name': 'Compose Email',
-            'type': 'ir.actions.act_window',
-            'view_mode': 'form',
-            'res_model': 'mail.compose.message',
-            'views': [(self.env.ref('mail.email_compose_message_wizard_form').id, 'form')],
-            'view_id': self.env.ref('mail.email_compose_message_wizard_form').id,
-            'target': 'new',
-            'context': context,
-        }
 
     def action_view_tender(self):
         self.ensure_one()

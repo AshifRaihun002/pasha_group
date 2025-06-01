@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
@@ -28,10 +28,13 @@ class TenderFloating(models.Model):
         'res.partner', string='Client', tracking=True)
     source_of_fund = fields.Char(string='Source of Fund', tracking=True)
     submission_datetime = fields.Datetime(string='Submission Date & Time', tracking=True)
+    tender_name = fields.Char(string='Tender Name', tracking=True)
     state = fields.Selection([
         ('draft', 'Draft'),
         ('confirmed', 'Confirmed'),
         ('purchased', 'Purchased'),
+        ('is_won', 'Won'),
+        ('completed', 'Completed'),
         ('cancel', 'Cancel')
     ], default='draft', tracking=True, string='Status')
     selection_state = fields.Selection([
@@ -74,6 +77,80 @@ class TenderFloating(models.Model):
     adv_performance_guarantee_ids = fields.One2many('advance.performance.guarantee', 'tender_id', string='Advance Performance Guarantees')
     adv_performance_guarantee_count = fields.Integer(compute='_compute_adv_performance_guarantee_count',
                                                      string='Advance Performance Guarantee Count')
+    tender_opening_count = fields.Integer(compute='_compute_tender_opening_count', string='Tender Opening Count')
+    tender_preparation_ids = fields.One2many('tender.preparation', 'tender_id', string='Tender Preparation',
+                                             tracking=True)
+    tender_preparation_count = fields.Integer(compute='_compute_tender_preparation_count',
+                                              string='Tender Preparation Count')
+    contract_number = fields.Char(string='Contract Number', tracking=True)
+    contract_price = fields.Float(string='Contract Price', tracking=True)
+    contract_date = fields.Date(string='Contract Signing Date', tracking=True)
+    agreement = fields.Binary(string='Agreement', tracking=True)
+    is_contract_sign_mail_sent = fields.Boolean(string='Contract Sign Mail Sent?', default=False)
+    contract_description = fields.Html(string='Contract Description')
+    is_pg_mail_sent = fields.Boolean(string='PG Mail Sent?', default=False)
+    noa_receive_date = fields.Date(string='NOA Receive Date', tracking=True)
+    insurance = fields.Binary(string='Insurance', tracking=True)
+    warranty = fields.Binary(string='Warranty', tracking=True)
+    tender_delivery_schedule_ids = fields.One2many('tender.delivery.schedule', 'tender_id', string='Delivery Schedule')
+
+    @api.depends('tender_opening_ids')
+    def _compute_tender_opening_count(self):
+        for rec in self:
+            rec.tender_opening_count = len(rec.tender_opening_ids) if rec.tender_opening_ids else 0
+
+    @api.depends('tender_preparation_ids')
+    def _compute_tender_preparation_count(self):
+        for rec in self:
+            rec.tender_preparation_count = len(rec.tender_preparation_ids) if rec.tender_preparation_ids else 0
+
+    def action_view_tender_preparation(self):
+        self.ensure_one()
+        return {
+            'name': 'Tender Preparation',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'list,form',
+            'res_model': 'tender.preparation',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False}
+        }
+
+    def button_receive_noa(self):
+        for rec in self:
+            rec.state = 'is_won'
+            rec.noa_receive_date = fields.Date.context_today(self)
+            rec.message_post(body=_("Tender has been won!"))
+
+    def contact_mail_send(self):
+        today = fields.Date.context_today(self)
+        upcoming_deadline = today + timedelta(days=7)
+
+        tenders_to_notify = self.sudo().search([
+            ('state', '=', 'is_won'),
+            ('contract_date', '!=', False),
+            ('is_contract_sign_mail_sent', '=', False),
+            ('contract_date', '<=', upcoming_deadline),
+        ])
+
+        for tender in tenders_to_notify:
+            mail_template = self.env.ref('pasha_tender.contract_sign_mail_template')
+            mail_template.send_mail(tender.id, force_send=True)
+            tender.is_contract_sign_mail_sent = True
+
+    def pg_mail_send(self):
+        today = fields.Date.context_today(self)
+
+        tenders_to_notify = self.sudo().search([
+            ('state', '=', 'is_won'),
+            ('noa_receive_date', '!=', False),
+            ('is_pg_mail_sent', '=', False),
+        ])
+
+        for tender in tenders_to_notify:
+            if tender.noa_receive_date + timedelta(days=14) == today:
+                mail_template = self.env.ref('pasha_tender.pg_reminder_mail_template')
+                mail_template.send_mail(tender.id, force_send=True)
+                tender.is_pg_mail_sent = True
 
     @api.depends('adv_performance_guarantee_ids')
     def _compute_adv_performance_guarantee_count(self):
@@ -260,7 +337,7 @@ class TenderFloating(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Money Requisition'),
+            # 'name': _('Money Requisition'),
             'res_model': 'money.requisition',
             'view_mode': 'list,form',
             'domain': [('tender_ids', 'in', self.ids)],
@@ -298,7 +375,7 @@ class TenderFloating(models.Model):
 
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Money Requisition',
+            # 'name': 'Money Requisition',
             'res_model': 'money.requisition',
             'view_mode': 'form',
             'res_id': money_requisition.id,
@@ -383,3 +460,14 @@ class TenderFloatingLine(models.Model):
                 rec.actual_est_total_price = rec.quantity * rec.actual_est_unit_price
             else:
                 rec.actual_est_total_price = 0.0
+
+
+class TenderDeliverySchedule(models.Model):
+    _name = 'tender.delivery.schedule'
+    _description = 'Tender Delivery Schedule'
+
+    tender_id = fields.Many2one('tender.floating', string='Tender', ondelete='cascade')
+    percentage = fields.Float(string='Percentage (%)')
+    weeks = fields.Float(string='Weeks')
+    delivery_date = fields.Date(string='Delivery Date')
+
