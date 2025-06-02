@@ -80,7 +80,7 @@
               name="Stages"
               parent="sale.menu_sales_config"
               action="sales_stage_action"
-              sequence="100"/>
+              sequence="100" groups="base.group_no_one"/>
 
     <!--    private sales -->
     <menuitem id="menu_private_sale"
