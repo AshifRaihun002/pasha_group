@@ -92,3 +92,11 @@ class TenderOpeningLine(models.Model):
         ('disqualified', 'Disqualified')
     ], string='Status Decision')
     remarks = fields.Text(string='Remarks')
+
+    @api.onchange('quoted_price', 'estimated_amount', 'total_quantity.total_quantity')
+    def _onchange_quoted_price(self):
+        for rec in self:
+            rec.unit_price = rec.quoted_price / rec.total_quantity.total_quantity
+            rec.difference = ((rec.quoted_price-rec.estimated_amount) / rec.estimated_amount) * 100
+
+

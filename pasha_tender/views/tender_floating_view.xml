@@ -9,27 +9,26 @@
                 <form>
                     <header>
                         <button name="action_confirmed" string="Confirm" type="object" class="btn-primary"
-                                invisible="state in ('confirmed','purchased','cancel','is_won')"/>
+                                invisible="state in ('confirmed','purchased','cancel','is_won', 'submitted')"/>
 
-                        <!--                        <button name="action_purchased" string="Purchase" type="object" class="btn-primary"-->
-                        <!--                                invisible="state in ('draft','purchased','cancel')"/>-->
-
-                        <button name="generate_po" string="Create Purchase Order" type="object" class="btn-primary"
-                                invisible="state in ('draft','purchased','cancel','is_won')"
+                        <button name="generate_po" string="Purchase Order" type="object" class="btn-primary"
+                                invisible="state in ('draft','purchased','cancel','is_won', 'submitted')"
                                 confirm="Are you sure you want to Purchase this Tender?"/>
 
-                        <button name="generate_money_requisition" string="Create Money Requisition" type="object"
+                        <button name="generate_money_requisition" string="Money Requisition" type="object"
                                 class="btn-info"
-                                invisible="state in ('draft','purchased','cancel','is_won') or money_requisition_id"/>
+                                invisible="state in ('draft','purchased','cancel','is_won', 'submitted') or money_requisition_id"/>
 
-                        <button name="create_tender_opening" string="Open Tender"
-                                type="object" class="btn-info"
+                        <button name="action_tender_submit" string="Tender Submit" type="object" class="btn-primary"
+                                icon="fa-money"
+                                invisible="state in ('draft', 'confirmed', 'cancel', 'is_won', 'completed', 'submitted')"/>
+
+                        <button name="create_tender_opening" string="Open Tender" type="object" class="btn-info"
                                 invisible="state in ('draft', 'cancel', 'is_won') or tender_opening_count &gt; 0"/>
 
                         <button name="action_selected" string="Participate" type="object" class="btn-success"
-                                icon="fa-check"
                                 invisible="state != 'purchased' or selection_state in ('selected','not_selected')"
-                                confirm="Are you sure you want to participate in this tender?"/>
+                                icon="fa-check" confirm="Are you sure you want to participate in this tender?"/>
 
                         <button name="action_not_selected" string="Do not Participate" type="object" class="btn-warning"
                                 icon="fa-close"
@@ -44,74 +43,57 @@
                                 invisible="state in ('cancel','is_won')"
                                 confirm="Are you sure you want to cancel this tender?"/>
 
-                        <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,purchased,is_won,completed"/>
+                        <field name="state" widget="statusbar"
+                               statusbar_visible="draft,confirmed,purchased,submitted,is_won,completed"/>
                     </header>
                     <sheet>
                         <div class="oe_button_box" name="button_box">
-                            <button class="oe_stat_button"
-                                    name="action_view_money_requisition"
-                                    type="object"
+                            <button class="oe_stat_button" name="action_view_money_requisition" type="object"
                                     icon="fa-money" invisible="money_requisition_id == False">
                                 Money Requisition
                             </button>
 
-                            <button class="oe_stat_button"
-                                    name="action_view_purchase_order"
-                                    type="object"
-                                    icon="fa-shopping-basket"
-                                    invisible="purchase_order_id == False">
+                            <button class="oe_stat_button" name="action_view_purchase_order" type="object"
+                                    icon="fa-shopping-basket" invisible="purchase_order_id == False">
                                 Purchase Order
                             </button>
 
-                            <button class="oe_stat_button" type="object"
-                                    name="action_view_calendar_event"
+                            <button class="oe_stat_button" type="object" name="action_view_calendar_event"
                                     icon="fa-calendar" invisible="event_count == 0">
                                 <field string="Events" name="event_count" widget="statinfo"/>
                             </button>
 
-                            <button class="oe_stat_button" type="object"
-                                    name="action_view_joint_venture"
+                            <button class="oe_stat_button" type="object" name="action_view_joint_venture"
                                     icon="fa-handshake-o" invisible="joint_venture_count == 0">
                                 <field string="Joint Ventures" name="joint_venture_count" widget="statinfo"/>
                             </button>
 
-                            <button class="oe_stat_button"
-                                    name="action_view_bank_guarantee"
-                                    type="object"
-                                    icon="fa-bank" invisible="bank_guarantee_count == 0">
+                            <button class="oe_stat_button" name="action_view_bank_guarantee"
+                                    type="object" icon="fa-bank" invisible="bank_guarantee_count == 0">
                                 <field string="Bank Guarantees" name="bank_guarantee_count" widget="statinfo"/>
                             </button>
 
-                            <button class="oe_stat_button"
-                                    name="action_view_performance_guarantee"
-                                    type="object"
-                                    icon="fa-gift" invisible="performance_guarantee_count == 0">
+                            <button class="oe_stat_button" name="action_view_performance_guarantee"
+                                    type="object" icon="fa-gift" invisible="performance_guarantee_count == 0">
                                 <field string="Performance Guarantees" name="performance_guarantee_count"
                                        widget="statinfo"/>
                             </button>
 
-                            <button class="oe_stat_button"
-                                    name="action_view_adv_performance_guarantee"
-                                    type="object"
-                                    icon="fa-usd" invisible="adv_performance_guarantee_count == 0">
+                            <button class="oe_stat_button" name="action_view_adv_performance_guarantee"
+                                    type="object" icon="fa-usd" invisible="adv_performance_guarantee_count == 0">
                                 <field string="Advance Performance Guarantees" name="adv_performance_guarantee_count"
                                        widget="statinfo"/>
                             </button>
 
-                            <button class="oe_stat_button"
-                                    name="action_view_tender_preparation"
-                                    type="object"
+                            <button class="oe_stat_button" name="action_view_tender_preparation" type="object"
                                     icon="fa-th-list" invisible="tender_preparation_count == 0">
                                 <field string="Tender Preparations" name="tender_preparation_count"
                                        widget="statinfo"/>
                             </button>
 
-                            <button class="oe_stat_button"
-                                    name="action_view_tender_opening"
-                                    type="object"
+                            <button class="oe_stat_button" name="action_view_tender_opening" type="object"
                                     icon="fa-check" invisible="tender_opening_count == 0">
-                                <field string="Tender Openings" name="tender_opening_count"
-                                       widget="statinfo"/>
+                                <field string="Tender Openings" name="tender_opening_count" widget="statinfo"/>
                             </button>
                         </div>
                         <div class="oe_title">
@@ -122,7 +104,7 @@
                         <group>
                             <group>
                                 <field name="tender_opening_ids" invisible="1"/>
-                                <field name="tender_name"/>
+                                <field name="tender_name" readonly="state not in ('draft','confirmed')" force_save="1"/>
                                 <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
                                 <field name="requested_by" readonly="1" force_save="1"/>
@@ -135,17 +117,19 @@
                                 <field name="lot_no" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="sub_package_no" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="e_gp_id" readonly="state in ('purchased','cancel')" force_save="1"/>
-                                <field name="tender_publication_date" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="tender_publication_date" readonly="state in ('purchased','cancel')"
+                                       force_save="1"/>
                             </group>
                             <group>
-                                <field name="client_id" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="client_id" readonly="state in ('purchased','cancel')" force_save="1"
+                                options="{'no_create_edit': True, 'no_create': True}"/>
                                 <field name="source_of_fund" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="submission_datetime" readonly="state in ('purchased','cancel')"
                                        force_save="1"/>
                                 <field name="tender_price" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="selection_state" readonly="1" force_save="1"/>
-                                <field name="purchase_order_id" invisible="1"/>
-                                <field name="money_requisition_id" invisible="1"/>
+                                <field name="purchase_order_id" invisible="1" options="{'no_create_edit': True, 'no_open': True}"/>
+                                <field name="money_requisition_id" invisible="1" options="{'no_create_edit': True, 'no_open': True}"/>
                                 <field name="estimated_total_cost_price" force_save="1"/>
                                 <field name="actual_est_total_price" force_save="1"/>
                                 <field name="total_quantity" force_save="1"/>
