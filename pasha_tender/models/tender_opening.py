@@ -93,10 +93,21 @@ class TenderOpeningLine(models.Model):
     ], string='Status Decision')
     remarks = fields.Text(string='Remarks')
 
-    @api.onchange('quoted_price', 'estimated_amount', 'total_quantity.total_quantity')
+    @api.onchange('quoted_price', 'estimated_amount', 'tender_opening_id.total_quantity')
     def _onchange_quoted_price(self):
-        for rec in self:
-            rec.unit_price = rec.quoted_price / rec.total_quantity.total_quantity
-            rec.difference = ((rec.quoted_price-rec.estimated_amount) / rec.estimated_amount) * 100
+        try:
+            for rec in self:
+                if rec.tender_opening_id.total_quantity and rec.tender_opening_id.total_quantity != 0:
+                    rec.unit_price = rec.quoted_price / rec.tender_opening_id.total_quantity
+                else:
+                    rec.unit_price = 0.0
+
+                if rec.estimated_amount and rec.estimated_amount != 0:
+                    rec.difference = ((rec.quoted_price - rec.estimated_amount) / rec.estimated_amount) * 100
+                else:
+                    rec.difference = 0.0
+        except ZeroDivisionError as e:
+            raise ValidationError(f"Total Quantity cannot be zero. {e}")
+
 
 
