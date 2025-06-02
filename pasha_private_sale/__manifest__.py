@@ -21,6 +21,7 @@
         'views/sales_stage_views.xml',
         'views/product_template_inherit_view.xml',
         'data/sales_stage_data.xml',
+        'data/mail_template_layout_custom.xml',
         'report/report_custom_quotation.xml',
     ],
 

@@ -98,7 +98,44 @@ class SaleOrder(models.Model):
             #     })
 
     def button_offer(self):
+
         for rec in self:
+            self.ensure_one()
+            template_id = self.env.ref('pasha_private_sale.notify_offer_mail_to_partners', raise_if_not_found=False)
+            if not template_id:
+                raise ValueError("The Email template is not found/set!")
+
+            if not self.partner_id.email:
+                raise UserError("No email address found for the customer.")
+
+            report = self.env.ref('sale.action_report_saleorder')
+            pdf_content, _ = report._render_qweb_pdf(report.id, [self.id])
+
+            filename = f"{self.name}_Quotation.pdf"
+            attachment = self.env['ir.attachment'].create({
+                'name': filename,
+                'type': 'binary',
+                'datas': base64.b64encode(pdf_content),
+                'res_model': self._name,
+                'res_id': self.id,
+                'mimetype': 'application/pdf',
+            })
+
+            self.message_post(
+                body=f"Offer Quotation for {self.partner_id.name} generated and attached on {fields.Date.today()}.",
+                attachment_ids=[attachment.id],
+            )
+
+            ctx = {
+                'default_model': self._name,
+                'default_res_ids': self.ids,
+                'default_use_template': True,
+                'default_template_id': template_id.id,
+                'default_composition_mode': 'comment',
+                'default_email_to': self.partner_id.email,
+                'default_attachment_ids': [(6, 0, [attachment.id])],
+            }
+
             current_stage = rec.sales_stage_id
             next_stage = self.env['sales.stage'].search([('is_negotiation', '=', True)], limit=1)
             if next_stage and rec.env.user in current_stage.user_ids:
@@ -106,6 +143,14 @@ class SaleOrder(models.Model):
                 rec.sales_stage_id = next_stage.id
             elif next_stage and not rec.env.user in current_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage!")
+
+            return {
+                'type': 'ir.actions.act_window',
+                'view_mode': 'form',
+                'res_model': 'mail.compose.message',
+                'target': 'new',
+                'context': ctx,
+            }
 
 
 class SaleOrderLine(models.Model):

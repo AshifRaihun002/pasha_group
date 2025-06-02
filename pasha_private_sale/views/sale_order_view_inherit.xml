@@ -24,7 +24,8 @@
                     <field name="is_initial_stage" invisible="True"/>
 <!--                    <button name="button_create_costing" type="object" string="Create Budget" invisible="not is_initial_stage"/>-->
                     <button name="approve_quotation" type="object" string="Approve" invisible="is_approval_toggle"/>
-                    <button name="button_offer" type="object" string="Offer" invisible="not is_offering"/>
+                    <button name="button_offer" type="object" string="Offer"/>
+<!--                     invisible="not is_offering"-->
                     <button name="action_log_negotiation" type="object" string="Log Negotiation" invisible="not is_negotiation or state == 'sale'"/>
                 </xpath>
                 <xpath expr="//field[@name='state']" position="after">
@@ -37,9 +38,9 @@
                 <xpath expr="//button[@id='send_by_email_primary']" position="attributes">
                     <attribute name="invisible">1</attribute>
                 </xpath>
-                <xpath expr="//button[@id='send_by_email']" position="attributes">
-                    <attribute name="invisible">1</attribute>
-                </xpath>
+<!--                <xpath expr="//button[@id='send_by_email']" position="attributes">-->
+<!--                    <attribute name="invisible">1</attribute>-->
+<!--                </xpath>-->
                 <!-- Hide Preview button -->
                 <xpath expr="//button[@name='action_preview_sale_order']" position="attributes">
                     <attribute name="invisible">1</attribute>
