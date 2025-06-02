@@ -1,5 +1,5 @@
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 
 
 class ProductServiceRequisition(models.Model):
@@ -33,7 +33,8 @@ class ProductServiceRequisition(models.Model):
                                  compute='_compute_remaining_qty', store=True)
     received_qty = fields.Float('Received Qty', digits='Product Unit of Measure',
                                 compute='_compute_qty_delivered', store=True, recursive=True)
-    purchase_order_qty = fields.Float(string='Purchase Order Quantity', compute='_check_purchase_order_qty',default=0.0)  # Field to store purchase order quantity
+    purchase_order_qty = fields.Float(string='Purchase Order Quantity', compute='_check_purchase_order_qty',
+                                      store="True", default=0.0)  # Field to store purchase order quantity
 
     product_uom_id = fields.Many2one('uom.uom', string='UoM', required=True)
     delivery_date = fields.Date(string='Receiving Date')
@@ -71,7 +72,8 @@ class ProductServiceRequisition(models.Model):
             rec.on_hand_qty = available_qty
 
 
-    @api.depends("master_requisition_line_id", "purchase_line_ids")
+    # @api.depends("master_requisition_line_id", "purchase_line_ids")
+    @api.depends("purchase_line_ids")
     def _check_purchase_order_qty(self):
         for line in self:
             # Initialize the purchase order quantity to zero

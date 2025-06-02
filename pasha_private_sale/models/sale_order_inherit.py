@@ -20,12 +20,24 @@ class SaleOrder(models.Model):
     is_offering = fields.Boolean(related='sales_stage_id.is_offering')
     is_negotiation = fields.Boolean(related='sales_stage_id.is_negotiation')
     is_costing = fields.Boolean(related='sales_stage_id.is_costing')
+    order_collected_by = fields.Char(string='Order Collected By')
     is_to_be_approved = fields.Boolean(string='Is To Be Approved')
     is_approval_toggle = fields.Boolean(string='Is Approved', default=True)
     is_initial_stage = fields.Boolean(string='Initial Stage', default=True)
 
     quotation_selection_id = fields.One2many('quotation.selection.description', 'sale_order_id')
     quotation_title = fields.Char(string='Quotation Title', required=True, default='Quotation')
+
+    def action_draft(self):
+        res = super(SaleOrder, self).action_draft()
+        so_draft_states_ids = self.filtered(lambda s: s.state in ['draft'])
+        for rec in self:
+            so_draft_states_ids.write({
+                'is_to_be_approved': False,
+                'is_approval_toggle': True,
+                'is_initial_stage': True
+            })
+        return res
 
     def action_log_negotiation(self):
         report = self.env.ref('sale.action_report_saleorder')
