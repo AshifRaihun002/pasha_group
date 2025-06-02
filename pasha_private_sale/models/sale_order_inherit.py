@@ -108,10 +108,10 @@ class SaleOrder(models.Model):
             if not self.partner_id.email:
                 raise UserError("No email address found for the customer.")
 
-            report = self.env.ref('sale.action_report_saleorder')
+            report = self.env.ref('pasha_private_sale.pasha_private_sale_quotation')
             pdf_content, _ = report._render_qweb_pdf(report.id, [self.id])
 
-            filename = f"{self.name}_Quotation.pdf"
+            filename = f"{self.name}_Sales Quotation/Offer.pdf"
             attachment = self.env['ir.attachment'].create({
                 'name': filename,
                 'type': 'binary',
