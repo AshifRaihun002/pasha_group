@@ -338,12 +338,13 @@ class RequisitionMain(models.Model):
                 context = {
                     'default_requisition_ids': self.ids,
                     'default_requesting_warehouse': self[0].requesting_warehouse.id if self and all(
-                        request_id.requesting_warehouse == self[0].requesting_warehouse for request_id in self) else False,
+                        request_id.requesting_warehouse == self[0].requesting_warehouse for request_id in
+                        self) else False,
                     'default_location_id': self[0].location_id.id if self and all(
                         req_id.location_id == self[0].location_id for req_id in self) else False,
                     'default_project_id': self[0].project_id.id
-                                            if self and all(pid.project_id == self[0].project_id for pid in self)
-                                            else False
+                    if self and all(pid.project_id == self[0].project_id for pid in self)
+                    else False
                 }
 
             return {
@@ -568,9 +569,9 @@ class RequisitionMain(models.Model):
     def _compute_transfer_count(self):
         for srt in self:
             srt.sr_stock_transfer_count = self.env['stock.picking'].sudo().search_count([
-                ('state', 'not in', ['cancel',]),
-                 '|', ('custom_requisition_id.master_requisition_linked_ids', 'in', srt.id),
-                 ('custom_requisition_id', '=', srt.id)
+                ('state', 'not in', ['cancel', ]),
+                '|', ('custom_requisition_id.master_requisition_linked_ids', 'in', srt.id),
+                ('custom_requisition_id', '=', srt.id)
             ])
 
     def action_store_requisition_transfer_list_counter(self):
@@ -580,9 +581,9 @@ class RequisitionMain(models.Model):
             'res_model': 'stock.picking',
             'target': 'current',
             'view_mode': 'list,form',
-            'domain': [('state', 'not in', ['cancel',]),
-                 '|', ('custom_requisition_id.master_requisition_linked_ids', 'in', self.id),
-                    ('custom_requisition_id', '=', self.id)],
+            'domain': [('state', 'not in', ['cancel', ]),
+                       '|', ('custom_requisition_id.master_requisition_linked_ids', 'in', self.id),
+                       ('custom_requisition_id', '=', self.id)],
             'context': {'create': False, 'edit': False, 'delete': False}
         }
 
@@ -1026,33 +1027,11 @@ class RequisitionMain(models.Model):
                     if isinstance(command, (list, tuple)) and command[0] == 0:
                         raise UserError(
                             _("You cannot add new requisition lines when Store Requisition(s) are already linked."))
-
-            # Checking each parent store requisition if all lines are consumed
-
-            # for line in vals.get('product_service_req_id', []):
-            #     # total_used = sum(line.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory')).mapped('product_qty'))
-            #
-            #     if rec.master_requisition_linked_ids and self.requisition_type == 'inventory':
-            #         no_remaining_qty = True
-            #
-            #         for current_line in rec.master_requisition_linked_ids:
-            #             if rec.product_service_req_id[0].product_id == current_line.product_service_req_id[0].product_id:
-            #                 origin_qty = sum(
-            #                     current_line.product_service_req_id[0].filtered(lambda sr:
-            #                                                                  sr.requisition_id.state != 'cancel' and
-            #                                                                  sr.requisition_type in ('use')).mapped(
-            #                         'product_qty')
-            #                 )
-            #
-            #                 current_inventory_lines = sum(line.filtered(
-            #                     lambda l: l.requisition_type == 'inventory'
-            #                 ).mapped('product_qty'))
-            #
-            #                 if origin_qty - current_inventory_lines > 0:
-            #                     no_remaining_qty = False
-            #                     break
-            #
-            #             if no_remaining_qty:
-            #                 self.write({'state': 'closed'})
-
         return super(RequisitionMain, self).write(vals)
+
+    # Disallowing to delete the approved or closed records
+    def unlink(self):
+        for rec in self:
+            if rec.state not in ['draft', 'confirmed']:
+                raise UserError(_("You can only delete a requisition in Draft or Pending Approval state."))
+        return super(RequisitionMain, self).unlink()
