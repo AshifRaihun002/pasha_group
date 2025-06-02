@@ -35,6 +35,7 @@ class CRMLead(models.Model):
                         'opportunity_id': self.id,
                         'state': "draft",
                         'order_line': order_line,
+                        'is_private_sale': True,
                     })
                 return {
                     'name': "Sale Order",

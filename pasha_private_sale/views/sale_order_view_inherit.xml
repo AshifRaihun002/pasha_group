@@ -9,8 +9,8 @@
                 <xpath expr="//group[@name='partner_details']//field[@name='partner_shipping_id']" position="after">
                     <field name="project_id"/>
                     <field name="contact_number"/>
-                    <field name="is_private_sale" widget="boolean_toggle"/>
-                    <field name="is_tender_sale" widget="boolean_toggle"/>
+                    <field name="is_private_sale" widget="boolean_toggle" invisible="1"/>
+<!--                    <field name="is_tender_sale" widget="boolean_toggle"/>-->
                     <field name="tender_reference"/>
                 </xpath>
                 <xpath expr="//field[@name='payment_term_id']" position="after">

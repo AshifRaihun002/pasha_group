@@ -46,7 +46,8 @@
                         </group>
                     </group>
                     <separator string="Requirements"/>
-                    <field name="requirements" nolabel="1" placeholder="Give your team the requirements to move an opportunity to this stage."/>
+                    <field name="requirements" nolabel="1"
+                           placeholder="Give your team the requirements to move an opportunity to this stage."/>
                 </sheet>
             </form>
         </field>
@@ -56,13 +57,22 @@
         <field name="name">Stages</field>
         <field name="res_model">sales.stage</field>
         <field name="help" type="html">
-          <p class="o_view_nocontent_smiling_face">
-            Set a new stage in your opportunity pipeline
-          </p><p>
-            Stages allow salespersons to easily track how a specific opportunity
-            is positioned in the sales cycle.
-          </p>
+            <p class="o_view_nocontent_smiling_face">
+                Set a new stage in your opportunity pipeline
+            </p>
+            <p>
+                Stages allow salespersons to easily track how a specific opportunity
+                is positioned in the sales cycle.
+            </p>
         </field>
+    </record>
+
+    <!--    private_sales_action -->
+    <record id="private_sales_action" model="ir.actions.act_window">
+        <field name="name">Private Sale</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_private_sale', '=', True)]</field>
     </record>
 
     <!-- Add menuitem for Stages -->
@@ -70,6 +80,13 @@
               name="Stages"
               parent="sale.menu_sales_config"
               action="sales_stage_action"
+              sequence="100"/>
+
+    <!--    private sales -->
+    <menuitem id="menu_private_sale"
+              name="Private Sales"
+              parent="sale.sale_order_menu"
+              action="private_sales_action"
               sequence="100"/>
 
 </odoo>

@@ -206,6 +206,24 @@ class RequisitionLineExt(models.Model):
                                  compute='_get_po_last_cs_id', store=False)
     po_unit_price = fields.Float(string="Last PO Unit Price", compute='_get_po_unit_price', store=False)
 
+    def write(self, vals):
+        tracking_notes = []
+        if vals.get('unit_price'):
+            qty_notes = "\t\t" + u'\u2022' + " Unit Price Changed for Product {}".format(
+                self.product_id.display_name) + "\n" + str(self.unit_price) + u'\u2192' + str(vals['unit_price'])
+            tracking_notes += [qty_notes]
+
+        if vals.get('price_subtotal'):
+            qty_notes = "\t\t" + u'\u2022' + " Price Subtotal Updated for Product {}".format(
+                self.product_id.display_name) + "\n" + str(self.price_subtotal) + u'\u2192' + str(vals['price_subtotal'])
+            tracking_notes += [qty_notes]
+
+        result = super(RequisitionLineExt, self).write(vals)
+        for note in tracking_notes:
+            self.requisition_id.message_post(body=note)
+
+        return result
+
     @api.onchange('product_qty', 'unit_price')
     def _compute_price_subtotal(self):
         for rec in self:
