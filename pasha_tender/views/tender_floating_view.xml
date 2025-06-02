@@ -23,14 +23,12 @@
                                 icon="fa-money"
                                 invisible="state in ('draft', 'confirmed', 'cancel', 'is_won', 'completed', 'submitted')"/>
 
-                        <button name="create_tender_opening" string="Open Tender"
-                                type="object" class="btn-info"
+                        <button name="create_tender_opening" string="Open Tender" type="object" class="btn-info"
                                 invisible="state in ('draft', 'cancel', 'is_won') or tender_opening_count &gt; 0"/>
 
                         <button name="action_selected" string="Participate" type="object" class="btn-success"
-                                icon="fa-check"
                                 invisible="state != 'purchased' or selection_state in ('selected','not_selected')"
-                                confirm="Are you sure you want to participate in this tender?"/>
+                                icon="fa-check" confirm="Are you sure you want to participate in this tender?"/>
 
                         <button name="action_not_selected" string="Do not Participate" type="object" class="btn-warning"
                                 icon="fa-close"

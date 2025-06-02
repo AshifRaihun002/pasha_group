@@ -131,10 +131,3 @@ class JointVentureLine(models.Model):
         for rec in self:
             if rec.ws_quantity > rec.quantity:
                 raise ValidationError(_("Work Sharing Quantity cannot be greater than Quantity."))
-
-    @api.onchange('value')
-    def onchange_value_quantity(self):
-        for rec in self:
-            if rec.value > rec.quantity:
-                raise ValidationError(_("Value cannot be greater than Quantity."))
-
