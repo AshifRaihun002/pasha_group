@@ -111,6 +111,7 @@ class TenderPreparation(models.Model):
     def action_complete(self):
         for rec in self:
             if rec.state == 'draft':
+                rec.tender_id.preparation_status = 'prepared'
                 rec.state = 'confirm'
 
     @api.depends('trade_license', 'tin_certificate', 'tax_clearance', 'bank_solvency')  # Add all required fields
@@ -135,12 +136,6 @@ class TenderPreparation(models.Model):
         self.write({'state': 'commercial'})
         self.message_post(body=_("Technical preparation completed"))
 
-    def action_preview_documents(self):
-        return {
-            'type': 'ir.actions.act_url',
-            'url': '/tender/preview/%s' % self.id,
-            'target': 'new',
-        }
 
     @api.model_create_multi
     def create(self, vals_list):

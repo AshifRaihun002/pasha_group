@@ -93,7 +93,12 @@ class TenderFloating(models.Model):
     noa_receive_date = fields.Date(string='NOA Receive Date', tracking=True)
     insurance = fields.Binary(string='Insurance', tracking=True)
     warranty = fields.Binary(string='Warranty', tracking=True)
-    tender_delivery_schedule_ids = fields.One2many('tender.delivery.schedule', 'tender_id', string='Delivery Schedule')
+    tender_delivery_schedule_ids = fields.One2many(
+        'tender.delivery.schedule', 'tender_id', string='Delivery Schedule')
+    preparation_status = fields.Selection([
+        ('prepared', 'Prepared'),
+        ('not_prepared', 'Not Prepared'),
+    ], string='Preparation Status', default='not_prepared', tracking=True)
 
     def action_tender_submit(self):
         for rec in self:

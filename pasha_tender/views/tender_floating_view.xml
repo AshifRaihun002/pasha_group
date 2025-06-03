@@ -11,8 +11,8 @@
                         <button name="action_confirmed" string="Confirm" type="object" class="btn-primary"
                                 invisible="state in ('confirmed','purchased','cancel','is_won', 'submitted')"/>
 
-                        <button name="generate_po" string="Purchase Order" type="object" class="btn-primary"
-                                invisible="state in ('draft','purchased','cancel','is_won', 'submitted')"
+                        <button name="generate_po" string="Tender Purchase" type="object" class="btn-primary"
+                                invisible="state in ('draft','purchased','cancel','is_won', 'submitted') or money_requisition_id == False"
                                 confirm="Are you sure you want to Purchase this Tender?"/>
 
                         <button name="generate_money_requisition" string="Money Requisition" type="object"
@@ -128,6 +128,7 @@
                                        force_save="1"/>
                                 <field name="tender_price" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="selection_state" readonly="1" force_save="1"/>
+                                <field name="preparation_status" readonly="1" force_save="1"/>
                                 <field name="purchase_order_id" invisible="1" options="{'no_create_edit': True, 'no_open': True}"/>
                                 <field name="money_requisition_id" invisible="1" options="{'no_create_edit': True, 'no_open': True}"/>
                                 <field name="estimated_total_cost_price" force_save="1"/>
