@@ -736,7 +736,7 @@
                 "default_master_requisition":active_id,
                 "default_master_requisition_linked_ids":active_id,
                 "default_user_id": uid,
-                'create': False, 'edit': False, 'delete': True
+                'create': False, 'edit': True, 'delete': True
                 }
             </field>
 
