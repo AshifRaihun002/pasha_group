@@ -122,18 +122,27 @@
                             </group>
                             <group>
                                 <field name="client_id" readonly="state in ('purchased','cancel')" force_save="1"
-                                options="{'no_create_edit': True, 'no_create': True}"/>
-                                <field name="source_of_fund" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                       options="{'no_create_edit': True, 'no_create': True}"/>
+                                <field name="source_of_fund" readonly="state in ('purchased','cancel')"
+                                       force_save="1"/>
                                 <field name="submission_datetime" readonly="state in ('purchased','cancel')"
                                        force_save="1"/>
-                                <field name="tender_price" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="tender_price" readonly="state in ('purchased','cancel')"
+                                       force_save="1"/>
                                 <field name="selection_state" readonly="1" force_save="1"/>
                                 <field name="preparation_status" readonly="1" force_save="1"/>
-                                <field name="purchase_order_id" invisible="1" options="{'no_create_edit': True, 'no_open': True}"/>
-                                <field name="money_requisition_id" invisible="1" options="{'no_create_edit': True, 'no_open': True}"/>
+                                <field name="purchase_order_id" invisible="1"
+                                       options="{'no_create_edit': True, 'no_open': True}"/>
+                                <field name="money_requisition_id" invisible="1"
+                                       options="{'no_create_edit': True, 'no_open': True}"/>
                                 <field name="estimated_total_cost_price" force_save="1"/>
                                 <field name="actual_est_total_price" force_save="1"/>
                                 <field name="total_quantity" force_save="1"/>
+
+                                <group string="NOA Details" class="align-end">
+                                    <field name="final_qty" readonly="1" force_save="1"/>
+                                    <field name="final_price" readonly="1" force_save="1"/>
+                                </group>
                             </group>
                         </group>
                         <notebook>
@@ -159,6 +168,17 @@
                                                readonly="parent.state in ('purchased','cancel')" force_save="1"/>
                                         <field name="actual_est_total_price"
                                                readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                    </list>
+                                </field>
+                            </page>
+
+                            <page string="NOA Lines" invisible="state != 'is_won'">
+                                <field name="noa_line_ids">
+                                    <list editable="bottom" create="false" edit="false">
+                                        <field name="tender_id" column_invisible="1"/>
+                                        <field name="product_id"/>
+                                        <field name="noa_qty"/>
+                                        <field name="noa_price"/>
                                     </list>
                                 </field>
                             </page>

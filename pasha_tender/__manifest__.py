@@ -34,8 +34,10 @@
         "views/performance_guarantee_view.xml",
         "views/tender_opening_view.xml",
         "views/advance_performance_guarantee_view.xml",
+
         "wizard/apg_extension_history_view.xml",
-        "wizard/bg_extension_view.xml"
+        "wizard/bg_extension_view.xml",
+        "wizard/noa_wizard_view.xml"
     ],
     "license": "LGPL-3",
 }

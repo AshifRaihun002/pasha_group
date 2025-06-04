@@ -44,7 +44,7 @@ class TenderFloating(models.Model):
     ], string='Selection Status', tracking=True)
     # purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
     tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', string='Tender Lines')
-    tender_price = fields.Float(string='Tender Price', tracking=True)
+    tender_price = fields.Float(string='Tender Purchase Price', tracking=True)
     purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order', tracking=True)
     money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', tracking=True)
     event_ids = fields.One2many('calendar.event', 'tender_id', string='Events')
@@ -99,6 +99,9 @@ class TenderFloating(models.Model):
         ('prepared', 'Prepared'),
         ('not_prepared', 'Not Prepared'),
     ], string='Preparation Status', default='not_prepared', tracking=True)
+    final_qty = fields.Float(string='Final Quantity', tracking=True)
+    final_price = fields.Float(string='Final Price', tracking=True)
+    noa_line_ids = fields.One2many('noa.line', 'tender_id', string='Noa Lines')
 
     def action_tender_submit(self):
         for rec in self:
@@ -127,10 +130,30 @@ class TenderFloating(models.Model):
         }
 
     def button_receive_noa(self):
-        for rec in self:
-            rec.state = 'is_won'
-            rec.noa_receive_date = fields.Date.context_today(self)
-            rec.message_post(body=_("Tender has been won!"))
+        # for rec in self:
+            # rec.state = 'is_won'
+            # rec.noa_receive_date = fields.Date.context_today(self)
+            # rec.message_post(body=_("Tender has been won!"))
+
+        tender_line = []
+        tender_line.extend([
+            (
+                0, 0, {
+                'product_id': line.product_id.id
+                }
+            ) for line in self.tender_line_ids
+        ])
+
+        return {
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'noa.wizard',
+            'target': 'new',
+            'context': {
+                'default_tender_id': self.id,
+                'default_noa_line_ids': tender_line
+            }
+        }
 
     def contact_mail_send(self):
         today = fields.Date.context_today(self)
@@ -476,3 +499,12 @@ class TenderDeliverySchedule(models.Model):
     weeks = fields.Float(string='Weeks')
     delivery_date = fields.Date(string='Delivery Date')
 
+
+class NOALineWizard(models.Model):
+    _name = "noa.line"
+    _description = "Noa Line Wizard"
+
+    tender_id = fields.Many2one('tender.floating', string='Tender')
+    product_id = fields.Many2one('product.product', string='Product')
+    noa_qty = fields.Float(string='Quantity')
+    noa_price = fields.Float(string='Price')

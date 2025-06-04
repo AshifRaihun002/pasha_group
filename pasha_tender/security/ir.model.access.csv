@@ -24,3 +24,7 @@ pasha_tender.access_apg_extension_history,access_apg_extension_history,pasha_ten
 pasha_tender.access_apg_extension_wizard,access_apg_extension_wizard,pasha_tender.model_apg_extension_wizard,base.group_user,1,1,1,1
 
 pasha_tender.access_tender_delivery_schedule,access_tender_delivery_schedule,pasha_tender.model_tender_delivery_schedule,base.group_user,1,1,1,1
+
+pasha_tender.access_noa_wizard,access_noa_wizard,pasha_tender.model_noa_wizard,base.group_user,1,1,1,1
+pasha_tender.access_noa_line_wizard,access_noa_line_wizard,pasha_tender.model_noa_line_wizard,base.group_user,1,1,1,1
+pasha_tender.access_noa_line,access_noa_line,pasha_tender.model_noa_line,base.group_user,1,1,1,1
