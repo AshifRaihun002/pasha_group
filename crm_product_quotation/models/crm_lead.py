@@ -36,6 +36,7 @@ class CRMLead(models.Model):
                         'state': "draft",
                         'order_line': order_line,
                         'is_private_sale': True,
+                        'order_collected_by': self.create_uid.name,
                     })
                 return {
                     'name': "Sale Order",
