@@ -12,6 +12,9 @@
         <xpath expr="//field[@name='scrap_location_id']" position="attributes">
             <attribute name="readonly">1</attribute>
         </xpath>
+<!--        <xpath expr="//field[@name='picking_id']" position="after">-->
+<!--            <field name="production_id" readonly="1"/>-->
+<!--        </xpath>-->
     </field>
 </record>
 </odoo>

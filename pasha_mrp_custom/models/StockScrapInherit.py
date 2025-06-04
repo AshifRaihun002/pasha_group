@@ -1,8 +1,10 @@
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 
 
 class StockScrap(models.Model):
     _inherit = 'stock.scrap'
+
 
     action_type = fields.Selection([
         ('move_to_scrap', 'Move to Scrap Location'),
@@ -15,6 +17,19 @@ class StockScrap(models.Model):
         'stock.warehouse', 'Warehouse',
         compute='_compute_warehouse', store=True,
         help="Technical field to determine the warehouse from the location")
+
+    production_id = fields.Many2one(
+        'mrp.production',
+        string='Manufacturing Order',
+        readonly=True,
+        states={'draft': [('readonly', False)]}
+    )
+
+    reproduction_mo_id = fields.Many2one(
+        'mrp.production',
+        string='Reproduction MO',
+        readonly=True
+    )
 
     @api.depends('location_id')
     def _compute_warehouse(self):
@@ -32,6 +47,7 @@ class StockScrap(models.Model):
 
         # Find existing scrap location
         scrap_location = self.env['stock.location'].search([
+            ('usage', '=', 'internal'),
             ('scrap_location', '=', True),
             ('location_id', '=', self.warehouse_id.view_location_id.id),
             ('company_id', '=', self.company_id.id)
@@ -86,3 +102,43 @@ class StockScrap(models.Model):
         vals = super()._prepare_move_values()
         vals['location_dest_id'] = self.scrap_location_id.id
         return vals
+
+    def action_reproduce(self):
+        """Create a new MO linked to the parent MO"""
+        self.ensure_one()
+
+        if not self.production_id:
+            raise UserError(_("This scrap is not linked to a Manufacturing Order."))
+
+        if not self.product_id or not self.scrap_qty:
+            raise UserError(_("Please set a product and quantity to reproduce."))
+
+        # Create new MO based on parent MO
+        new_mo = self.production_id.copy({
+            'product_qty': self.scrap_qty,
+            'parent_mo_id': self.production_id.id,
+            'origin': f"Reproduction of {self.production_id.name}",
+            'move_raw_ids': False,  # Will be created on confirmation
+        })
+
+        # Link the scrap to the new MO
+        self.reproduction_mo_id = new_mo.id
+
+        # Confirm the new MO
+        new_mo.action_confirm()
+
+        # Return view of the new MO
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'mrp.production',
+            'view_mode': 'form',
+            'res_id': new_mo.id,
+            'target': 'current',
+            'context': {'form_view_initial_mode': 'edit'},
+        }
+
+    def action_scrap_and_reproduce(self):
+        """First perform the scrap, then reproduce"""
+        self.ensure_one()
+        self.action_validate()  # Perform scrap
+        return self.action_reproduce()  # Create reproduction MO
