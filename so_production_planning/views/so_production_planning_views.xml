@@ -61,6 +61,7 @@
                         <group>
 <!--                            <field name="name" readonly="1"/>-->
                             <field name="sale_order_id"/>
+                            <field name="project_id"/>
 
                         </group>
                         <group>

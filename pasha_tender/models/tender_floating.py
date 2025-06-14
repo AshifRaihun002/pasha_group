@@ -41,7 +41,7 @@ class TenderFloating(models.Model):
     selection_state = fields.Selection([
         ('selected', 'Selected'),
         ('not_selected', 'Not Selected'),
-    ], string='Selection Status', tracking=True)
+    ], string='Selection Status', tracking=True, default='not_selected')
     # purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
     tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', string='Tender Lines')
     tender_price = fields.Float(string='Tender Purchase Price', tracking=True)
@@ -98,10 +98,15 @@ class TenderFloating(models.Model):
     preparation_status = fields.Selection([
         ('prepared', 'Prepared'),
         ('not_prepared', 'Not Prepared'),
-    ], string='Preparation Status', default='not_prepared', tracking=True)
+    ], string='Preparation Status', default='not_prepared', compute='_compute_preparation_status', store=True)
+    opening_status = fields.Selection([
+        ('opened', 'Opened'),
+        ('not_opened', 'Not Opened'),
+    ], string='Tender Opening Status', default='not_opened', compute='_compute_opening_status', store=True)
     final_qty = fields.Float(string='Final Quantity', tracking=True)
     final_price = fields.Float(string='Final Price', tracking=True)
     noa_line_ids = fields.One2many('noa.line', 'tender_id', string='Noa Lines')
+    pg_amount = fields.Float(string='PG Amount', tracking=True)
 
     def action_tender_submit(self):
         for rec in self:
@@ -129,21 +134,23 @@ class TenderFloating(models.Model):
             'context': {'create': False, 'edit': False, 'delete': False}
         }
 
+    @api.depends('tender_preparation_ids')
+    def _compute_preparation_status(self):
+        for rec in self:
+            if rec.tender_preparation_ids:
+                rec.preparation_status = 'prepared'
+            else:
+                rec.preparation_status = 'not_prepared'
+
+    @api.depends('tender_opening_ids')
+    def _compute_opening_status(self):
+        for rec in self:
+            if rec.tender_opening_ids:
+                rec.opening_status = 'opened'
+            else:
+                rec.opening_status = 'not_opened'
+
     def button_receive_noa(self):
-        # for rec in self:
-            # rec.state = 'is_won'
-            # rec.noa_receive_date = fields.Date.context_today(self)
-            # rec.message_post(body=_("Tender has been won!"))
-
-        tender_line = []
-        tender_line.extend([
-            (
-                0, 0, {
-                'product_id': line.product_id.id
-                }
-            ) for line in self.tender_line_ids
-        ])
-
         return {
             'type': 'ir.actions.act_window',
             'view_mode': 'form',
@@ -151,7 +158,6 @@ class TenderFloating(models.Model):
             'target': 'new',
             'context': {
                 'default_tender_id': self.id,
-                'default_noa_line_ids': tender_line
             }
         }
 
@@ -227,6 +233,7 @@ class TenderFloating(models.Model):
             'domain': [('tender_id', '=', self.id)],
             'context': {'create': False, 'edit': False, 'delete': False}
         }
+
     def action_view_tender_opening(self):
         self.ensure_one()
         return {
@@ -416,10 +423,6 @@ class TenderFloating(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            tender_line_ids = vals.get('tender_line_ids')
-            if not tender_line_ids:
-                raise UserError(_("Please select the tender line!"))
-
             if vals.get('name', _("New")) == _("New"):
                 requested_date = datetime.today().date()
                 new_seq = self.env['ir.sequence'].next_by_code(self._name, requested_date) or '/'

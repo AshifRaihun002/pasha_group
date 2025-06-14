@@ -68,6 +68,8 @@ class BankGuarantee(models.Model):
     move_count = fields.Integer(string='Move Count', compute='_compute_move_count', store=True)
     extension_line_ids = fields.One2many('extension.history', 'bank_guarantee_id', string='Extension History')
     total_margin_amount = fields.Float(string='Total Margin Amount', compute='_compute_total_margin_amount')
+    requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today)
+    bg_issue_date = fields.Date(string='BG Issue Date', default=fields.Date.context_today)
 
     @api.depends('extension_line_ids.extension_margin_amount', 'margin_amount')
     def _compute_total_margin_amount(self):
