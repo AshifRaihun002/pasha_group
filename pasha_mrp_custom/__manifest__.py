@@ -14,6 +14,7 @@
         'views/mrp_production_views.xml',
         'views/sale_order_view_inherit.xml',
         'views/stock_scrap_inherit.xml',
+        'views/repair_order_inherit.xml',
         'wizards/mrp_scrap_wizard.xml'
     ],
     'installable': True,

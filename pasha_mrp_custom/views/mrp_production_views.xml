@@ -14,12 +14,22 @@
                 <field name="parent_mo_id" readonly="1"/>
             </xpath>
 
-             <xpath expr="//div[@name='button_box']" position="inside">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_reproductions" type="object" class="oe_stat_button" icon="fa-copy" invisible="scrap_reproduction_count == 0">
+                    <field name="scrap_reproduction_count" widget="statinfo" string="Reproductions" />
+                </button>
 
-                     <button name="action_view_reproductions" type="object" class="oe_stat_button" icon="fa-copy" invisible="scrap_reproduction_count == 0">
-                        <field name="scrap_reproduction_count" widget="statinfo" string="Reproductions" />
-                    </button>
-                </xpath>
+                <button name="action_view_repairs" type="object" class="oe_stat_button" icon="fa-wrench" invisible=" repair_order_count == 0">
+                    <field name="repair_order_count" widget="statinfo" string="Repairs"/>
+                </button>
+            </xpath>
+             <xpath expr="//header" position="inside">
+                <button name="action_create_repair"
+                        string="Repair"
+                        type="object"
+                        class="oe_highlight"
+                />
+            </xpath>
 
         </field>
     </record>
