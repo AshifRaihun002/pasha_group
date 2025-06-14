@@ -288,7 +288,7 @@ class StockLandedCost(models.Model):
 
         return {
             "name": _("Journal Items"),
-            "view_mode": "tree,form",
+            "view_mode": "list,form",
             "res_model": "account.move.line",
             "type": "ir.actions.act_window",
             "domain": [("move_id", "in", move_ids)],

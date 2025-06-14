@@ -42,11 +42,19 @@ class PurchaseOrder(models.Model):
             for line in rec.order_line:
                 line.foreign_currency = line.price_unit * rec.local_currency
 
+
     def _prepare_invoice(self):
+        """Prepare the dict of values to create the new invoice for a purchase order."""
         self.ensure_one()
+        move_type = self._context.get('default_move_type', 'in_invoice')
+
+        # Base invoice values
         invoice_vals = super(PurchaseOrder, self)._prepare_invoice()
+
+        # Add custom conversion rate if applicable
         if self.local_currency > 0 and self.currency_id != self.company_id.currency_id:
             invoice_vals['custom_conversion_rate'] = self.local_currency
+
         return invoice_vals
 
     def action_create_lc(self):
@@ -206,27 +214,7 @@ class PurchaseOrderLine(models.Model):
                         )
 
 
-class CurrencyRateInherited(models.Model):
-    _inherit = 'res.currency'
 
-    def _convert(self, from_amount, to_currency, company=None, date=None,
-                 round=True):  # noqa: A002 builtin-argument-shadowing
-        res = super()._convert(from_amount, to_currency, company=company, date=date, round=round)
-
-        if self.env.context.get('active_model', None) == 'purchase.order':
-            po = self.env['purchase.order'].browse(self.env.context.get('active_id', None))
-
-            if from_amount:
-                if to_currency.id == po.company_id.currency_id.id:
-                    to_amount = from_amount * po.local_currency
-
-                    res = to_currency.round(to_amount) if round else to_amount
-            else:
-                return 0.0
-
-                # apply rounding
-
-        return res
 
 
 class AccountPaymentRegisterInherit(models.TransientModel):
@@ -349,3 +337,26 @@ class AccountPaymentInherit(models.Model):
                         line_vals['credit'] *= account_move_obj.custom_conversion_rate
 
         return line_vals_list
+
+
+class CurrencyRateInherited(models.Model):
+    _inherit = 'res.currency'
+
+    def _convert(self, from_amount, to_currency, company=None, date=None,
+                 round=True):  # noqa: A002 builtin-argument-shadowing
+        res = super()._convert(from_amount, to_currency, company=company, date=date, round=round)
+
+        if self.env.context.get('active_model', None) == 'purchase.order':
+            po = self.env['purchase.order'].browse(self.env.context.get('active_id', None))
+
+            if from_amount:
+                if to_currency.id == po.company_id.currency_id.id:
+                    to_amount = from_amount * po.local_currency
+
+                    res = to_currency.round(to_amount) if round else to_amount
+            else:
+                return 0.0
+
+                # apply rounding
+
+        return res
