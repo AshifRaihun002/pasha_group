@@ -15,7 +15,7 @@
 
                     <button name="action_open_extension_wizard" string="Extend PG" type="object" class="btn-info"
                             confirm="Are you sure want to extend this Performance Guarantee?"
-                            invisible="state != 'submit'"/>
+                            invisible="state not in ('submit','extended')"/>
 
                     <button name="button_release_pg" string="Release PG" type="object" class="btn-outline-success"
                             invisible="state not in ('submit', 'extended')"/>
@@ -45,10 +45,13 @@
                         <group string="General Information">
                             <field name="company_id" readonly="1" force_save="1"/>
                             <field name="user_id" readonly="1" force_save="1"/>
-                            <field name="tender_id"/>
+                            <field name="tender_id" domain="[('state', 'in', ('is_won', 'completed'))]"
+                                   options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
                             <field name="pe_name"/>
-                            <field name="bank_id"/>
+                            <field name="bank_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
                             <field name="expiry_date"/>
+                            <field name="requisition_date"/>
+                            <field name="pg_issue_date"/>
                         </group>
                         <group string="Financial Information">
                             <field name="tender_total_price" force_save="1"/>
@@ -64,13 +67,13 @@
                         </group>
                     </group>
 
-                    <group>
+                    <group groups="account.group_account_invoice">
                         <group string="Account Information">
                             <field name="date"/>
-                            <field name="journal_id"/>
-                            <field name="margin_debit_account_id"/>
-                            <field name="commission_debit_account_id"/>
-                            <field name="vat_debit_account_id"/>
+                            <field name="journal_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
+                            <field name="margin_debit_account_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
+                            <field name="commission_debit_account_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
+                            <field name="vat_debit_account_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
                         </group>
                     </group>
 

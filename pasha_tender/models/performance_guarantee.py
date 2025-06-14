@@ -33,7 +33,7 @@ class PerformanceGuarantee(models.Model):
         tracking=True
     )
     tender_total_price = fields.Float(string='Tender Actual Price', tracking=True,
-                                      related='tender_id.actual_est_total_price', store=True)
+                                      related='tender_id.pg_amount', store=True)
     margin_percentage = fields.Float(
         string='Margin Percentage', tracking=True,
         default=lambda self: float(
@@ -66,6 +66,8 @@ class PerformanceGuarantee(models.Model):
     pg_extension_line_ids = fields.One2many('pg.extension.history', 'performance_guarantee_id',
                                             string='Extension History')
     total_margin_amount = fields.Float(string='Total Margin Amount', compute='_compute_total_margin_amount')
+    requisition_date = fields.Date(string='Requisition Date', tracking=True, default=fields.Date.context_today)
+    pg_issue_date = fields.Date(string='PG Issue Date', tracking=True)
 
     @api.depends('pg_extension_line_ids.extension_margin_amount', 'margin_amount')
     def _compute_total_margin_amount(self):
