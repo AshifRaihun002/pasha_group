@@ -49,7 +49,7 @@
                 </xpath>
                 <xpath expr="//button[@name='action_set_won_rainbowman']" position="before">
                     <button name="approve" type="object" class="oe_highlight" string="Approve"
-                            invisible="next_stage_is_won or not is_approver"/>
+                            invisible="next_stage_is_won or not is_approver or type == 'lead'"/>
                 </xpath>
                 <xpath expr="//button[@name='action_set_won_rainbowman']" position="attributes">
                     <attribute
