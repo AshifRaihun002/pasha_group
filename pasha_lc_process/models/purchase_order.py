@@ -42,18 +42,22 @@ class PurchaseOrder(models.Model):
             for line in rec.order_line:
                 line.foreign_currency = line.price_unit * rec.local_currency
 
-
     def _prepare_invoice(self):
-        """Prepare the dict of values to create the new invoice for a purchase order."""
-        self.ensure_one()
-        move_type = self._context.get('default_move_type', 'in_invoice')
-
         # Base invoice values
         invoice_vals = super(PurchaseOrder, self)._prepare_invoice()
 
         # Add custom conversion rate if applicable
         if self.local_currency > 0 and self.currency_id != self.company_id.currency_id:
-            invoice_vals['custom_conversion_rate'] = self.local_currency
+            invoice_vals.update({
+                'custom_conversion_rate': self.local_currency,
+                'invoice_currency_rate': self.local_currency,
+                'manual_currency_rate': True,  # Set to True when using custom rate
+            })
+        else:
+            # Ensure automatic rate computation when no custom rate is provided
+            invoice_vals.update({
+                'manual_currency_rate': False,
+            })
 
         return invoice_vals
 
