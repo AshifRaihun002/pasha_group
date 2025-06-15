@@ -41,7 +41,7 @@ class TenderFloating(models.Model):
     selection_state = fields.Selection([
         ('selected', 'Selected'),
         ('not_selected', 'Not Selected'),
-    ], string='Selection Status', tracking=True, default='not_selected')
+    ], string='Selection Status', tracking=True)
     # purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
     tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', string='Tender Lines')
     tender_price = fields.Float(string='Tender Purchase Price', tracking=True)
