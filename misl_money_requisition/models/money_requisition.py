@@ -403,7 +403,7 @@ class MislMoneyRequisition(models.Model):
                 ("state", "=", "approved")
             ])
             selected_ids = rec.purchase_requisition_reference_ids.ids
-            filtered = all_ids.filtered(lambda r: r.id not in selected_ids)
+            filtered = all_ids.filtered(lambda r: r.id not in selected_ids and len(r.product_service_money_req_ids) > 0)
             rec.purchase_requisition_linked_domain_ids = filtered
 
     @api.onchange("purchase_requisition_reference_ids")
@@ -411,7 +411,7 @@ class MislMoneyRequisition(models.Model):
         for rec in self:
             if rec.purchase_requisition_reference_ids:
                 purchase_dict_list = self._prepare_purchase_requisition_line_vals(rec)
-                rec.product_service_money_req_ids = [(6, 0, [])]
+                rec.product_service_money_req_ids = [(5, 0, [])]
                 rec.product_service_money_req_ids = [
                     (0, 0, purchase_dict_item) for purchase_dict_item in purchase_dict_list
                 ]

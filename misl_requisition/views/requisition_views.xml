@@ -393,10 +393,10 @@
                     <header>
 
                     </header>
-                    <field name="name"/>
-                    <field name="requisition_type"/>
+                    <field name="name" readonly="1"/>
+                    <field name="requisition_type" readonly="1"/>
                     <field name="method" column_invisible="1"/>
-                    <field name="employee_id"/>
+                    <field name="employee_id" readonly="1"/>
                     <field name="requisition_date"/>
                     <field name="company_id"/>
                     <field name="approval_stage_id"/>
@@ -423,9 +423,9 @@
                                 class="oe_highlight"/>
 
                     </header>
-                    <field name="name"/>
-                    <field name="requisition_type"/>
-                    <field name="employee_id"/>
+                    <field name="name" readonly="1"/>
+                    <field name="requisition_type" readonly="1"/>
+                    <field name="employee_id" readonly="1"/>
                     <!--                    <field name="can_create_purchase_requisition" column_invisible="1"/>-->
                     <!--      -->
                     <!--                    <field name="requester_operating_unit"/>-->

@@ -61,7 +61,7 @@ class PurchaseRequisition(models.Model):
             action.update({"view_mode": "form", "res_id": lc_ids.id})
         else:
             action.update(
-                {"view_mode": "tree,form", "domain": [("id", "in", lc_ids.ids)]}
+                {"view_mode": "list,form", "domain": [("id", "in", lc_ids.ids)]}
             )
 
         return action
