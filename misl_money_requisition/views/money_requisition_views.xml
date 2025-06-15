@@ -63,7 +63,7 @@
                         <!--  adjusting amount()-->
 
                         <field name="state" widget="statusbar"
-                               statusbar_visible="draft,approved,disbursed,closed,cancel"/>
+                               statusbar_visible="draft,approved,disbursed,closed"/>
                         <field name="approval_stage_id" widget="statusbar"/>
                     </header>
 
@@ -155,7 +155,7 @@
                                 <field name="reason_of_iou" widget="text"
                                        readonly="state in ('approved', 'disbursed', 'cancel', 'adjusted',  'closed')"/>
                                 <field name="iou_total_money_amount"
-                                       readonly="state in ('approved', 'disbursed', 'cancel', 'adjusted',  'closed')"/>
+                                       readonly="True"/>
 
                                 <field name="adjusted_amount"/>
                                 <field name="remaining_amount"
@@ -173,7 +173,8 @@
                             <page name="money_requisition_iou" id="money_req_tab_product"
                                   string="Product Details">
                                 <field name="product_service_money_req_ids"
-                                       readonly="True" force_save="1">
+                                       readonly="state in ('approved', 'disbursed',  'adjusted', 'closed', 'cancel')"
+                                       force_save="1">
                                     <list string="Money Requisition Lines" editable="bottom">
                                         <field name="expense_configuration_id" optional="show" width="30"
                                                options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
