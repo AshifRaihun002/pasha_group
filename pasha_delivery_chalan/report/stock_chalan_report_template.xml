@@ -6,6 +6,11 @@
                 <t t-call="pasha_delivery_chalan.external_layout_delivery_chalan_report">
                     <t t-foreach="docs" t-as="doc">
                         <div class="page">
+                            <t t-set="contact_address" t-value="doc.partner_id if doc.partner_id.type == 'contact' else
+                             doc.partner_id.child_ids.filtered(lambda r: r.type == 'contact')[:1]"/>
+                            <t t-set="delivery_address" t-value="doc.partner_id if doc.partner_id.type == 'delivery' else
+                             doc.partner_id.child_ids.filtered(lambda r: r.type == 'delivery')[:1]"/>
+
                             <table style="width: 100%; margin-top: 10px; border-collapse: collapse;">
                                 <tr style="padding-top:10px;">
                                     <td style="padding-bottom: 25px;">
@@ -51,19 +56,105 @@
                                     </td>
                                 </tr>
                                 <tr style="padding-top:10px;">
+                                    <!-- Contact Address Section -->
+                                    <td style="vertical-align: top;">
+                                        <strong>Address:</strong>
+                                        <t t-if="contact_address">
+                                            <t t-if="contact_address.name">
+                                                <t t-esc="contact_address.name"/>,
+                                            </t>
+                                            <t t-if="contact_address.street">
+                                                <t t-esc="contact_address.street"/>,
+                                            </t>
+                                            <t t-if="contact_address.street2">
+                                                <t t-esc="contact_address.street2"/>,
+                                            </t>
+                                            <t t-if="contact_address.city">
+                                                <t t-esc="contact_address.city"/>,
+                                            </t>
+                                            <t t-if="contact_address.state_id">
+                                                <t t-esc="contact_address.state_id.name"/>
+                                            </t>
+                                            <t t-if="contact_address.zip">
+                                                -
+                                                <t t-esc="contact_address.zip"/>,
+                                            </t>
+                                            <t t-if="contact_address.country_id">
+                                                <t t-esc="contact_address.country_id.name"/>
+                                            </t>
+                                        </t>
+                                    </td>
+                                </tr><br/><br/>
+
+                                <!-- Delivery Address Section -->
+                                <tr style="padding-top:10px;">
+                                    <td>
+                                        <strong>Final Destination:</strong>
+                                        <t t-if="delivery_address">
+                                            <t t-if="delivery_address.name">
+                                                <t t-esc="delivery_address.name"/>,
+                                            </t>
+
+                                            <t t-if="delivery_address.street">
+                                                <t t-esc="delivery_address.street"/>,
+                                            </t>
+
+                                            <t t-if="delivery_address.street2">
+                                                <t t-esc="delivery_address.street2"/>,
+                                            </t>
+                                            <t t-if="delivery_address.city">
+                                                <t t-esc="delivery_address.city"/>,
+                                            </t>
+                                            <t t-if="delivery_address.state_id">
+                                                <t t-esc="delivery_address.state_id.name"/>,
+                                            </t>
+                                            <t t-if="delivery_address.zip">
+                                                -
+                                                <t t-esc="delivery_address.zip"/>,
+                                            </t>
+                                            <t t-if="delivery_address.country_id">
+                                                <t t-esc="delivery_address.country_id.name"/>
+                                            </t>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr style="padding-top:10px;">
                                     <td style="padding-bottom: 25px;">
                                         <div style="display: flex; align-items: center; width: 100%;">
-                                            <span style="margin-right: 10px;">Address:</span>
+                                            <strong style="margin-right: 10px;">Contact &amp; Contract Date: </strong>
                                             <span style="flex-grow: 1; padding-bottom: 0px;"
-                                                  t-esc="doc.company_id.name">
+                                                  t-esc="doc.scheduled_date">
                                             </span>
                                         </div>
                                     </td>
                                 </tr>
+                                <tr style="padding-top:10px;">
+                                    <td style="padding-bottom: 25px;">
+                                        <div style="display: flex; align-items: center; width: 100%;">
+                                            <strong style="margin-right: 10px;">Allocation Date:
+                                            </strong>
+                                            <span style="flex-grow: 1; padding-bottom: 0px;"
+                                                  t-esc="doc.scheduled_date">
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width: 50%; vertical-align: top;">
+                                        <strong>Truck No.:</strong>
+                                        <!--                                        <t t-esc=""/>-->
+                                    </td>
+                                    <td style="width: 50%; vertical-align: top;">
+                                        <strong>Driver's Name:</strong>
+                                        <!--                                        <t t-esc=""/>-->
+                                    </td>
+                                </tr>
+
                             </table>
                             <table class="table table-sm o_main_table"
                                    style="border-collapse: collapse; width: 100%; padding-top:20px;">
-                                <thead class="text-center" style="color: black;">
+                                <thead class="text-center text-start" style="color: black;">
                                     <tr>
                                         <th style="border:1px solid #333;">Sl. No.</th>
                                         <th style="border:1px solid #333;">Descriptions of Goods</th>
