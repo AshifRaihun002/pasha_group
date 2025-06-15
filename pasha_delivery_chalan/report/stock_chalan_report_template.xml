@@ -10,6 +10,17 @@
                                 <tr style="padding-top:10px;">
                                     <td style="padding-bottom: 25px;">
                                         <div style="display: flex; align-items: center; width: 100%;">
+                                            <span style="margin-right: 10px;">Chalan No.:</span>
+                                            <span style="flex-grow: 1; padding-bottom: 0px;"
+                                                  t-esc="doc.id">
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr style="padding-top:10px;">
+                                    <td style="padding-bottom: 25px;">
+                                        <div style="display: flex; align-items: center; width: 100%;">
                                             <span style="margin-right: 10px;">From:</span>
                                             <span style="flex-grow: 1; border-bottom: 1px solid black; padding-bottom: 0px;"
                                                   t-esc="doc.location_id.display_name">
@@ -25,6 +36,26 @@
                                             <span style="flex-grow: 1; border-bottom: 1px solid black; padding-bottom: 0px;"
                                                   t-esc="doc.location_dest_id.display_name">
 
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr style="padding-top:10px;">
+                                    <td style="padding-bottom: 25px;">
+                                        <div style="display: flex; align-items: center; width: 100%;">
+                                            <span style="margin-right: 10px;">Purchaser:</span>
+                                            <span style="flex-grow: 1; padding-bottom: 0px;"
+                                                  t-esc="doc.company_id.name">
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr style="padding-top:10px;">
+                                    <td style="padding-bottom: 25px;">
+                                        <div style="display: flex; align-items: center; width: 100%;">
+                                            <span style="margin-right: 10px;">Address:</span>
+                                            <span style="flex-grow: 1; padding-bottom: 0px;"
+                                                  t-esc="doc.company_id.name">
                                             </span>
                                         </div>
                                     </td>
