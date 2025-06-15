@@ -1,33 +1,18 @@
 <odoo>
-<!--<record id="view_picking_form_inherit" model="ir.ui.view">-->
-<!--    <field name="name">stock.picking.form.inherit</field>-->
-<!--    <field name="model">stock.picking</field>-->
-<!--    <field name="inherit_id" ref="stock.view_picking_form"/>-->
-<!--    <field name="arch" type="xml">-->
-<!--        <header>-->
-<!--            <button name="%(action_report_stock_picking)d" string="Print Chalan Report" type="action" class="btn-primary" invisible="[('state','!=','done')]"/>-->
-<!--        </header>-->
-
-<!--        <xpath expr="//field[@name='move_ids_without_package']/tree" position="inside">-->
-<!--            <field name="remarks" string="Remarks"/>-->
-<!--        </xpath>-->
-<!--    </field>-->
-<!--</record>-->
-
-<record id="view_picking_form_inherit" model="ir.ui.view">
+<record id="inherited_picking_form_view" model="ir.ui.view">
     <field name="name">stock.picking.form.inherit</field>
     <field name="model">stock.picking</field>
     <field name="inherit_id" ref="stock.view_picking_form"/>
     <field name="arch" type="xml">
         <header>
-            <button name="%(action_report_stock_picking)d" string="Print Chalan Report" type="action" class="btn-primary" groups="brac_delivery_chalan.group_print_chalan_so_edit"/>
+            <button name="%(action_report_stock_picking)d" string="Print Chalan Report"
+                    type="action" class="btn-primary"/>
         </header>
 
-        <xpath expr="//field[@name='move_ids_without_package']/tree" position="inside">
+        <xpath expr="//field[@name='move_ids_without_package']/list" position="inside">
             <field name="remarks" string="Remarks" />
         </xpath>
     </field>
 </record>
-
 
 </odoo>

@@ -3,7 +3,7 @@
         <field name="name">Chalan Report</field>
         <field name="model">stock.picking</field>
         <field name="report_type">qweb-pdf</field>
-        <field name="report_name">brac_delivery_chalan.report_chalan_template</field>
+        <field name="report_name">pasha_delivery_chalan.report_delivery_chalan_template</field>
         <field name="binding_model_id" ref="stock.model_stock_picking"/>
     </record>
 </odoo>

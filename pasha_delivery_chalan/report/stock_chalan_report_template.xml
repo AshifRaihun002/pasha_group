@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <data>
-        <template id="report_chalan_template">
+        <template id="report_delivery_chalan_template">
             <t t-call="web.html_container">
-                <t t-call="brac_delivery_chalan.external_layout_delivery_chalan_report">
+                <t t-call="pasha_delivery_chalan.external_layout_delivery_chalan_report">
                     <t t-foreach="docs" t-as="doc">
                         <div class="page">
                             <table style="width: 100%; margin-top: 10px; border-collapse: collapse;">
@@ -13,7 +13,6 @@
                                             <span style="margin-right: 10px;">From:</span>
                                             <span style="flex-grow: 1; border-bottom: 1px solid black; padding-bottom: 0px;"
                                                   t-esc="doc.location_id.display_name">
-
                                             </span>
                                         </div>
                                     </td>
@@ -31,14 +30,15 @@
                                     </td>
                                 </tr>
                             </table>
-                            <table class="table table-sm o_main_table" style="border-collapse: collapse; width: 100%; padding-top:20px;">
+                            <table class="table table-sm o_main_table"
+                                   style="border-collapse: collapse; width: 100%; padding-top:20px;">
                                 <thead class="text-center" style="color: black;">
                                     <tr>
                                         <th style="border:1px solid #333;">Sl. No.</th>
-                                        <th style="border:1px solid #333;">Name of the Articles</th>
+                                        <th style="border:1px solid #333;">Descriptions of Goods</th>
                                         <th style="border:1px solid #333;">Quantity</th>
-                                        <th style="border:1px solid #333;">Unit Price</th>
-                                        <th style="border:1px solid #333;">Total Price</th>
+                                        <!--                                        <th style="border:1px solid #333;">Unit Price</th>-->
+                                        <!--                                        <th style="border:1px solid #333;">Total Price</th>-->
                                         <th style="border:1px solid #333;">Remarks</th>
                                     </tr>
                                 </thead>
@@ -53,40 +53,22 @@
                                             <td style="border:1px solid #333;">
                                                 <t t-esc="line.product_id.display_name"/>
                                                 <t t-if="line.lot_id.name">
-                                                     <t t-esc="line.lot_id.name"/>
+                                                    <t t-esc="line.lot_id.name"/>
                                                 </t>
                                             </td>
                                             <td style="border:1px solid #333; text-align:right;">
                                                 <t t-esc="line.quantity"/>
                                             </td>
-                                            <!--                                    <td><t t-esc="line.price_unit or 0.0"/></td>-->
-                                            <td style="border:1px solid #333;"></td>
-                                            <!--                                    <td><t t-esc="line.price_unit * line.product_uom_qty or 0.0"/></td>-->
-                                            <td style="border:1px solid #333;"></td>
-                                            <td style="border:1px solid #333;"><t t-esc="line.move_id.remarks"/></td>
-                                            <!--                                <td><t t-esc="line.note or ''"/></td> &lt;!&ndash; Placeholder for remarks &ndash;&gt;-->
+                                            <!--                                            <td style="border:1px solid #333;"></td>-->
+                                            <!--                                            <td style="border:1px solid #333;"></td>-->
+                                            <td style="border:1px solid #333;">
+                                                <t t-esc="line.move_id.remarks"/>
+                                            </td>
                                         </tr>
                                     </t>
                                 </tbody>
-                                <!--                                    <tfooter>-->
-                                <!--                                        <tr>-->
-                                <!--                                         <td class="colspan-1" style="border-right:0px;">-->
-                                <!--                                             <span>Grand Total</span>-->
-                                <!--                                         </td>-->
-                                <!--                                         <td class="colspan-3">-->
-                                <!--                                             <p style="text-left">Taka</p>-->
-                                <!--                                         </td>-->
-                                <!--                                         <td>-->
-                                <!--&lt;!&ndash;                                             <t t-esc="sum(line.price_unit * line.product_uom_qty for line in doc.move_ids_without_package)"/>&ndash;&gt;-->
-                                <!--                                         </td>-->
-                                <!--                                         <td>-->
 
-                                <!--                                         </td>-->
-                                <!--                                        </tr>-->
-                                <!--                                    </tfooter>-->
-
-
-                                 <tfooter>
+                                <tfooter>
                                     <tr>
                                         <td class="colspan-1" colspan="1"
                                             style="border-top: 1px solid #333; border-bottom: 1px solid #333; border-left: 1px solid #333; border-right: none;">
@@ -95,42 +77,30 @@
                                         <td style="border-bottom:1px solid black;border-right: none;border-left: none;">
 
                                         </td>
-                                         <td class="colspan-1" colspan="1"
-                                            style="border-top: 1px solid #333; border-bottom: 1px solid #333; border-left: 1px solid #333; border-right:1px solid black; text-align:right;">
-                                            <span><t t-esc="sum(line.quantity for line in doc.move_ids_without_package)"/></span>
-                                        </td>
                                         <td class="colspan-1" colspan="1"
-                                            style="border-top: 1px solid #333; border-bottom: 1px solid #333; border-left: none; border-right: none;">
-                                            <p style="text-align: right;">Taka</p>
+                                            style="border-top: 1px solid #333; border-bottom: 1px solid #333; border-left: 1px solid #333; border-right:1px solid black; text-align:right;">
+                                            <span>
+                                                <t t-esc="sum(line.quantity for line in doc.move_ids_without_package)"/>
+                                            </span>
                                         </td>
+                                        <!--                                        <td class="colspan-1" colspan="1"-->
+                                        <!--                                            style="border-top: 1px solid #333; border-bottom: 1px solid #333; border-left: none; border-right: none;">-->
+                                        <!--                                            <p style="text-align: right;">Taka</p>-->
+                                        <!--                                        </td>-->
+                                        <!--                                        <td colspan="1" style="border: 1px solid #333;">-->
+                                        <!-- <t t-esc="sum(line.price_unit * line.product_uom_qty for line in doc.move_ids_without_package)"/> -->
+                                        <!--                                        </td>-->
                                         <td colspan="1" style="border: 1px solid #333;">
-                                            <!-- <t t-esc="sum(line.price_unit * line.product_uom_qty for line in doc.move_ids_without_package)"/> -->
-                                        </td>
-                                        <td colspan="1" style="border: 1px solid #333;">
-                                            <!-- You can add additional content here if needed -->
                                         </td>
                                     </tr>
                                 </tfooter>
 
                             </table>
                             <div class="row" style="padding-top:0px;">
-                                <p style="padding-top:0px;"><t t-esc="doc.note"/>
+                                <p style="padding-top:0px;">
+                                    <t t-esc="doc.note"/>
                                 </p>
                             </div>
-                            <!--                                <div class="row">-->
-                            <!--                                  <div class="col-6">-->
-                            <!--                                <p><strong>Receiving Officer</strong></p>-->
-                            <!--                                <p>Name: <t t-esc="'N/A'"/></p>-->
-                            <!--                                <p>Designation: <t t-esc="'N/A'"/></p>-->
-                            <!--                                <p>Date: <t t-esc="doc.scheduled_date.strftime('%d/%m/%Y')"/></p>-->
-                            <!--                            </div>-->
-                            <!--                                  <div class="col-6" style="text-align:right;">-->
-                            <!--                                <p><strong>Issuing Officer</strong></p>-->
-                            <!--                                <p>Name: <t t-esc="'N/A'"/></p>-->
-                            <!--                                <p>Designation: <t t-esc="'N/A'"/></p>-->
-                            <!--                                <p>Date: <t t-esc="doc.scheduled_date.strftime('%d/%m/%Y')"/></p>-->
-                            <!--                            </div>-->
-                            <!--                                </div>-->
 
                             <table style="width: 100%; margin-top: 50px; border-collapse: collapse; font-size: 12px;">
                                 <tr>
@@ -138,7 +108,7 @@
                                     <td style="width: 33.33%; padding: 20px; vertical-align: top; min-height: 150px; page-break-inside: avoid;">
                                         <t t-set="last_prepared" t-value="False"/>
                                         <hr style="border: 0; height: 1px; background-color: black; margin: 5px 0;"/>
-                                        <h2>Receiving Officer:</h2>
+                                        <h2>Receiver's Signature:</h2>
                                         <p>Name:
                                             <t t-esc="''"/>
                                         </p>
@@ -159,7 +129,7 @@
                                     <td style="width: 33.33%; padding: 20px; vertical-align: top; min-height: 150px; page-break-inside: avoid;">
 
                                         <hr style="border: 0; height: 1px; background-color: black; margin: 5px 0;"/>
-                                        <h2>Issuing Officer:</h2>
+                                        <h2>For PASHA TRANSFORMER LIMITED :</h2>
                                         <p>Name:
                                             <t t-esc="''"/>
                                         </p>
@@ -184,7 +154,7 @@
                     <t t-foreach="docs" t-as="doc">
                         <t t-set="company" t-value="docs.company_id"/>
                         <div class="header" style="border: none;">
-                            <h2 style="text-align: center;">CHALLAN</h2>
+                            <h2 style="text-align: center;">DELIVERY CHALLAN</h2>
                             <table class="table" style="border-color: white; width: 100%;">
                                 <tr>
                                     <td style="border: none; width: 20%;">
@@ -196,7 +166,8 @@
                                     </td>
                                     <td style="width: 50%; text-align: center;">
                                         <h2>
-                                            <t style="padding-top:40px; padding-right:-40px;" t-raw="'BRAC AI Enterprise'"/>
+                                            <t style="padding-top:40px; padding-right:-40px;"
+                                               t-raw="'Pasha Enterprise'"/>
                                             <br/>
                                         </h2>
                                         <span>
@@ -205,14 +176,14 @@
                                     </td>
                                     <td style="width: 30%; text-align: right; padding-top: 40px;">
                                         <span>Date:</span>
-                                        <span style="display: inline-block; width: 80px; border-bottom: 1px solid black; margin-left: 5px;">
-                                           <t t-if="doc.source_confirm_date">
-                                                 <t t-esc="doc.source_confirm_date.strftime('%d/%m/%y')"/>
-                                           </t>
-                                            <t t-else="">
+                                        <!--                                        <span style="display: inline-block; width: 80px; border-bottom: 1px solid black; margin-left: 5px;">-->
+                                        <!--                                           <t t-if="doc.source_confirm_date">-->
+                                        <!--                                                 <t t-esc="doc.source_confirm_date.strftime('%d/%m/%y')"/>-->
+                                        <!--                                           </t>-->
+                                        <!--                                            <t t-else="">-->
 
-                                            </t>
-                                        </span>
+                                        <!--                                            </t>-->
+                                        <!--                                        </span>-->
                                     </td>
                                 </tr>
                             </table>
