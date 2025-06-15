@@ -103,10 +103,93 @@ class TenderFloating(models.Model):
         ('opened', 'Opened'),
         ('not_opened', 'Not Opened'),
     ], string='Tender Opening Status', default='not_opened', compute='_compute_opening_status', store=True)
-    final_qty = fields.Float(string='Final Quantity', tracking=True)
-    final_price = fields.Float(string='Final Price', tracking=True)
+    final_qty = fields.Float(string='Awarded Quantity', tracking=True)
+    final_price = fields.Float(string='Awarded Price', tracking=True)
     noa_line_ids = fields.One2many('noa.line', 'tender_id', string='Noa Lines')
     pg_amount = fields.Float(string='PG Amount', tracking=True)
+    sale_order_ids = fields.One2many('sale.order', 'tender_id', string='Sale Orders')
+    sale_order_count = fields.Integer(compute='_compute_sale_order_count', string='Sale Order Count')
+    sold_status = fields.Selection([
+        ('not_sold', 'Not Sold'),
+        ('partially_sold', 'Partially Sold'),
+        ('fully_sold', 'Fully Sold'),
+    ], string='Sold Status', default='not_sold', compute='_compute_sold_status', store=True)
+    total_sold_qty = fields.Float(string='Total Sold Quantity', compute='_compute_total_sold_qty', store=True)
+    total_delivered_qty = fields.Float(string='Total Delivered Quantity', compute='_compute_total_delivered_qty',
+                                       store=True)
+    delivery_status = fields.Selection([
+        ('not_delivered', 'Not Delivered'),
+        ('partially_delivered', 'Partially Delivered'),
+        ('fully_delivered', 'Fully Delivered'),
+    ], string='Delivery Status', default='not_delivered', compute='_compute_delivery_status', store=True)
+
+    @api.depends('total_delivered_qty', 'final_qty')
+    def _compute_delivery_status(self):
+        for rec in self:
+            if rec.total_delivered_qty == rec.final_qty and rec.total_delivered_qty > 0 and rec.final_qty > 0:
+                rec.delivery_status = 'fully_delivered'
+            elif rec.total_delivered_qty > 0:
+                rec.delivery_status = 'partially_delivered'
+            else:
+                rec.delivery_status = 'not_delivered'
+
+    @api.depends('noa_line_ids', 'noa_line_ids.sold_qty')
+    def _compute_total_sold_qty(self):
+        for rec in self:
+            rec.total_sold_qty = sum(rec.noa_line_ids.mapped('sold_qty')) if rec.noa_line_ids else 0
+
+    @api.depends('noa_line_ids', 'noa_line_ids.delivered_qty')
+    def _compute_total_delivered_qty(self):
+        for rec in self:
+            rec.total_delivered_qty = sum(rec.noa_line_ids.mapped('delivered_qty')) if rec.noa_line_ids else 0
+
+    @api.depends('noa_line_ids', 'noa_line_ids.sold_qty', 'noa_line_ids.noa_qty')
+    def _compute_sold_status(self):
+        for rec in self:
+            if rec.noa_line_ids:
+                if sum(rec.noa_line_ids.mapped('sold_qty')) == sum(rec.noa_line_ids.mapped('noa_qty')):
+                    rec.sold_status = 'fully_sold'
+                elif sum(rec.noa_line_ids.mapped('sold_qty')) > 0:
+                    rec.sold_status = 'partially_sold'
+                else:
+                    rec.sold_status = 'not_sold'
+            else:
+                rec.sold_status = 'not_sold'
+
+    def create_sale_order(self):
+        self.ensure_one()
+        if not self.noa_line_ids:
+            raise UserError(_("No Award Line found for creating Sale Order!"))
+
+        if not self.client_id:
+            raise UserError(_("Please select a Client!"))
+
+        sale_order = self.env['sale.order'].sudo().create({
+            'partner_id': self.client_id.id,
+            'tender_id': self.id,
+            'is_tender_sale': True,
+            'order_line': [(0, 0, {
+                'product_id': line.product_id.id,
+                'noa_line_id': line.id
+            }) for line in self.noa_line_ids]
+        })
+
+        self.sale_order_ids = [(4, sale_order.id)]
+
+    def _compute_sale_order_count(self):
+        for rec in self:
+            rec.sale_order_count = len(rec.sale_order_ids) if rec.sale_order_ids else 0
+
+    def action_view_sale_order(self):
+        self.ensure_one()
+        return {
+            'name': 'Sale Orders',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'list,form',
+            'res_model': 'sale.order',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'delete': False}
+        }
 
     def action_tender_submit(self):
         for rec in self:
@@ -511,3 +594,12 @@ class NOALineWizard(models.Model):
     product_id = fields.Many2one('product.product', string='Product')
     noa_qty = fields.Float(string='Quantity')
     noa_price = fields.Float(string='Price')
+    sold_qty = fields.Float(string='Sold Quantity')
+    delivered_qty = fields.Float(string='Delivered Quantity', compute='_compute_delivered_qty', store=True)
+    total_amount = fields.Float(string='Total Amount (Sale)')
+    sale_order_line_ids = fields.One2many('sale.order.line', 'noa_line_id', string='Sale Order Lines')
+
+    @api.depends('sale_order_line_ids', 'sale_order_line_ids.qty_delivered')
+    def _compute_delivered_qty(self):
+        for rec in self:
+            rec.delivered_qty = sum(rec.sale_order_line_ids.mapped('qty_delivered')) if rec.sale_order_line_ids else 0
