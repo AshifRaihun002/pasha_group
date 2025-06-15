@@ -26,24 +26,29 @@
                                 invisible="state in ('draft', 'cancel', 'is_won') or tender_opening_count &gt; 0"/>
 
                         <button name="action_selected" string="Participate" type="object" class="btn-success"
-                                invisible="state != 'purchased' or selection_state in ('selected','not_selected')"
+                                invisible="state not in ('purchased', 'submitted') or selection_state in ('selected','not_selected')"
                                 icon="fa-check" confirm="Are you sure you want to participate in this tender?"/>
 
                         <button name="action_not_selected" string="Do not Participate" type="object" class="btn-warning"
                                 icon="fa-close"
-                                invisible="state != 'purchased' or selection_state in ('selected','not_selected')"/>
+                                invisible="state not in ('purchased', 'submitted') or selection_state in ('selected','not_selected')"/>
 
                         <button name="button_receive_noa" string="Receive NOA" type="object" class="btn-success"
                                 icon="fa-check"
                                 invisible="selection_state != 'selected' or state in ('is_won', 'cancel')"
                                 confirm="Are you sure you want to receive NOA for this tender?"/>
 
+                        <button name="create_sale_order" string="Create Sale Order" type="object" class="btn-success"
+                                icon="fa-rocket"
+                                invisible="state != 'is_won' or sold_status == 'fully_sold'"
+                                confirm="Are you sure you want to create Sale Order for this tender?"/>
+
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
                                 invisible="state in ('cancel','is_won')"
                                 confirm="Are you sure you want to cancel this tender?"/>
 
                         <field name="state" widget="statusbar"
-                               statusbar_visible="draft,confirmed,purchased,submitted,is_won,completed"/>
+                               statusbar_visible="draft,confirmed,purchased,submitted,is_won"/>
                     </header>
                     <sheet>
                         <div class="oe_button_box" name="button_box">
@@ -93,6 +98,11 @@
                             <button class="oe_stat_button" name="action_view_tender_opening" type="object"
                                     icon="fa-check" invisible="tender_opening_count == 0">
                                 <field string="Tender Openings" name="tender_opening_count" widget="statinfo"/>
+                            </button>
+
+                            <button class="oe_stat_button" type="object" name="action_view_sale_order"
+                                    icon="fa-smile-o" invisible="sale_order_count == 0">
+                                <field string="Orders" name="sale_order_count" widget="statinfo"/>
                             </button>
                         </div>
                         <div class="oe_title">
@@ -146,6 +156,13 @@
                                 <field name="final_price" readonly="1" force_save="1"/>
                                 <field name="pg_amount"/>
                             </group>
+
+                            <group string="Tender Selling Status" invisible="state not in ('is_won','completed')">
+                                <field name="total_sold_qty"/>
+                                <field name="total_delivered_qty"/>
+                                <field name="sold_status"/>
+                                <field name="delivery_status"/>
+                            </group>
                         </group>
                         <notebook>
                             <page string="Product Details">
@@ -174,13 +191,16 @@
                                 </field>
                             </page>
 
-                            <page string="NOA Lines" invisible="state != 'is_won'">
+                            <page string="Awarded Lines" invisible="state != 'is_won'">
                                 <field name="noa_line_ids">
                                     <list editable="bottom" create="false" edit="false">
                                         <field name="tender_id" column_invisible="1"/>
                                         <field name="product_id"/>
                                         <field name="noa_qty"/>
                                         <field name="noa_price"/>
+                                        <field name="sold_qty" optional="hide"/>
+                                        <field name="delivered_qty" optional="hide"/>
+                                        <field name="total_amount" optional="hide"/>
                                     </list>
                                 </field>
                             </page>
@@ -259,6 +279,12 @@
                            decoration-success="selection_state == 'selected'"
                            decoration-danger="selection_state == 'not_selected' or state == 'cancel'"
                            decoration-warning="state == 'confirmed'"/>
+                    <field name="sold_status" widget="badge" decoration-info="sold_status == 'not_sold'"
+                           decoration-success="sold_status == 'fully_sold'"
+                           decoration-warning="sold_status == 'partially_sold'" optional="hide"/>
+                    <field name="delivery_status" widget="badge" decoration-info="delivery_status == 'not_delivered'"
+                           decoration-success="delivery_status == 'fully_delivered'"
+                           decoration-warning="delivery_status == 'partially_delivered'" optional="hide"/>
                 </list>
             </field>
         </record>
