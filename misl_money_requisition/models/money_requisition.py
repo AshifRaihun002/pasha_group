@@ -1,8 +1,6 @@
 from datetime import datetime
-from email.policy import default
 
 from odoo import models, fields, api, _
-from odoo.api import readonly
 from odoo.exceptions import UserError, ValidationError
 
 
@@ -265,7 +263,7 @@ class MislMoneyRequisition(models.Model):
             current_stage = rec.approval_stage_id
             next_stage = rec.env['approval.line'].search([
                 ('config_id.approval_type', '=', 'money'),
-                ('sequence', '>', current_stage.sequence)
+                ('sequence', '>', current_stage.sequence), ('company_id', '=', rec.env.company.id)
             ], order='sequence', limit=1)
 
             if next_stage and rec.env.user in current_stage.user_ids:
