@@ -39,8 +39,7 @@ class BankGuarantee(models.Model):
         tracking=True
     )
 
-    est_total_price = fields.Float(string='Estimated Total Price', tracking=True,
-                                   related='tender_id.estimated_total_cost_price', store=True)
+    est_total_price = fields.Float(string='Bank Guarantee Amount', tracking=True)
     margin_percentage = fields.Float(
         string='Margin Percentage', tracking=True,
         default=lambda self: float(
@@ -243,7 +242,7 @@ class ExtensionHistory(models.Model):
 
     bank_guarantee_id = fields.Many2one('bank.guarantee', string='Bank Guarantee', required=True)
     tender_id = fields.Many2one('tender.floating', string='Tender', related='bank_guarantee_id.tender_id', store=True)
-    actual_tender_amount = fields.Float(string='Actual Tender Amount', related='tender_id.actual_est_total_price',
+    actual_tender_amount = fields.Float(string='Actual BG Amount', related='bank_guarantee_id.est_total_price',
                                         store=True)
     extension_date = fields.Date(string='Extension Date', required=True)
     extension_amount = fields.Float(string='Extension Amount', required=True)
