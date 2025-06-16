@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="report_gate_pass_template">
+            <t t-call="web.html_container">
+                <t t-call="web.external_layout">
+                    <div class="page" style="padding: 20px; font-size: 14px; font-family: Arial, sans-serif;">
+                        <t t-foreach="docs" t-as="doc">
+                            <!-- Header -->
+                            <div style="border: 2px solid black; padding: 10px;">
+                                <div style="text-align: center;">
+                                    <h2 style="margin: 0;">Pasha Transformers Ltd.</h2>
+                                    <p style="margin: 0;">
+                                        Plot # 1665-1672 Mawna, Shailat Bazar Road.
+                                    </p>
+                                </div>
+
+                                <!-- SALEN and checkboxes section -->
+                                <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                                    <div style="font-weight: bold; font-size: 16px;">
+                                        SALE:
+                                    </div>
+                                    <div style="display: flex; gap: 20px;">
+                                        <div>
+                                            <span>REPAIRING:</span>
+                                            <input type="checkbox" style="margin-left: 5px;"/>
+                                        </div>
+                                        <div>
+                                            <span>BACKUP:</span>
+                                            <input type="checkbox" style="margin-left: 5px;"/>
+                                        </div>
+                                        <div>
+                                            <span>RETURNABLE:</span>
+                                            <input type="checkbox" style="margin-left: 5px;"/>
+                                        </div>
+                                        <div>
+                                            <span>NON RETURNABLE:</span>
+                                            <input type="checkbox" style="margin-left: 5px;"/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="text-align: center; margin-top: 5px;">
+                                    <div style="font-weight: bold; font-size: 18px; border: 2px solid black;
+                                                padding: 2px 10px; border-radius: 5px; display: inline-block;">
+                                        GATE PASS
+                                    </div>
+                                </div>
+
+                                <!-- Challan/Invoice section -->
+                                <div style="margin-top: 15px;">
+                                    <strong>Challan / Invoice / Repair Memo / Purchase Reg. No.</strong>
+                                </div>
+
+                                <!-- Name & Address -->
+                                <div style="margin-top: 10px;">
+                                    <p>
+                                        <strong>Name:</strong>
+                                        <span t-esc="doc.partner_id.name"/>
+                                    </p>
+                                    <p>
+                                        <strong>Address:</strong>
+                                        <t t-if="doc.partner_id.street">
+                                            <t t-esc="doc.partner_id.street"/>
+                                        </t>
+                                        <t t-if="doc.partner_id.city">,
+                                            <t t-esc="doc.partner_id.city"/>
+                                        </t>
+                                        <t t-if="doc.partner_id.state_id">,
+                                            <t t-esc="doc.partner_id.state_id.name"/>
+                                        </t>
+                                    </p>
+                                    <p>
+                                        <strong>Date:</strong>
+                                        <span t-esc="doc.scheduled_date.strftime('%d-%m-%y') if doc.scheduled_date else ''"/>
+                                    </p>
+                                </div>
+
+                                <!-- Goods Table -->
+                                <table style="width: 100%; border-collapse: collapse;" border="1">
+                                    <thead>
+                                        <tr class="text-start">
+                                            <th style="width: 5%;" class="px-2">SL NO.</th>
+                                            <th style="width: 40%;" class="px-2">DISCRIPTION OF GOODS</th>
+                                            <th style="width: 15%;" class="px-2">QTY</th>
+                                            <th style="width: 25%;" class="px-2">PURPOSE</th>
+                                            <th style="width: 15%;" class="px-2">REMARKS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-set="sl" t-value="1"/>
+                                        <t t-foreach="doc.move_line_ids_without_package" t-as="line">
+                                            <tr>
+                                                <td style="text-align: center;" class="px-2">
+                                                    <t t-esc="sl"/>
+                                                </td>
+                                                <td class="px-2">
+                                                    <t t-esc="line.product_id.name"/>
+                                                </td>
+                                                <td style="text-align: center;" class="px-2">
+                                                    <t t-esc="line.quantity"/>
+                                                </td>
+                                                <td class="px-2">
+                                                    <t t-esc="line.move_id.remarks or 'For Service'"/>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                            <t t-set="sl" t-value="sl + 1"/>
+                                        </t>
+                                    </tbody>
+                                </table>
+
+                                <!-- Signature Footer Section(Pasha) -->
+                                <div style="margin-top: 30px;">
+    <table style="width: 100%;  border: 0px transparent !important;">
+        <tr>
+            <td style="text-align: left; width: 33%;">
+                <p style="margin-bottom: 8px;">_________________________</p>
+                <p>RECEIVED BY</p>
+            </td>
+            <td style="text-align: center; width: 34%;">
+                <p style="margin-bottom: 8px;">_________________________</p>
+                <p>AUTHORIZED SIGNATURE</p>
+            </td>
+            <td style="text-align: right; width: 33%;">
+                <p style="margin-bottom: 8px;">_________________________</p>
+                <p>APPROVED BY</p>
+            </td>
+        </tr>
+    </table>
+</div>
+
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+        <record id="action_report_gate_pass" model="ir.actions.report">
+            <field name="name">Delivery Gate Pass</field>
+            <field name="model">stock.picking</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">pasha_delivery_chalan.report_gate_pass_template</field>
+            <field name="report_file">pasha_delivery_chalan.report_gate_pass_template</field>
+            <field name="binding_model_id" ref="stock.model_stock_picking"/>
+            <field name="print_report_name">'GatePass - %s' % (object.name)</field>
+        </record>
+    </data>
+</odoo>

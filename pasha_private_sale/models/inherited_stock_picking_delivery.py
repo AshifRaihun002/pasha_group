@@ -26,7 +26,7 @@ class InheritedStockPicking(models.Model):
     attachment_ids = fields.One2many('ir.attachment', 'uploaded_doc_id',
                                      string="Attached documents", copy=True)
     secondary_attachment_ids = fields.One2many('ir.attachment', 'uploaded_secondary_doc_id',
-                                     string="Attached documents", copy=True)
+                                     string="Attached Secondary documents", copy=True)
 
     def action_upload_file(self):
         attachment_obj = self.env['ir.attachment']
