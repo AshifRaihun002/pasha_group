@@ -67,7 +67,12 @@ class ComparativeStatement(models.Model):
 
     selected_partner_id = fields.Many2one("res.partner", string="Selected Vendor")
     purchase_order_id = fields.Many2one("purchase.order", string="Purchase Order")
-    requisition_master_ids = fields.Many2many('requisition.master', string="Requisition Master")
+    requisition_master_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
+    cs_product_line_ids = fields.One2many(
+        "cs.product.line",
+        "cs_id",
+        string="CS Product Lines",
+    )
 
     @api.depends('company_id')
     def _compute_approval_config_id(self):
@@ -85,8 +90,21 @@ class ComparativeStatement(models.Model):
                     ('config_id', '=', rec.approval_config_id.id)
                 ], limit=1).id
 
+    def prepare_pr_line_cs_ref_values(self):
+        for line in self.cs_product_line_ids:
+            line.pr_line_id.qo_quantity = line.product_uom_qty
+            line.pr_line_id.qo_unit_price = line.unit_price
+            line.pr_line_id.qo_price_subtotal = line.price_subtotal
+            line.pr_line_id.qo_partner_id = line.selected_partner_id
+
     def final_approved(self):
         for rec in self:
+            if any(status != 'chosen' for status in self.mapped('cs_product_line_ids.status')):
+                raise UserError("All CS Product Lines must be chosen before final approval.")
+            else:
+                # Prepare and Update PR line CS Reference Values
+                self.prepare_pr_line_cs_ref_values()
+
             final_approved = self.env["cs.approval.history"].search(
                 [("action_type", "=", "authorized")],
                 order="id desc",  # Ensure it's ascending to get the immediate next stage
@@ -165,17 +183,19 @@ class ComparativeStatement(models.Model):
         elif not next_stage and not self.env.user in current_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
         else:
+            final_approval_user = self.final_approved()
             self.sudo().write({"state": "approved"})
-            self._apply_selected_vendor()
+            # self._apply_selected_vendor()
 
-    def _apply_selected_vendor(self):
-        selected_line = self.cs_line_ids.filtered(lambda l: l.status == "chosen")
-        if len(selected_line) > 1:
-            raise UserError(_("Please select only one vendor for approval!"))
-        elif len(selected_line) == 0:
-            raise UserError(_("Please select a vendor for approval!"))
-        else:
-            self.selected_partner_id = selected_line.partner_id.id
+    # def _apply_selected_vendor(self):
+    #     """NOTE:: This method is not used anymore."""
+    #     selected_line = self.cs_line_ids.filtered(lambda l: l.status == "chosen")
+    #     if len(selected_line) > 1:
+    #         raise UserError(_("Please select only one vendor for approval!"))
+    #     elif len(selected_line) == 0:
+    #         raise UserError(_("Please select a vendor for approval!"))
+    #     else:
+    #         self.selected_partner_id = selected_line.partner_id.id
 
     def action_sent_back(self, notes=""):
         self.ensure_one()
@@ -260,6 +280,7 @@ class ComparativeStatement(models.Model):
         }
 
     def create_purchase_order(self):
+        """NOTE:: Now unused this method/functionality"""
         self.ensure_one()
         if self.purchase_order_id and self.purchase_order_id.state != "cancel":
             raise UserError(_("Purchase order already created!"))
@@ -364,22 +385,31 @@ class ComparativeStatementLine(models.Model):
     quotation_order_id = fields.Many2one("quotation.order", string="Quotation Order")
     partner_id = fields.Many2one("res.partner", string="Vendor")
     total_price = fields.Float(string="Total Price")
-    comparative_statement_id = fields.Many2one(
-        "comparative.statement", string="Comparative Statement"
-    )
+    comparative_statement_id = fields.Many2one("comparative.statement", string="Comparative Statement")
+    requisition_master_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
+
+
+class CSProductLine(models.Model):
+    _name = "cs.product.line"
+    _description = "CS Product Line"
+
+    cs_id = fields.Many2one('comparative.statement', string='CS')
+    rfq_id = fields.Many2one("request.for.quotation", string="RFQ")
+    pr_id = fields.Many2one('requisition.master', string="Purchase Requisition")
+    pr_line_id = fields.Many2one('requisition.product.service')
+    product_id = fields.Many2one(comodel_name='product.product', string='Product', ondelete='cascade')
+    product_uom_qty = fields.Float(string='Quantity', default=1.0, tracking=True)
+    uom_id = fields.Many2one(comodel_name='uom.uom', string='Unit of Measure', store=True)
+    unit_price = fields.Float(string="Unit Price", default=1.0)
+    price_subtotal = fields.Float(string="Subtotal Price", default=1.0)
+    selected_partner_id = fields.Many2one("res.partner", string="Selected Vendor")
+    lowest_bidding_price = fields.Float(string="Lowest Bidding Price")
+    lowest_bidder_id = fields.Many2one("res.partner", string="Lowest Bidder")
     status = fields.Selection(
-        [("chosen", "Chosen"), ("not_chosen", "Not Chosen")],
-        default="not_chosen",
-        string="Status",
+        [("chosen", "Chosen"), ("not_chosen", "Not Chosen")], default="not_chosen", string="Status",
     )
-    requisition_master_ids = fields.Many2many('requisition.master', string="Requisition Master")
 
-    def button_choose(self):
-        for line in self:
-            line.status = "chosen"
-            line.comparative_statement_id._apply_selected_vendor()
-
-    def button_unselect(self):
-        for line in self:
-            line.status = "not_chosen"
-            line.comparative_statement_id.selected_partner_id = False
+    @api.onchange('product_uom_qty', 'unit_price')
+    def _onchange_subtotal_price(self):
+        for rec in self:
+            rec.price_subtotal = rec.product_uom_qty * rec.unit_price
