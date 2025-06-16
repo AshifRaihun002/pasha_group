@@ -8,7 +8,7 @@
     "website": "https://www.misl.com",
     # for the full list
     "category": "invoice",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.3",
     # any module necessary for this one to work correctly
     "depends": ["base", "pasha_qc", "account", "accountant"],
     # always loaded
