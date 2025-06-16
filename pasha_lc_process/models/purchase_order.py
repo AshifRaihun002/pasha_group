@@ -63,9 +63,11 @@ class PurchaseOrder(models.Model):
 
     def action_create_lc(self):
         self.ensure_one()
+        requisition_ids = self.order_line.mapped('requisition_id').ids if self.order_line else []
         lc = self.env['letter.credit'].create({
             'name': self.env['ir.sequence'].next_by_code('letter.credit') or _('New'),
             'po_id': self.id,
+            'requisition_id': [(6, 0, requisition_ids)],
             'partner_id': self.partner_id.id,
             'company_id': self.company_id.id,
             'warehouse_id': self.picking_type_id.warehouse_id.id,
@@ -77,6 +79,8 @@ class PurchaseOrder(models.Model):
                 'product_id': po_line.product_id.id,
                 'product_uom': po_line.product_uom.id,
                 'product_qty': po_line.product_qty,
+                'requisition_id': po_line.requisition_id.id,
+                'requisition_line_id': po_line.requisition_line_id.id if po_line.requisition_line_id else False,
             }) for po_line in self.order_line
         ]
         lc.lc_lines = lc_lines
