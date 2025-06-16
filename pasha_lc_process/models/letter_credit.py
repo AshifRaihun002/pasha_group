@@ -29,6 +29,8 @@ class LetterOfCredit(models.Model):
         required=True,
     )
 
+
+
     po_id = fields.Many2one(
         "purchase.order",
         string="Purchase Order",
@@ -45,6 +47,14 @@ class LetterOfCredit(models.Model):
         readonly=True,
         copy=False,
     )
+
+    requisition_id = fields.Many2many(
+        "requisition.master",
+        string="Requisition",
+        copy=True,
+        index=True,
+        readonly=False,
+        domain="[('state', '=', 'done'), ('company_id', '=', company_id)]",)
     origin = fields.Char(string="Source Document", tracking=True)
     lc_number = fields.Char(string="L/C Number", copy=False, tracking=True)
     partner_id = fields.Many2one(
@@ -490,10 +500,10 @@ class LetterCreditLine(models.Model):
     ordered_qty = fields.Float(
         compute="_compute_ordered_qty", string="Ordered Quantities", store=True
     )
-    # requisition_id = fields.Many2one('brac.purchase.requisition', string='Requisition', tracking=True)
-    # requisition_line_id = fields.Many2one(
-    #     "brac.purchase.requisition.line", string="Requisition Line", readonly=False, copy=True
-    # )
+    requisition_id = fields.Many2one('requisition.master', string='Requisition', tracking=True)
+    requisition_line_id = fields.Many2one(
+        "requisition.product.service", string="Requisition Line", readonly=False, copy=True
+    )
     move_id = fields.Many2one(
         "stock.move", string="Downstream Move", copy=False, readonly=True
     )

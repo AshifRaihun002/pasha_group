@@ -115,6 +115,7 @@
                                 <field name="tender_opening_ids" invisible="1"/>
                                 <field name="tender_name" readonly="state not in ('draft','confirmed')" force_save="1"/>
                                 <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="bg_amount"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
                                 <field name="requested_by" readonly="1" force_save="1"/>
                                 <field name="procurement_type" readonly="state in ('purchased','cancel')"
@@ -333,6 +334,16 @@
                     <filter name="opened" string="Opened" domain="[('opening_status', '=', 'opened')]"/>
                     <filter name="not_opened" string="Not Opened"
                             domain="[('opening_status', '=', 'not_opened')]"/>
+
+                    <separator/>
+                    <filter name="fully_sold" string="Fully Sold" domain="[('sold_status', '=', 'fully_sold')]"/>
+                    <filter name="partially_sold" string="Partially Sold"
+                            domain="[('sold_status', '=', 'partially_sold')]"/>
+
+                    <separator/>
+                    <filter name="fully_delivered" string="Fully Delivered" domain="[('delivery_status', '=', 'fully_delivered')]"/>
+                    <filter name="partially_delivered" string="Partially Delivered"
+                            domain="[('delivery_status', '=', 'partially_delivered')]"/>
                 </search>
             </field>
         </record>
