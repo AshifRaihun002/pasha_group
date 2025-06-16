@@ -20,7 +20,7 @@
                                 invisible="state in ('draft','purchased','cancel','is_won', 'submitted') or money_requisition_id"/>
 
                         <button name="action_tender_submit" string="Submit Tender" type="object" class="btn-primary"
-                                invisible="state in ('draft', 'confirmed', 'cancel', 'is_won', 'completed', 'submitted')"/>
+                                invisible="state in ('draft', 'confirmed', 'cancel', 'is_won', 'completed', 'submitted') or selection_state != 'selected'"/>
 
                         <button name="create_tender_opening" string="Open Tender" type="object" class="btn-outline-info"
                                 invisible="state in ('draft', 'cancel', 'is_won') or tender_opening_count &gt; 0"/>
@@ -35,7 +35,7 @@
 
                         <button name="button_receive_noa" string="Receive NOA" type="object" class="btn-success"
                                 icon="fa-check"
-                                invisible="selection_state != 'selected' or state in ('is_won', 'cancel')"
+                                invisible="selection_state != 'selected' or state != 'submitted'"
                                 confirm="Are you sure you want to receive NOA for this tender?"/>
 
                         <button name="create_sale_order" string="Create Sale Order" type="object" class="btn-success"
@@ -162,6 +162,8 @@
                                 <field name="total_delivered_qty"/>
                                 <field name="sold_status"/>
                                 <field name="delivery_status"/>
+                                <field name="total_delivery_schedule_percentage"/>
+                                <field name="last_delivery_date"/>
                             </group>
                         </group>
                         <notebook>
@@ -214,6 +216,8 @@
                                     <field name="is_contract_sign_mail_sent" invisible="1"/>
                                     <field name="is_pg_mail_sent" invisible="1"/>
                                     <separator/>
+                                    <field name="noa_file"/>
+                                    <separator/>
                                     <field name="agreement"/>
                                     <separator/>
                                     <field name="insurance"/>
@@ -236,7 +240,18 @@
                             <page string="Warranty Record" invisible="state != 'is_won'">
                                 <group>
                                     <group string="Warranty">
+                                        <field name="warranty_period"/>
+                                        <field name="warranty_expire_date"/>
                                         <field name="warranty"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <page string="Performance Certificate" invisible="state != 'is_won'">
+                                <group>
+                                    <group string="Performance Certificate">
+                                        <field name="performance_certificate_date"/>
+                                        <field name="performance_certificate"/>
                                     </group>
                                 </group>
                             </page>

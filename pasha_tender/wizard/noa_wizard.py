@@ -1,4 +1,5 @@
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 
 
 class NOAWizard(models.TransientModel):
@@ -31,6 +32,10 @@ class NOAWizard(models.TransientModel):
 
     def noa_confirm_button(self):
         for rec in self:
+            for line in rec.noa_line_ids:
+                if line.noa_qty <=0 or line.noa_price <= 0:
+                    raise UserError(_("Award Line Quantity and Price must be greater than 0!"))
+
             rec.tender_id.noa_line_ids = [(0, 0, {
                 'tender_id': rec.tender_id.id,
                 'product_id': line.product_id.id,

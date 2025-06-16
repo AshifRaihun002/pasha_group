@@ -416,8 +416,8 @@ class MislMoneyRequisition(models.Model):
                     (0, 0, purchase_dict_item) for purchase_dict_item in purchase_dict_list
                 ]
             else:
-                rec.product_service_money_req_ids = [(6, 0, [])]
-                rec.purchase_requisition_reference_ids = False
+                rec.product_service_money_req_ids = [(5, 0, [])]
+                # rec.purchase_requisition_reference_ids = False
 
     def _prepare_purchase_requisition_line_vals(self, rec):
         purchase_dict_list = []

@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
@@ -122,6 +123,54 @@ class TenderFloating(models.Model):
         ('partially_delivered', 'Partially Delivered'),
         ('fully_delivered', 'Fully Delivered'),
     ], string='Delivery Status', default='not_delivered', compute='_compute_delivery_status', store=True)
+
+    total_delivery_schedule_percentage = fields.Float(string='Total Delivery Schedule Percentage',
+                                             compute='_compute_total_delivery_schedule_percentage', store=True)
+    last_delivery_date = fields.Date(string='Last Delivery Date', compute='_compute_last_delivery_date', store=True)
+    warranty_period = fields.Integer(string='Warranty Period (In Years)', tracking=True)
+    warranty_expire_date = fields.Date(string='Warranty Expire Date', compute='_compute_warranty_expire_date',
+                                       store=True)
+    noa_file = fields.Binary(string='NOA File', tracking=True)
+    performance_certificate_date = fields.Date(string='Performance Certificate Date', tracking=True)
+    performance_certificate = fields.Binary(string='Performance Certificate', tracking=True)
+
+
+    @api.depends('last_delivery_date', 'warranty_period')
+    def _compute_warranty_expire_date(self):
+        for rec in self:
+            if rec.last_delivery_date and rec.warranty_period:
+                rec.warranty_expire_date = rec.last_delivery_date + relativedelta(years=rec.warranty_period)
+            else:
+                rec.warranty_expire_date = False
+
+    @api.depends('tender_delivery_schedule_ids', 'tender_delivery_schedule_ids.percentage')
+    def _compute_total_delivery_schedule_percentage(self):
+        for rec in self:
+            if rec.tender_delivery_schedule_ids:
+                total_percentage = sum(rec.tender_delivery_schedule_ids.mapped('percentage'))
+                if total_percentage > 100:
+                    raise UserError(
+                        'Total Delivery Schedule Percentage cannot be greater than 100'
+                    )
+                rec.total_delivery_schedule_percentage = total_percentage
+            else:
+                rec.total_delivery_schedule_percentage = 0
+
+    @api.depends('tender_delivery_schedule_ids.percentage', 'tender_delivery_schedule_ids.delivery_date')
+    def _compute_last_delivery_date(self):
+        for rec in self:
+            delivery_schedules = rec.tender_delivery_schedule_ids.sorted(
+                key=lambda l: l.delivery_date or fields.Date.context_today(self))
+            cumulative_percentage = 0.0
+
+            for line in delivery_schedules:
+                cumulative_percentage += line.percentage
+                last_date = line.delivery_date
+                if cumulative_percentage >= 100:
+                    rec.last_delivery_date = last_date
+                    break
+            else:
+                rec.last_delivery_date = False
 
     @api.depends('total_delivered_qty', 'final_qty')
     def _compute_delivery_status(self):
@@ -267,6 +316,17 @@ class TenderFloating(models.Model):
         ])
         for tender in tenders_to_notify:
             mail_template = self.env.ref('pasha_tender.pg_reminder_mail_template')
+            mail_template.send_mail(tender.id, force_send=True)
+
+    def warranty_expire_mail_send(self):
+        today = fields.Date.context_today(self)
+        tenders_to_notify = self.sudo().search([
+            ('state', '=', 'is_won'),
+            ('warranty_expire_date', '=', today),
+        ])
+
+        for tender in tenders_to_notify:
+            mail_template = self.env.ref('pasha_tender.warranty_expire_mail_template')
             mail_template.send_mail(tender.id, force_send=True)
 
     @api.depends('adv_performance_guarantee_ids')
@@ -583,7 +643,27 @@ class TenderDeliverySchedule(models.Model):
     tender_id = fields.Many2one('tender.floating', string='Tender', ondelete='cascade')
     percentage = fields.Float(string='Percentage (%)')
     weeks = fields.Float(string='Weeks')
-    delivery_date = fields.Date(string='Delivery Date')
+    delivery_date = fields.Date(string='Delivery Date', compute='_compute_delivery_date', store=True)
+
+    @api.depends('weeks', 'tender_id.contract_date')
+    def _compute_delivery_date(self):
+        for rec in self:
+            if rec.tender_id.contract_date and rec.weeks:
+                rec.delivery_date = rec.tender_id.contract_date + timedelta(weeks=rec.weeks)
+            else:
+                rec.delivery_date = False
+
+    @api.constrains('weeks')
+    def _check_weeks(self):
+        for rec in self:
+            if rec.weeks < 0:
+                raise ValidationError(_("Weeks cannot be negative!"))
+
+    @api.constrains('percentage')
+    def _check_percentage(self):
+        for rec in self:
+            if rec.percentage < 0:
+                raise ValidationError(_("Percentage cannot be negative!"))
 
 
 class NOALineWizard(models.Model):
