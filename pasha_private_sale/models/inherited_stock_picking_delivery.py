@@ -54,12 +54,12 @@ class InheritedStockPicking(models.Model):
         [
             ('pass', 'Pass'),
             ('fail', 'Fail'),
-        ], string='Status'
+        ], string='Primary Delivery Status'
     )
 
     # secondary inspection data:
-    secondary_inspection_date = fields.Datetime(string='Date', default=lambda self: fields.Datetime.now(),
-                                                help='Secondary Inspection Date')
+    secondary_inspection_date = fields.Datetime(string='Secondary Inspection Date', default=lambda self: fields.Datetime.now(),
+                                                help='This id for Secondary Inspection Date')
     secondary_inspector_name = fields.Char(string="Secondary Inspector Name")
     secondary_inspect_organization = fields.Char(string="Secondary Organization Name")
     secondary_inspection_description = fields.Char(string="Secondary Description")
@@ -69,7 +69,7 @@ class InheritedStockPicking(models.Model):
         [
             ('pass', 'Pass'),
             ('fail', 'Fail'),
-        ], string='Status'
+        ], string='Secondary Delivery Status'
     )
 
 class IrAttachment(models.Model):
