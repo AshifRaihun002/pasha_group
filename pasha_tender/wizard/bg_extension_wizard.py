@@ -9,8 +9,8 @@ class BGExtensionWizard(models.TransientModel):
     bank_guarantee_id = fields.Many2one('bank.guarantee', string='Bank Guarantee')
     extension_date = fields.Date(string='Extension Date', required=True)
     tender_id = fields.Many2one('tender.floating', string='Tender', related='bank_guarantee_id.tender_id')
-    actual_tender_amount = fields.Float(string='Estimated Tender Amount',
-                                        related='tender_id.estimated_total_cost_price')
+    actual_tender_amount = fields.Float(string='BG Amount',
+                                        related='bank_guarantee_id.est_total_price')
     no_of_quarters = fields.Integer(string='No of Quarters', required=True, default=1)
 
     margin_percentage = fields.Float(string='Margin Percentage', default=lambda self: float(
@@ -109,7 +109,7 @@ class BGExtensionWizard(models.TransientModel):
             bg.move_ids = [(4, account_move.id)]
             bg.state = 'extended'
 
-            self.env['extension.history'].create({
+            self.env['extension.history'].sudo().create({
                 'bank_guarantee_id': bg.id,
                 'tender_id': bg.tender_id.id,
                 'extension_date': rec.extension_date,
