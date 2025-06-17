@@ -113,10 +113,10 @@ class RequisitionMasterExt(models.Model):
                 'requisition_id': req.id,
                 'requisition_line_id': line.id,
                 'product_id': line.product_id.id,
-                'product_uom_qty': line.product_qty,
+                'product_uom_qty': line.remaining_qty,
                 'uom_id': line.product_uom_id.id,
                 'unit_price': line.unit_price,
-                'price_subtotal': line.price_subtotal,
+                'price_subtotal': line.remaining_qty * line.unit_price,
                 'specification': line.product_id.name,
                 'remarks': line.reason,
             }) for line in req.product_service_req_id])
@@ -157,7 +157,7 @@ class RequisitionMasterExt(models.Model):
             'context': "{'create': False}"
         }
 
-    def action_for_generate_quotation_po(self):
+    def action_for_generate_po(self):
         """Generate PO From Purchase Requisition."""
         if all(requisition_type != 'purchase' for requisition_type in self.mapped('requisition_type')):
             raise ValidationError("RFQ can't generate against Master Requisition.")
@@ -171,10 +171,10 @@ class RequisitionMasterExt(models.Model):
                 'requisition_id': req.id,
                 'requisition_line_id': line.id,
                 'product_id': line.product_id.id,
-                'product_qty': line.product_qty,
+                'product_qty': line.remaining_qty,
                 'product_uom': line.product_uom_id.id,
                 'price_unit': line.unit_price,
-                'price_subtotal': line.price_subtotal
+                'price_subtotal': line.remaining_qty * line.unit_price
             }) for line in req.product_service_req_id])
         # purchase_payment_type = self.mapped('purchase_requisition_type')
         return {
@@ -205,6 +205,11 @@ class RequisitionLineExt(models.Model):
     last_cs_id = fields.Many2one('comparative.statement', string=" Last PO CS",
                                  compute='_get_po_last_cs_id', store=False)
     po_unit_price = fields.Float(string="Last PO Unit Price", compute='_get_po_unit_price', store=False)
+
+    qo_quantity = fields.Float(string="QO Qty")
+    qo_unit_price = fields.Float(string="QO U.Price")
+    qo_price_subtotal = fields.Float(string="QO P.Subtotal")
+    qo_partner_id = fields.Many2one('res.partner', string="QO Vendor")
 
     def write(self, vals):
         tracking_notes = []
@@ -250,6 +255,7 @@ class RequisitionLineExt(models.Model):
 
     @api.depends('product_id')
     def _get_po_last_cs_id(self):
+        """NOTE:: This method is not used anymore."""
         for rec in self:
             po_obj = self._get_last_po_line_obj(rec.product_id.id)
             rec.last_cs_id = po_obj.order_id.comparative_statement_id.id
