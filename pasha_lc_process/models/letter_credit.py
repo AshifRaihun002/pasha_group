@@ -460,6 +460,7 @@ class LetterOfCredit(models.Model):
 
 class LetterCreditLine(models.Model):
     _name = "letter.credit.line"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = "L/C Line"
     _rec_name = "product_id"
 
