@@ -12,13 +12,13 @@ class LetterOfCredit(models.Model):
 
     def _default_warehouse_id(self):
         """Return the default warehouse for the current user and company."""
-        warehouse = self.env["stock.warehouse"]
-        warehouse |= self.env.user.property_warehouse_id
-        warehouse = warehouse.filtered(lambda w: w.company_id == self.env.company)
-        if not warehouse:
-            warehouse |= self.env.user.warehouse_ids
-            warehouse = warehouse.filtered(lambda w: w.company_id == self.env.company)
-        return warehouse[0] if warehouse else False
+        warehouse = self.env.user.property_warehouse_id
+        if warehouse and warehouse.company_id == self.env.company:
+            return warehouse
+
+        # Fallback: search for any warehouse in the current company
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        return warehouse or False
 
     name = fields.Char(
         string="Letter of Credit",
