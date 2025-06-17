@@ -391,6 +391,7 @@ class ComparativeStatementLine(models.Model):
 
 class CSProductLine(models.Model):
     _name = "cs.product.line"
+    _inherit = ["mail.thread", "mail.activity.mixin", "image.mixin"]
     _description = "CS Product Line"
 
     cs_id = fields.Many2one('comparative.statement', string='CS')

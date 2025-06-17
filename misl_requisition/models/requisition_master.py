@@ -584,7 +584,7 @@ class RequisitionMain(models.Model):
             'domain': [('state', 'not in', ['cancel', ]),
                        '|', ('custom_requisition_id.master_requisition_linked_ids', 'in', self.id),
                        ('custom_requisition_id', '=', self.id)],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'edit': True, 'delete': True}
         }
 
     def _compute_inventory_requisition(self):
@@ -629,7 +629,7 @@ class RequisitionMain(models.Model):
             'view_mode': 'list,form',
             'domain': [('requisition_type', '=', 'use'), '|', ('id', '=', self.master_requisition.id),
                        ('id', 'in', [mid.id for mid in self.master_requisition_linked_ids])],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'edit': True, 'delete': True}
         }
 
     @api.model

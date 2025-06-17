@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
@@ -98,10 +99,147 @@ class TenderFloating(models.Model):
     preparation_status = fields.Selection([
         ('prepared', 'Prepared'),
         ('not_prepared', 'Not Prepared'),
-    ], string='Preparation Status', default='not_prepared', tracking=True)
-    final_qty = fields.Float(string='Final Quantity', tracking=True)
-    final_price = fields.Float(string='Final Price', tracking=True)
+    ], string='Preparation Status', default='not_prepared', compute='_compute_preparation_status', store=True)
+    opening_status = fields.Selection([
+        ('opened', 'Opened'),
+        ('not_opened', 'Not Opened'),
+    ], string='Tender Opening Status', default='not_opened', compute='_compute_opening_status', store=True)
+    final_qty = fields.Float(string='Awarded Quantity', tracking=True)
+    final_price = fields.Float(string='Awarded Price', tracking=True)
     noa_line_ids = fields.One2many('noa.line', 'tender_id', string='Noa Lines')
+    bg_amount = fields.Float(string='Bank Guarantee Amount', tracking=True)
+    pg_amount = fields.Float(string='Performance Guarantee Amount', tracking=True)
+    sale_order_ids = fields.One2many('sale.order', 'tender_id', string='Sale Orders')
+    sale_order_count = fields.Integer(compute='_compute_sale_order_count', string='Sale Order Count')
+    sold_status = fields.Selection([
+        ('not_sold', 'Not Sold'),
+        ('partially_sold', 'Partially Sold'),
+        ('fully_sold', 'Fully Sold'),
+    ], string='Sold Status', default='not_sold', compute='_compute_sold_status', store=True)
+    total_sold_qty = fields.Float(string='Total Sold Quantity', compute='_compute_total_sold_qty', store=True)
+    total_delivered_qty = fields.Float(string='Total Delivered Quantity', compute='_compute_total_delivered_qty',
+                                       store=True)
+    delivery_status = fields.Selection([
+        ('not_delivered', 'Not Delivered'),
+        ('partially_delivered', 'Partially Delivered'),
+        ('fully_delivered', 'Fully Delivered'),
+    ], string='Delivery Status', default='not_delivered', compute='_compute_delivery_status', store=True)
+
+    total_delivery_schedule_percentage = fields.Float(string='Total Delivery Schedule Percentage',
+                                             compute='_compute_total_delivery_schedule_percentage', store=True)
+    last_delivery_date = fields.Date(string='Last Delivery Date', compute='_compute_last_delivery_date', store=True)
+    warranty_period = fields.Integer(string='Warranty Period (In Years)', tracking=True)
+    warranty_expire_date = fields.Date(string='Warranty Expire Date', compute='_compute_warranty_expire_date',
+                                       store=True)
+    noa_file = fields.Binary(string='NOA File', tracking=True)
+    performance_certificate_date = fields.Date(string='Performance Certificate Date', tracking=True)
+    performance_certificate = fields.Binary(string='Performance Certificate', tracking=True)
+
+
+    @api.depends('last_delivery_date', 'warranty_period')
+    def _compute_warranty_expire_date(self):
+        for rec in self:
+            if rec.last_delivery_date and rec.warranty_period:
+                rec.warranty_expire_date = rec.last_delivery_date + relativedelta(years=rec.warranty_period)
+            else:
+                rec.warranty_expire_date = False
+
+    @api.depends('tender_delivery_schedule_ids', 'tender_delivery_schedule_ids.percentage')
+    def _compute_total_delivery_schedule_percentage(self):
+        for rec in self:
+            if rec.tender_delivery_schedule_ids:
+                total_percentage = sum(rec.tender_delivery_schedule_ids.mapped('percentage'))
+                if total_percentage > 100:
+                    raise UserError(
+                        'Total Delivery Schedule Percentage cannot be greater than 100'
+                    )
+                rec.total_delivery_schedule_percentage = total_percentage
+            else:
+                rec.total_delivery_schedule_percentage = 0
+
+    @api.depends('tender_delivery_schedule_ids.percentage', 'tender_delivery_schedule_ids.delivery_date')
+    def _compute_last_delivery_date(self):
+        for rec in self:
+            delivery_schedules = rec.tender_delivery_schedule_ids.sorted(
+                key=lambda l: l.delivery_date or fields.Date.context_today(self))
+            cumulative_percentage = 0.0
+
+            for line in delivery_schedules:
+                cumulative_percentage += line.percentage
+                last_date = line.delivery_date
+                if cumulative_percentage >= 100:
+                    rec.last_delivery_date = last_date
+                    break
+            else:
+                rec.last_delivery_date = False
+
+    @api.depends('total_delivered_qty', 'final_qty')
+    def _compute_delivery_status(self):
+        for rec in self:
+            if rec.total_delivered_qty == rec.final_qty and rec.total_delivered_qty > 0 and rec.final_qty > 0:
+                rec.delivery_status = 'fully_delivered'
+            elif rec.total_delivered_qty > 0:
+                rec.delivery_status = 'partially_delivered'
+            else:
+                rec.delivery_status = 'not_delivered'
+
+    @api.depends('noa_line_ids', 'noa_line_ids.sold_qty')
+    def _compute_total_sold_qty(self):
+        for rec in self:
+            rec.total_sold_qty = sum(rec.noa_line_ids.mapped('sold_qty')) if rec.noa_line_ids else 0
+
+    @api.depends('noa_line_ids', 'noa_line_ids.delivered_qty')
+    def _compute_total_delivered_qty(self):
+        for rec in self:
+            rec.total_delivered_qty = sum(rec.noa_line_ids.mapped('delivered_qty')) if rec.noa_line_ids else 0
+
+    @api.depends('noa_line_ids', 'noa_line_ids.sold_qty', 'noa_line_ids.noa_qty')
+    def _compute_sold_status(self):
+        for rec in self:
+            if rec.noa_line_ids:
+                if sum(rec.noa_line_ids.mapped('sold_qty')) == sum(rec.noa_line_ids.mapped('noa_qty')):
+                    rec.sold_status = 'fully_sold'
+                elif sum(rec.noa_line_ids.mapped('sold_qty')) > 0:
+                    rec.sold_status = 'partially_sold'
+                else:
+                    rec.sold_status = 'not_sold'
+            else:
+                rec.sold_status = 'not_sold'
+
+    def create_sale_order(self):
+        self.ensure_one()
+        if not self.noa_line_ids:
+            raise UserError(_("No Award Line found for creating Sale Order!"))
+
+        if not self.client_id:
+            raise UserError(_("Please select a Client!"))
+
+        sale_order = self.env['sale.order'].sudo().create({
+            'partner_id': self.client_id.id,
+            'tender_id': self.id,
+            'is_tender_sale': True,
+            'order_line': [(0, 0, {
+                'product_id': line.product_id.id,
+                'noa_line_id': line.id
+            }) for line in self.noa_line_ids]
+        })
+
+        self.sale_order_ids = [(4, sale_order.id)]
+
+    def _compute_sale_order_count(self):
+        for rec in self:
+            rec.sale_order_count = len(rec.sale_order_ids) if rec.sale_order_ids else 0
+
+    def action_view_sale_order(self):
+        self.ensure_one()
+        return {
+            'name': 'Sale Orders',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'list,form',
+            'res_model': 'sale.order',
+            'domain': [('tender_id', '=', self.id)],
+            'context': {'create': False, 'delete': False}
+        }
 
     def action_tender_submit(self):
         for rec in self:
@@ -129,21 +267,23 @@ class TenderFloating(models.Model):
             'context': {'create': False, 'edit': False, 'delete': False}
         }
 
+    @api.depends('tender_preparation_ids')
+    def _compute_preparation_status(self):
+        for rec in self:
+            if rec.tender_preparation_ids:
+                rec.preparation_status = 'prepared'
+            else:
+                rec.preparation_status = 'not_prepared'
+
+    @api.depends('tender_opening_ids')
+    def _compute_opening_status(self):
+        for rec in self:
+            if rec.tender_opening_ids:
+                rec.opening_status = 'opened'
+            else:
+                rec.opening_status = 'not_opened'
+
     def button_receive_noa(self):
-        # for rec in self:
-            # rec.state = 'is_won'
-            # rec.noa_receive_date = fields.Date.context_today(self)
-            # rec.message_post(body=_("Tender has been won!"))
-
-        tender_line = []
-        tender_line.extend([
-            (
-                0, 0, {
-                'product_id': line.product_id.id
-                }
-            ) for line in self.tender_line_ids
-        ])
-
         return {
             'type': 'ir.actions.act_window',
             'view_mode': 'form',
@@ -151,7 +291,6 @@ class TenderFloating(models.Model):
             'target': 'new',
             'context': {
                 'default_tender_id': self.id,
-                'default_noa_line_ids': tender_line
             }
         }
 
@@ -178,6 +317,17 @@ class TenderFloating(models.Model):
         ])
         for tender in tenders_to_notify:
             mail_template = self.env.ref('pasha_tender.pg_reminder_mail_template')
+            mail_template.send_mail(tender.id, force_send=True)
+
+    def warranty_expire_mail_send(self):
+        today = fields.Date.context_today(self)
+        tenders_to_notify = self.sudo().search([
+            ('state', '=', 'is_won'),
+            ('warranty_expire_date', '=', today),
+        ])
+
+        for tender in tenders_to_notify:
+            mail_template = self.env.ref('pasha_tender.warranty_expire_mail_template')
             mail_template.send_mail(tender.id, force_send=True)
 
     @api.depends('adv_performance_guarantee_ids')
@@ -227,6 +377,7 @@ class TenderFloating(models.Model):
             'domain': [('tender_id', '=', self.id)],
             'context': {'create': False, 'edit': False, 'delete': False}
         }
+
     def action_view_tender_opening(self):
         self.ensure_one()
         return {
@@ -416,10 +567,6 @@ class TenderFloating(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            tender_line_ids = vals.get('tender_line_ids')
-            if not tender_line_ids:
-                raise UserError(_("Please select the tender line!"))
-
             if vals.get('name', _("New")) == _("New"):
                 requested_date = datetime.today().date()
                 new_seq = self.env['ir.sequence'].next_by_code(self._name, requested_date) or '/'
@@ -497,7 +644,27 @@ class TenderDeliverySchedule(models.Model):
     tender_id = fields.Many2one('tender.floating', string='Tender', ondelete='cascade')
     percentage = fields.Float(string='Percentage (%)')
     weeks = fields.Float(string='Weeks')
-    delivery_date = fields.Date(string='Delivery Date')
+    delivery_date = fields.Date(string='Delivery Date', compute='_compute_delivery_date', store=True)
+
+    @api.depends('weeks', 'tender_id.contract_date')
+    def _compute_delivery_date(self):
+        for rec in self:
+            if rec.tender_id.contract_date and rec.weeks:
+                rec.delivery_date = rec.tender_id.contract_date + timedelta(weeks=rec.weeks)
+            else:
+                rec.delivery_date = False
+
+    @api.constrains('weeks')
+    def _check_weeks(self):
+        for rec in self:
+            if rec.weeks < 0:
+                raise ValidationError(_("Weeks cannot be negative!"))
+
+    @api.constrains('percentage')
+    def _check_percentage(self):
+        for rec in self:
+            if rec.percentage < 0:
+                raise ValidationError(_("Percentage cannot be negative!"))
 
 
 class NOALineWizard(models.Model):
@@ -508,3 +675,12 @@ class NOALineWizard(models.Model):
     product_id = fields.Many2one('product.product', string='Product')
     noa_qty = fields.Float(string='Quantity')
     noa_price = fields.Float(string='Price')
+    sold_qty = fields.Float(string='Sold Quantity')
+    delivered_qty = fields.Float(string='Delivered Quantity', compute='_compute_delivered_qty', store=True)
+    total_amount = fields.Float(string='Total Amount (Sale)')
+    sale_order_line_ids = fields.One2many('sale.order.line', 'noa_line_id', string='Sale Order Lines')
+
+    @api.depends('sale_order_line_ids', 'sale_order_line_ids.qty_delivered')
+    def _compute_delivered_qty(self):
+        for rec in self:
+            rec.delivered_qty = sum(rec.sale_order_line_ids.mapped('qty_delivered')) if rec.sale_order_line_ids else 0

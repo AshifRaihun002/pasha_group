@@ -6,9 +6,12 @@
         <field name="arch" type="xml">
             <form string="NOA">
                 <sheet>
-                    <group string="Tender &amp; BG Details">
-                        <field name="tender_id" readonly="1" force_save="1"/>
-                        <field name="noa_date"/>
+                    <group>
+                        <group string="Tender Details">
+                            <field name="tender_id" readonly="1" force_save="1"/>
+                            <field name="pg_amount"/>
+                            <field name="noa_date"/>
+                        </group>
                     </group>
                     <notebook>
                         <page string="NOA Lines">

@@ -14,13 +14,13 @@
                                 <table class="table table-bordered">
                                     <thead>
                                         <tr>
-                                            <th class="text-center p-2" t-esc="doc.name"/>
+                                            <th class="text-center p-2" t-esc="get_report_data(doc)['title']"/>
                                         </tr>
                                         <tr>
-                                            <th class="text-center p-2">Project Name:</th>
+                                            <th class="text-center p-2" t-esc="doc.sale_order_id.partner_id.name"/>
                                         </tr>
                                         <tr>
-                                            <th class="text-center p-2">Location:</th>
+                                            <th class="text-center p-2"> Location: <span  t-esc="doc.sale_order_id.partner_id.address_get(['default'])"/></th>
                                         </tr>
                                     </thead>
 

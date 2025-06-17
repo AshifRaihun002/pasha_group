@@ -18,6 +18,10 @@ class SOProductionPlanning(models.Model):
         required=True,
         tracking=True
     )
+    project_id = fields.Many2one(
+        'project.project',
+        string="Project"
+    )
     date = fields.Date(
         string='Plan Date',
         default=fields.Date.today,
@@ -124,6 +128,7 @@ class SOProductionPlanning(models.Model):
         self.planning_line_ids = False
         self.planned_product_ids = False
         if self.sale_order_id:
+            self.project_id = self.sale_order_id.project_id
             lines = []
             product_lines = []
             for sol in self.sale_order_id.order_line.filtered(

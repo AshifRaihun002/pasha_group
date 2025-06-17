@@ -43,17 +43,31 @@ class PurchaseOrder(models.Model):
                 line.foreign_currency = line.price_unit * rec.local_currency
 
     def _prepare_invoice(self):
-        self.ensure_one()
+        # Base invoice values
         invoice_vals = super(PurchaseOrder, self)._prepare_invoice()
+
+        # Add custom conversion rate if applicable
         if self.local_currency > 0 and self.currency_id != self.company_id.currency_id:
-            invoice_vals['custom_conversion_rate'] = self.local_currency
+            invoice_vals.update({
+                'custom_conversion_rate': self.local_currency,
+                'invoice_currency_rate': self.local_currency,
+                'manual_currency_rate': True,  # Set to True when using custom rate
+            })
+        else:
+            # Ensure automatic rate computation when no custom rate is provided
+            invoice_vals.update({
+                'manual_currency_rate': False,
+            })
+
         return invoice_vals
 
     def action_create_lc(self):
         self.ensure_one()
+        requisition_ids = self.order_line.mapped('requisition_id').ids if self.order_line else []
         lc = self.env['letter.credit'].create({
             'name': self.env['ir.sequence'].next_by_code('letter.credit') or _('New'),
             'po_id': self.id,
+            'requisition_id': [(6, 0, requisition_ids)],
             'partner_id': self.partner_id.id,
             'company_id': self.company_id.id,
             'warehouse_id': self.picking_type_id.warehouse_id.id,
@@ -65,6 +79,8 @@ class PurchaseOrder(models.Model):
                 'product_id': po_line.product_id.id,
                 'product_uom': po_line.product_uom.id,
                 'product_qty': po_line.product_qty,
+                'requisition_id': po_line.requisition_id.id,
+                'requisition_line_id': po_line.requisition_line_id.id if po_line.requisition_line_id else False,
             }) for po_line in self.order_line
         ]
         lc.lc_lines = lc_lines
@@ -158,9 +174,9 @@ class PurchaseOrderLine(models.Model):
     # requisition_line_id = fields.Many2one('brac.purchase.requisition.line', string='Requisition Line id', readonly=True, tracking=True)
 
     foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0, compute='compute_foreign_currency',compute_sudo=True,
-                                    store=True)
+                                    store=False)
     # foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
-    foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0, compute='compute_foreign_currency', compute_sudo=True, store=True)
+    foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0, compute='compute_foreign_currency', compute_sudo=True)
 
     @api.depends('price_unit', 'order_id.currency_id', 'order_id.purchase_process', 'order_id.local_currency',
                  'product_qty')
@@ -180,8 +196,7 @@ class PurchaseOrderLine(models.Model):
                 continue
             rec.foreign_currency = rec.order_id.local_currency * rec.price_unit
 
-    # @api.constrains("product_id", "order_id.state") # This is show warning
-    @api.constrains("product_id", "order_id")
+    @api.constrains("product_id", "order_id.state")
     def _check_product_qty(self):
         for line in self:
             lc = line.order_id.lc_id
@@ -189,35 +204,25 @@ class PurchaseOrderLine(models.Model):
                 continue
             if line.requisition_line_id:
                 if line.product_qty > line.requisition_line_id.remaining_qty:
-                    raise ValidationError(_("The product qty must be less than the requisition remaining qty."))
+                    raise ValidationError(
+                        _(
+                            "The product qty must be less than the requisition remaining qty."
+                        )
+                    )
+                if lc:
+                    lc_line = lc.lc_lines.filtered(
+                        lambda rec: rec.requisition_line_id
+                                    == line.requisition_line_id
+                    )
+                    if line.product_qty > (lc_line.product_qty - lc_line.ordered_qty):
+                        raise ValidationError(
+                            _(
+                                "The product qty must be less than the L/C remaining qty."
+                            )
+                        )
 
-                lc_line = lc.lc_lines.filtered(lambda rec: rec.requisition_line_id == line.requisition_line_id)
-
-                if lc_line and line.product_qty > (lc_line.product_qty - lc_line.ordered_qty):
-                    raise ValidationError(_("The product qty must be less than the L/C remaining qty."))
 
 
-class CurrencyRateInherited(models.Model):
-    _inherit = 'res.currency'
-
-    def _convert(self, from_amount, to_currency, company=None, date=None,
-                 round=True):  # noqa: A002 builtin-argument-shadowing
-        res = super()._convert(from_amount, to_currency, company=company, date=date, round=round)
-
-        if self.env.context.get('active_model', None) == 'purchase.order':
-            po = self.env['purchase.order'].browse(self.env.context.get('active_id', None))
-
-            if from_amount:
-                if to_currency.id == po.company_id.currency_id.id:
-                    to_amount = from_amount * po.local_currency
-
-                    res = to_currency.round(to_amount) if round else to_amount
-            else:
-                return 0.0
-
-                # apply rounding
-
-        return res
 
 
 class AccountPaymentRegisterInherit(models.TransientModel):
@@ -340,3 +345,26 @@ class AccountPaymentInherit(models.Model):
                         line_vals['credit'] *= account_move_obj.custom_conversion_rate
 
         return line_vals_list
+
+
+class CurrencyRateInherited(models.Model):
+    _inherit = 'res.currency'
+
+    def _convert(self, from_amount, to_currency, company=None, date=None,
+                 round=True):  # noqa: A002 builtin-argument-shadowing
+        res = super()._convert(from_amount, to_currency, company=company, date=date, round=round)
+
+        if self.env.context.get('active_model', None) == 'purchase.order':
+            po = self.env['purchase.order'].browse(self.env.context.get('active_id', None))
+
+            if from_amount:
+                if to_currency.id == po.company_id.currency_id.id:
+                    to_amount = from_amount * po.local_currency
+
+                    res = to_currency.round(to_amount) if round else to_amount
+            else:
+                return 0.0
+
+                # apply rounding
+
+        return res

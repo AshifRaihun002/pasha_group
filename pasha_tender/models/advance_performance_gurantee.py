@@ -32,7 +32,7 @@ class AdvancePerformanceGuarantee(models.Model):
         tracking=True
     )
     tender_total_price = fields.Float(string='Tender Actual Price', tracking=True,
-                                      related='tender_id.actual_est_total_price', store=True)
+                                      related='tender_id.final_price', store=True)
     margin_percentage = fields.Float(
         string='Margin Percentage', tracking=True,
         default=lambda self: float(

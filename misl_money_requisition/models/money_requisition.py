@@ -1,8 +1,6 @@
 from datetime import datetime
-from email.policy import default
 
 from odoo import models, fields, api, _
-from odoo.api import readonly
 from odoo.exceptions import UserError, ValidationError
 
 
@@ -85,7 +83,6 @@ class MislMoneyRequisition(models.Model):
         'money_requisition_id',
         string='Adjustment History'
     )
-
 
     purchase_requisition_count = fields.Integer(
         compute="_compute_purchase_requisition", string="No. of Purchase Requisition"
@@ -246,14 +243,15 @@ class MislMoneyRequisition(models.Model):
 
     designation = fields.Char(string='Designation', related="employee_id.job_title")
     submitted_user = fields.Many2one('res.users', default=lambda self: self.env.user)
-    date = fields.Datetime(string='Date', default=lambda self: fields.Datetime.now(), help='Money Requisition Creation Date')
+    date = fields.Datetime(string='Date', default=lambda self: fields.Datetime.now(),
+                           help='Money Requisition Creation Date')
     product_service_money_req_ids = fields.One2many(
         "money.requisition.product.line", "money_requisition_id", copy=True
     )
 
     def confirm(self):
         for rec in self:
-            if  not rec.employee_id:
+            if not rec.employee_id:
                 raise ValidationError(_('Please Select Employee Before Confirm.'))
             if not rec.iou_journal_id:
                 raise ValidationError(_('Please Set The IOU Journal From Employee Settings .'))
@@ -265,7 +263,7 @@ class MislMoneyRequisition(models.Model):
             current_stage = rec.approval_stage_id
             next_stage = rec.env['approval.line'].search([
                 ('config_id.approval_type', '=', 'money'),
-                ('sequence', '>', current_stage.sequence)
+                ('sequence', '>', current_stage.sequence), ('company_id', '=', rec.env.company.id)
             ], order='sequence', limit=1)
 
             if next_stage and rec.env.user in current_stage.user_ids:
@@ -405,23 +403,21 @@ class MislMoneyRequisition(models.Model):
                 ("state", "=", "approved")
             ])
             selected_ids = rec.purchase_requisition_reference_ids.ids
-            filtered = all_ids.filtered(lambda r: r.id not in selected_ids)
+            filtered = all_ids.filtered(lambda r: r.id not in selected_ids and len(r.product_service_money_req_ids) > 0)
             rec.purchase_requisition_linked_domain_ids = filtered
-
-
 
     @api.onchange("purchase_requisition_reference_ids")
     def onchange_purchase_requisition_reference_ids(self):
         for rec in self:
             if rec.purchase_requisition_reference_ids:
                 purchase_dict_list = self._prepare_purchase_requisition_line_vals(rec)
-                rec.product_service_money_req_ids = [(6, 0, [])]
+                rec.product_service_money_req_ids = [(5, 0, [])]
                 rec.product_service_money_req_ids = [
                     (0, 0, purchase_dict_item) for purchase_dict_item in purchase_dict_list
                 ]
             else:
-                rec.product_service_money_req_ids = [(6, 0, [])]
-                rec.purchase_requisition_reference_ids = False
+                rec.product_service_money_req_ids = [(5, 0, [])]
+                # rec.purchase_requisition_reference_ids = False
 
     def _prepare_purchase_requisition_line_vals(self, rec):
         purchase_dict_list = []
@@ -463,8 +459,16 @@ class MislMoneyRequisition(models.Model):
             'view_mode': 'list,form',
             'domain': [('requisition_type', '=', 'purchase'),
                        ('id', 'in', [purchase_id.id for purchase_id in self.purchase_requisition_reference_ids])],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'edit': True, 'delete': True}
         }
+
+    # Disallowing to delete the approved or closed records
+    def unlink(self):
+        for rec in self:
+            if rec.state not in ['draft', 'confirmed']:
+                raise UserError(_("You can only delete a requisition in Draft or Pending Approval state."))
+        return super(MislMoneyRequisition, self).unlink()
+
 
 class MoneyRequisitionAdjustmentLine(models.Model):
     _name = 'money.requisition.adjustment.line'
@@ -623,7 +627,6 @@ class InheritMasterRequisition(models.Model):
             'domain': [('purchase_requisition_reference_ids', 'in', self.id)],
             'context': "{'create': False}"
         }
-
 
     # inherited PR fromMR (Function to create : For Money Requisition Creation)
 

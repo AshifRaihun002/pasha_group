@@ -5,12 +5,10 @@
     "summary": "PASHA Tender.",
     "description": """PASHA Tender.""",
     "author": "Mehedi Khan",
-    "website": "https://www.misl.com",
-    # for the full list
-    "category": "report",
-    "version": "18.0.1.2.0",
+    "website": "https://www.mirinfosys.com",
+    "version": "18.0.0.5",
     # any module necessary for this one to work correctly
-    "depends": ["base", "mail", "account", "product", "purchase", "misl_money_requisition", "calendar"],
+    "depends": ["base", "mail", "account", "product", "purchase", "misl_money_requisition", "calendar", "sale"],
     # always loaded
     "data": [
         "security/ir.model.access.csv",
@@ -34,8 +32,11 @@
         "views/performance_guarantee_view.xml",
         "views/tender_opening_view.xml",
         "views/advance_performance_guarantee_view.xml",
+        "views/sale_order_view.xml",
         "wizard/apg_extension_history_view.xml",
-        "wizard/bg_extension_view.xml"
+        "wizard/bg_extension_view.xml",
+        "wizard/performance_wizard_view.xml",
+        "wizard/noa_wizard_view.xml"
     ],
     "license": "LGPL-3",
 }
