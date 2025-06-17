@@ -107,7 +107,8 @@ class TenderFloating(models.Model):
     final_qty = fields.Float(string='Awarded Quantity', tracking=True)
     final_price = fields.Float(string='Awarded Price', tracking=True)
     noa_line_ids = fields.One2many('noa.line', 'tender_id', string='Noa Lines')
-    pg_amount = fields.Float(string='PG Amount', tracking=True)
+    bg_amount = fields.Float(string='Bank Guarantee Amount', tracking=True)
+    pg_amount = fields.Float(string='Performance Guarantee Amount', tracking=True)
     sale_order_ids = fields.One2many('sale.order', 'tender_id', string='Sale Orders')
     sale_order_count = fields.Integer(compute='_compute_sale_order_count', string='Sale Order Count')
     sold_status = fields.Selection([

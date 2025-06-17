@@ -87,12 +87,17 @@ class QuotationOrderLine(models.Model):
     unit_price = fields.Float(string="Unit Price", default=1.0)
     price_subtotal = fields.Float(string="Price Subtotal", compute='_compute_price_subtotal', store=True)
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string="UoM")
-    rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation", readonly=True)
-    rfq_line_id = fields.Many2one('request.for.quotation.line', string="RFQ Line", readonly=True)
+    rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation")
+    rfq_line_id = fields.Many2one('request.for.quotation.line', string="RFQ Line")
     qo_partner_id = fields.Many2one('res.partner', related='quotation_id.partner_id', string="QO Vendor")
     remarks = fields.Text(string="Remarks")
     purchase_requisition_id = fields.Many2one('requisition.master', string="Purchase Requisition")
     pr_line_id = fields.Many2one('requisition.product.service')
+    status = fields.Selection(
+        [("chosen", "Chosen"), ("not_chosen", "Not Chosen")],
+        default="not_chosen",
+        string="Status",
+    )
 
     @api.depends('quantity', 'unit_price')
     def _compute_price_subtotal(self):
@@ -105,3 +110,53 @@ class QuotationOrderLine(models.Model):
         for rec in self:
             if rec.quantity <= 0:
                 raise UserError("Quantity must be greater than zero.")
+
+    def button_choose(self):
+        for line in self:
+            # Search all quotation lines for the same product and rfq
+            all_quotation_lines = self.env['quotation.order.line'].search([
+                ('rfq_id', '=', line.rfq_id.id),
+                ('product_id', '=', line.product_id.id)
+            ])
+
+            # Find the lowest price line
+            lowest_line = min(all_quotation_lines, key=lambda l: l.unit_price if l.unit_price > 0 else float('inf'))
+
+            # Get cs.product.line to update
+            cs_product_line_obj = self.env['cs.product.line'].search([
+                ('rfq_id', '=', line.rfq_id.id),
+                ('product_id', '=', line.product_id.id)
+            ], limit=1)
+
+            if cs_product_line_obj and cs_product_line_obj.status == "chosen":
+                raise UserError("This line has already been chosen.")
+            else:
+                cs_product_line_obj.write({
+                    'selected_partner_id': line.qo_partner_id.id,
+                    'unit_price': line.unit_price,
+                    'price_subtotal': line.price_subtotal,
+                    'lowest_bidding_price': lowest_line.unit_price,
+                    'lowest_bidder_id': lowest_line.qo_partner_id.id,
+                    'status': "chosen"
+                })
+                line.status = "chosen"
+
+    def button_unselect(self):
+        for line in self:
+            cs_product_line_obj = self.env['cs.product.line'].search([
+                ('rfq_id', '=', line.rfq_id.id),
+                ('product_id', '=', line.product_id.id)
+            ], limit=1)
+
+            if cs_product_line_obj and cs_product_line_obj.status == "not_chosen":
+                raise UserError("This Vendor has already been not_chosen.")
+            else:
+                cs_product_line_obj.write({
+                    'selected_partner_id': None,
+                    'unit_price': 0.0,
+                    'price_subtotal': 0.0,
+                    'lowest_bidding_price': None,
+                    'lowest_bidder_id': None,
+                    'status': "not_chosen"
+                })
+                line.status = "not_chosen"

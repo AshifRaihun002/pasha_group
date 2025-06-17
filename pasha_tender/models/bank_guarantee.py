@@ -39,7 +39,8 @@ class BankGuarantee(models.Model):
         tracking=True
     )
 
-    est_total_price = fields.Float(string='Bank Guarantee Amount', tracking=True)
+    est_total_price = fields.Float(string='Bank Guarantee Amount', related='tender_id.bg_amount', tracking=True,
+                                   store=True)
     margin_percentage = fields.Float(
         string='Margin Percentage', tracking=True,
         default=lambda self: float(
@@ -139,6 +140,9 @@ class BankGuarantee(models.Model):
         self.ensure_one()
         if not self.margin_debit_account_id or not self.commission_debit_account_id or not self.vat_debit_account_id or not self.journal_id:
             raise ValidationError(_('Please set the debit accounts for margin, commission, and VAT and Journal!'))
+
+        if self.margin_amount <= 0 or self.commission_amount <= 0 or self.vat_amount <= 0:
+            raise ValidationError(_('Margin, Commission, and VAT amounts must be greater than zero!'))
 
         account_move = self.env['account.move'].create([{
             'journal_id': self.journal_id.id,
@@ -242,7 +246,7 @@ class ExtensionHistory(models.Model):
 
     bank_guarantee_id = fields.Many2one('bank.guarantee', string='Bank Guarantee', required=True)
     tender_id = fields.Many2one('tender.floating', string='Tender', related='bank_guarantee_id.tender_id', store=True)
-    actual_tender_amount = fields.Float(string='Actual BG Amount', related='bank_guarantee_id.est_total_price',
+    actual_tender_amount = fields.Float(string='Actual BG Amount', related='tender_id.bg_amount',
                                         store=True)
     extension_date = fields.Date(string='Extension Date', required=True)
     extension_amount = fields.Float(string='Extension Amount', required=True)
