@@ -403,7 +403,7 @@ class LetterOfCredit(models.Model):
                 if po_partner.property_stock_supplier:
                     new_partner.property_stock_supplier = po_partner.property_stock_supplier.id
 
-                po.partner_id = new_partner
+                # po.partner_id = new_partner
                 po.picking_ids.write({"partner_id": new_partner.id})
 
         keep_lc_offer = (

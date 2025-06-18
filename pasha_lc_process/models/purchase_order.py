@@ -350,21 +350,48 @@ class AccountPaymentInherit(models.Model):
 class CurrencyRateInherited(models.Model):
     _inherit = 'res.currency'
 
-    def _convert(self, from_amount, to_currency, company=None, date=None,
-                 round=True):  # noqa: A002 builtin-argument-shadowing
+    # def _convert(self, from_amount, to_currency, company=None, date=None,
+    #              round=True):  # noqa: A002 builtin-argument-shadowing
+    #     res = super()._convert(from_amount, to_currency, company=company, date=date, round=round)
+    #
+    #     if self.env.context.get('active_model', None) == 'purchase.order':
+    #         po = self.env['purchase.order'].browse(self.env.context.get('active_id', None))
+    #
+    #         if from_amount:
+    #             if to_currency.id == po.company_id.currency_id.id:
+    #                 to_amount = from_amount * po.local_currency
+    #
+    #                 res = to_currency.round(to_amount) if round else to_amount
+    #         else:
+    #             return 0.0
+    #
+    #             # apply rounding
+    #
+    #     return res
+
+    def _convert(self, from_amount, to_currency, company=None, date=None, round=True):
         res = super()._convert(from_amount, to_currency, company=company, date=date, round=round)
 
-        if self.env.context.get('active_model', None) == 'purchase.order':
-            po = self.env['purchase.order'].browse(self.env.context.get('active_id', None))
+        # Try to resolve purchase order from context (any source)
+        po = None
 
-            if from_amount:
-                if to_currency.id == po.company_id.currency_id.id:
-                    to_amount = from_amount * po.local_currency
+        # Check if directly from purchase.order
+        if self.env.context.get('active_model') == 'purchase.order':
+            po = self.env['purchase.order'].browse(self.env.context.get('active_id'))
 
-                    res = to_currency.round(to_amount) if round else to_amount
-            else:
-                return 0.0
+        # If from stock.picking, try to get PO via picking > move_lines > purchase_line_id > order_id
+        elif self.env.context.get('active_model') == 'stock.picking':
+            picking = self.env['stock.picking'].browse(self.env.context.get('active_id'))
+            po = picking.mapped('move_lines.purchase_line_id.order_id')[:1]
 
-                # apply rounding
+        # If from Letter of Credit, resolve related PO
+        elif self.env.context.get('active_model') == 'letter.credit':
+            letter = self.env['letter.credit'].browse(self.env.context.get('active_id'))
+            po = letter.po_id if letter else None
+
+        # If PO found and matches currency logic, apply local_currency conversion
+        if po and from_amount and to_currency.id == po.company_id.currency_id.id:
+            to_amount = from_amount * po.local_currency
+            res = to_currency.round(to_amount) if round else to_amount
 
         return res
