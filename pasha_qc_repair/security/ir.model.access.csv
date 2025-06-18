@@ -1,2 +1,2 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_pasha_qc_repair_pasha_qc_repair,pasha_qc_repair.pasha_qc_repair,model_pasha_qc_repair_pasha_qc_repair,base.group_user,1,1,1,1
+access_qc_scrap_wizard,pasha_qc_repair.access_qc_scrap_wizard,model_qc_scrap_wizard,base.group_user,1,1,1,1

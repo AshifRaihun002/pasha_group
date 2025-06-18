@@ -17,9 +17,10 @@
 
     # always loaded
     'data': [
-        # 'security/ir.model.access.csv',
+        'security/ir.model.access.csv',
         'views/inherited_quality_check_views.xml',
         'views/templates.xml',
+        'wizard/qc_repair_wizard_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [
