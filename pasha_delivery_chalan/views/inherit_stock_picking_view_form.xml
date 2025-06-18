@@ -4,19 +4,17 @@
         <field name="model">stock.picking</field>
         <field name="inherit_id" ref="stock.view_picking_form"/>
         <field name="arch" type="xml">
-<!--            <header>-->
-<!--                <button name="%(action_report_stock_picking)d" string="Print Chalan"-->
-<!--                        type="action" class="btn-primary"/>-->
-<!--            </header>-->
+            <!--            <header>-->
+            <!--                <button name="%(action_report_stock_picking)d" string="Print Chalan"-->
+            <!--                        type="action" class="btn-primary"/>-->
+            <!--            </header>-->
 
             <xpath expr="//field[@name='move_ids_without_package']/list" position="inside">
                 <field name="remarks" string="Remarks"/>
             </xpath>
             <xpath expr="//field[@name='location_id']" position="before">
-                <group>
-                    <field name="truck_no"/>
-                    <field name="lc_no"/>
-                </group>
+                <field name="truck_no"/>
+                <field name="lc_no"/>
             </xpath>
         </field>
     </record>
