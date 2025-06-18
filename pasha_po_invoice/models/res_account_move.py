@@ -29,7 +29,7 @@ class AccountInvoiceCustom(models.Model):
 
     is_user_approver = fields.Boolean(
         string='Is User Approver',
-        compute='_compute_is_user_approver'
+        compute='_compute_is_user_approver', default=False
     )
     picking_ids = fields.Many2many('stock.picking', string='Pickings')
 
@@ -56,11 +56,14 @@ class AccountInvoiceCustom(models.Model):
             if rec.approval_config_id:
                 rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],
                                                                 limit=1).id
-    @api.depends('stage_id.user_ids')
+    @api.depends('stage_id.user_ids', 'move_type')
     def _compute_is_user_approver(self):
         for rec in self:
-            has_approval_access = self.env.user in rec.stage_id.user_ids
-            rec.is_user_approver = has_approval_access
+            if rec.move_type == 'in_invoice':
+                has_approval_access = self.env.user in rec.stage_id.user_ids
+                rec.is_user_approver = has_approval_access
+            else:
+                rec.is_user_approver = None
 
     def action_view_pickings(self):
         """Return an action to view the pickings linked to this invoice."""

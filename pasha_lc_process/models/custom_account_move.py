@@ -16,11 +16,12 @@ class AccountInvoiceCustom(models.Model):
 
     @api.depends('currency_id', 'company_currency_id', 'company_id', 'invoice_date')
     def _compute_invoice_currency_rate(self):
-        custome_reate = self.custom_conversion_rate
+        # custome_reate = self.custom_conversion_rate
         super()._compute_invoice_currency_rate()
         for move in self:
+            custom_rate = move.custom_conversion_rate
             if move.manual_currency_rate:
-                move.invoice_currency_rate = 1 / custome_reate
+                move.invoice_currency_rate = 1 / custom_rate if custom_rate else 1.0
             else:
                 move.invoice_currency_rate = 1
             # Skip computation if manual rate is set

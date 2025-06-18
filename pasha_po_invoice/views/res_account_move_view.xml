@@ -8,8 +8,13 @@
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
 
-            <xpath expr="//form/header/button[@name='action_post'][last()]" position="replace">
+            <xpath expr="//form/header/button[@name='action_post'][1]" position="attributes">
                 <!-- invisible for custom approval -->
+                <attribute name="invisible">move_type == 'in_invoice'</attribute>
+            </xpath>
+
+            <xpath expr="//button[@name='action_post'][2]" position="attributes">
+                <attribute name="invisible">move_type == 'in_invoice'</attribute>
             </xpath>
 
             <xpath expr="//header" position="inside">

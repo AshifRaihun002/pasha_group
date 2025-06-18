@@ -247,7 +247,6 @@
                                     </group>
                                 </group>
                             </page>
-
                             <page string="Performance Certificate" invisible="state != 'is_won'">
                                 <group>
                                     <group string="Performance Certificate">
