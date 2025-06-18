@@ -1,0 +1,30 @@
+<odoo>
+    <data>
+        <record id="view_quality_check_form_inherit_pasha" model="ir.ui.view">
+            <field name="name">quality.check.form.inherit.pasha</field>
+            <field name="model">quality.check</field>
+            <field name="inherit_id" ref="quality_control.quality_check_view_form"/>
+            <field name="arch" type="xml">
+
+                <!-- Add state field somewhere appropriate -->
+                <xpath expr="//form/sheet/group" position="inside">
+                    <field name="custom_state"/>
+                </xpath>
+
+                <xpath expr="//form/header" position="inside">
+                    <button name="action_create_custom_repair"
+                            string="Create Repair"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="quality_state not in ('fail',)"/>
+                    <button name="action_scrap"
+                            string="Scrap"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="quality_state not in ('fail',)"/>
+                </xpath>
+
+            </field>
+        </record>
+    </data>
+</odoo>
