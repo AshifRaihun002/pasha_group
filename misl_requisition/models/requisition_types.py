@@ -67,8 +67,9 @@ class ProductServiceRequisition(models.Model):
     @api.depends('requisition_id.location_id', 'product_id')
     def _get_project_on_hand_qty(self):
         for rec in self:
-            available_qty = self.env['stock.quant'].search([('product_id', '=', rec.product_id.id),
-                                                            ('location_id', '=', rec.requisition_id.location_id.id)]).quantity
+            available_lines = self.env['stock.quant'].sudo().search([('product_id', '=', rec.product_id.id),
+                                                            ('location_id', '=', rec.requisition_id.location_id.id)])
+            available_qty = sum(available_lines.mapped('quantity'))
             rec.on_hand_qty = available_qty
 
 
