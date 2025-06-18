@@ -10,6 +10,7 @@
                         <group string="Tender Details">
                             <field name="tender_id" readonly="1" force_save="1"/>
                             <field name="pg_amount"/>
+                            <field name="apg_amount"/>
                             <field name="noa_date"/>
                         </group>
                     </group>

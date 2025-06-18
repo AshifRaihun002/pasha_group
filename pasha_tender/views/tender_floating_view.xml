@@ -23,7 +23,7 @@
                                 invisible="state in ('draft', 'confirmed', 'cancel', 'is_won', 'completed', 'submitted') or selection_state != 'selected'"/>
 
                         <button name="create_tender_opening" string="Open Tender" type="object" class="btn-outline-info"
-                                invisible="state in ('draft', 'cancel', 'is_won') or tender_opening_count &gt; 0"/>
+                                invisible="state != 'submitted' or tender_opening_count &gt; 0"/>
 
                         <button name="action_selected" string="Participate" type="object" class="btn-success"
                                 invisible="state not in ('purchased', 'submitted') or selection_state in ('selected','not_selected')"
@@ -156,6 +156,7 @@
                                 <field name="final_qty" readonly="1" force_save="1"/>
                                 <field name="final_price" readonly="1" force_save="1"/>
                                 <field name="pg_amount"/>
+                                <field name="apg_amount"/>
                             </group>
 
                             <group string="Tender Selling Status" invisible="state not in ('is_won','completed')">
@@ -234,8 +235,18 @@
                                         <field name="percentage"/>
                                         <field name="weeks"/>
                                         <field name="delivery_date"/>
+                                        <field name="extension_weeks" optional="hide"/>
+                                        <field name="extended_date" optional="hide"/>
                                     </list>
                                 </field>
+                            </page>
+                            <page string="Completion Certificate" invisible="state != 'is_won'">
+                                <group>
+                                    <group string="Completion Certificate">
+                                        <field name="completion_date"/>
+                                        <field name="completion_certificate"/>
+                                    </group>
+                                </group>
                             </page>
 
                             <page string="Warranty Record" invisible="state != 'is_won'">
