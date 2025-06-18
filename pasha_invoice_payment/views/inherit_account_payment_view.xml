@@ -39,7 +39,7 @@
 
                 <xpath expr="//button[@name='action_validate']" position="attributes">
                     <attribute name="invisible">state != 'in_process'</attribute>
-                    <attribute name="groups">account.group_account_basic</attribute>
+                    <attribute name="groups">pasha_invoice_payment.group_payment_approval</attribute>
                 </xpath>
                 <xpath expr="//field[@name='partner_id'][last()]" position="after">
                     <field name="purchase_order_id" options='{"no_create": True}' invisible="partner_type != 'supplier'" />
