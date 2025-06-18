@@ -22,7 +22,6 @@ class StockScrap(models.Model):
         'mrp.production',
         string='Manufacturing Order',
         readonly=True,
-        states={'draft': [('readonly', False)]}
     )
 
     reproduction_mo_id = fields.Many2one(

@@ -79,7 +79,6 @@ class RFQWizardLine(models.TransientModel):
     price_subtotal = fields.Float(string="Subtotal")
 
     @api.onchange('product_qty', 'price_unit')
-    def _compute_price_subtotal(self):
+    def _onchange_price_subtotal(self):
         for rec in self:
-            if rec.product_qty and rec.price_unit:
-                rec.price_subtotal = rec.product_qty * rec.price_unit
+            rec.price_subtotal = rec.product_qty * rec.price_unit
