@@ -38,7 +38,7 @@
 <!--                    <button name="action_new_po" type="object" string="New Quotation" class="oe_highlight"-->
 <!--                            state="confirm" groups="brac_lc_process.group_lc_user" invisible="state !='confirm'"/>-->
                     <button name="action_done" type="object" string="L/C Done" class="oe_highlight" state="approve"
-                            invisible="state in ('done','cancel')"
+                            invisible="state in ('done','cancel','draft')"
                             groups="pasha_lc_process.group_lc_manager"/>
                     <button name="action_cancel" type="object" string="Cancel" class="btn btn-danger"
                             confirm="This will cancel all related Purchase Order. Do you still want to proceed?"
