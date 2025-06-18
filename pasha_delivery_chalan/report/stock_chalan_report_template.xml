@@ -93,11 +93,11 @@
                                 </div>
                             </div>
 
-                            <div style="padding-top: 80px !important;">
+                            <div style="padding-top: 25px !important;">
                                 <table style="width: 100%; font-size: 16px;
                                 border: 0px transparent !important;" border="0">
                                     <tr>
-                                        <td>
+                                        <td class="pb-3">
                                             <strong>Challan No.:</strong>
                                             <strong>
                                                 <t t-esc="doc.name"/>
@@ -105,70 +105,113 @@
                                         </td>
                                         <td>
                                             <strong>Date:</strong>
-                                            <t t-esc="doc.scheduled_date.strftime('%d-%m-%Y') if doc.scheduled_date else ''"/>
+                                            <span style="border-bottom: 1px dotted black;">
+                                                <t t-esc="doc.scheduled_date.strftime('%d-%m-%Y') if doc.scheduled_date else ''"/>
+                                            </span>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td>
+                                        <td class="py-1">
                                             <strong>Purchaser:</strong>
-                                            <t t-esc="doc.partner_id.name"/>
+                                            <span style="border-bottom: 1px dotted black;">
+                                                <t t-esc="doc.partner_id.name"/>
+                                            </span>
                                         </td>
                                         <td></td>
                                     </tr>
                                     <tr>
-                                        <td colspan="2">
+                                        <td colspan="2" class="py-1">
                                             <strong>Address:</strong>
                                             <!--                                        <t t-esc="doc.partner_id.contact_address or ''"/>-->
                                             <t t-if="doc.partner_id.contact_address">
-                                                <t t-if="contact_address.name">
-                                                    <t t-esc="contact_address.name"/>,
-                                                </t>
-                                                <t t-if="contact_address.street">
-                                                    <t t-esc="contact_address.street"/>,
-                                                </t>
-                                                <t t-if="contact_address.street2">
-                                                    <t t-esc="contact_address.street2"/>,
-                                                </t>
-                                                <t t-if="contact_address.city">
-                                                    <t t-esc="contact_address.city"/>,
-                                                </t>
-                                                <t t-if="contact_address.state_id">
-                                                    <t t-esc="contact_address.state_id.name"/>
-                                                </t>
-                                                <t t-if="contact_address.zip">
-                                                    -
-                                                    <t t-esc="contact_address.zip"/>,
-                                                </t>
-                                                <t t-if="contact_address.country_id">
-                                                    <t t-esc="contact_address.country_id.name"/>
-                                                </t>
+                                                <span style="border-bottom: 1px dotted black;">
+                                                    <t t-if="contact_address.name">
+                                                        <t t-esc="contact_address.name"/>,
+                                                    </t>
+                                                    <t t-if="contact_address.street">
+                                                        <t t-esc="contact_address.street"/>,
+                                                    </t>
+                                                    <t t-if="contact_address.street2">
+                                                        <t t-esc="contact_address.street2"/>,
+                                                    </t>
+                                                    <t t-if="contact_address.city">
+                                                        <t t-esc="contact_address.city"/>,
+                                                    </t>
+                                                    <t t-if="contact_address.state_id">
+                                                        <t t-esc="contact_address.state_id.name"/>
+                                                    </t>
+                                                    <t t-if="contact_address.zip">
+                                                        -
+                                                        <t t-esc="contact_address.zip"/>,
+                                                    </t>
+                                                    <t t-if="contact_address.country_id">
+                                                        <t t-esc="contact_address.country_id.name"/>
+                                                    </t>
+                                                </span>
                                             </t>
                                         </td>
                                     </tr>
-                                    <tr>
-                                        <td colspan="2">
+                                    <br/>
+                                    <tr style="padding-top:10px;">
+                                        <td colspan="2" class="py-1">
                                             <strong>Final Destination:</strong>
-                                            <t t-esc="doc.location_dest_id.display_name"/>
+                                            <span style="border-bottom: 1px dotted black;">
+                                                <t t-if="delivery_address">
+                                                    <t t-if="delivery_address.name">
+                                                        <t t-esc="delivery_address.name"/>,
+                                                    </t>
+
+                                                    <t t-if="delivery_address.street">
+                                                        <t t-esc="delivery_address.street"/>,
+                                                    </t>
+
+                                                    <t t-if="delivery_address.street2">
+                                                        <t t-esc="delivery_address.street2"/>,
+                                                    </t>
+                                                    <t t-if="delivery_address.city">
+                                                        <t t-esc="delivery_address.city"/>,
+                                                    </t>
+                                                    <t t-if="delivery_address.state_id">
+                                                        <t t-esc="delivery_address.state_id.name"/>,
+                                                    </t>
+                                                    <t t-if="delivery_address.zip">
+                                                        -
+                                                        <t t-esc="delivery_address.zip"/>,
+                                                    </t>
+                                                    <t t-if="delivery_address.country_id">
+                                                        <t t-esc="delivery_address.country_id.name"/>
+                                                    </t>
+                                                </t>
+                                            </span>
                                         </td>
                                     </tr>
+                                    <br/>
                                     <tr>
-                                        <td>
+                                        <td class="py-1">
                                             <strong>Contract &amp; Contract Date:</strong>
-                                            <t t-esc="doc.scheduled_date.strftime('%d-%m-%Y') if doc.scheduled_date else ''"/>
+                                            <span style="border-bottom: 1px dotted black;">
+                                                <t t-esc="doc.scheduled_date.strftime('%d-%m-%Y') if doc.scheduled_date else ''"/>
+                                            </span>
                                         </td>
-                                        <td>
+                                        <td class="py-1">
                                             <strong>L/C No.:</strong>
-                                            <t t-esc="doc.lc_no or ''"/>
+                                            <span style="border-bottom: 1px dotted black;">
+                                                <t t-esc="doc.lc_no or ''"/>
+                                            </span>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td>
                                             <strong>Truck No.:</strong>
-                                            <t t-esc="doc.truck_no or ''"/>
+                                            <span style="border-bottom: 1px dotted black;">
+                                                <t t-esc="doc.truck_no or ''"/>
+                                            </span>
                                         </td>
                                         <td>
                                             <strong>Driver’s Name:</strong>
-                                            <t t-esc="doc.driver_name or ''"/>
+                                            <span style="border-bottom: 1px dotted black;">
+                                                <t t-esc="doc.driver_name or ''"/>
+                                            </span>
                                         </td>
                                     </tr>
                                 </table>
