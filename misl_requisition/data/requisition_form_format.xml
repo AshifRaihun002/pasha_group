@@ -23,7 +23,8 @@
             <field name="report_name">misl_requisition.report_requisition_form</field>
             <field name="report_file">misl_requisition.report_requisition_form</field>
             <field name="print_report_name">'Rquisition'</field>
-            <field name="binding_model_id" ref="misl_requisition.model_requisition_master"/>
+<!--            <field name="binding_model_id" ref="misl_requisition.model_requisition_master" eval="False"/>-->
+            <field name="binding_model_id" eval="False"/>
             <field name="binding_type">report</field>
             <field name="paperformat_id" ref="misl_requisition.paperformat_requisition_form"/>
             <field name="print_report_name">'Requisition-%s' % (object.name if object.name else '')</field>
