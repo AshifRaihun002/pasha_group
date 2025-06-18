@@ -7,8 +7,8 @@
             <field name="arch" type="xml">
 
                 <!-- Add state field somewhere appropriate -->
-                <xpath expr="//form/sheet/group" position="inside">
-                    <field name="custom_state"/>
+                <xpath expr="//form/header/field[@name='quality_state']" position="before">
+                    <field name="custom_state" widget="statusbar"/>
                 </xpath>
 
                 <xpath expr="//form/header" position="inside">
