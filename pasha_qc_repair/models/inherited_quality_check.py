@@ -62,6 +62,7 @@ class QualityCheck(models.Model):
                 'lot_id': self.lot_id.id,
                 'location_id': self.picking_id.location_id.id,
                 # 'origin': f"Quality Check #{self.name or self.id}",
+                'product_location_src_id': self.picking_id.location_id.id,
                 'company_id': self.company_id.id,
             })
 
