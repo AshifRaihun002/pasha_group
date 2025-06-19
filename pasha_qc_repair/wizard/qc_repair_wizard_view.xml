@@ -1,18 +1,18 @@
 <odoo>
-    <record id="view_qc_scrap_wizard_form" model="ir.ui.view">
-        <field name="name">qc.scrap.wizard.form</field>
-        <field name="model">qc.scrap.wizard</field>
+    <record id="view_qc_repair_wizard_form" model="ir.ui.view">
+        <field name="name">qc.repair.wizard.form</field>
+        <field name="model">qc.repair.wizard</field>
         <field name="arch" type="xml">
-            <form string="Scrap Failed Quantity">
+            <form string="Repair Product">
                 <group>
                     <field name="product_id" readonly="1"/>
                     <field name="location_id" readonly="1"/>
-                    <field name="failed_qty"/>
-                    <field name="actual_failed_qty" invisible="1"/>
+                    <field name="qty_repair"/>
+<!--                    <field name="actual_failed_qty" invisible="1"/>-->
                 </group>
                 <footer>
-                    <button name="action_confirm_scrap" string="Scrap" type="object" class="btn-primary"/>
-                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    <button name="action_create_repair" type="object" string="Create Repair" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>
         </field>

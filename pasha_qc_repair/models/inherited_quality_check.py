@@ -11,8 +11,25 @@ class QualityCheck(models.Model):
     ], string='Repair Status', default=False)
 
     def action_create_custom_repair(self):
+        self.ensure_one()
         for rec in self:
             rec.custom_state = 'to_repair'
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Create Repair'),
+            'res_model': 'qc.repair.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_quality_check_id': self.id,
+                'default_product_id': self.product_id.id,
+                'default_failed_qty': self.qty_line,
+                'default_location_id': self.picking_id.location_id.id,
+                'default_qty_repair': self.qty_line,
+                'default_actual_failed_qty': self.qty_line,
+            },
+        }
 
     def action_scrap(self):
         self.ensure_one()
