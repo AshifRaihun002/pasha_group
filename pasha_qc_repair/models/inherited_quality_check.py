@@ -61,7 +61,7 @@ class QualityCheck(models.Model):
                 'origin': f"Quality Check #{self.name}",
                 'company_id': self.company_id.id,
             })
-            # self.custom_state = 'scrap'
+            self.custom_state = 'scrap'
             return {
                 'type': 'ir.actions.act_window',
                 'res_model': 'stock.scrap',
