@@ -766,7 +766,8 @@ class BudgetRawMaterialLine(models.Model):
 
 
                 line.quantity = sum_qty
-                line.unit_price = line_price/count
+                if count != 0:
+                    line.unit_price = line_price/count
 
     def unlink(self):
         for line in self:
