@@ -40,5 +40,5 @@ class QCScrapWizard(models.TransientModel):
             'view_mode': 'form',
             'target': 'current',
         }
-        # qc.custom_state = 'scrap'
+        qc.custom_state = 'scrap'
 

@@ -729,12 +729,19 @@ class BudgetRawMaterialLine(models.Model):
         for line in self:
             if line.budget_id.merged_budget_ids:
                 sum_qty = 0
+                line_price = 0
+                count = 0
+
 
                 for child_budget in line.budget_id.merged_budget_ids:
                     child_line = child_budget.raw_material_line_ids.filtered(
                         lambda l: l.product_id == line.product_id
                     )
-                    sum_qty += child_line.quantity
+                    if child_line:
+                        sum_qty += child_line.quantity
+                        line_price += child_line.unit_price
+                        count += 1
+
 
                     total_price = 0
                     for mfg in child_budget.finish_product_line_ids:
@@ -755,7 +762,12 @@ class BudgetRawMaterialLine(models.Model):
                             finish.write({'unit_price': total_finish_price, 'sale_price': total_finish_price+( (total_finish_price * finish.margin_percent) / 100), 'margin_price': (total_finish_price * finish.margin_percent) / 100})
                             total_finish_price = 0
 
+                    # for raw in child_budget.raw_material_line_ids:
+
+
                 line.quantity = sum_qty
+                if count != 0:
+                    line.unit_price = line_price/count
 
     def unlink(self):
         for line in self:

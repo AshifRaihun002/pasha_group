@@ -1,4 +1,4 @@
-from odoo import models, fields, _
+from odoo import api, models, fields, _
 
 
 class QualityCheck(models.Model):
@@ -10,26 +10,72 @@ class QualityCheck(models.Model):
         ('repaired', 'Repaired'),
     ], string='Repair Status', default=False)
 
-    def action_create_custom_repair(self):
-        self.ensure_one()
-        for rec in self:
-            rec.custom_state = 'to_repair'
+    scrap_order_count = fields.Integer(
+        string="Scrap Order Count", compute="_compute_scrap_order_count"
+    )
 
+    def _compute_scrap_order_count(self):
+        for rec in self:
+            rec.scrap_order_count = self.env['stock.scrap'].sudo().search_count([
+                ('id', '=', rec.id)
+            ])
+
+    def action_view_scrap_orders(self):
+        self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Create Repair'),
-            'res_model': 'qc.repair.wizard',
-            'view_mode': 'form',
-            'target': 'new',
-            'context': {
-                'default_quality_check_id': self.id,
-                'default_product_id': self.product_id.id,
-                'default_failed_qty': self.qty_line,
-                'default_location_id': self.picking_id.location_id.id,
-                'default_qty_repair': self.qty_line,
-                'default_actual_failed_qty': self.qty_line,
-            },
+            'name': 'Scrap Orders',
+            'view_mode': 'list,form',
+            'res_model': 'stock.scrap',
+            'domain': [('id', '=', self.id)],
+            'context': {'default_quality_check_id': self.id,
+                        'create': False
+                        },
         }
+
+    def action_create_custom_repair(self):
+        self.ensure_one()
+
+        if not self.lot_id:
+            # No lot: open repair wizard
+            return {
+                'type': 'ir.actions.act_window',
+                'name': _('Create Repair'),
+                'res_model': 'qc.repair.wizard',
+                'view_mode': 'form',
+                'target': 'new',
+                'context': {
+                    'default_quality_check_id': self.id,
+                    'default_product_id': self.product_id.id,
+                    'default_failed_qty': self.qty_line,
+                    'default_qty_repair': self.qty_line,
+                    'default_actual_failed_qty': self.qty_line,
+                    'default_location_id': self.picking_id.location_id.id,
+                },
+            }
+
+        else:
+            # Lot exists: create repair.order directly
+            repair = self.env['repair.order'].create({
+                'product_id': self.product_id.id,
+                'product_qty': self.qty_line,
+                'lot_id': self.lot_id.id,
+                'location_id': self.picking_id.location_id.id,
+                # 'origin': f"Quality Check #{self.name or self.id}",
+                'product_location_src_id': self.picking_id.location_id.id,
+                'company_id': self.company_id.id,
+            })
+
+            self.custom_state = 'to_repair'
+            self.repair_id = repair.id  # assuming this field exists on quality.check
+
+            return {
+                'type': 'ir.actions.act_window',
+                'res_model': 'repair.order',
+                'res_id': repair.id,
+                'view_mode': 'form',
+                'target': 'current',
+            }
 
     def action_scrap(self):
         self.ensure_one()
@@ -57,11 +103,11 @@ class QualityCheck(models.Model):
                 'lot_id': self.lot_id.id,
                 # 'product_uom_id': self.product_uom_id.id,
                 'location_id': self.picking_id.location_id.id,
-                'scrap_qty': self.qty_tested,
+                'scrap_qty': self.qty_line,
                 'origin': f"Quality Check #{self.name}",
                 'company_id': self.company_id.id,
             })
-            # self.custom_state = 'scrap'
+            self.custom_state = 'scrap'
             return {
                 'type': 'ir.actions.act_window',
                 'res_model': 'stock.scrap',
@@ -69,3 +115,8 @@ class QualityCheck(models.Model):
                 'view_mode': 'form',
                 'target': 'current',
             }
+
+class StockScrap(models.Model):
+    _inherit = 'stock.scrap'
+
+    quality_check_id = fields.Many2one('quality.check', string="Quality Check")
