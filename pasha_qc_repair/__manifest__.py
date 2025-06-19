@@ -13,13 +13,14 @@
     'version': '18.0.1.0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'quality_repair'],
+    'depends': ['base', 'quality_repair', 'stock'],
 
     # always loaded
     'data': [
         'security/ir.model.access.csv',
         'views/inherited_quality_check_views.xml',
         'views/templates.xml',
+        'views/inherited_stock_scrap_view.xml',
         'wizard/qc_scrap_wizard_view.xml',
         'wizard/qc_repair_wizard_view.xml',
     ],
