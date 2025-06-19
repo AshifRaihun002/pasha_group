@@ -12,13 +12,13 @@ class LetterOfCredit(models.Model):
 
     def _default_warehouse_id(self):
         """Return the default warehouse for the current user and company."""
-        warehouse = self.env["stock.warehouse"]
-        warehouse |= self.env.user.property_warehouse_id
-        warehouse = warehouse.filtered(lambda w: w.company_id == self.env.company)
-        if not warehouse:
-            warehouse |= self.env.user.warehouse_ids
-            warehouse = warehouse.filtered(lambda w: w.company_id == self.env.company)
-        return warehouse[0] if warehouse else False
+        warehouse = self.env.user.property_warehouse_id
+        if warehouse and warehouse.company_id == self.env.company:
+            return warehouse
+
+        # Fallback: search for any warehouse in the current company
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        return warehouse or False
 
     name = fields.Char(
         string="Letter of Credit",
@@ -28,6 +28,8 @@ class LetterOfCredit(models.Model):
         readonly=True,
         required=True,
     )
+
+
 
     po_id = fields.Many2one(
         "purchase.order",
@@ -45,6 +47,14 @@ class LetterOfCredit(models.Model):
         readonly=True,
         copy=False,
     )
+
+    requisition_id = fields.Many2many(
+        "requisition.master",
+        string="Requisition",
+        copy=True,
+        index=True,
+        readonly=False,
+        domain="[('state', '=', 'done'), ('company_id', '=', company_id)]",)
     origin = fields.Char(string="Source Document", tracking=True)
     lc_number = fields.Char(string="L/C Number", copy=False, tracking=True)
     partner_id = fields.Many2one(
@@ -393,7 +403,7 @@ class LetterOfCredit(models.Model):
                 if po_partner.property_stock_supplier:
                     new_partner.property_stock_supplier = po_partner.property_stock_supplier.id
 
-                po.partner_id = new_partner
+                # po.partner_id = new_partner
                 po.picking_ids.write({"partner_id": new_partner.id})
 
         keep_lc_offer = (
@@ -450,6 +460,7 @@ class LetterOfCredit(models.Model):
 
 class LetterCreditLine(models.Model):
     _name = "letter.credit.line"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = "L/C Line"
     _rec_name = "product_id"
 
@@ -490,10 +501,10 @@ class LetterCreditLine(models.Model):
     ordered_qty = fields.Float(
         compute="_compute_ordered_qty", string="Ordered Quantities", store=True
     )
-    # requisition_id = fields.Many2one('brac.purchase.requisition', string='Requisition', tracking=True)
-    # requisition_line_id = fields.Many2one(
-    #     "brac.purchase.requisition.line", string="Requisition Line", readonly=False, copy=True
-    # )
+    requisition_id = fields.Many2one('requisition.master', string='Requisition', tracking=True)
+    requisition_line_id = fields.Many2one(
+        "requisition.product.service", string="Requisition Line", readonly=False, copy=True
+    )
     move_id = fields.Many2one(
         "stock.move", string="Downstream Move", copy=False, readonly=True
     )

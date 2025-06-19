@@ -41,9 +41,6 @@ class StockPicking(models.Model):
     approval_history_ids = fields.One2many('approval.history', 'requisition_id', string='Approval History',
                                            readonly=True)
 
-    # location_dest_id = fields.Many2one(
-    #     'stock.location', 'Destination Location',
-    #     related="custom_requisition_id.location_id", required=True)
     @api.model
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
@@ -53,16 +50,14 @@ class StockPicking(models.Model):
             res['location_dest_id'] = cr.location_id.id
         return res
 
-    # @api.constrains('move_line_ids_without_package')
-    # def _validate_done_quantity_on_save(self):
-    #     for record in self:
-    #         for move_line in record.move_line_ids_without_package:
-    #             requisition_line = move_line.move_id.requisition_line_id  # Ensure this relation exists
-    #             if requisition_line and move_line.qty_done > requisition_line.product_qty:
-    #                 raise ValidationError(
-    #                     f"Done Quantity ({move_line.qty_done:.5f}) cannot exceed the Requisition Quantity "
-    #                     f"({requisition_line.product_qty:.5f}) for product {move_line.product_id.display_name}."
-    #                 )
+    # if internal transfer from requisition, then user will choose the source location
+    @api.depends('picking_type_id', 'partner_id')
+    def _compute_location_id(self):
+        if self.is_internal:
+            return None
+        else:
+            return super(StockPicking, self)._compute_location_id()
+
 
     def _create_approval_history(self, action_type, from_stage, to_stage):
         for record in self:
@@ -131,19 +126,32 @@ class StockPicking(models.Model):
     def action_confirm(self):
         # Call the original confirm method
         res = super(StockPicking, self).action_confirm()
-        for picking in self:
-            for move in picking.move_ids_without_package:
-                requisition_line = move.requisition_line_id  # This must exist
-                if requisition_line:
-                    requested_qty = requisition_line.product_qty
-                    if move.product_uom_qty > requested_qty:
-                        raise ValidationError(_("Transfer quantity ({:.2f}) for product '{}' cannot"
-                                                " exceed the Requisition Quantity ({:.2f}).".format(
-                            move.product_uom_qty, move.product_id.display_name, requested_qty)
-                        )
-                        )
-        # Set confirmed_by_id
-        # self.confirmed_by_id = self.env.user
+
+        # for picking in self:
+        #     product_quantity_map = {}
+        #
+        #     # Step 1: Collect all requisition lines across move lines
+        #     # requisition_lines = picking.move_ids_without_package.mapped('requisition_line_id').filtered(lambda l: l)
+        #     if picking.requisition_type in ('use', 'inventory'):
+        #         requisition_lines = picking.move_ids_without_package.picking_id.custom_requisition_id.product_service_req_id
+        #     else:
+        #         requisition_lines = False
+        #     # Step 2: Sum total requested quantity per product
+        #     for line in requisition_lines:
+        #         product = line.product_id
+        #         product_quantity_map[product] = (product_quantity_map.get(product, 0.0)
+        #                                          + sum(line.filtered(lambda l: l.product_id and l.requisition_type in
+        #                                                                        ('use', 'inventory')).mapped('product_qty')))
+        #
+        #     # Step 3: Validate each move line against total requested quantity
+        #     for move in picking.move_ids_without_package:
+        #         product = move.product_id
+        #         requested_qty = product_quantity_map.get(product, 0.0)
+        #         if move.product_uom_qty > requested_qty:
+        #             raise ValidationError(_(
+        #                 "Transfer quantity ({:.2f}) for product '{}' cannot exceed the total Requisition Quantity ({:.2f})."
+        #             ).format(move.product_uom_qty, product.display_name, requested_qty))
+
         return res
 
     # @api.constrains('move_ids_without_package')

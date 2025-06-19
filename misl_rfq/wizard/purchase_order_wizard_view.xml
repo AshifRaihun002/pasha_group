@@ -22,7 +22,7 @@
                                         <field name="quotation_order_id" readonly="1" force_save="1"/>
                                         <field name="partner_id" readonly="1" force_save="1"/>
                                         <field name="total_price" readonly="1" force_save="1"/>
-                                        <field name="status" widget="badge" decoration-success="status == 'chosen'" readonly="1" force_save="1"/>
+<!--                                        <field name="status" widget="badge" decoration-success="status == 'chosen'" readonly="1" force_save="1"/>-->
                                     </list>
                                 </field>
                             </page>

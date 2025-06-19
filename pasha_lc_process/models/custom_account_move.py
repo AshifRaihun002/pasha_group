@@ -9,6 +9,24 @@ class AccountInvoiceCustom(models.Model):
 
 
     custom_conversion_rate = fields.Float(string="Conversion Rate", default=1.0)
+    manual_currency_rate = fields.Boolean(
+        string='Manual Currency Rate',
+        help="If checked, the system won't automatically update the currency rate"
+    )
+
+    @api.depends('currency_id', 'company_currency_id', 'company_id', 'invoice_date')
+    def _compute_invoice_currency_rate(self):
+        # custome_reate = self.custom_conversion_rate
+        super()._compute_invoice_currency_rate()
+        for move in self:
+            custom_rate = move.custom_conversion_rate
+            if move.manual_currency_rate:
+                move.invoice_currency_rate = 1 / custom_rate if custom_rate else 1.0
+            else:
+                move.invoice_currency_rate = 1
+            # Skip computation if manual rate is set
+
+
 
     @api.depends('custom_conversion_rate', 'line_ids.price_unit', 'line_ids.debit', 'line_ids.credit')
     def _recompute_dynamic_lines(self, recompute_tax_base_amount=False):
@@ -30,6 +48,8 @@ class AccountInvoiceCustom(models.Model):
 
         # Call the base implementation for taxes and other computations
         super(AccountInvoiceCustom, self)._recompute_dynamic_lines(recompute_tax_base_amount=recompute_tax_base_amount)
+
+
 
 
 class AccountMoveLine(models.Model):

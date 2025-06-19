@@ -33,12 +33,19 @@ class RequestForQuotation(models.Model):
         comodel_name='rfq.approval.history', inverse_name='rfq_id', string="Approval History", copy=True, auto_join=True
     )
     approval_config_id = fields.Many2one(
-        'approval.config', string='Approval Type',
-        domain="[('approval_type', '=', 'rfq'), ('company_id', '=', company_id)]",
+        'approval.config', domain="[('approval_type', '=', 'rfq'), ('company_id', '=', company_id)]",
+        string='Approval Type', compute='_compute_approval_config_id', store=True
     )
+    def _get_default_approval_stage(self):
+        return self.env['approval.line'].search(
+            [('config_id.approval_type', '=', 'rfq'), ('company_id', '=', self.env.company.id)],
+            order="sequence asc", limit=1
+        ).id
+
     stage_id = fields.Many2one(
-        "approval.line", "Approval Stage", copy=False, tracking=True,
-        domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]"
+        "approval.line", "Approval Stage",
+        domain="[('config_id', '=', approval_config_id), ('company_id', '=', company_id), ('config_id', '!=', False)]",
+        default=_get_default_approval_stage, copy=False, tracking=True,
     )
     user_can_approve = fields.Boolean(
         "Can Approve", default=False, compute="_compute_user_requisition_can_approve",
@@ -55,13 +62,21 @@ class RequestForQuotation(models.Model):
     quotation_count = fields.Integer(compute='_compute_quotation_count')
     quotation_order_ids = fields.One2many('quotation.order', 'rfq_id', string="Quotation Orders")
     comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")
-    purchase_payment_type = fields.Selection(
-        [
-            ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase  Type",
-        default="cash_purchase", required=True
-    )
+    # purchase_payment_type = fields.Selection(
+    #     [
+    #         ('cash_purchase', 'Cash Purchase'),
+    #         ('credit_purchase', 'Credit Purchase')
+    #     ], string="Purchase  Type",
+    #     default="cash_purchase", required=True
+    # )
+
+    @api.depends('company_id')
+    def _compute_approval_config_id(self):
+        for record in self:
+            approval = self.env['approval.config'].search(
+                [('approval_type', '=', 'rfq'), ('company_id', '=', record.company_id.id)], limit=1,
+            )
+            record.approval_config_id = approval.id if approval else False
 
     def button_view_cs(self):
         self.ensure_one()
@@ -90,6 +105,21 @@ class RequestForQuotation(models.Model):
             'context': {'create': False, 'edit': False, 'delete': False}
         }
 
+    def prepare_cs_product_lines(self, rfq):
+        """Prepare the product lines for the Comparative Statement."""
+        cs_product_lines = []
+        for line in rfq.line_ids:
+            cs_product_lines.append((0, 0, {
+                'rfq_id': rfq.id,
+                'pr_id': line.requisition_id.id,
+                'pr_line_id': line.requisition_line_id.id,
+                'product_id': line.product_id.id,
+                'product_uom_qty': line.product_uom_qty,
+                'uom_id': line.uom_id.id
+            }))
+
+        return cs_product_lines
+
     def button_generate_cs(self):
         for rfq in self:
             # Check if a Comparative Statement already exists for this RFQ
@@ -114,16 +144,22 @@ class RequestForQuotation(models.Model):
                     'total_price': quotation.total_price,
                 }))
 
+            # Prepare product lines for Comparative Statement
+            cs_product_lines = self.prepare_cs_product_lines(rfq)
+
+            purchase_payment_type = approved_quotations.mapped('purchase_payment_type')
             # Create Comparative Statement
-            cs = self.env['comparative.statement'].sudo().create({
+            cs = self.env['comparative.statement'].sudo().create([{
                 'rfq_id': rfq.id,
                 'user_id': self.env.user.id,
                 'date': fields.Date.context_today(self),
                 'company_id': rfq.company_id.id,
                 'requisition_master_ids': rfq.requisition_master_ids.ids,
-                "purchase_payment_type": rfq.purchase_payment_type,
+                "purchase_payment_type": purchase_payment_type[0] if all(p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
+                "is_pp_type_change": False if all(p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
                 'cs_line_ids': cs_lines,
-            })
+                'cs_product_line_ids': cs_product_lines,
+            }])
 
             rfq.sudo().write({'comparative_statement_id': cs.id})
 
@@ -177,7 +213,7 @@ class RequestForQuotation(models.Model):
             'context': {
                 'default_rfq_id': self.id,
                 'default_purchase_requisition_ids': self.requisition_master_ids.ids,
-                "default_purchase_payment_type": self.purchase_payment_type,
+                # "default_purchase_payment_type": self.purchase_payment_type,
                 'default_quotation_line_ids': qo_lines,
             }
         }

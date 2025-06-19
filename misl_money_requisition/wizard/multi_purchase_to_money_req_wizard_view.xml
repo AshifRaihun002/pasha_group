@@ -9,13 +9,9 @@
                     <group>
                         <group>
                             <field name="initiator_id" invisible="1"/>
-                            <field name="purchase_requisition_ids" widget="many2many_tags"/>
+                            <field name="purchase_requisition_ids" widget="many2many_tags" readonly="True"/>
                             <field name="total_amount" readonly="False"/>
                         </group>
-                        <group>
-                            <field name="purchase_requisition_type"/>
-                        </group>
-
                     </group>
                     <notebook>
                         <page id="money_requi_tab_product" string="Product Details">
@@ -27,7 +23,7 @@
                                            context="{'show_attribute': True}" force_save="1"/>
                                     <field name="money_requisition_lines_id" width="30"
                                            options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
-                                           string="Store Requisition" force_save="1" readonly="True"/>
+                                           string="Purchase Requisition" force_save="1" readonly="True"/>
 
                                     <field name="default_code" optional="show" width="30"/>
                                     <field name="product_uom_id"
@@ -36,7 +32,7 @@
                                            force_save="1"/>
                                     <field name="product_qty" width="35" string="Requesting Qty"/>
                                     <field name="price_unit"/>
-                                    <field name="money_amount" string="Money Amount" width="40"/>
+                                    <field name="money_amount" string="Amount" width="40"/>
                                     <field name="company_currency" width="25" column_invisible="1"/>
                                     <field name="reason" string="Remarks" width="40"/>
                                 </list>

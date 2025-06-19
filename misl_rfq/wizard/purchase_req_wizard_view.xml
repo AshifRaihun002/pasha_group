@@ -10,8 +10,8 @@
                         <group>
                             <field name="purchase_requisition_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                             <field name="company_id" readonly="1" force_save="1"/>
-                            <field name="purchase_payment_type" readonly="is_pp_type_change == False" force_save="1"/>
-                            <field name="is_pp_type_change" invisible="1"/>
+<!--                            <field name="purchase_payment_type" readonly="is_pp_type_change == False" force_save="1"/>-->
+<!--                            <field name="is_pp_type_change" invisible="1"/>-->
                         </group>
                         <notebook>
                             <page string="PR Lines">
@@ -23,9 +23,9 @@
                                         <field name="product_uom_qty" readonly="1" force_save="1"/>
                                         <field name="uom_id" readonly="1" force_save="1"/>
                                         <field name="unit_price" readonly="1" force_save="1"/>
-                                        <field name="price_subtotal"/>
-                                        <field name="remarks"/>
-                                        <field name="specification"/>
+                                        <field name="price_subtotal" readonly="1" force_save="1"/>
+                                        <field name="remarks" readonly="1" force_save="1"/>
+                                        <field name="specification" readonly="1" force_save="1"/>
                                     </list>
                                 </field>
                             </page>

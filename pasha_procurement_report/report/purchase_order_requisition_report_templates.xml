@@ -34,9 +34,11 @@
                                             <t t-esc="o.get_user_department()"/>
                                         </p>
                                         <p>Section:
-                                            <t t-esc="o.picking_type_id.warehouse_id.name"/>
+                                            <t t-esc="o.requesting_warehouse.name"/>
                                         </p>
-                                        <p>Currency: <t t-esc="o.currency_id.name"/></p>
+                                        <p>Currency:
+                                            <t t-esc="o.env.company.currency_id.name"/>
+                                        </p>
                                     </div>
                                     <div>
                                         <p>CO Number:</p>
@@ -61,29 +63,29 @@
                                         </thead>
                                         <tbody>
                                             <t t-set="si" t-value="1"/>
-                                            <t t-foreach="o.order_line" t-as="line">
+                                            <t t-foreach="o.product_service_money_req_ids" t-as="line">
                                                 <tr class="border-top border-bottom">
                                                     <td class="text-center">
                                                         <t t-esc="si"/>
                                                         <t t-set="si" t-value="si+1"/>
                                                     </td>
                                                     <td>
-                                                        <t t-esc="line.name"/>
+                                                        <t t-esc="line.default_code"/>
                                                     </td>
                                                     <td>
                                                         <t t-esc="line.product_qty"/>
                                                     </td>
                                                     <td>
-                                                        <t t-esc="line.product_uom.name"/>
+                                                        <t t-esc="line.product_uom_id.name"/>
                                                     </td>
                                                     <td>
-                                                        <t t-esc="line.price_unit"/>
+                                                        <t t-esc="line.unit_price"/>
                                                     </td>
                                                     <td>
                                                         <t t-esc="line.price_subtotal"/>
                                                     </td>
                                                     <td>
-                                                        <!-- <t t-esc="line.remarks"/>-->
+                                                        <t t-esc="line.reason"/>
                                                     </td>
                                                 </tr>
 
@@ -91,31 +93,49 @@
                                         </tbody>
                                         <tfooter>
                                             <tr>
-                                                <td colspan="7" class="text-end pe-4">
-                                                    <t t-esc="o.amount_untaxed"/>
+                                                <td colspan="6" class="text-end pe-4">
+                                                    <t t-esc="o.get_total_amount()"/>
                                                 </td>
+                                                <td colspan="1" class="text-end pe-4"/>
                                             </tr>
                                         </tfooter>
                                     </table>
                                     <t t-set="total_amount_inwords" t-value="o.total_amount_inwords()"/>
-                                    <b>Inwords:</b> <t t-esc="total_amount_inwords"/>
+                                    <b>Inwords:</b>
+                                    <t t-esc="total_amount_inwords"/>
                                 </div>
                             </div>
 
                             <div class="row pt-5 d-flex justify-content-between">
                                 <div class="col-6">
                                     <div>
-                                        <t t-esc="o.user_id.name"/>
-                                        <div style="border-bottom: 2px solid black; width:200px;"></div>
-                                        Submitted by
+                                        <t t-if="o.initiator_id.name">
+                                            <t t-esc="o.initiator_id.name"/>
+                                            <div style="border-bottom: 2px solid black; width:200px;"></div>
+                                            Submitted by
+                                        </t>
+                                        <t t-else="">
+
+                                            <t t-esc="o.initiator_id.name"/>
+                                            <div style="border-bottom: 2px solid black; width:200px; padding-top:25px;"></div>
+                                            Submitted by
+                                        </t>
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <t t-set="final_approved" t-value="o.final_approved()"/>
                                     <div>
-                                        <t t-esc="final_approved"/>
-                                        <div style="border-bottom: 2px solid black; width:200px;"></div>
-                                        Approved by
+                                        <t t-if="final_approved">
+                                            <t t-esc="final_approved"/>
+                                            <div style="border-bottom: 2px solid black; width:200px;"></div>
+                                            Approved by
+                                        </t>
+                                        <t t-else="">
+
+                                            <t t-esc="final_approved"/>
+                                            <div style="border-bottom: 2px solid black; width:200px; padding-top:30px;"></div>
+                                            Approved by
+                                        </t>
                                     </div>
                                 </div>
                             </div>

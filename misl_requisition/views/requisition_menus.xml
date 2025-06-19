@@ -20,8 +20,6 @@
                   action="action_requisition_inventory_list_menu_action" sequence="3"
                   parent="requisition_sidebar_menu" groups="misl_requisition_inventory"/>
 
-        <menuitem name="Expense Type Config" id="config_master_menu" action="action_expense_config" sequence='10'
-                  parent="config_sidebar_menu" groups="misl_requisition_admin"/>
         <menuitem name="Approval Config" id="approval_master_menu" action="action_approval_config" sequence='20'
                   parent="config_sidebar_menu" groups="misl_requisition_admin"/>
 

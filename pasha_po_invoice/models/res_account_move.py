@@ -10,29 +10,40 @@ class AccountInvoiceCustom(models.Model):
         comodel_name='invoice.approval.history',
         inverse_name='invoice_id',
         string="Approval History")
-
     approval_config_id = fields.Many2one(
-        'approval.config',
-        string='Approval Type',
-        domain="[('approval_type', '=', 'invoice')]"
+        'approval.config', string='Approval Type', compute='_compute_approval_config_id', store=True
     )
+
+    def _get_default_approval_stage(self):
+        return self.env['approval.line'].search(
+            [('config_id.approval_type', '=', 'invoice'), ('company_id', '=', self.env.company.id)],
+            order="sequence asc", limit=1
+        ).id
 
     stage_id = fields.Many2one(
-        "approval.line",
-        "Approval Stage",
-        copy=False,
-        tracking=True,
-        domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]"
+        "approval.line", "Approval Stage",
+        domain="[('config_id', '=', approval_config_id), ('company_id', '=', company_id), ('config_id', '!=', False)]",
+        default=_get_default_approval_stage,
+        copy=False, tracking=True,
     )
+
     is_user_approver = fields.Boolean(
         string='Is User Approver',
-        compute='_compute_is_user_approver'
+        compute='_compute_is_user_approver', default=False
     )
     picking_ids = fields.Many2many('stock.picking', string='Pickings')
 
     pic_count = fields.Integer(
         string="Picking Count", compute="_compute_picking_count", store=True
     )
+
+    @api.depends('company_id')
+    def _compute_approval_config_id(self):
+        for record in self:
+            approval = self.env['approval.config'].search(
+                [('approval_type', '=', 'invoice'), ('company_id', '=', record.company_id.id)], limit=1,
+            )
+            record.approval_config_id = approval.id if approval else False
 
     @api.depends('picking_ids')
     def _compute_picking_count(self):
@@ -45,11 +56,14 @@ class AccountInvoiceCustom(models.Model):
             if rec.approval_config_id:
                 rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],
                                                                 limit=1).id
-    @api.depends('stage_id.user_ids')
+    @api.depends('stage_id.user_ids', 'move_type')
     def _compute_is_user_approver(self):
         for rec in self:
-            has_approval_access = self.env.user in rec.stage_id.user_ids
-            rec.is_user_approver = has_approval_access
+            if rec.move_type == 'in_invoice':
+                has_approval_access = self.env.user in rec.stage_id.user_ids
+                rec.is_user_approver = has_approval_access
+            else:
+                rec.is_user_approver = None
 
     def action_view_pickings(self):
         """Return an action to view the pickings linked to this invoice."""

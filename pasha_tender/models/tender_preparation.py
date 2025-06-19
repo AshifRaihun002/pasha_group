@@ -9,16 +9,17 @@ class TenderPreparation(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
     # Basic Information
-    name = fields.Char(string='Reference', default=lambda self: _('New'))
-    tender_id = fields.Many2one('tender.floating', string='Related Tender', required=True)
+    name = fields.Char(string='Reference', default='New')
+    tender_id = fields.Many2one('tender.floating', string='Tender', required=True)
+    package_no = fields.Char(string='Package No.', related='tender_id.bid_package_no', store=True)
+    pe_name = fields.Char(string='PE Name', related='tender_id.pe_name', store=True)
+    source_of_fund = fields.Char(string='Source of Fund', related='tender_id.source_of_fund', store=True)
+    pe_org_name = fields.Char(string='PE Organization Name', related='tender_id.client_id.name', store=True)
     preparation_date = fields.Date(string='Preparation Date', default=fields.Date.today)
     responsible_id = fields.Many2one('res.users', string='Responsible', default=lambda self: self.env.user)
     state = fields.Selection([
         ('draft', 'Draft'),
-        ('technical', 'Technical Preparation'),
-        ('commercial', 'Commercial Preparation'),
-        ('ready', 'Ready for Submission'),
-        ('submitted', 'Submitted')],
+        ('confirm', 'Confirm'),],
         default='draft',
         tracking=True
     )
@@ -99,8 +100,19 @@ class TenderPreparation(models.Model):
     docs_complete = fields.Boolean(string='All Documents Uploaded', compute='_compute_docs_complete')
 
     # Commercial Preparation Section
+    board_meeting_ref_no = fields.Char(string='Board Meeting Reference Number')
+    board_meeting_date = fields.Date(string='Board Meeting Date')
+    board_meeting_location = fields.Char(string='Board Meeting Location')
+    tender_name = fields.Char(string='Tender Name', related='tender_id.tender_name', store=True)
+    authorized_person_name = fields.Char(string='Authorized Person Name')
     commercial_notes = fields.Text(string='Commercial Notes')
-    attachment = fields.Binary(string='Commercial Documents', required=True)
+    attachment = fields.Binary(string='Commercial Documents')
+
+    def action_complete(self):
+        for rec in self:
+            if rec.state == 'draft':
+                rec.tender_id.preparation_status = 'prepared'
+                rec.state = 'confirm'
 
     @api.depends('trade_license', 'tin_certificate', 'tax_clearance', 'bank_solvency')  # Add all required fields
     def _compute_docs_complete(self):
@@ -124,16 +136,10 @@ class TenderPreparation(models.Model):
         self.write({'state': 'commercial'})
         self.message_post(body=_("Technical preparation completed"))
 
-    def action_preview_documents(self):
-        return {
-            'type': 'ir.actions.act_url',
-            'url': '/tender/preview/%s' % self.id,
-            'target': 'new',
-        }
 
     @api.model_create_multi
-    def create(self, vals):
-        if vals.get('name', _('New')) == _('New'):
-            vals['name'] = self.env['ir.sequence'].next_by_code('tender.preparation') or _('New')
-        return super(TenderPreparation, self).create(vals)
-
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', _('New')) == _('New'):
+                vals['name'] = self.env['ir.sequence'].next_by_code('tender.preparation') or _('New')
+        return super(TenderPreparation, self).create(vals_list)

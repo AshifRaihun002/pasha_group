@@ -22,16 +22,30 @@
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
         </record>
 
-<!--        <record id="tender_prebid_meeting_multi_company_rule" model="ir.rule">-->
-<!--            <field name="name">Pre Bid Meeting: Multi-company</field>-->
-<!--            <field name="model_id" ref="pasha_tender.model_prebid_meeting"/>-->
-<!--            <field name="domain_force">[('company_id', 'in', company_ids)]</field>-->
-<!--            <field name="groups" eval="[(4, ref('base.group_user'))]"/>-->
-<!--        </record>-->
+        <record id="tender_opening_multi_company_rule" model="ir.rule">
+            <field name="name">Tender Opening: Multi-company</field>
+            <field name="model_id" ref="pasha_tender.model_tender_opening"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
 
         <record id="tender_tender_preparation_multi_company_rule" model="ir.rule">
             <field name="name">Tender Preparation: Multi-company</field>
             <field name="model_id" ref="pasha_tender.model_tender_preparation"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="performance_guarantee_multi_company_rule" model="ir.rule">
+            <field name="name">Performance Guarantee: Multi-company</field>
+            <field name="model_id" ref="pasha_tender.model_performance_guarantee"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="advance_performance_guarantee_multi_company_rule" model="ir.rule">
+            <field name="name">Advance Performance Guarantee: Multi-company</field>
+            <field name="model_id" ref="pasha_tender.model_advance_performance_guarantee"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
         </record>
