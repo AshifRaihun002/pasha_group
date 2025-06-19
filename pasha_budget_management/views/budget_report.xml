@@ -14,7 +14,7 @@
                                 <table class="table table-bordered">
                                     <thead>
                                         <tr>
-                                            <th class="text-center p-2" t-esc="get_report_data(doc)['title']"/>
+                                            <th class="text-center p-2" t-esc="doc.sale_order_id.title']"/>
                                         </tr>
                                         <tr>
                                             <th class="text-center p-2" t-esc="doc.sale_order_id.partner_id.name"/>
