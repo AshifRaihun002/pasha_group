@@ -1,4 +1,6 @@
 from datetime import datetime
+from num2words import num2words
+
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
@@ -8,6 +10,43 @@ class RequisitionMasterExt(models.Model):
 
     rfq_count = fields.Integer(string='RFQ count', default=0, compute='compute_rfq_count')
     po_count = fields.Integer(string='PO count', default=0, compute='_compute_po_count')
+
+    def get_user_department(self):
+        for rec in self:
+            employee = self.env['hr.employee'].sudo().search([('user_id', '=', rec.employee_id.id)], limit=1)
+
+            # Get department
+            if not employee.department_id.name:
+                return
+            return employee.department_id.name
+
+    def get_total_amount(self):
+        self.ensure_one()
+        total_amount = sum(self.product_service_money_req_ids.mapped('price_subtotal'))
+        return total_amount
+
+    def total_amount_inwords(self):
+        self.ensure_one()
+        # Convert the number to words using num2words
+
+        amount_in_words = num2words(self.get_total_amount(), lang='en')  # Use 'en_IN' for the Indian numbering system
+
+        # Customize the output based on your requirements
+        if self.env.company.currency_id.name == 'BDT':
+            amount_in_words = 'BDT ' + amount_in_words.upper() + ' ONLY.'
+        elif self.env.company.currency_id.name == 'USD':
+            amount_in_words = 'USD ' + amount_in_words.upper() + ' ONLY.'
+        # Add more currencies as needed
+        return amount_in_words
+
+    def final_approved(self):
+        for rec in self:
+            final_approved = self.env['approval.history'].search(
+                [('action_type', '=', 'final_approval')],
+                order='id desc',  # Ensure it's ascending to get the immediate next stage
+                limit=1
+            )
+            return final_approved.user_id.name
 
     def _get_pos_based_on_pr_line_and_product_wise(self, requisition_id=None, product_ids:list=None):
         """ Return a list of unique purchase orders related to this record.
@@ -19,7 +58,7 @@ class RequisitionMasterExt(models.Model):
         for rec in self:
             domain = [
                 ('company_id', '=', self.env.company.id),
-                ('state', '=', 'done')
+                # ('state', '=', 'done')
             ]
             if requisition_id:
                 domain.append(('requisition_id', '=', requisition_id))
@@ -65,7 +104,7 @@ class RequisitionMasterExt(models.Model):
             raise ValidationError("RFQ can't generate against Master Requisition.")
 
         if not all(state == 'approved' for state in self.mapped('state')):
-            raise ValidationError(_("You can create purchase requisitions only for Approved state!"))
+            raise ValidationError(_("You can create RFQ only for Approved Purchase Requisition."))
 
         # Prepare lines from all requisitions
         pr_lines = []
@@ -74,18 +113,18 @@ class RequisitionMasterExt(models.Model):
                 'requisition_id': req.id,
                 'requisition_line_id': line.id,
                 'product_id': line.product_id.id,
-                'product_uom_qty': line.product_qty,
+                'product_uom_qty': line.remaining_qty,
                 'uom_id': line.product_uom_id.id,
                 'unit_price': line.unit_price,
-                'price_subtotal': line.price_subtotal,
+                'price_subtotal': line.remaining_qty * line.unit_price,
                 'specification': line.product_id.name,
                 'remarks': line.reason,
-            }) for line in req.product_service_req_id])
+            }) for line in req.product_service_req_id if line.remaining_qty > 0])
 
         # purchase_payment_type = self.mapped('purchase_requisition_type')
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Purchase Requisition Wizard'),
+            'name': _('Generate RFQ Wizard'),
             'res_model': 'purchase.requisition.wizard',
             'target': 'new',
             'view_mode': 'form',
@@ -118,7 +157,7 @@ class RequisitionMasterExt(models.Model):
             'context': "{'create': False}"
         }
 
-    def action_for_generate_quotation_po(self):
+    def action_for_generate_po(self):
         """Generate PO From Purchase Requisition."""
         if all(requisition_type != 'purchase' for requisition_type in self.mapped('requisition_type')):
             raise ValidationError("RFQ can't generate against Master Requisition.")
@@ -132,11 +171,12 @@ class RequisitionMasterExt(models.Model):
                 'requisition_id': req.id,
                 'requisition_line_id': line.id,
                 'product_id': line.product_id.id,
-                'product_qty': line.product_qty,
+                'product_qty': line.remaining_qty,
                 'product_uom': line.product_uom_id.id,
                 'price_unit': line.unit_price,
-                'price_subtotal': line.price_subtotal
-            }) for line in req.product_service_req_id])
+                'price_subtotal': line.remaining_qty * line.unit_price,
+                'qo_partner_id': line.qo_partner_id.id
+            }) for line in req.product_service_req_id if line.remaining_qty > 0])
         # purchase_payment_type = self.mapped('purchase_requisition_type')
         return {
             'type': 'ir.actions.act_window',
@@ -161,11 +201,37 @@ class RequisitionLineExt(models.Model):
 
     unit_price = fields.Float(string="Unit Price", tracking=True)
     price_subtotal = fields.Float(string="Subtotal")
+    last_po_id = fields.Many2one('purchase.order', string='Last PO Ref', ondelete='cascade')
     last_vendor_id = fields.Many2one(
         'res.partner', string='Last PO Vendor', compute='_get_po_last_vendor_id', store=False)
     last_cs_id = fields.Many2one('comparative.statement', string=" Last PO CS",
                                  compute='_get_po_last_cs_id', store=False)
     po_unit_price = fields.Float(string="Last PO Unit Price", compute='_get_po_unit_price', store=False)
+    po_currency_id = fields.Many2one(
+        'res.currency', 'Currency', default=lambda self: self.env.company.currency_id.id)
+
+    qo_quantity = fields.Float(string="QO Qty")
+    qo_unit_price = fields.Float(string="QO U.Price")
+    qo_price_subtotal = fields.Float(string="QO P.Subtotal")
+    qo_partner_id = fields.Many2one('res.partner', string="Selected Vendor")
+
+    def write(self, vals):
+        tracking_notes = []
+        if vals.get('unit_price'):
+            qty_notes = "\t\t" + u'\u2022' + " Unit Price Changed for Product {}".format(
+                self.product_id.display_name) + "\n" + str(self.unit_price) + u'\u2192' + str(vals['unit_price'])
+            tracking_notes += [qty_notes]
+
+        if vals.get('price_subtotal'):
+            qty_notes = "\t\t" + u'\u2022' + " Price Subtotal Updated for Product {}".format(
+                self.product_id.display_name) + "\n" + str(self.price_subtotal) + u'\u2192' + str(vals['price_subtotal'])
+            tracking_notes += [qty_notes]
+
+        result = super(RequisitionLineExt, self).write(vals)
+        for note in tracking_notes:
+            self.requisition_id.message_post(body=note)
+
+        return result
 
     @api.onchange('product_qty', 'unit_price')
     def _compute_price_subtotal(self):
@@ -191,8 +257,15 @@ class RequisitionLineExt(models.Model):
             po_obj = self._get_last_po_line_obj(rec.product_id.id)
             rec.last_vendor_id = po_obj.order_id.partner_id.id
 
+    @api.onchange('product_id')
+    def _get_last_po_id(self):
+        for rec in self:
+            po_obj = self._get_last_po_line_obj(rec.product_id.id)
+            rec.last_po_id = po_obj.order_id.id
+
     @api.depends('product_id')
     def _get_po_last_cs_id(self):
+        """NOTE:: This method is not used anymore."""
         for rec in self:
             po_obj = self._get_last_po_line_obj(rec.product_id.id)
             rec.last_cs_id = po_obj.order_id.comparative_statement_id.id
@@ -202,6 +275,12 @@ class RequisitionLineExt(models.Model):
         for rec in self:
             po_obj = self._get_last_po_line_obj(rec.product_id.id)
             rec.po_unit_price = po_obj.price_unit
+
+    @api.onchange('po_unit_price')
+    def _get_po_currency_id(self):
+        for rec in self:
+            po_obj = self._get_last_po_line_obj(rec.product_id.id)
+            rec.po_currency_id = po_obj.order_id.currency_id.id
 
     @api.onchange('po_unit_price')
     def _get_unit_price(self):

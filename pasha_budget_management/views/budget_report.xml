@@ -14,16 +14,15 @@
                                 <table class="table table-bordered">
                                     <thead>
                                         <tr>
-                                            <th class="text-center p-2" t-esc="doc.name"/>
+                                            <th class="text-center p-2" t-esc="doc.sale_order_id.quotation_title"/>
                                         </tr>
                                         <tr>
-                                            <th class="text-center p-2">Project Name:</th>
+                                            <th class="text-center p-2" t-esc="doc.sale_order_id.partner_id.name"/>
                                         </tr>
                                         <tr>
-                                            <th class="text-center p-2">Location:</th>
+                                            <th class="text-center p-2"> Location: <span  t-esc="doc.sale_order_id.partner_id.address_get(['default'])"/></th>
                                         </tr>
                                     </thead>
-
                                 </table>
                             </div>
                             <div class="">
@@ -67,7 +66,7 @@
                         <div class="row mt-4">
                             <div class="col-12">
                                 <strong>Payment Terms:</strong>
-                                <p>40% Advance with work order, 40% after delivery within 10-15 Days and 20% after commissioning and handover</p>
+                                <span t-esc="doc.sale_order_id.note"/>
                             </div>
                         </div>
 

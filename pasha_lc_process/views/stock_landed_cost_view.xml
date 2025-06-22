@@ -14,7 +14,7 @@
             </button>
 
             <button name="button_validate" position="after">
-                <button name="post_actual_cost" string="Post Actual Cost" state="done" class="oe_highlight" invisible="state =='actual'"
+                <button name="post_actual_cost" string="Post Actual Cost" state="done" class="oe_highlight" invisible="state in ['actual','draft','cancel']"
                         type="object"/>
             </button>
 

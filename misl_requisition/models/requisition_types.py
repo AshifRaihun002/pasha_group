@@ -1,5 +1,5 @@
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 
 
 class ProductServiceRequisition(models.Model):
@@ -33,7 +33,8 @@ class ProductServiceRequisition(models.Model):
                                  compute='_compute_remaining_qty', store=True)
     received_qty = fields.Float('Received Qty', digits='Product Unit of Measure',
                                 compute='_compute_qty_delivered', store=True, recursive=True)
-    purchase_order_qty = fields.Float(string='Purchase Order Quantity', compute='_check_purchase_order_qty',default=0.0)  # Field to store purchase order quantity
+    purchase_order_qty = fields.Float(string='Purchase Order Quantity', compute='_check_purchase_order_qty',
+                                      store="True", default=0.0)  # Field to store purchase order quantity
 
     product_uom_id = fields.Many2one('uom.uom', string='UoM', required=True)
     delivery_date = fields.Date(string='Receiving Date')
@@ -63,15 +64,17 @@ class ProductServiceRequisition(models.Model):
             )
             rec.overall_received_qty = received_qty
 
-    @api.depends('requisition_id.location_id')
+    @api.depends('requisition_id.location_id', 'product_id')
     def _get_project_on_hand_qty(self):
         for rec in self:
-            available_qty = self.env['stock.quant'].search([('product_id', '=', rec.product_id.id),
-                                                            ('location_id', '=', rec.requisition_id.location_id.id)]).quantity
+            available_lines = self.env['stock.quant'].sudo().search([('product_id', '=', rec.product_id.id),
+                                                            ('location_id', '=', rec.requisition_id.location_id.id)])
+            available_qty = sum(available_lines.mapped('quantity'))
             rec.on_hand_qty = available_qty
 
 
-    @api.depends("master_requisition_line_id", "purchase_line_ids")
+    # @api.depends("master_requisition_line_id", "purchase_line_ids")
+    @api.depends("purchase_line_ids")
     def _check_purchase_order_qty(self):
         for line in self:
             # Initialize the purchase order quantity to zero
@@ -93,7 +96,8 @@ class ProductServiceRequisition(models.Model):
     @api.constrains("master_requisition_line_id", "product_qty")
     def _check_product_line(self):
         for line in self:
-            if line.requisition_type in ('inventory', 'purchase') and line.master_requisition_line_id:
+            # if line.requisition_type in ('inventory', 'purchase') and line.master_requisition_line_id:
+            if line.requisition_type in ('inventory') and line.master_requisition_line_id:
                 # actual_remaining = line.master_requisition_line_id.product_qty - sum(line.master_requisition_line_id.requisition_line_ids.filtered(lambda l: l.requisition_id.state != 'cancel' and l.requisition_type in ('purchase', 'inventory') and l.id != line.id).mapped('product_qty'))
                 actual_remaining = line.master_requisition_line_id.product_qty - sum(
                     line.master_requisition_line_id.requisition_line_ids.filtered(

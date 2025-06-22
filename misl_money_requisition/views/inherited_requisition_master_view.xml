@@ -11,6 +11,9 @@
                             name="create_money_requisition"
                             invisible="state not in('approved') or requisition_type != 'purchase'"/>
                 </xpath>
+<!--                <xpath expr="//sheet/group/group[1]" position="inside">-->
+<!--                    <field name="cut_out_requisition"/>-->
+<!--                </xpath>-->
             </field>
         </record>
     </data>

@@ -52,6 +52,34 @@ class AccountPaymentInherit(models.Model):
         compute='_compute_invoice_ids_filtered'
     )
 
+    # Vendor payment fields
+    purchase_order_id = fields.Many2one(
+        'purchase.order',
+        string='Purchase Order',
+        domain="['|', ('partner_id','=', partner_id), ('partner_id.parent_id','=', partner_id)]"
+    )
+    purchase_order_name = fields.Char(
+        string='Purchase Order Name',
+        related="purchase_order_id.name",
+        readonly=True
+    )
+    vendor_bill_id = fields.Many2one(
+        'account.move',
+        string='Vendor Bill',
+        domain="[('id', 'in', vendor_bill_ids_filtered)]"
+    )
+    vendor_bill_amount = fields.Float(
+        string="Bill Amount",
+        compute='_compute_vendor_bill_amount',
+        readonly=True,
+        store=True
+    )
+    vendor_bill_ids_filtered = fields.Many2many(
+        'account.move',
+        string="Available Bills",
+        compute='_compute_vendor_bill_ids_filtered'
+    )
+
     # Computed fields and onchanges
     @api.depends('invoice_id')
     def _compute_invoice_amount(self):
@@ -84,6 +112,29 @@ class AccountPaymentInherit(models.Model):
 
             payment.invoice_ids_filtered = self.env['account.move'].search(domain)
 
+    @api.depends('vendor_bill_id')
+    def _compute_vendor_bill_amount(self):
+        for payment in self:
+            payment.vendor_bill_amount = payment.vendor_bill_id.amount_residual if payment.vendor_bill_id else 0.0
+
+    @api.depends('partner_id', 'purchase_order_id')
+    def _compute_vendor_bill_ids_filtered(self):
+        for payment in self:
+            domain = [
+                ('state', '=', 'posted'),
+                ('payment_state', '!=', 'paid'),
+                ('move_type', 'in', ['in_invoice', 'in_refund'])
+            ]
+            if payment.partner_id:
+                domain.extend([
+                    '|',
+                    ('partner_id', '=', payment.partner_id.id),
+                    ('partner_id.parent_id', '=', payment.partner_id.id)
+                ])
+            if payment.purchase_order_id:
+                domain.append(('invoice_origin', '=', payment.purchase_order_id.name))
+            payment.vendor_bill_ids_filtered = self.env['account.move'].search(domain)
+
     @api.onchange('sale_order_id')
     def _onchange_sale_order_id(self):
         """Auto-select customer from selected Sales Order and reset invoice"""
@@ -101,33 +152,81 @@ class AccountPaymentInherit(models.Model):
                 limit=1
             )
 
+    @api.onchange('purchase_order_id')
+    def _onchange_purchase_order_id(self):
+        if self.purchase_order_id:
+            self.partner_id = self.purchase_order_id.partner_id
+            self.vendor_bill_id = False
+
+    @api.onchange('vendor_bill_id')
+    def _onchange_vendor_bill_id(self):
+        if self.vendor_bill_id:
+            self.partner_id = self.vendor_bill_id.partner_id
+            self.purchase_order_id = self.env['purchase.order'].search(
+                [('name', '=', self.vendor_bill_id.invoice_origin)],
+                limit=1
+            )
+
     # Business Logic
     def action_post(self):
-        """Override action_post to handle automatic reconciliation"""
+        """Override action_post to handle automatic reconciliation for invoices and bills"""
         res = super(AccountPaymentInherit, self).action_post()
 
         for payment in self:
+            # Handle customer invoice reconciliation
             if payment.invoice_id:
-                # Get receivable lines for payment and invoice
                 payment_line = payment.move_id.line_ids.filtered(
                     lambda line: line.account_id.account_type == 'asset_receivable'
                                  and line.partner_id == payment.partner_id
                 )
-
                 invoice_line = payment.invoice_id.line_ids.filtered(
                     lambda line: line.account_id.account_type == 'asset_receivable'
                                  and line.partner_id == payment.partner_id
                 )
-
-                # Reconcile if both lines exist
                 if payment_line and invoice_line:
                     (payment_line + invoice_line).reconcile()
-
-                # Handle payment difference if needed
                 if payment.payment_difference_handling == 'reconcile' and payment.payment_difference > 0:
                     self._create_payment_difference_writeoff()
 
+            # Handle vendor bill reconciliation
+            if payment.vendor_bill_id:
+                payment.state = 'in_process'  # Ensure the payment is posted
+                # payment_line = payment.move_id.line_ids.filtered(
+                #     lambda line: line.account_id.account_type == 'liability_payable'
+                #                  and line.partner_id == payment.partner_id
+                # )
+                # bill_line = payment.vendor_bill_id.line_ids.filtered(
+                #     lambda line: line.account_id.account_type == 'liability_payable'
+                #                  and line.partner_id == payment.partner_id
+                # )
+                # if payment_line and bill_line:
+                #     (payment_line + bill_line).reconcile()
+                # # Handle payment difference for bills
+                # if payment.payment_difference_handling == 'reconcile' and payment.vendor_bill_amount - payment.amount > 0:
+                #     self._create_payment_difference_writeoff()
+
         return res
+
+    def action_validate(self):
+        for payment in self:
+            if payment.vendor_bill_id:
+                payment.state = 'in_process'  # Ensure the payment is posted
+                payment_line = payment.move_id.line_ids.filtered(
+                    lambda line: line.account_id.account_type == 'liability_payable'
+                                 and line.partner_id == payment.partner_id
+                )
+                bill_line = payment.vendor_bill_id.line_ids.filtered(
+                    lambda line: line.account_id.account_type == 'liability_payable'
+                                 and line.partner_id == payment.partner_id
+                )
+                if payment_line and bill_line:
+                    (payment_line + bill_line).reconcile()
+                # Handle payment difference for bills
+                if payment.payment_difference_handling == 'reconcile' and payment.vendor_bill_amount - payment.amount > 0:
+                    self._create_payment_difference_writeoff()
+        return super(AccountPaymentInherit, self).action_validate()
+
+
 
     def _create_payment_difference_writeoff(self):
         """Create write-off line for payment difference"""

@@ -38,12 +38,21 @@ class InheritPurchaseOrder(models.Model):
     is_user_approver = fields.Boolean(string='Is User Approver', compute='_compute_is_user_approver')
     qo_id = fields.Many2one('quotation.order', string='Quotation Order')
     requisition_master_ids = fields.Many2many(
-        'requisition.master', string="Purchase Requisition", store=True)
+        'requisition.master', string="Purchase Requisition", store=True
+    )
     comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")
-    company_person_id = fields.Many2one('hr.employee', string='Company Contract Person')
-    company_approver_id = fields.Many2one('hr.employee', string='Company Approver Person')
-    company_responsible_person_ids = fields.Many2many('hr.employee', string='Company Responsible Person')
-    vendor_contact_person_id = fields.Many2one('hr.employee', string='Vendor Contract Person')
+    company_person_id = fields.Many2one(
+        'hr.employee', domain="[('company_id', '=', company_id)]", string='Company Contract Person'
+    )
+    company_approver_id = fields.Many2one(
+        'hr.employee', domain="[('company_id', '=', company_id)]", string='Company Approver Person'
+    )
+    company_responsible_person_ids = fields.Many2many(
+        'hr.employee', domain="[('company_id', '=', company_id)]", string='Company Responsible Person'
+    )
+    vendor_contact_person_id = fields.Many2one(
+        'hr.employee', domain="[('company_id', '=', company_id)]", string='Vendor Contract Person'
+    )
     email_subject = fields.Char("Email Subject")
     email_top_body = fields.Html("Email Body")
     email_bottom_body = fields.Html("Email Body Bottom Part")
@@ -55,6 +64,21 @@ class InheritPurchaseOrder(models.Model):
         ], string="Purchase Type",
         default="cash_purchase", required=True
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        res = super(InheritPurchaseOrder, self).create(vals_list)
+        for vals in vals_list:
+            if not vals.get('order_line'):
+                raise ValidationError(_("Please add at least one PO line!"))
+        return res
+
+    def write(self, vals):
+        for line in vals.get('order_line'):
+            # Check if the product is in the tagged Purchase Requisition
+            if self.requisition_master_ids and not line[2].get('requisition_id'):
+                raise UserError(_(f"The product {line[2].get('name')} is not in the tagged Purchase Requisition."))
+        return super(InheritPurchaseOrder, self).write(vals)
 
     @api.depends('company_id')
     def _compute_approval_config_id(self):
@@ -188,10 +212,7 @@ class InheritPurchaseOrder(models.Model):
 class PurchaseOrderLineExt(models.Model):
     _inherit = 'purchase.order.line'
 
-    rfq_id = fields.Many2one(
-        'request.for.quotation', string='RFQ ID',
-        compute='compute_rfq_and_rfq_line'
-    )
+    rfq_id = fields.Many2one('request.for.quotation', string='RFQ ID', compute='compute_rfq_and_rfq_line')
     requisition_id = fields.Many2one('requisition.master')
     requisition_line_id = fields.Many2one('requisition.product.service')
 

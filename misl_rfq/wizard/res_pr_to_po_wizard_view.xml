@@ -23,7 +23,8 @@
                                         <field name="product_qty" readonly="1" force_save="1"/>
                                         <field name="product_uom" readonly="1" force_save="1"/>
                                         <field name="price_unit" readonly="1" force_save="1"/>
-                                        <field name="price_subtotal"/>
+                                        <field name="price_subtotal" readonly="1" force_save="1"/>
+                                        <field name="qo_partner_id" readonly="1" force_save="1"/>
                                     </list>
                                 </field>
                             </page>

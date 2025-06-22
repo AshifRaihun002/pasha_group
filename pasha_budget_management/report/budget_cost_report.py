@@ -14,6 +14,7 @@ class BudgetReport(models.AbstractModel):
             'doc_ids': docids,
             'doc_model': 'budget.management',
             'docs': budgets,
+            'report_data': self._report_common_data,
             'get_data': self._get_budget_data,
             'get_totals': self._get_report_totals,
         }
@@ -26,6 +27,17 @@ class BudgetReport(models.AbstractModel):
             'other_products': self._get_other_product_data(budget),
             'other_costs': self._get_other_cost_data(budget),
         }
+
+    def _report_common_data(self, budget):
+        budget.ensure_one()
+        so = budget.sale_order_id
+        return {
+            'title': so.quotation_title,
+            'project': so.project_id.name,
+            'customer': so.partner_id.name,
+            'location': so.partner_id.address_get()
+        }
+
 
     def _get_manufacturing_data(self, budget):
         """Get formatted data for manufacturing products"""

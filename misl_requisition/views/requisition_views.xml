@@ -119,7 +119,8 @@
                         <button name="action_create_internal_transfer"
                                 type="object"
                                 string="Create Transfer"
-                                invisible="requisition_type not in ('use','inventory') or is_fully_received or state != 'approved'"
+                                invisible="requisition_type not in ('use','inventory') or is_fully_received or
+                                state in ('draft', 'confirmed', 'cancel')"
                                 class="oe_highlight"/>
                         <button name="set_recruit"
                                 type="object"
@@ -136,8 +137,8 @@
                                 type="object"
                                 string="Create Purchase Requisition"
                                 class="oe_highlight"
-                                invisible="state not in ('approved') or requisition_type != 'use'
-                                 or 'receiving_status' == 'full'"/>
+                                invisible="state  in ('draft', 'confirmed', 'cancel') or requisition_type != 'use'
+                                 or receiving_status == 'full'"/>
                     </header>
 
                     <sheet>
@@ -207,7 +208,8 @@
                                 <!--   -->
                                 <!--                                <field name="operating_unit_id" options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"/>-->
                                 <field name="department_id"/>
-                                <field name="project_id" readonly="state !=  'draft'"/>
+                                <field name="project_id" readonly="state !=  'draft'"
+                                       domain="[('company_id', '=', company_id)]"/>
                                 <field name="warehouse_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                        readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"/>
@@ -391,10 +393,10 @@
                     <header>
 
                     </header>
-                    <field name="name"/>
-                    <field name="requisition_type"/>
+                    <field name="name" readonly="1"/>
+                    <field name="requisition_type" readonly="1"/>
                     <field name="method" column_invisible="1"/>
-                    <field name="employee_id"/>
+                    <field name="employee_id" readonly="1"/>
                     <field name="requisition_date"/>
                     <field name="company_id"/>
                     <field name="approval_stage_id"/>
@@ -421,9 +423,9 @@
                                 class="oe_highlight"/>
 
                     </header>
-                    <field name="name"/>
-                    <field name="requisition_type"/>
-                    <field name="employee_id"/>
+                    <field name="name" readonly="1"/>
+                    <field name="requisition_type" readonly="1"/>
+                    <field name="employee_id" readonly="1"/>
                     <!--                    <field name="can_create_purchase_requisition" column_invisible="1"/>-->
                     <!--      -->
                     <!--                    <field name="requester_operating_unit"/>-->
@@ -734,7 +736,7 @@
                 "default_master_requisition":active_id,
                 "default_master_requisition_linked_ids":active_id,
                 "default_user_id": uid,
-                'create': False, 'edit': False, 'delete': False
+                'create': False, 'edit': True, 'delete': True
                 }
             </field>
 

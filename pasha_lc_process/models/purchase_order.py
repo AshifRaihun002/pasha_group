@@ -43,17 +43,31 @@ class PurchaseOrder(models.Model):
                 line.foreign_currency = line.price_unit * rec.local_currency
 
     def _prepare_invoice(self):
-        self.ensure_one()
+        # Base invoice values
         invoice_vals = super(PurchaseOrder, self)._prepare_invoice()
+
+        # Add custom conversion rate if applicable
         if self.local_currency > 0 and self.currency_id != self.company_id.currency_id:
-            invoice_vals['custom_conversion_rate'] = self.local_currency
+            invoice_vals.update({
+                'custom_conversion_rate': self.local_currency,
+                'invoice_currency_rate': self.local_currency,
+                'manual_currency_rate': True,  # Set to True when using custom rate
+            })
+        else:
+            # Ensure automatic rate computation when no custom rate is provided
+            invoice_vals.update({
+                'manual_currency_rate': False,
+            })
+
         return invoice_vals
 
     def action_create_lc(self):
         self.ensure_one()
+        requisition_ids = self.order_line.mapped('requisition_id').ids if self.order_line else []
         lc = self.env['letter.credit'].create({
             'name': self.env['ir.sequence'].next_by_code('letter.credit') or _('New'),
             'po_id': self.id,
+            'requisition_id': [(6, 0, requisition_ids)],
             'partner_id': self.partner_id.id,
             'company_id': self.company_id.id,
             'warehouse_id': self.picking_type_id.warehouse_id.id,
@@ -65,6 +79,8 @@ class PurchaseOrder(models.Model):
                 'product_id': po_line.product_id.id,
                 'product_uom': po_line.product_uom.id,
                 'product_qty': po_line.product_qty,
+                'requisition_id': po_line.requisition_id.id,
+                'requisition_line_id': po_line.requisition_line_id.id if po_line.requisition_line_id else False,
             }) for po_line in self.order_line
         ]
         lc.lc_lines = lc_lines
@@ -158,9 +174,9 @@ class PurchaseOrderLine(models.Model):
     # requisition_line_id = fields.Many2one('brac.purchase.requisition.line', string='Requisition Line id', readonly=True, tracking=True)
 
     foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0, compute='compute_foreign_currency',compute_sudo=True,
-                                    store=True)
+                                    store=False)
     # foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
-    foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0, compute='compute_foreign_currency', compute_sudo=True, store=True)
+    foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0, compute='compute_foreign_currency', compute_sudo=True)
 
     @api.depends('price_unit', 'order_id.currency_id', 'order_id.purchase_process', 'order_id.local_currency',
                  'product_qty')
@@ -206,27 +222,7 @@ class PurchaseOrderLine(models.Model):
                         )
 
 
-class CurrencyRateInherited(models.Model):
-    _inherit = 'res.currency'
 
-    def _convert(self, from_amount, to_currency, company=None, date=None,
-                 round=True):  # noqa: A002 builtin-argument-shadowing
-        res = super()._convert(from_amount, to_currency, company=company, date=date, round=round)
-
-        if self.env.context.get('active_model', None) == 'purchase.order':
-            po = self.env['purchase.order'].browse(self.env.context.get('active_id', None))
-
-            if from_amount:
-                if to_currency.id == po.company_id.currency_id.id:
-                    to_amount = from_amount * po.local_currency
-
-                    res = to_currency.round(to_amount) if round else to_amount
-            else:
-                return 0.0
-
-                # apply rounding
-
-        return res
 
 
 class AccountPaymentRegisterInherit(models.TransientModel):
@@ -349,3 +345,53 @@ class AccountPaymentInherit(models.Model):
                         line_vals['credit'] *= account_move_obj.custom_conversion_rate
 
         return line_vals_list
+
+
+class CurrencyRateInherited(models.Model):
+    _inherit = 'res.currency'
+
+    # def _convert(self, from_amount, to_currency, company=None, date=None,
+    #              round=True):  # noqa: A002 builtin-argument-shadowing
+    #     res = super()._convert(from_amount, to_currency, company=company, date=date, round=round)
+    #
+    #     if self.env.context.get('active_model', None) == 'purchase.order':
+    #         po = self.env['purchase.order'].browse(self.env.context.get('active_id', None))
+    #
+    #         if from_amount:
+    #             if to_currency.id == po.company_id.currency_id.id:
+    #                 to_amount = from_amount * po.local_currency
+    #
+    #                 res = to_currency.round(to_amount) if round else to_amount
+    #         else:
+    #             return 0.0
+    #
+    #             # apply rounding
+    #
+    #     return res
+
+    def _convert(self, from_amount, to_currency, company=None, date=None, round=True):
+        res = super()._convert(from_amount, to_currency, company=company, date=date, round=round)
+
+        # Try to resolve purchase order from context (any source)
+        po = None
+
+        # Check if directly from purchase.order
+        if self.env.context.get('active_model') == 'purchase.order':
+            po = self.env['purchase.order'].browse(self.env.context.get('active_id'))
+
+        # If from stock.picking, try to get PO via picking > move_lines > purchase_line_id > order_id
+        elif self.env.context.get('active_model') == 'stock.picking':
+            picking = self.env['stock.picking'].browse(self.env.context.get('active_id'))
+            po = picking.mapped('move_lines.purchase_line_id.order_id')[:1]
+
+        # If from Letter of Credit, resolve related PO
+        elif self.env.context.get('active_model') == 'letter.credit':
+            letter = self.env['letter.credit'].browse(self.env.context.get('active_id'))
+            po = letter.po_id if letter else None
+
+        # If PO found and matches currency logic, apply local_currency conversion
+        if po and from_amount and to_currency.id == po.company_id.currency_id.id:
+            to_amount = from_amount * po.local_currency
+            res = to_currency.round(to_amount) if round else to_amount
+
+        return res

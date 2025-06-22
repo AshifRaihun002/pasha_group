@@ -11,7 +11,7 @@ class InheritPurchaseOrder(models.Model):
         for rec in self:
             for tender in rec.tender_ids:
                 tender.state = 'purchased'
-                tender.tender_publication_date = fields.Date.today()
+                # tender.tender_publication_date = fields.Date.today()
                 tender.purchase_order_id = rec.id
 
         return res

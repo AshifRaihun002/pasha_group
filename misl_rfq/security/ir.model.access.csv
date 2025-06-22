@@ -8,6 +8,7 @@ access_quotation_order_line,access_quotation_order_line,model_quotation_order_li
 
 access_comparative_statement,access_comparative_statement,model_comparative_statement,base.group_user,1,1,1,1
 access_comparative_statement_line,access_comparative_statement_line,model_comparative_statement_line,base.group_user,1,1,1,1
+access_cs_product_line,access_cs_product_line,model_cs_product_line,base.group_user,1,1,1,1
 
 access_rfq_approval_history,access_rfq_approval_history,model_rfq_approval_history,base.group_user,1,1,1,1
 access_cs_approval_history,access_cs_approval_history,model_cs_approval_history,base.group_user,1,1,1,1

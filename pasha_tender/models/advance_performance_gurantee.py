@@ -31,8 +31,8 @@ class AdvancePerformanceGuarantee(models.Model):
         string='State',
         tracking=True
     )
-    tender_total_price = fields.Float(string='Tender Actual Price', tracking=True,
-                                      related='tender_id.actual_est_total_price', store=True)
+    tender_total_price = fields.Float(string='Advance Performance Guarantee Amount', tracking=True,
+                                      related='tender_id.apg_amount', store=True)
     margin_percentage = fields.Float(
         string='Margin Percentage', tracking=True,
         default=lambda self: float(
@@ -237,7 +237,7 @@ class APGExtensionHistory(models.Model):
     adv_performance_guarantee_id = fields.Many2one('advance.performance.guarantee', string='Advance Performance Guarantee')
     tender_id = fields.Many2one('tender.floating', string='Tender', related='adv_performance_guarantee_id.tender_id',
                                 store=True)
-    actual_tender_amount = fields.Float(string='Actual Tender Amount', related='tender_id.actual_est_total_price',
+    actual_tender_amount = fields.Float(string='APG Amount', related='tender_id.apg_amount',
                                         store=True)
     extension_date = fields.Date(string='APG Extension Date', required=True)
     extension_amount = fields.Float(string='APG Extension Amount', required=True)

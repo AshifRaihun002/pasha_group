@@ -35,5 +35,19 @@
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
         </record>
+
+        <record id="performance_guarantee_multi_company_rule" model="ir.rule">
+            <field name="name">Performance Guarantee: Multi-company</field>
+            <field name="model_id" ref="pasha_tender.model_performance_guarantee"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="advance_performance_guarantee_multi_company_rule" model="ir.rule">
+            <field name="name">Advance Performance Guarantee: Multi-company</field>
+            <field name="model_id" ref="pasha_tender.model_advance_performance_guarantee"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
     </data>
 </odoo>

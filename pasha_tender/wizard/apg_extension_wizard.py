@@ -9,8 +9,8 @@ class APGExtensionWizard(models.TransientModel):
     adv_performance_guarantee_id = fields.Many2one('advance.performance.guarantee', string='Advance Performance Guarantee')
     extension_date = fields.Date(string='Extension Date', required=True)
     tender_id = fields.Many2one('tender.floating', string='Tender', related='adv_performance_guarantee_id.tender_id')
-    actual_tender_amount = fields.Float(string='Actual Tender Amount',
-                                        related='tender_id.actual_est_total_price')
+    actual_tender_amount = fields.Float(string='Advance Performance Guarantee Amount',
+                                        related='tender_id.apg_amount')
     no_of_quarters = fields.Integer(string='No of Quarters', required=True, default=1)
 
     margin_percentage = fields.Float(string='Margin Percentage', default=lambda self: float(
