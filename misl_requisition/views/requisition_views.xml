@@ -317,13 +317,13 @@
                                                force_save="1"/>
 
                                         <field name="default_code" optional="hide" width="30"/>
+                                        <field name="product_qty" width="35" string="Requesting Qty"
+                                               readonly="parent.state == 'approved'"
+                                               column_invisible="parent.requisition_type == 'budget'"/>
                                         <field name="product_uom_id"
                                                options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                                width="20" readonly="1"
                                                force_save="1"/>
-                                        <field name="product_qty" width="35" string="Requesting Qty"
-                                               readonly="parent.state == 'approved'"
-                                               column_invisible="parent.requisition_type == 'budget'"/>
                                         <!--                                        <field name="purchase_order_qty"-->
                                         <!--                                               width="30"-->
                                         <!--                                               string="PO Qty"-->

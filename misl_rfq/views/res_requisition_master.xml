@@ -43,23 +43,36 @@
                     </button>
                 </xpath>
 
-                <xpath expr="//notebook/page[1]/field[@name='product_service_req_id']/list/field[@name='product_uom_id']" position="after">
+                <xpath expr="//notebook/page[1]/field[@name='product_service_req_id']/list/field[@name='product_uom_id']"
+                       position="before">
                     <field name="product_qty" width="35" string="Requesting Qty" readonly="parent.state == 'approved'"
                            column_invisible="parent.requisition_type == 'budget'"/>
                 </xpath>
-                <xpath expr="//notebook/page[1]/field[@name='product_service_req_id']/list/field[@name='reason']" position="before">
-                    <field name="last_vendor_id" width="120px" column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
+                <xpath expr="//notebook/page[1]/field[@name='product_service_req_id']/list/field[@name='reason']"
+                       position="before">
+                    <field name="last_vendor_id" width="120px"
+                           column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
+                    <field name="po_unit_price" width="50px"
+                           column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
+                    <field name="qo_partner_id" width="50px" optional="hide" required="1"
+                           readonly="payment_type=='local_purchase'" force_save="1"
+                           column_invisible="parent.requisition_type not in ('purchase')"/>
                     <field name="last_po_id" optional="hide" readonly="1" force_save="1" width="50px"/>
-                    <field name="last_cs_id" width="120px" column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
-                    <field name="po_unit_price" width="50px" column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
-                    <field name="po_currency_id" readonly="1" force_save="1" width="50px" />
+                    <field name="po_currency_id" readonly="1" force_save="1" width="50px"/>
+                    <field name="cs_ref_id" width="100px"
+                           column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
+                    <field name="qo_unit_price" width="50px" optional="hide"
+                           column_invisible="parent.requisition_type not in ('purchase')"/>
                     <field name="unit_price" column_invisible="parent.requisition_type not in ('purchase')"/>
+                    <field name="payment_type"
+                           column_invisible="parent.requisition_type not in ('purchase') and parent.state in ('confirmed', 'cancel', 'closed')"
+                           width="50px"/>
                     <field name="price_subtotal" column_invisible="parent.requisition_type not in ('purchase')"
                            readonly="True" force_save="1"/>
-                    <field name="qo_partner_id" width="50px" optional="hide" column_invisible="parent.requisition_type not in ('purchase')"/>
-                    <field name="qo_quantity" width="50px" optional="hide" column_invisible="parent.requisition_type not in ('purchase')"/>
-                    <field name="qo_unit_price" width="50px" optional="hide" column_invisible="parent.requisition_type not in ('purchase')"/>
-                    <field name="qo_price_subtotal" width="50px" optional="hide" column_invisible="parent.requisition_type not in ('purchase')"/>
+                    <field name="qo_quantity" width="50px" optional="hide"
+                           column_invisible="parent.requisition_type not in ('purchase')"/>
+                    <field name="qo_price_subtotal" width="50px" optional="hide"
+                           column_invisible="parent.requisition_type not in ('purchase')"/>
 
                 </xpath>
                 <xpath expr="//notebook/page[1]/field[@name='product_service_req_id']/list/field[@name='product_qty']"

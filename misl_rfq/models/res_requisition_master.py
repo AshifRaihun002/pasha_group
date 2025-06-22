@@ -201,19 +201,29 @@ class RequisitionLineExt(models.Model):
 
     unit_price = fields.Float(string="Unit Price", tracking=True)
     price_subtotal = fields.Float(string="Subtotal")
+    payment_type = fields.Selection(
+        [('cash', 'Cash Purchase'), ('credit', 'Credit Purchase'), ('local_purchase', 'Local Purchase')],
+        string="Payment Type", default='local_purchase')
     last_po_id = fields.Many2one('purchase.order', string='Last PO Ref', ondelete='cascade')
     last_vendor_id = fields.Many2one(
-        'res.partner', string='Last PO Vendor', compute='_get_po_last_vendor_id', store=False)
-    last_cs_id = fields.Many2one('comparative.statement', string=" Last PO CS",
-                                 compute='_get_po_last_cs_id', store=False)
-    po_unit_price = fields.Float(string="Last PO Unit Price", compute='_get_po_unit_price', store=False)
+        'res.partner', string='Last Vendor', compute='_get_po_last_vendor_id', store=False)
+    cs_ref_id = fields.Many2one('comparative.statement', string=" Last PO CS")
+    po_unit_price = fields.Float(string="Last Unit Price", compute='_get_po_unit_price', store=False)
     po_currency_id = fields.Many2one(
         'res.currency', 'Currency', default=lambda self: self.env.company.currency_id.id)
 
-    qo_quantity = fields.Float(string="QO Qty")
-    qo_unit_price = fields.Float(string="QO U.Price")
-    qo_price_subtotal = fields.Float(string="QO P.Subtotal")
-    qo_partner_id = fields.Many2one('res.partner', string="Selected Vendor")
+    qo_quantity = fields.Float(string="CS Qty")
+    qo_unit_price = fields.Float(string="CS U.Price")
+    qo_price_subtotal = fields.Float(string="CS P.Subtotal")
+    qo_partner_id = fields.Many2one(
+        'res.partner', string="Selected Vendor", default=lambda self: self.env.company.po_vendor_id.id)
+
+    @api.onchange('payment_type')
+    def _onchange_payment_type(self):
+        if self.payment_type == 'local_purchase':
+            self.qo_partner_id = self.env.company.po_vendor_id.id
+        else:
+            self.qo_partner_id = None
 
     def write(self, vals):
         tracking_notes = []

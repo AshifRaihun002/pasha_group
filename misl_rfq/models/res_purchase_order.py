@@ -73,6 +73,13 @@ class InheritPurchaseOrder(models.Model):
                 raise ValidationError(_("Please add at least one PO line!"))
         return res
 
+    def write(self, vals):
+        for line in vals.get('order_line'):
+            # Check if the product is in the tagged Purchase Requisition
+            if self.requisition_master_ids and not line[2].get('requisition_id'):
+                raise UserError(_(f"The product {line[2].get('name')} is not in the tagged Purchase Requisition."))
+        return super(InheritPurchaseOrder, self).write(vals)
+
     @api.depends('company_id')
     def _compute_approval_config_id(self):
         for record in self:
