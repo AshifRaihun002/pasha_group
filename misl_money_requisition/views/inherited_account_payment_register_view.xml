@@ -7,8 +7,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//group[@name='group1']/field[@name='journal_id']" position="after">
                     <field name="all_money_requisitions_ids" widget="many2many_tags" readonly="False"
-                           domain="[('iou_journal_id', '=', journal_id),('state', '=', 'disbursed'),
-                            ('remaining_amount', '>', 0)]"
+                           domain="[('id', 'in', available_money_requisition_ids)]"
                            options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"
                            required="False"/>
                     <field name="remaining_money_amount"/>

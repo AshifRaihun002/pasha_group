@@ -62,6 +62,7 @@ class QualityCheck(models.Model):
                 'lot_id': self.lot_id.id,
                 'location_id': self.picking_id.location_id.id,
                 # 'origin': f"Quality Check #{self.name or self.id}",
+                # 'quality_check_todo': True,
                 'product_location_src_id': self.picking_id.location_id.id,
                 'company_id': self.company_id.id,
             })
@@ -120,3 +121,8 @@ class StockScrap(models.Model):
     _inherit = 'stock.scrap'
 
     quality_check_id = fields.Many2one('quality.check', string="Quality Check")
+
+# class RepairOrder(models.Model):
+#     _inherit = 'repair.order'
+#
+#     quality_check_todo = fields.Boolean(string="QC Todo", default=False)

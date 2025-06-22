@@ -49,11 +49,19 @@ class ReturnPaymentJournal(models.TransientModel):
                     }),
                 ]
             }
+
+            # Log to history
+            self.env['money.requisition.remaining.history.line'].create({
+                'money_requisition_id': requisition.id,
+                'returned_date': self.returned_date,
+                'remaining_amount': return_amount,
+                'payment_return_journal': requisition.iou_journal_id.id,
+            })
+
+
             return_move = self.env['account.move'].create(move_vals)
             return_move.action_post()
             requisition.remaining_amount = 0.0
             requisition.state = 'closed'
             requisition.returned_date = fields.Date.today()
             # requisition.return_move_id = return_move.id
-
-

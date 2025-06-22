@@ -231,16 +231,16 @@
                             </page>
                             <!--                            adjustment history from pay(ends)-->
 
-                            <!--                            <page string="Adjustments of IOU">-->
-                            <!--                                <field name="line_ids" readonly="state in ('adjusted', 'cancel')">-->
-                            <!--                                    <list create="False" edit="False" delete="false">-->
-                            <!--                                        <field name="account_id"/>-->
-                            <!--                                        <field name="expense_date"/>-->
-                            <!--                                        <field name="expense_amount"/>-->
-                            <!--                                        <field name="remarks"/>-->
-                            <!--                                    </list>-->
-                            <!--                                </field>-->
-                            <!--                            </page>-->
+                            <page string="IOU Remaining Return History">
+                                <field name="remaining_history_ids" readonly="1">
+                                    <list no_open="1">
+                                        <field name="money_requisition_id" string="Money Requisition" width="20"/>
+                                        <field name="returned_date" string="Returned Date" width="20"/>
+                                        <field name="remaining_amount" string="Remaining Amount" width="30"/>
+                                        <field name="payment_return_journal" string="Return Journal" width="40"/>
+                                    </list>
+                                </field>
+                            </page>
                         </notebook>
                     </sheet>
                     <chatter/>
