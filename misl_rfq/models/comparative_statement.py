@@ -92,6 +92,7 @@ class ComparativeStatement(models.Model):
 
     def prepare_pr_line_cs_ref_values(self):
         for line in self.cs_product_line_ids:
+            line.pr_line_id.cs_ref_id = self.id
             line.pr_line_id.qo_quantity = line.product_uom_qty
             line.pr_line_id.qo_unit_price = line.unit_price
             line.pr_line_id.qo_price_subtotal = line.price_subtotal

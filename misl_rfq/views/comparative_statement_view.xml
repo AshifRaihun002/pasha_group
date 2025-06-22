@@ -46,9 +46,9 @@
                             <field name="is_pp_type_change" invisible="1"/>
                         </group>
                         <group string="Lowest Bid">
-                            <field name="lowest_bidder_id"/>
-                            <field name="lowest_bidding_price"/>
-                            <field name="selected_partner_id" readonly="1" force_save="1"/>
+<!--                            <field name="lowest_bidder_id"/>-->
+<!--                            <field name="lowest_bidding_price"/>-->
+<!--                            <field name="selected_partner_id" readonly="1" force_save="1"/>-->
                             <field name="requisition_master_ids" string="Purchase Requisitions" widget="many2many_tags" readonly="1" force_save="1"/>
                         </group>
                     </group>
