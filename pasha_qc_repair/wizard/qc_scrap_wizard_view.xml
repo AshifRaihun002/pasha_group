@@ -9,7 +9,6 @@
                     <field name="location_id" readonly="1"/>
                     <field name="failed_qty"/>
                     <field name="actual_failed_qty" invisible="1"/>
-<!--                    <field name="actual_failed_qty"/>-->
                 </group>
                 <footer>
                     <button name="action_confirm_scrap" string="Scrap" type="object" class="btn-primary"/>

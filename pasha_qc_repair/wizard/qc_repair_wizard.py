@@ -8,7 +8,7 @@ class QCRepairWizard(models.TransientModel):
     quality_check_id = fields.Many2one('quality.check', required=True)
     product_id = fields.Many2one('product.product', required=True)
     qty_repair = fields.Float('Repairable Quantity', required=True)
-    # actual_failed_qty = fields.Float('Failed Actual Quantity', required=True)
+    actual_failed_qty = fields.Float('Failed Actual Quantity', required=True)
     location_id = fields.Many2one('stock.location', required=True)
 
     @api.constrains('qty_repair')
