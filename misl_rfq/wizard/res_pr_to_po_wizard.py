@@ -68,7 +68,7 @@ class PRToPOWizard(models.TransientModel):
 
         # Return action to show created purchase orders
         action = {
-            'name': 'Created Purchase Orders',
+            'name': 'Purchase Orders',
             'type': 'ir.actions.act_window',
             'res_model': 'purchase.order',
             'view_mode': 'list,form',
