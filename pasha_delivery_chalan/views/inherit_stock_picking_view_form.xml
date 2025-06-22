@@ -13,8 +13,9 @@
                 <field name="remarks" string="Remarks"/>
             </xpath>
             <xpath expr="//field[@name='location_id']" position="before">
-                <field name="truck_no"/>
-                <field name="lc_no"/>
+                <field name="truck_no"  readonly="state in ('done', 'cancel')"/>
+                <field name="lc_no"  readonly="state in ('done', 'cancel')"/>
+                <field name="remarks"  readonly="state in ('done', 'cancel')"/>
             </xpath>
         </field>
     </record>

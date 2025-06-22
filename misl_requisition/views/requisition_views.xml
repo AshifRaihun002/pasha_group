@@ -201,7 +201,9 @@
                                     Requester Information
                                 </h3>
                                 <field name="initiator_id" readonly="1"/>
-                                <field name="employee_id" readonly="state !=  'draft'" domain="[('company_id', '=', company_id)]"/>
+                                <field name="employee_id" readonly="state !=  'draft'"
+                                       domain="[('company_id', '=', company_id)]"
+                                       options="{'no_create_edit': True, 'no_create':True}"/>
                                 <field name="company_id"/>
                                 <!--                                <field name="can_create_purchase_requisition" column_invisible="1"/>-->
 
@@ -209,7 +211,8 @@
                                 <!--                                <field name="operating_unit_id" options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"/>-->
                                 <field name="department_id"/>
                                 <field name="project_id" readonly="state !=  'draft'"
-                                       domain="[('company_id', '=', company_id)]"/>
+                                       domain="[('company_id', '=', company_id)]"
+                                       options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"/>
                                 <field name="warehouse_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                        readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"/>

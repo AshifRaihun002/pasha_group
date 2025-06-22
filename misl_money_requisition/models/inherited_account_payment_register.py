@@ -20,6 +20,22 @@ class InheritedAccountPayRegister(models.TransientModel):
         required=True,
     )
 
+    available_money_requisition_ids = fields.Many2many(
+        'money.requisition',
+        compute='_compute_available_money_requisition_ids',
+        store=False
+    )
+
+    @api.depends('journal_id')
+    def _compute_available_money_requisition_ids(self):
+        for rec in self:
+            move = self.env['account.move'].browse(self._context.get('active_id'))
+            if move:
+                rec.available_money_requisition_ids = move.all_money_requisitions_ids.filtered(
+                    lambda r: r.iou_journal_id == rec.journal_id and r.state == 'disbursed' and r.remaining_amount > 0).ids
+            else:
+                rec.available_money_requisition_ids = False
+
     @api.depends('all_money_requisitions_ids.remaining_amount')
     def _compute_remaining_money_amount(self):
         for rec in self:

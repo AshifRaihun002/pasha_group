@@ -7,3 +7,4 @@ from . import inherited_account_move
 from . import inherited_account_payment_register
 from . import inherited_account_journal
 from . import project_project_inherit
+from . import iou_return_history

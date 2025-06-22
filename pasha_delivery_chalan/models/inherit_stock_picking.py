@@ -6,3 +6,4 @@ class InheritStockPicking(models.Model):
 
     truck_no = fields.Char("Truck No")
     lc_no = fields.Char("L/C No.")
+    remarks = fields.Text(string="Remarks")
