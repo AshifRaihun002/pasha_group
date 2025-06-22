@@ -129,7 +129,7 @@ class QuotationOrderLine(models.Model):
             ], limit=1)
 
             if cs_product_line_obj and cs_product_line_obj.status == "chosen":
-                raise UserError("This line has already been chosen.")
+                raise UserError("Vendor is already choosen for this product.")
             else:
                 cs_product_line_obj.write({
                     'selected_partner_id': line.qo_partner_id.id,
