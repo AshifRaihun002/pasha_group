@@ -82,6 +82,8 @@
                 <xpath expr="//notebook/page[1]/field[@name='order_line']/list/field[@name='product_id']"
                        position="attributes">
                     <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
+                    <attribute name="readonly">requisition_id</attribute>
+                    <attribute name="force_save">1</attribute>
                 </xpath>
 
                 <xpath expr="//notebook/page[1]/field[@name='order_line']/list/field[@name='product_id']"
