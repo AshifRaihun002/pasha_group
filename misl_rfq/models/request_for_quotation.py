@@ -123,7 +123,7 @@ class RequestForQuotation(models.Model):
     def button_generate_cs(self):
         for rfq in self:
             # Check if a Comparative Statement already exists for this RFQ
-            existing_cs = self.env['comparative.statement'].sudo().search([('rfq_id', '=', rfq.id)], limit=1)
+            existing_cs = self.env['comparative.statement'].sudo().search([('rfq_id', '=', rfq.id)], limit=1, order="id desc")
 
             # if existing_cs:
             #     raise UserError(_("A Comparative Statement already exists for this RFQ!"))
@@ -157,24 +157,38 @@ class RequestForQuotation(models.Model):
             cs_product_lines = self.prepare_cs_product_lines(rfq)
 
             # Create Comparative Statement
-            cs = self.env['comparative.statement'].sudo().create([{
-                'rfq_id': rfq.id,
-                'user_id': self.env.user.id,
-                'date': fields.Date.context_today(self),
-                'company_id': rfq.company_id.id,
-                'requisition_master_ids': rfq.requisition_master_ids.ids,
-                'cs_line_ids': cs_lines,
-                'cs_product_line_ids': cs_product_lines,
-            }])
+            if existing_cs:
+                existing_cs.cs_line_ids.unlink()
+                existing_cs.cs_product_line_ids.unlink()
 
-            rfq.sudo().write({'comparative_statement_id': cs.id})
+                existing_cs.sudo().write({
+                    'cs_line_ids': cs_lines,
+                    'cs_product_line_ids': cs_product_lines,
+                })
+                return self.return_to_cs_view(existing_cs.id)
+            else:
+                cs = self.env['comparative.statement'].sudo().create([{
+                    'rfq_id': rfq.id,
+                    'user_id': self.env.user.id,
+                    'date': fields.Date.context_today(self),
+                    'company_id': rfq.company_id.id,
+                    'requisition_master_ids': rfq.requisition_master_ids.ids,
+                    'cs_line_ids': cs_lines,
+                    'cs_product_line_ids': cs_product_lines,
+                }])
+
+                rfq.sudo().write({'comparative_statement_id': cs.id})
+                return self.return_to_cs_view(cs.id)
+
+    def return_to_cs_view(self, cs_id):
             return {
                 'type': 'ir.actions.act_window',
                 'name': _('Comparative Statement'),
                 'res_model': 'comparative.statement',
-                'view_mode': 'form',
-                'domain': [('id', '=', cs.id)],
+                'view_mode': 'list,form',
+                'domain': [('id', '=', cs_id)],
                 'target': 'current',
+                'context': {'create': False, 'edit': False, 'delete': False}
             }
 
     @api.model_create_multi
