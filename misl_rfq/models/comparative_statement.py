@@ -238,6 +238,17 @@ class ComparativeStatement(models.Model):
             "target": "current",
         }
 
+    def button_view_purchase_requisition(self):
+        self.ensure_one()
+        return {
+            "name": _("Purchase Requisition"),
+            "type": "ir.actions.act_window",
+            "res_model": "requisition.master",
+            "view_mode": "list,form",
+            "domain": [("id", "in", self.requisition_master_ids.ids)],
+            "target": "current",
+        }
+
     def action_prepare_comparative_report_data(self):
         self.ensure_one()
 
