@@ -67,7 +67,7 @@ class TenderFloating(models.Model):
     estimated_total_cost_price = fields.Float(
         string='Estimated Cost Total Price', compute='_compute_estimated_total_cost_price', store=True, tracking=True)
     actual_est_total_price = fields.Float(
-        string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', store=True, tracking=True)
+        string='Actual Total Price', compute='_compute_actual_est_total_price', store=True, tracking=True)
     tender_publication_date = fields.Date(string='Tender Publication Date', tracking=True)
     total_quantity = fields.Float(string='Total Quantity', compute='_compute_total_quantity', store=True, tracking=True)
     bank_guarantee_ids = fields.One2many('bank.guarantee', 'tender_id', string='Bank Guarantees')
@@ -595,6 +595,8 @@ class TenderFloating(models.Model):
         for tender in self:
             if tender.state != 'draft':
                 raise ValidationError(_("Only draft tenders can be confirmed."))
+            if not tender.tender_line_ids:
+                raise ValidationError(_("Tender must have at least one line."))
             tender.state = 'confirmed'
             tender.message_post(body=_("Tender has been Confirmed."))
 
@@ -620,8 +622,8 @@ class TenderFloatingLine(models.Model):
     estimated_unit_cost = fields.Float(string='Estimated Unit Cost From APP/DPP/BOM', tracking=True)
     estimated_total_cost = fields.Float(string='Estimated Cost From APP/DPP/BOM', tracking=True)
 
-    actual_est_unit_price = fields.Float(string='Actual Estimated Unit Price', tracking=True)
-    actual_est_total_price = fields.Float(string='Actual Estimated Total Price', tracking=True)
+    actual_est_unit_price = fields.Float(string='Actual Unit Price', tracking=True)
+    actual_est_total_price = fields.Float(string='Actual Total Price', tracking=True)
 
     @api.onchange('quantity', 'estimated_unit_cost')
     def _onchange_estimated_total_cost(self):
