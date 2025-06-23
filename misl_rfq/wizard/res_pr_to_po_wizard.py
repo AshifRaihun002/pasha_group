@@ -17,18 +17,6 @@ class PRToPOWizard(models.TransientModel):
         default=lambda self: self.env.company,
         index=True,
     )
-    purchase_payment_type = fields.Selection(
-        [
-            ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Type",
-        default="cash_purchase"
-    )
-    # is_pp_type_change = fields.Boolean(
-    #     string="Is Purchase Type default",
-    #     default=True,
-    #     help="""If select multiple PR items purchase_payment_type can change.
-    #     else purchase_payment_type field will be readonly.""")
 
     def generate_po(self):
         po_datas = {}
@@ -79,33 +67,6 @@ class PRToPOWizard(models.TransientModel):
         }
 
         return action
-
-    # def generate_po(self):
-    #     """Generate PO Wizard action"""
-    #     po_line = []
-    #     for req in self:
-    #         po_line.extend([(0, 0, {
-    #             'requisition_id': line.requisition_id.id,
-    #             'requisition_line_id': line.requisition_line_id.id,
-    #             'product_id': line.product_id.id,
-    #             'product_qty': line.product_qty,
-    #             'product_uom': line.product_uom.id,
-    #             'price_unit': line.price_unit,
-    #             'price_subtotal': line.price_subtotal
-    #         }) for line in req.po_wizard_line_ids])
-    #
-    #     return {
-    #         'type': 'ir.actions.act_window',
-    #         'name': _('Generate PO'),
-    #         'res_model': 'purchase.order',
-    #         'target': 'current',
-    #         'view_mode': 'list,form',
-    #         'context': {
-    #             'default_requisition_master_ids': self.purchase_requisition_ids.ids,
-    #             "default_purchase_payment_type": self.purchase_payment_type,
-    #             "default_order_line": po_line,
-    #         }
-    #     }
 
 
 class RFQWizardLine(models.TransientModel):

@@ -56,14 +56,14 @@ class ComparativeStatement(models.Model):
         readonly=True,
         compute="_compute_lowest_bidding_price",
     )
-    purchase_payment_type = fields.Selection(
-        [
-            ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Type",
-        default="cash_purchase"
-    )
-    is_pp_type_change = fields.Boolean(string="Is Purchase Type default", default=True)
+    # purchase_payment_type = fields.Selection(
+    #     [
+    #         ('cash_purchase', 'Cash Purchase'),
+    #         ('credit_purchase', 'Credit Purchase')
+    #     ], string="Purchase Type",
+    #     default="cash_purchase"
+    # )
+    # is_pp_type_change = fields.Boolean(string="Is Purchase Type default", default=True)
 
     selected_partner_id = fields.Many2one("res.partner", string="Selected Vendor")
     purchase_order_id = fields.Many2one("purchase.order", string="Purchase Order")
@@ -280,30 +280,30 @@ class ComparativeStatement(models.Model):
             "context": ctx,
         }
 
-    def create_purchase_order(self):
-        """NOTE:: Now unused this method/functionality"""
-        self.ensure_one()
-        if self.purchase_order_id and self.purchase_order_id.state != "cancel":
-            raise UserError(_("Purchase order already created!"))
-
-        selected_line = self.cs_line_ids.filtered(lambda l: l.status == "chosen")
-        purchase_payment_type = self.mapped('purchase_payment_type')
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Purchase Order Wizard'),
-            'res_model': 'purchase.order.wizard',
-            'target': 'new',
-            'view_mode': 'form',
-            'context': {
-                'default_cs_id': self.id,
-                'default_cs_line_ids': selected_line.ids,
-                'default_company_id': self.company_id.id,
-                "default_purchase_payment_type": purchase_payment_type[0] if all(
-                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
-                "default_is_pp_type_change": False if all(
-                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
-            }
-        }
+    # def create_purchase_order(self):
+    #     """NOTE:: Now unused this method/functionality"""
+    #     self.ensure_one()
+    #     if self.purchase_order_id and self.purchase_order_id.state != "cancel":
+    #         raise UserError(_("Purchase order already created!"))
+    #
+    #     selected_line = self.cs_line_ids.filtered(lambda l: l.status == "chosen")
+    #     purchase_payment_type = self.mapped('purchase_payment_type')
+    #     return {
+    #         'type': 'ir.actions.act_window',
+    #         'name': _('Purchase Order Wizard'),
+    #         'res_model': 'purchase.order.wizard',
+    #         'target': 'new',
+    #         'view_mode': 'form',
+    #         'context': {
+    #             'default_cs_id': self.id,
+    #             'default_cs_line_ids': selected_line.ids,
+    #             'default_company_id': self.company_id.id,
+    #             "default_purchase_payment_type": purchase_payment_type[0] if all(
+    #                 p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
+    #             "default_is_pp_type_change": False if all(
+    #                 p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
+    #         }
+    #     }
 
     def button_view_purchase_order(self):
         self.ensure_one()

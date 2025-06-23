@@ -187,10 +187,6 @@ class RequisitionMasterExt(models.Model):
             'view_mode': 'form',
             'context': {
                 'default_purchase_requisition_ids': self.ids,
-                # "default_purchase_payment_type": purchase_payment_type[0] if all(
-                #     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
-                # "default_is_pp_type_change": False if all(
-                #     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
                 "default_po_wizard_line_ids": po_line,
             }
         }
