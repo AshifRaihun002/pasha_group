@@ -173,8 +173,9 @@ class RequisitionMasterExt(models.Model):
                 'product_id': line.product_id.id,
                 'product_qty': line.remaining_qty,
                 'product_uom': line.product_uom_id.id,
-                'price_unit': line.unit_price,
+                'price_unit': line.qo_unit_price if line.qo_unit_price and line.qo_unit_price != 0.0 else line.unit_price,
                 'price_subtotal': line.remaining_qty * line.unit_price,
+                'payment_type': line.payment_type,
                 'qo_partner_id': line.qo_partner_id.id
             }) for line in req.product_service_req_id if line.remaining_qty > 0])
         # purchase_payment_type = self.mapped('purchase_requisition_type')
@@ -202,12 +203,15 @@ class RequisitionLineExt(models.Model):
     unit_price = fields.Float(string="Unit Price", tracking=True)
     price_subtotal = fields.Float(string="Subtotal")
     payment_type = fields.Selection(
-        [('cash', 'Cash Purchase'), ('credit', 'Credit Purchase'), ('local_purchase', 'Local Purchase')],
-        string="Payment Type", default='local_purchase')
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase'),
+            ('local_purchase', 'Local Purchase')
+        ], string="Payment Type", default='local_purchase')
     last_po_id = fields.Many2one('purchase.order', string='Last PO Ref', ondelete='cascade')
     last_vendor_id = fields.Many2one(
         'res.partner', string='Last Vendor', compute='_get_po_last_vendor_id', store=False)
-    cs_ref_id = fields.Many2one('comparative.statement', string=" Last PO CS")
+    cs_ref_id = fields.Many2one('comparative.statement', string=" Last CS")
     po_unit_price = fields.Float(string="Last Unit Price", compute='_get_po_unit_price', store=False)
     po_currency_id = fields.Many2one(
         'res.currency', 'Currency', default=lambda self: self.env.company.currency_id.id)

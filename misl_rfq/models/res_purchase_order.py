@@ -60,9 +60,9 @@ class InheritPurchaseOrder(models.Model):
     purchase_payment_type = fields.Selection(
         [
             ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Type",
-        default="cash_purchase", required=True
+            ('credit_purchase', 'Credit Purchase'),
+            ('local_purchase', 'Local Purchase')
+        ], string="Purchase Type", default="cash_purchase"
     )
 
     @api.model_create_multi
