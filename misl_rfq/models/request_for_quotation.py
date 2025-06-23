@@ -172,7 +172,7 @@ class RequestForQuotation(models.Model):
                 'type': 'ir.actions.act_window',
                 'name': _('Comparative Statement'),
                 'res_model': 'comparative.statement',
-                'view_mode': 'list,form',
+                'view_mode': 'form',
                 'domain': [('id', '=', cs.id)],
                 'target': 'current',
             }
