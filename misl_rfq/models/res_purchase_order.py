@@ -74,7 +74,8 @@ class InheritPurchaseOrder(models.Model):
         return res
 
     def write(self, vals):
-        for line in vals.get('order_line'):
+        order_lines = vals.get('order_line', [])
+        for line in order_lines:
             # Check if the product is in the tagged Purchase Requisition
             if self.requisition_master_ids and not line[2].get('requisition_id'):
                 raise UserError(_(f"The product {line[2].get('name')} is not in the tagged Purchase Requisition."))

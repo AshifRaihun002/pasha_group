@@ -16,8 +16,8 @@ class RequestForQuotation(models.Model):
     department_name = fields.Many2one(
         'hr.department', string='Department', default=lambda self: self.env.user.department_id.id
     )
-    requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today,
-                                   help='Requisition Date.')
+    requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today, help='Requisition Date.')
+    qo_deadline_date = fields.Date(string='Requisition DeadLine Date')
     state = fields.Selection(
         [
             ('draft', "Draft"), ('approval_pending', "Approval Pending"),
