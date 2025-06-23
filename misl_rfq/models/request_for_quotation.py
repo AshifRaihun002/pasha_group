@@ -17,7 +17,7 @@ class RequestForQuotation(models.Model):
         'hr.department', string='Department', default=lambda self: self.env.user.department_id.id
     )
     requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today, help='Requisition Date.')
-    qo_deadline_date = fields.Date(string='Requisition DeadLine Date')
+    qo_deadline_date = fields.Date(string='RFQ Deadline Date')
     state = fields.Selection(
         [
             ('draft', "Draft"), ('approval_pending', "Approval Pending"),
@@ -124,8 +124,17 @@ class RequestForQuotation(models.Model):
         for rfq in self:
             # Check if a Comparative Statement already exists for this RFQ
             existing_cs = self.env['comparative.statement'].sudo().search([('rfq_id', '=', rfq.id)], limit=1)
-            if existing_cs:
-                raise UserError(_("A Comparative Statement already exists for this RFQ!"))
+
+            # if existing_cs:
+            #     raise UserError(_("A Comparative Statement already exists for this RFQ!"))
+
+            if rfq.qo_deadline_date < datetime.now().date():
+                # check if quotation deadline date has passed
+                raise UserError(_("RFQ deadline date has passed."))
+
+            if existing_cs.state == 'approved':
+                # check if the Comparative Statement has already been approved
+                raise UserError(_("This Comparative Statement has already been approved."))
 
             approved_quotations = rfq.quotation_order_ids.filtered(lambda q: q.state == 'approved')
 
@@ -159,6 +168,14 @@ class RequestForQuotation(models.Model):
             }])
 
             rfq.sudo().write({'comparative_statement_id': cs.id})
+            return {
+                'type': 'ir.actions.act_window',
+                'name': _('Comparative Statement'),
+                'res_model': 'comparative.statement',
+                'view_mode': 'list,form',
+                'domain': [('id', '=', cs.id)],
+                'target': 'current',
+            }
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -189,6 +206,16 @@ class RequestForQuotation(models.Model):
     def action_for_generate_quotation_order(self):
         qo_lines = []
         for rfq in self:
+            existing_cs = self.env['comparative.statement'].sudo().search([('rfq_id', '=', rfq.id)], limit=1)
+
+            if rfq.qo_deadline_date < datetime.now().date():
+                # check if quotation deadline date has passed
+                raise UserError(_("RFQ deadline date has passed."))
+
+            if existing_cs.state == 'approved':
+                # check if the Comparative Statement has already been approved
+                raise UserError(_("This Comparative Statement has already been approved."))
+
             qo_lines.extend([(0, 0, {
                 'rfq_id': rfq.id,
                 'rfq_line_id': line.id,
