@@ -147,7 +147,6 @@ class RequestForQuotation(models.Model):
             # Prepare product lines for Comparative Statement
             cs_product_lines = self.prepare_cs_product_lines(rfq)
 
-            purchase_payment_type = approved_quotations.mapped('purchase_payment_type')
             # Create Comparative Statement
             cs = self.env['comparative.statement'].sudo().create([{
                 'rfq_id': rfq.id,
@@ -155,8 +154,6 @@ class RequestForQuotation(models.Model):
                 'date': fields.Date.context_today(self),
                 'company_id': rfq.company_id.id,
                 'requisition_master_ids': rfq.requisition_master_ids.ids,
-                "purchase_payment_type": purchase_payment_type[0] if all(p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
-                "is_pp_type_change": False if all(p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
                 'cs_line_ids': cs_lines,
                 'cs_product_line_ids': cs_product_lines,
             }])

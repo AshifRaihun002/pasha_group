@@ -121,7 +121,6 @@ class RequisitionMasterExt(models.Model):
                 'remarks': line.reason,
             }) for line in req.product_service_req_id if line.remaining_qty > 0])
 
-        # purchase_payment_type = self.mapped('purchase_requisition_type')
         return {
             'type': 'ir.actions.act_window',
             'name': _('Generate RFQ Wizard'),
@@ -129,13 +128,7 @@ class RequisitionMasterExt(models.Model):
             'target': 'new',
             'view_mode': 'form',
             'context': {
-                # 'default_requisition_master_id': first_requisition.id,
                 'default_purchase_requisition_ids': self.ids,
-                # 'default_company_id': self.env.user.company_id.id,
-                # "default_purchase_payment_type": purchase_payment_type[0] if all(
-                #     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
-                # "default_is_pp_type_change": False if all(
-                #     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
                 'default_pr_wizard_line_ids': pr_lines,
             }
         }
@@ -221,6 +214,8 @@ class RequisitionLineExt(models.Model):
     @api.onchange('payment_type')
     def _onchange_payment_type(self):
         if self.payment_type == 'local_purchase':
+            if not self.env.company.po_vendor_id.id:
+                raise ValidationError(_("Please set default vendor for local purchase."))
             self.qo_partner_id = self.env.company.po_vendor_id.id
         else:
             self.qo_partner_id = None
