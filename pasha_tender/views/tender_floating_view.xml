@@ -180,17 +180,21 @@
                                         <field name="quantity" readonly="parent.state in ('purchased','cancel')"
                                                force_save="1"/>
                                         <field name="uom_id" readonly="parent.state in ('purchased','cancel')"
-                                               force_save="1"/>
+                                               force_save="1" optional="show"/>
                                         <field name="currency_id" readonly="parent.state in ('purchased','cancel')"
-                                               force_save="1"/>
+                                               force_save="1" optional="hide"/>
                                         <field name="estimated_unit_cost"
-                                               readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                               readonly="parent.state in ('purchased','cancel')" force_save="1"
+                                               optional="show"/>
                                         <field name="estimated_total_cost"
-                                               readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                               readonly="parent.state in ('purchased','cancel')" force_save="1"
+                                               optional="show"/>
                                         <field name="actual_est_unit_price"
-                                               readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                               readonly="parent.state in ('purchased','cancel')" force_save="1"
+                                               optional="show"/>
                                         <field name="actual_est_total_price"
-                                               readonly="parent.state in ('purchased','cancel')" force_save="1"/>
+                                               readonly="parent.state in ('purchased','cancel')" force_save="1"
+                                               optional="show"/>
                                     </list>
                                 </field>
                             </page>
