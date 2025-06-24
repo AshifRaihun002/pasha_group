@@ -54,8 +54,7 @@
                            column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
                     <field name="po_unit_price" width="50px"
                            column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
-                    <field name="qo_partner_id" width="50px" optional="hide" readonly="payment_type=='local_purchase'"
-                           force_save="1" column_invisible="parent.requisition_type not in ('purchase')"/>
+                    <field name="qo_partner_id" width="50px" optional="show" readonly="payment_type=='local_purchase'" force_save="1" column_invisible="parent.requisition_type not in ('purchase')"/>
                     <field name="last_po_id" column_invisible="parent.requisition_type not in ('purchase')" optional="hide" readonly="1" force_save="1" width="50px"/>
                     <field name="po_currency_id" column_invisible="parent.requisition_type not in ('purchase')" readonly="1" force_save="1" width="50px"/>
                     <field name="cs_ref_id" width="100px"
