@@ -6,13 +6,19 @@
             <field name="inherit_id" ref="quality_control.quality_check_view_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="action_repair_orders_view"
+                            string="Repair Orders"
+                            type="object"
+                            icon="fa-building"
+                            class="oe_stat_button" invisible="repair_order_count == 0">
+                        <field name="repair_order_count" widget="statinfo" string="Repair Orders"/>
+                    </button>
+
                     <button name="action_view_scrap_orders"
                             string="Scrap Orders"
                             type="object"
                             icon="fa-trash"
-                            class="oe_stat_button"
-                            >
-<!--                        invisible="scrap_order_count == 0"-->
+                            class="oe_stat_button" invisible="scrap_order_count == 0">
                         <field name="scrap_order_count" widget="statinfo" string="Scrap Orders"/>
                     </button>
                 </xpath>

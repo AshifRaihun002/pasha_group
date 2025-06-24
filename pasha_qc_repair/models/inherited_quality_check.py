@@ -11,14 +11,19 @@ class QualityCheck(models.Model):
         ('repaired', 'Repaired'),
     ], string='Repair Status', default=False)
 
-    scrap_order_count = fields.Integer(
-        string="Scrap Order Count", compute="_compute_scrap_order_count", store=True
-    )
+    scrap_order_count = fields.Integer(string="Scrap Order Count", compute="_compute_scrap_order_count",)
+    repair_order_count = fields.Integer(string="Repair Order Count", compute="_compute_repair_order_count")
 
     def _compute_scrap_order_count(self):
         for rec in self:
             rec.scrap_order_count = self.env['stock.scrap'].sudo().search_count([
-                ('id', '=', rec.id)
+                ('quality_check_id', '=', rec.id)
+            ])
+
+    def _compute_repair_order_count(self):
+        for rec in self:
+            rec.repair_order_count = self.env['repair.order'].sudo().search_count([
+                ('quality_check_id', '=', rec.id)
             ])
 
     def action_view_scrap_orders(self):
@@ -28,7 +33,20 @@ class QualityCheck(models.Model):
             'name': 'Scrap Orders',
             'view_mode': 'list,form',
             'res_model': 'stock.scrap',
-            'domain': [('id', '=', self.id)],
+            'domain': [('quality_check_id', '=', self.id)],
+            'context': {'default_quality_check_id': self.id,
+                        'create': False
+                        },
+        }
+
+    def action_repair_orders_view(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Repair Orders',
+            'view_mode': 'list,form',
+            'res_model': 'repair.order',
+            'domain': [('quality_check_id', '=', self.id)],
             'context': {'default_quality_check_id': self.id,
                         'create': False
                         },
@@ -69,6 +87,7 @@ class QualityCheck(models.Model):
             })
 
             self.custom_state = 'on_repair'
+            self.quality_state = 'none'
             self.repair_id = repair.id  # assuming this field exists on quality.check
 
             return {
@@ -141,7 +160,8 @@ class StockScrap(models.Model):
 
         return res
 
-# class RepairOrder(models.Model):
-#     _inherit = 'repair.order'
-#
-#     quality_check_todo = fields.Boolean(string="QC Todo", default=False)
+class RepairOrder(models.Model):
+    _inherit = 'repair.order'
+
+    quality_check_id = fields.Many2one('quality.check', string="QC Check Ref")
+
