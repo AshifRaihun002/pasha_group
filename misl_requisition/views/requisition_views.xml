@@ -212,7 +212,7 @@
                                 <field name="department_id"/>
                                 <field name="project_id" readonly="state !=  'draft'"
                                        domain="[('company_id', '=', company_id)]"
-                                       options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"/>
+                                       options="{'no_create_edit': True, 'no_create':True}"/>
                                 <field name="warehouse_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                        readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"/>
@@ -306,7 +306,8 @@
 
                                         <!--                                        <field name="product_domain_ids" invisible="1"/>-->
                                         <field name="product_id" width="30"
-                                               readonly="parent.state == 'approved' or  parent.master_requisition"
+                                               readonly="parent.state == 'approved'
+                                                or parent.master_requisition_linked_ids"
                                                context="{'show_attribute': True}" force_save="1"
                                                options="{'no_create_edit': True, 'no_create':True}"/>
                                         <field name="master_requisition_line_id" width="30"

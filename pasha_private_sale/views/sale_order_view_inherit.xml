@@ -7,7 +7,7 @@
             <field name="inherit_id" ref="sale.view_order_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//group[@name='partner_details']//field[@name='partner_shipping_id']" position="after">
-                    <field name="project_id"/>
+                    <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"/>
                     <field name="contact_number"/>
                     <field name="order_collected_by" readonly="True"/>
                     <field name="is_private_sale" widget="boolean_toggle" invisible="1"/>

@@ -12,8 +12,8 @@ class ApprovalHistory(models.Model):
     action_type = fields.Selection(
         [
             ('create', 'Create'),
-            ('approval', 'Approval'),
-            ('sent_back', 'Send Back'),
+            ('approval', 'Approved'),
+            ('sent_back', 'Sent Back'),
             ('cancel', 'Cancel'),
             ('reset', 'Reset')
         ]
