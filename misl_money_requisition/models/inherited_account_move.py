@@ -14,8 +14,9 @@ class InheritedAccountMove(models.Model):
         store=False
     )
     purchase_requisition_type = fields.Selection(
-        [('cash_purchase', 'Cash Purchase'), ('credit_purchase', 'Credit Purchase')], string="Purchase Type",
-        default="cash_purchase", required=True, tracking=True)
+        [('cash_purchase', 'Cash Purchase'), ('credit_purchase', 'Credit Purchase'),
+            ('local_purchase', 'Local Purchase')], string="Purchase Type",
+        default="local_purchase", required=True, tracking=True)
 
     def _compute_money_req_to_bill(self):
         for rec in self:

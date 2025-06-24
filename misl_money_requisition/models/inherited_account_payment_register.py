@@ -25,6 +25,10 @@ class InheritedAccountPayRegister(models.TransientModel):
         compute='_compute_available_money_requisition_ids',
         store=False
     )
+    purchase_requisition_type = fields.Selection(
+        [('cash_purchase', 'Cash Purchase'), ('credit_purchase', 'Credit Purchase'),
+         ('local_purchase', 'Local Purchase')], string="Purchase Type",
+        default="cash_purchase", required=True)
 
     @api.depends('journal_id')
     def _compute_available_money_requisition_ids(self):
@@ -51,9 +55,9 @@ class InheritedAccountPayRegister(models.TransientModel):
 
         active_id = self.env.context.get('active_id')
         move_id = self.env['account.move'].browse(active_id)
-        purchase_requisition_type = move_id.purchase_requisition_type
-        if purchase_requisition_type == 'cash_purchase':
-            journals = journals.filtered(lambda r: r.is_cash_purchase)
+        self.purchase_requisition_type = move_id.purchase_requisition_type
+        if self.purchase_requisition_type == 'local_purchase':
+            journals = journals.filtered(lambda r: r.is_local_purchase)
         return journals
 
     def action_create_payments(self):

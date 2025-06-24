@@ -727,7 +727,7 @@ class InheritedHrEmployee(models.Model):
     # _description = "Inherited Hr Employee for Employee Charts of Account"
     employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account')
     employee_iou_journal_id = fields.Many2one('account.journal',
-                                              string='Employee IOU Journal', domain=[('is_cash_purchase', '=', True)])
+                                              string='Employee IOU Journal', domain=[('is_local_purchase', '=', True)])
 
 
 class InheritedPurchaseOrder(models.Model):
