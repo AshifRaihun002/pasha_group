@@ -23,7 +23,7 @@
                                         <field name="price_unit"/>
                                         <field name="price_subtotal" readonly="1" force_save="1"/>
                                         <field name="payment_type" readonly="1" force_save="1"/>
-                                        <field name="qo_partner_id" width="50px" optional="hide" required="1"
+                                        <field name="qo_partner_id" width="50px" optional="show" required="1"
                                                readonly="payment_type=='local_purchase'" force_save="1"/>
                                     </list>
                                 </field>
