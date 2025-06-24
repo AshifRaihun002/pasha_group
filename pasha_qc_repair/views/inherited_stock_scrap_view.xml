@@ -5,7 +5,7 @@
         <field name="inherit_id" ref="stock.stock_scrap_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='lot_id']" position="after">
-                <field name="quality_check_id" />
+                <field name="quality_check_id" readonly="1" invisible="not quality_check_id"/>
             </xpath>
         </field>
     </record>

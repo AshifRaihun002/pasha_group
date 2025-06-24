@@ -16,8 +16,8 @@ class QCRepairWizard(models.TransientModel):
         for repair_wizard in self:
             if repair_wizard.qty_repair <= 0:
                 raise ValidationError("Repairable Quantity must be greater than zero.")
-            # elif repair_wizard.qty_repair > repair_wizard.actual_failed_qty:
-            #     raise ValidationError(_("Input Failed quantity can't be greater than actual failed quantity."))
+            elif repair_wizard.qty_repair > repair_wizard.actual_failed_qty:
+                raise ValidationError(_("Input Failed quantity can't be greater than actual failed quantity."))
 
     def action_create_repair(self):
         self.ensure_one()
@@ -33,7 +33,8 @@ class QCRepairWizard(models.TransientModel):
         })
 
         qc.repair_id = repair.id
-        qc.custom_state = 'to_repair'
+        qc.custom_state = 'on_repair'
+        qc.quality_state = 'none'
 
         return {
             'type': 'ir.actions.act_window',

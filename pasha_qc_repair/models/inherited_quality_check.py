@@ -1,23 +1,30 @@
 from odoo import api, models, fields, _
+from odoo.exceptions import ValidationError
 
 
 class QualityCheck(models.Model):
     _inherit = 'quality.check'
 
     custom_state = fields.Selection([
+        ('on_scrap', 'On Scrap'),
         ('scrap', 'Scrap'),
-        ('to_repair', 'To Repair'),
+        ('on_repair', 'On Repair'),
         ('repaired', 'Repaired'),
     ], string='Repair Status', default=False)
 
-    scrap_order_count = fields.Integer(
-        string="Scrap Order Count", compute="_compute_scrap_order_count"
-    )
+    scrap_order_count = fields.Integer(string="Scrap Order Count", compute="_compute_scrap_order_count",)
+    repair_order_count = fields.Integer(string="Repair Order Count", compute="_compute_repair_order_count")
 
     def _compute_scrap_order_count(self):
         for rec in self:
             rec.scrap_order_count = self.env['stock.scrap'].sudo().search_count([
-                ('id', '=', rec.id)
+                ('quality_check_id', '=', rec.id)
+            ])
+
+    def _compute_repair_order_count(self):
+        for rec in self:
+            rec.repair_order_count = self.env['repair.order'].sudo().search_count([
+                ('quality_check_id', '=', rec.id)
             ])
 
     def action_view_scrap_orders(self):
@@ -27,7 +34,20 @@ class QualityCheck(models.Model):
             'name': 'Scrap Orders',
             'view_mode': 'list,form',
             'res_model': 'stock.scrap',
-            'domain': [('id', '=', self.id)],
+            'domain': [('quality_check_id', '=', self.id)],
+            'context': {'default_quality_check_id': self.id,
+                        'create': False
+                        },
+        }
+
+    def action_repair_orders_view(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Repair Orders',
+            'view_mode': 'list,form',
+            'res_model': 'repair.order',
+            'domain': [('quality_check_id', '=', self.id)],
             'context': {'default_quality_check_id': self.id,
                         'create': False
                         },
@@ -67,7 +87,8 @@ class QualityCheck(models.Model):
                 'company_id': self.company_id.id,
             })
 
-            self.custom_state = 'to_repair'
+            self.custom_state = 'on_repair'
+            self.quality_state = 'none'
             self.repair_id = repair.id  # assuming this field exists on quality.check
 
             return {
@@ -78,7 +99,7 @@ class QualityCheck(models.Model):
                 'target': 'current',
             }
 
-    def action_scrap(self):
+    def action_on_scrap(self):
         self.ensure_one()
 
         if not self.lot_id:
@@ -102,13 +123,15 @@ class QualityCheck(models.Model):
             scrap = self.env['stock.scrap'].create({
                 'product_id': self.product_id.id,
                 'lot_id': self.lot_id.id,
+                'quality_check_id': self.id,
+                'picking_id': False,
                 # 'product_uom_id': self.product_uom_id.id,
                 'location_id': self.picking_id.location_id.id,
                 'scrap_qty': self.qty_line,
                 'origin': f"Quality Check #{self.name}",
                 'company_id': self.company_id.id,
             })
-            self.custom_state = 'scrap'
+            self.custom_state = 'on_scrap'
             return {
                 'type': 'ir.actions.act_window',
                 'res_model': 'stock.scrap',
@@ -117,12 +140,40 @@ class QualityCheck(models.Model):
                 'target': 'current',
             }
 
+
 class StockScrap(models.Model):
     _inherit = 'stock.scrap'
 
     quality_check_id = fields.Many2one('quality.check', string="Quality Check")
 
-# class RepairOrder(models.Model):
-#     _inherit = 'repair.order'
-#
-#     quality_check_todo = fields.Boolean(string="QC Todo", default=False)
+    def action_validate(self):
+        res = super(StockScrap, self).action_validate()
+        if self.quality_check_id:
+            self.quality_check_id.custom_state = 'scrap'
+            self.quality_check_id.unlink()  # Delete the quality_check_id record
+        StockMoveLine = self.env['stock.move.line']
+        ready_move_lines = StockMoveLine.search([
+            ('lot_id', '=', self.lot_id.id),
+            ('state', '!=', 'done'),
+        ])
+        for move_line in ready_move_lines:
+            move_line.lot_id = False
+            move_line.move_id._onchange_lot_ids()
+
+        return res
+
+class RepairOrder(models.Model):
+    _inherit = 'repair.order'
+
+    quality_check_id = fields.Many2one('quality.check', string="QC Check Ref")
+
+
+class StockPikingInherit(models.Model):
+    _inherit = 'stock.picking'
+
+    def button_validate(self):
+        res = super(StockPikingInherit, self).button_validate()
+        for picking in self:
+            if picking.check_ids and not all(qc.quality_state == 'pass' for qc in picking.check_ids):
+                raise ValidationError(_('All quality checks must be passed before validation.'))
+        return res

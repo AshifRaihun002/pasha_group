@@ -498,7 +498,12 @@ class MoneyRequisitionAdjustmentLine(models.Model):
     bill_id = fields.Many2one('account.move', string='Bill')
     adjusted_amount = fields.Monetary(string='Adjusted Amount')
     date = fields.Datetime(string='Date', default=fields.Datetime.now)
+    reversal_date = fields.Datetime(string='Reversal Date', default=fields.Datetime.now)
     currency_id = fields.Many2one('res.currency', string='Currency', related='money_requisition_id.currency_id', store=True)
+
+    is_reversal = fields.Boolean(string="Is Reversal", default=False)
+    original_adjustment_id = fields.Many2one('money.requisition.adjustment.line', string="Original Adjustment")
+    is_reversed = fields.Boolean(string="Is Reversed", default=False)
 
 
 
@@ -734,8 +739,8 @@ class InheritedPurchaseOrder(models.Model):
         string='Money Requisitions',
         compute='_compute_all_money_requisitions_ids',
         store=False,
-        domain=[('state', '=', 'disbursed')]
     )
+    # domain = [('state', '=', 'disbursed')]
 
     @api.depends('requisition_master_ids')
     def _compute_all_money_requisitions_ids(self):
@@ -743,7 +748,7 @@ class InheritedPurchaseOrder(models.Model):
             if rec.requisition_master_ids:
                 money_reqs = self.env['money.requisition'].search([
                     ('purchase_requisition_reference_ids', 'in', rec.requisition_master_ids.ids),
-                    ('state', '=', 'disbursed')
+                    # ('state', '=', 'disbursed')
                 ])
                 rec.all_money_requisitions_ids = money_reqs
             else:

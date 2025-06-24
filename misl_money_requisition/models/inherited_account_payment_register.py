@@ -31,8 +31,12 @@ class InheritedAccountPayRegister(models.TransientModel):
         for rec in self:
             move = self.env['account.move'].browse(self._context.get('active_id'))
             if move:
+                journal_iou = move.all_money_requisitions_ids.filtered(lambda r: r.iou_journal_id)
+                journal_wizard = move.all_money_requisitions_ids.filtered(lambda r: rec.journal_id)
+
                 rec.available_money_requisition_ids = move.all_money_requisitions_ids.filtered(
-                    lambda r: r.iou_journal_id == rec.journal_id and r.state == 'disbursed' and r.remaining_amount > 0).ids
+                    lambda
+                        r: r.state == 'disbursed' and r.remaining_amount > 0 and journal_iou == journal_wizard).ids
             else:
                 rec.available_money_requisition_ids = False
 
@@ -52,11 +56,10 @@ class InheritedAccountPayRegister(models.TransientModel):
             journals = journals.filtered(lambda r: r.is_cash_purchase)
         return journals
 
-
     def action_create_payments(self):
         res = super(InheritedAccountPayRegister, self).action_create_payments()
         for bill in self:
-            if  bill.all_money_requisitions_ids:
+            if bill.all_money_requisitions_ids:
                 if sum(bill.all_money_requisitions_ids.mapped('remaining_amount')) < bill.amount:
                     raise UserError(_("Bill Amount Can't  be greater than the Remaining Amount of Money Requisitions"))
 

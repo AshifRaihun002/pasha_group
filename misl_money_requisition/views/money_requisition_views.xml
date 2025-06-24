@@ -124,7 +124,8 @@
                                        readonly="1"/>
                                 <field name="designation"/>
                                 <field name="company_id"/>
-                                <field name="project_id" readonly="state !=  'draft'"/>
+                                <field name="project_id" readonly="state !=  'draft'"
+                                       options="{'no_create_edit': True, 'no_create':True}"/>
                                 <field name="submitted_user"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"
@@ -224,8 +225,14 @@
                                 <field name="adjustment_line_ids" readonly="True">
                                     <list no_open="1">
                                         <field name="bill_id" string="Bill No" width="20"/>
-                                        <field name="date" string="Date Time" width="30"/>
-                                        <field name="adjusted_amount" string="Adjusted Amount" width="40"/>
+                                        <field name="date" string="Date Time" width="10"/>
+                                        <field name="adjusted_amount" string="Adjusted Amount" width="10"/>
+
+                                        <field name="is_reversal" optional="hide" width="10"/>
+                                        <field name="is_reversed" optional="hide" width="10"/>
+                                        <field name="original_adjustment_id"
+                                               options="{'no_open': True}" optional="hide" width="10"/>
+                                        <field name="reversal_date" optional="hide" width="10"/>
                                     </list>
                                 </field>
                             </page>

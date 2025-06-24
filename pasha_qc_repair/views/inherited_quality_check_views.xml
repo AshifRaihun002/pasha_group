@@ -6,12 +6,19 @@
             <field name="inherit_id" ref="quality_control.quality_check_view_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="action_repair_orders_view"
+                            string="Repair Orders"
+                            type="object"
+                            icon="fa-building"
+                            class="oe_stat_button" invisible="repair_order_count == 0">
+                        <field name="repair_order_count" widget="statinfo" string="Repair Orders"/>
+                    </button>
+
                     <button name="action_view_scrap_orders"
                             string="Scrap Orders"
                             type="object"
                             icon="fa-trash"
-                            class="oe_stat_button"
-                            invisible="scrap_order_count == 0">
+                            class="oe_stat_button" invisible="scrap_order_count == 0">
                         <field name="scrap_order_count" widget="statinfo" string="Scrap Orders"/>
                     </button>
                 </xpath>
@@ -26,12 +33,12 @@
                             string="Create Repair"
                             type="object"
                             class="oe_highlight"
-                            invisible="quality_state not in ('fail',) or custom_state in ('scrap')"/>
-                    <button name="action_scrap"
+                            invisible="quality_state not in ('fail',) or custom_state in ('on_scrap', 'scrap')"/>
+                    <button name="action_on_scrap"
                             string="Scrap"
                             type="object"
                             class="oe_highlight"
-                            invisible="quality_state not in ('fail',) or custom_state in ('scrap')"/>
+                            invisible="quality_state not in ('fail',) or custom_state in ('on_scrap', 'scrap')"/>
                 </xpath>
 
             </field>

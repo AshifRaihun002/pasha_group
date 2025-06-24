@@ -11,7 +11,7 @@
                     <field name="actual_failed_qty" invisible="1"/>
                 </group>
                 <footer>
-                    <button name="action_create_repair" type="object" string="Create Repair" class="btn-primary"/>
+                    <button name="action_create_repair" type="object" string="Repair" class="btn-primary"/>
                     <button string="Cancel" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>
