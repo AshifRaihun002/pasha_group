@@ -5,13 +5,14 @@ class QualityCheck(models.Model):
     _inherit = 'quality.check'
 
     custom_state = fields.Selection([
+        ('on_scrap', 'On Scrap'),
         ('scrap', 'Scrap'),
-        ('to_repair', 'To Repair'),
+        ('on_repair', 'On Repair'),
         ('repaired', 'Repaired'),
     ], string='Repair Status', default=False)
 
     scrap_order_count = fields.Integer(
-        string="Scrap Order Count", compute="_compute_scrap_order_count"
+        string="Scrap Order Count", compute="_compute_scrap_order_count", store=True
     )
 
     def _compute_scrap_order_count(self):
@@ -67,7 +68,7 @@ class QualityCheck(models.Model):
                 'company_id': self.company_id.id,
             })
 
-            self.custom_state = 'to_repair'
+            self.custom_state = 'on_repair'
             self.repair_id = repair.id  # assuming this field exists on quality.check
 
             return {
@@ -78,7 +79,7 @@ class QualityCheck(models.Model):
                 'target': 'current',
             }
 
-    def action_scrap(self):
+    def action_on_scrap(self):
         self.ensure_one()
 
         if not self.lot_id:
@@ -108,7 +109,7 @@ class QualityCheck(models.Model):
                 'origin': f"Quality Check #{self.name}",
                 'company_id': self.company_id.id,
             })
-            self.custom_state = 'scrap'
+            self.custom_state = 'on_scrap'
             return {
                 'type': 'ir.actions.act_window',
                 'res_model': 'stock.scrap',

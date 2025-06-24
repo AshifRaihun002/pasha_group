@@ -33,7 +33,7 @@ class QCRepairWizard(models.TransientModel):
         })
 
         qc.repair_id = repair.id
-        qc.custom_state = 'to_repair'
+        qc.custom_state = 'on_repair'
 
         return {
             'type': 'ir.actions.act_window',

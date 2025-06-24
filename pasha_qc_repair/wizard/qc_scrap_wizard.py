@@ -32,7 +32,7 @@ class QCScrapWizard(models.TransientModel):
             'origin': f"Quality Check #{qc.name}",
             'company_id': qc.company_id.id,
         })
-
+        qc.custom_state = 'on_scrap'
         return {
             'type': 'ir.actions.act_window',
             'res_model': 'stock.scrap',
@@ -40,5 +40,4 @@ class QCScrapWizard(models.TransientModel):
             'view_mode': 'form',
             'target': 'current',
         }
-        qc.custom_state = 'scrap'
 
