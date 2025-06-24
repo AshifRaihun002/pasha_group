@@ -126,7 +126,7 @@ class QuotationOrderLine(models.Model):
             cs_product_line_obj = self.env['cs.product.line'].search([
                 ('rfq_id', '=', line.rfq_id.id),
                 ('product_id', '=', line.product_id.id)
-            ], limit=1)
+            ], limit=1, order="id desc")
 
             if cs_product_line_obj and cs_product_line_obj.status == "chosen":
                 raise UserError("Vendor is already choosen for this product.")
@@ -146,7 +146,7 @@ class QuotationOrderLine(models.Model):
             cs_product_line_obj = self.env['cs.product.line'].search([
                 ('rfq_id', '=', line.rfq_id.id),
                 ('product_id', '=', line.product_id.id)
-            ], limit=1)
+            ], limit=1, order="id desc")
 
             if cs_product_line_obj and cs_product_line_obj.status == "not_chosen":
                 raise UserError("This Vendor has already been not_chosen.")

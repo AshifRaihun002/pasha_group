@@ -103,6 +103,8 @@ class QualityCheck(models.Model):
             scrap = self.env['stock.scrap'].create({
                 'product_id': self.product_id.id,
                 'lot_id': self.lot_id.id,
+                'quality_check_id': self.id,
+                'picking_id':False,
                 # 'product_uom_id': self.product_uom_id.id,
                 'location_id': self.picking_id.location_id.id,
                 'scrap_qty': self.qty_line,
@@ -122,6 +124,22 @@ class StockScrap(models.Model):
     _inherit = 'stock.scrap'
 
     quality_check_id = fields.Many2one('quality.check', string="Quality Check")
+
+    def action_validate(self):
+        res = super(StockScrap, self).action_validate()
+        if self.quality_check_id:
+            self.quality_check_id.custom_state = 'scrap'
+            self.quality_check_id.unlink()  # Delete the quality_check_id record
+        StockMoveLine = self.env['stock.move.line']
+        ready_move_lines = StockMoveLine.search([
+            ('lot_id', '=', self.lot_id.id),
+            ('state', '!=', 'done'),
+        ])
+        for move_line in ready_move_lines:
+            move_line.lot_id = False
+            move_line.move_id._onchange_lot_ids()
+
+        return res
 
 # class RepairOrder(models.Model):
 #     _inherit = 'repair.order'

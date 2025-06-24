@@ -17,18 +17,6 @@ class PRToPOWizard(models.TransientModel):
         default=lambda self: self.env.company,
         index=True,
     )
-    purchase_payment_type = fields.Selection(
-        [
-            ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Type",
-        default="cash_purchase"
-    )
-    # is_pp_type_change = fields.Boolean(
-    #     string="Is Purchase Type default",
-    #     default=True,
-    #     help="""If select multiple PR items purchase_payment_type can change.
-    #     else purchase_payment_type field will be readonly.""")
 
     def generate_po(self):
         po_datas = {}
@@ -36,17 +24,19 @@ class PRToPOWizard(models.TransientModel):
 
         for req in self:
             for line in req.po_wizard_line_ids:
+                payment_type = line.payment_type
                 partner_id = line.qo_partner_id.id
+                key = (partner_id, payment_type)
 
-                if partner_id not in po_datas:
-                    po_datas[partner_id] = {
+                if key not in po_datas:
+                    po_datas[key] = {
                         'partner_id': partner_id,
                         'requisition_master_ids': req.purchase_requisition_ids.ids,
-                        'purchase_payment_type': req.purchase_payment_type,
+                        'payment_type': payment_type,  # Now used for purchase_payment_type
                         'order_line': []
                     }
 
-                po_datas[partner_id]['order_line'].append({
+                po_datas[key]['order_line'].append({
                     'requisition_id': line.requisition_id.id,
                     'requisition_line_id': line.requisition_line_id.id,
                     'product_id': line.product_id.id,
@@ -61,7 +51,7 @@ class PRToPOWizard(models.TransientModel):
             po = self.env['purchase.order'].create([{
                 'partner_id': po_data['partner_id'],
                 'requisition_master_ids': [(6, 0, po_data['requisition_master_ids'])],
-                'purchase_payment_type': po_data['purchase_payment_type'],
+                'purchase_payment_type': po_data['payment_type'],
                 'order_line': [(0, 0, line) for line in po_data['order_line']],
             }])
             created_po_ids.append(po.id)
@@ -77,33 +67,6 @@ class PRToPOWizard(models.TransientModel):
         }
 
         return action
-
-    # def generate_po(self):
-    #     """Generate PO Wizard action"""
-    #     po_line = []
-    #     for req in self:
-    #         po_line.extend([(0, 0, {
-    #             'requisition_id': line.requisition_id.id,
-    #             'requisition_line_id': line.requisition_line_id.id,
-    #             'product_id': line.product_id.id,
-    #             'product_qty': line.product_qty,
-    #             'product_uom': line.product_uom.id,
-    #             'price_unit': line.price_unit,
-    #             'price_subtotal': line.price_subtotal
-    #         }) for line in req.po_wizard_line_ids])
-    #
-    #     return {
-    #         'type': 'ir.actions.act_window',
-    #         'name': _('Generate PO'),
-    #         'res_model': 'purchase.order',
-    #         'target': 'current',
-    #         'view_mode': 'list,form',
-    #         'context': {
-    #             'default_requisition_master_ids': self.purchase_requisition_ids.ids,
-    #             "default_purchase_payment_type": self.purchase_payment_type,
-    #             "default_order_line": po_line,
-    #         }
-    #     }
 
 
 class RFQWizardLine(models.TransientModel):
@@ -125,6 +88,12 @@ class RFQWizardLine(models.TransientModel):
     )
     price_unit = fields.Float(string="Unit Price", default=1.0)
     price_subtotal = fields.Float(string="Subtotal")
+    payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase'),
+            ('local_purchase', 'Local Purchase')
+        ], string="Payment Type", default='local_purchase')
     qo_partner_id = fields.Many2one('res.partner', string="Selected Vendor")
 
     @api.onchange('product_qty', 'price_unit')

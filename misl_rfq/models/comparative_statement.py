@@ -23,8 +23,7 @@ class ComparativeStatement(models.Model):
             ("approval_pending", "Approval Pending"),
             ("approved", "Approved"),
             ("cancel", "Cancelled"),
-        ],
-        default="draft", string="Status"
+        ], default="draft", string="Status"
     )
     approval_config_id = fields.Many2one(
         'approval.config', string='Approval Type', compute='_compute_approval_config_id', store=True
@@ -46,33 +45,9 @@ class ComparativeStatement(models.Model):
         "cs.approval.history", "cs_id", string="Approval History"
     )
     quotation_chosen = fields.Boolean(string="Quotation Chosen", default=False)
-    lowest_bidder_id = fields.Many2one(
-        "res.partner",
-        string="Lowest Bidder",
-        compute="_compute_lowest_bidder",
-    )
-    lowest_bidding_price = fields.Float(
-        string="Lowest Bidding Price",
-        readonly=True,
-        compute="_compute_lowest_bidding_price",
-    )
-    purchase_payment_type = fields.Selection(
-        [
-            ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Type",
-        default="cash_purchase"
-    )
-    is_pp_type_change = fields.Boolean(string="Is Purchase Type default", default=True)
-
-    selected_partner_id = fields.Many2one("res.partner", string="Selected Vendor")
     purchase_order_id = fields.Many2one("purchase.order", string="Purchase Order")
     requisition_master_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
-    cs_product_line_ids = fields.One2many(
-        "cs.product.line",
-        "cs_id",
-        string="CS Product Lines",
-    )
+    cs_product_line_ids = fields.One2many("cs.product.line", "cs_id", string="CS Product Lines")
 
     @api.depends('company_id')
     def _compute_approval_config_id(self):
@@ -132,21 +107,6 @@ class ComparativeStatement(models.Model):
                 raise UserError(_("CS can only be deleted in draft and cancel stage!"))
         return super().unlink()
 
-    @api.depends("cs_line_ids")
-    def _compute_lowest_bidding_price(self):
-        for cs in self:
-            cs.lowest_bidding_price = min(cs.cs_line_ids.mapped("total_price"))
-
-    @api.depends("cs_line_ids")
-    def _compute_lowest_bidder(self):
-        for cs in self:
-            lowest_bidding_price = min(cs.cs_line_ids.mapped("total_price"))
-            lowest_bidding_price_line = cs.cs_line_ids.filtered(
-                lambda line: line.total_price == lowest_bidding_price
-            )
-            cs.lowest_bidder_id = lowest_bidding_price_line[:1].partner_id.id if len(
-                lowest_bidding_price_line) > 1 else lowest_bidding_price_line.partner_id.id
-
     def _log_approval_history(self, from_stage, to_stage, notes=""):
         self.env["cs.approval.history"].sudo().create(
             {
@@ -186,17 +146,6 @@ class ComparativeStatement(models.Model):
         else:
             final_approval_user = self.final_approved()
             self.sudo().write({"state": "approved"})
-            # self._apply_selected_vendor()
-
-    # def _apply_selected_vendor(self):
-    #     """NOTE:: This method is not used anymore."""
-    #     selected_line = self.cs_line_ids.filtered(lambda l: l.status == "chosen")
-    #     if len(selected_line) > 1:
-    #         raise UserError(_("Please select only one vendor for approval!"))
-    #     elif len(selected_line) == 0:
-    #         raise UserError(_("Please select a vendor for approval!"))
-    #     else:
-    #         self.selected_partner_id = selected_line.partner_id.id
 
     def action_sent_back(self, notes=""):
         self.ensure_one()
@@ -227,9 +176,7 @@ class ComparativeStatement(models.Model):
             self.approval_stage_id = previous_stage.id
             self.state = "approval_pending"
         else:
-            raise UserError(
-                _("You are not allowed to send this record back to the previous stage.")
-            )
+            raise UserError(_("You are not allowed to send this record back to the previous stage."))
 
     def button_sent_back(self):
         return {
@@ -280,31 +227,6 @@ class ComparativeStatement(models.Model):
             "context": ctx,
         }
 
-    def create_purchase_order(self):
-        """NOTE:: Now unused this method/functionality"""
-        self.ensure_one()
-        if self.purchase_order_id and self.purchase_order_id.state != "cancel":
-            raise UserError(_("Purchase order already created!"))
-
-        selected_line = self.cs_line_ids.filtered(lambda l: l.status == "chosen")
-        purchase_payment_type = self.mapped('purchase_payment_type')
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Purchase Order Wizard'),
-            'res_model': 'purchase.order.wizard',
-            'target': 'new',
-            'view_mode': 'form',
-            'context': {
-                'default_cs_id': self.id,
-                'default_cs_line_ids': selected_line.ids,
-                'default_company_id': self.company_id.id,
-                "default_purchase_payment_type": purchase_payment_type[0] if all(
-                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
-                "default_is_pp_type_change": False if all(
-                    p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
-            }
-        }
-
     def button_view_purchase_order(self):
         self.ensure_one()
         return {
@@ -313,6 +235,17 @@ class ComparativeStatement(models.Model):
             "res_model": "purchase.order",
             "view_mode": "form",
             "res_id": self.purchase_order_id.id,
+            "target": "current",
+        }
+
+    def button_view_purchase_requisition(self):
+        self.ensure_one()
+        return {
+            "name": _("Purchase Requisition"),
+            "type": "ir.actions.act_window",
+            "res_model": "requisition.master",
+            "view_mode": "list,form",
+            "domain": [("id", "in", self.requisition_master_ids.ids)],
             "target": "current",
         }
 
