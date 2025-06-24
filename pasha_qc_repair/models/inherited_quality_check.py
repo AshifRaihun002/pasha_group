@@ -1,4 +1,5 @@
 from odoo import api, models, fields, _
+from odoo.exceptions import ValidationError
 
 
 class QualityCheck(models.Model):
@@ -123,7 +124,7 @@ class QualityCheck(models.Model):
                 'product_id': self.product_id.id,
                 'lot_id': self.lot_id.id,
                 'quality_check_id': self.id,
-                'picking_id':False,
+                'picking_id': False,
                 # 'product_uom_id': self.product_uom_id.id,
                 'location_id': self.picking_id.location_id.id,
                 'scrap_qty': self.qty_line,
@@ -138,6 +139,7 @@ class QualityCheck(models.Model):
                 'view_mode': 'form',
                 'target': 'current',
             }
+
 
 class StockScrap(models.Model):
     _inherit = 'stock.scrap'
@@ -165,3 +167,13 @@ class RepairOrder(models.Model):
 
     quality_check_id = fields.Many2one('quality.check', string="QC Check Ref")
 
+
+class StockPikingInherit(models.Model):
+    _inherit = 'stock.picking'
+
+    def button_validate(self):
+        res = super(StockPikingInherit, self).button_validate()
+        for picking in self:
+            if picking.check_ids and not all(qc.quality_state == 'pass' for qc in picking.check_ids):
+                raise ValidationError(_('All quality checks must be passed before validation.'))
+        return res
