@@ -28,24 +28,7 @@ class AccountPaymentInherit(models.Model):
         readonly=True,
         store=True
     )
-    payment_difference = fields.Float(
-        string="Payment Difference",
-        compute='_compute_payment_difference',
-        readonly=True
-    )
-    payment_difference_handling = fields.Selection(
-        [('open', 'Keep open'), ('reconcile', 'Mark as fully Paid')],
-        string="Difference Handling"
-    )
-    writeoff_account_id = fields.Many2one(
-        'account.account',
-        string="Difference Account",
 
-    )
-    writeoff_label = fields.Char(
-        string='Journal Item Label',
-        default='Write-Off'
-    )
     invoice_ids_filtered = fields.Many2many(
         'account.move',
         string="Available Invoices",
@@ -86,10 +69,6 @@ class AccountPaymentInherit(models.Model):
         for payment in self:
             payment.invoice_amount = payment.invoice_id.amount_residual if payment.invoice_id else 0.0
 
-    @api.depends('amount', 'invoice_amount')
-    def _compute_payment_difference(self):
-        for payment in self:
-            payment.payment_difference = payment.invoice_amount - payment.amount
 
     @api.depends('partner_id', 'sale_order_id')
     def _compute_invoice_ids_filtered(self):
@@ -185,25 +164,6 @@ class AccountPaymentInherit(models.Model):
                 )
                 if payment_line and invoice_line:
                     (payment_line + invoice_line).reconcile()
-                if payment.payment_difference_handling == 'reconcile' and payment.payment_difference > 0:
-                    self._create_payment_difference_writeoff()
-
-            # Handle vendor bill reconciliation
-            if payment.vendor_bill_id:
-                payment.state = 'in_process'  # Ensure the payment is posted
-                # payment_line = payment.move_id.line_ids.filtered(
-                #     lambda line: line.account_id.account_type == 'liability_payable'
-                #                  and line.partner_id == payment.partner_id
-                # )
-                # bill_line = payment.vendor_bill_id.line_ids.filtered(
-                #     lambda line: line.account_id.account_type == 'liability_payable'
-                #                  and line.partner_id == payment.partner_id
-                # )
-                # if payment_line and bill_line:
-                #     (payment_line + bill_line).reconcile()
-                # # Handle payment difference for bills
-                # if payment.payment_difference_handling == 'reconcile' and payment.vendor_bill_amount - payment.amount > 0:
-                #     self._create_payment_difference_writeoff()
 
         return res
 
@@ -221,27 +181,7 @@ class AccountPaymentInherit(models.Model):
                 )
                 if payment_line and bill_line:
                     (payment_line + bill_line).reconcile()
-                # Handle payment difference for bills
-                if payment.payment_difference_handling == 'reconcile' and payment.vendor_bill_amount - payment.amount > 0:
-                    self._create_payment_difference_writeoff()
+
         return super(AccountPaymentInherit, self).action_validate()
 
 
-
-    def _create_payment_difference_writeoff(self):
-        """Create write-off line for payment difference"""
-        for payment in self:
-            if not payment.writeoff_account_id:
-                raise ValidationError(_("Please select an account for the write-off."))
-
-            write_off_line_vals = {
-                'name': payment.writeoff_label or _('Write-Off'),
-                'account_id': payment.writeoff_account_id.id,
-                'debit': payment.payment_difference if payment.payment_difference > 0 else 0.0,
-                'credit': -payment.payment_difference if payment.payment_difference < 0 else 0.0,
-                'partner_id': payment.partner_id.id,
-                'move_id': payment.move_id.id,
-            }
-
-            self.env['account.move.line'].create(write_off_line_vals)
-            payment.move_id._post()
