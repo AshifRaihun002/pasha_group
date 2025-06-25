@@ -6,12 +6,16 @@
     "description": """PASHA Advance Payment""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.0.1",
+    "version": "18.0.0.2",
     # any module necessary for this one to work correctly
-    "depends": ["base", "mail", "purchase", "misl_rfq", "pasha_invoice_payment"],
+    "depends": ["base", "mail", "purchase", "misl_rfq", "pasha_invoice_payment", "nm_approval"],
     # always loaded
     "data": [
-        'views/purchase_order_views.xml'
+        'security/ir.model.access.csv',
+        'views/purchase_order_views.xml',
+        'views/account_move_view.xml',
+        'views/account_payment_form.xml',
+        'wizard/sent_back_wizard_view.xml'
     ],
     "license": "LGPL-3",
 }
