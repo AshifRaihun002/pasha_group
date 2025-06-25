@@ -1,6 +1,6 @@
 {
     'name': 'Invoice Payment',
-    'version': '18.0.0.0.1',
+    'version': '18.0.0.0.2',
     'summary': 'Invoice Payment',
     'description': """
         Create Invoice wise Payment from Accounting module
