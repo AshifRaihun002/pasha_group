@@ -314,7 +314,7 @@
                         <group>
                             <field name="employee_iou_journal_id"
                                    options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                   domain="[('is_cash_purchase', '=', True),('company_id', '=', company_id)]"/>
+                                   domain="[('is_local_purchase', '=', True),('company_id', '=', company_id)]"/>
                         </group>
                     </group>
                 </xpath>

@@ -27,9 +27,9 @@ class QuotationOrder(models.Model):
     purchase_payment_type = fields.Selection(
         [
             ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
+            ('credit_purchase', 'Credit Purchase'), ('local_purchase', 'Local Purchase')
         ], string="Purchase Type",
-        default="cash_purchase", required=True
+        default="local_purchase", required=True
     )
 
     def unlink(self):
