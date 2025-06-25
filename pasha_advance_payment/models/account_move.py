@@ -4,7 +4,7 @@ from odoo import models, fields, api, _
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
-    purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order')
+    purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order Reference')
 
     def action_register_payment(self):
         result = super().action_register_payment()
