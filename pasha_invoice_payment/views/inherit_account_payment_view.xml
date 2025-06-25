@@ -55,27 +55,6 @@
 
                 </xpath>
 
-
-                <!-- Add payment difference fields -->
-                <xpath expr="//field[@name='partner_bank_id'][3]" position="after">
-
-                    <div name="payment_difference_div" >
-                        <field name="payment_difference"/>
-                        <field name="payment_difference_handling" widget="radio" nolabel="1" invisible="state != 'draft'"/>
-
-                        <div invisible="payment_difference_handling != 'reconcile'">
-                            <label for="writeoff_account_id" string="Post Difference In" class="oe_edit_only"/>
-                            <field name="writeoff_account_id"
-                                   string="Post Difference In"
-                                   options="{'no_create': True}"
-                                   required="payment_difference_handling == 'reconcile'"
-                                   readonly="state != 'draft'"/>
-
-                            <label for="writeoff_label" class="oe_edit_only" string="Label:" invisible="state != 'draft'"/>
-                            <field name="writeoff_label" required="payment_difference_handling == 'reconcile'" invisible="state != 'draft'"/>
-                        </div>
-                    </div>
-                </xpath>
             </field>
         </record>
 
