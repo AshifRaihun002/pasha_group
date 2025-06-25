@@ -125,6 +125,7 @@ class QualityCheck(models.Model):
                 'lot_id': self.lot_id.id,
                 'quality_check_id': self.id,
                 'picking_id': False,
+                'store_picking_id': self.picking_id.id if self.picking_id else False,
                 # 'product_uom_id': self.product_uom_id.id,
                 'location_id': self.picking_id.location_id.id,
                 'scrap_qty': self.qty_line,
@@ -145,6 +146,7 @@ class StockScrap(models.Model):
     _inherit = 'stock.scrap'
 
     quality_check_id = fields.Many2one('quality.check', string="Quality Check")
+    store_picking_id = fields.Many2one('stock.picking', string="Picking")
 
     def action_validate(self):
         res = super(StockScrap, self).action_validate()
@@ -152,13 +154,32 @@ class StockScrap(models.Model):
             self.quality_check_id.custom_state = 'scrap'
             self.quality_check_id.unlink()  # Delete the quality_check_id record
         StockMoveLine = self.env['stock.move.line']
-        ready_move_lines = StockMoveLine.search([
-            ('lot_id', '=', self.lot_id.id),
-            ('state', '!=', 'done'),
-        ])
-        for move_line in ready_move_lines:
-            move_line.lot_id = False
-            move_line.move_id._onchange_lot_ids()
+        if self.lot_id:
+            ready_move_lines = StockMoveLine.search([
+                ('picking_id', '=', self.store_picking_id.id),
+                ('product_id', '=', self.product_id.id),
+                ('lot_id', '=', self.lot_id.id),
+                ('state', '!=', 'done'),
+            ])
+            for move_line in ready_move_lines:
+                move_line.lot_id = False
+                move_line.move_id._onchange_lot_ids()
+        else:
+            ready_move_lines = StockMoveLine.search([
+                ('picking_id', '=', self.store_picking_id.id),
+                ('product_id', '=', self.product_id.id),
+                ('state', '!=', 'done'),
+            ])
+
+            for line in ready_move_lines:
+                print(line)
+
+            failed_lines = ready_move_lines.filtered(lambda l: l.check_state == 'no_checks')
+            if failed_lines:
+                for line in failed_lines:
+                    line.quantity = line.quantity - self.scrap_qty
+                    line.move_id._onchange_lot_ids()
+
 
         return res
 

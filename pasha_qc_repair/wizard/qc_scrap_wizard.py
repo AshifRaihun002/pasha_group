@@ -11,6 +11,7 @@ class QCScrapWizard(models.TransientModel):
     location_id = fields.Many2one('stock.location', required=True)
     failed_qty = fields.Float('Failed Quantity', required=True)
     actual_failed_qty = fields.Float('Actual Failed Quantity')
+    picking_id = fields.Many2one('stock.picking', string='Picking', related='quality_check_id.picking_id', store=True)
 
     @api.constrains('failed_qty')
     def _check_qty(self):
@@ -26,6 +27,7 @@ class QCScrapWizard(models.TransientModel):
 
         scap_items = self.env['stock.scrap'].create({
             'product_id': self.product_id.id,
+            'store_picking_id': self.picking_id.id if qc.picking_id else False,
             # 'product_uom_id': qc.product_uom_id.id,
             'location_id': self.location_id.id,
             'scrap_qty': self.failed_qty,

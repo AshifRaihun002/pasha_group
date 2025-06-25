@@ -16,7 +16,8 @@
         "hr",
         "purchase_requisition_stock",
         "nm_approval",
-        "project"
+        "project",
+        "pasha_budget_management"
     ],
     # always loaded
     "data": [
