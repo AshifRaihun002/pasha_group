@@ -149,6 +149,11 @@ class RequestForQuotation(models.Model):
             # Prepare product lines for Comparative Statement
             cs_product_lines = self.prepare_cs_product_lines(rfq)
 
+            if not cs_lines:
+                raise UserError(_("No quotations available for generating a Comparative Statement."))
+            if not cs_product_lines:
+                raise UserError(_("No product lines available for generating a Comparative Statement."))
+
             # Create Comparative Statement
             if existing_cs:
                 existing_cs.cs_line_ids.unlink()
@@ -406,7 +411,7 @@ class RequestForQuotationLine(models.Model):
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     uom_id = fields.Many2one(comodel_name='uom.uom', string='Unit of Measure', store=True)
     unit_price = fields.Float(string="Estimated Unit Price", default=1.0)
-    price_subtotal = fields.Float(string="Subtotal")
+    price_subtotal = fields.Float(string="Subtotal", default=1.0)
     remarks = fields.Text(string='Remarks', translate=True)
     specification = fields.Text(string='Specification')
     requisition_id = fields.Many2one('requisition.master')
