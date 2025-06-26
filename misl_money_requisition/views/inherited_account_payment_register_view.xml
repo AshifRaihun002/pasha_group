@@ -9,9 +9,10 @@
                     <field name="all_money_requisitions_ids" widget="many2many_tags" readonly="False"
                            domain="[('id', 'in', available_money_requisition_ids)]"
                            options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"
-                           required="purchase_requisition_type == 'local_purchase' and move_type == 'in_invoice'"/>
+                           required="purchase_requisition_type == 'local_purchase' and move_type == 'in_invoice'"
+                           invisible="move_type != 'in_invoice'"/>
 
-                    <field name="remaining_money_amount"/>
+                    <field name="remaining_money_amount" invisible="move_type != 'in_invoice'"/>
                     <field name="iou_journal_id" invisible="1"/>
                     <field name="purchase_requisition_type" invisible="1"/>
                     <field name="move_type" />

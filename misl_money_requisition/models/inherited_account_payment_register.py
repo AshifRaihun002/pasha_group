@@ -79,6 +79,14 @@ class InheritedAccountPayRegister(models.TransientModel):
 
     def action_create_payments(self):
         res = super(InheritedAccountPayRegister, self).action_create_payments()
+
+        created_payment = self.env['account.payment'].search(
+            [('payment_reference', '=', self.communication),
+             ('journal_id', '=', self.journal_id.id)],
+            order='id desc',
+            limit=1
+        )
+
         for bill in self:
             if bill.all_money_requisitions_ids:
                 if sum(bill.all_money_requisitions_ids.mapped('remaining_amount')) < bill.amount:
@@ -104,6 +112,7 @@ class InheritedAccountPayRegister(models.TransientModel):
                     self.env['money.requisition.adjustment.line'].create({
                         'money_requisition_id': requisition.id,
                         'bill_id': self._context.get('active_id'),  # bill/account.move
+                        'payment_id': created_payment.id,
                         'adjusted_amount': adjust_amount,
                         'date': fields.Date.today()
                     })
