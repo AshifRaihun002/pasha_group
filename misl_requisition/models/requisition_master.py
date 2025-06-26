@@ -393,9 +393,9 @@ class RequisitionMain(models.Model):
                     'default_requesting_warehouse': self[0].requesting_warehouse.id
                     if all(req.requesting_warehouse == self[0].requesting_warehouse for req in self) else False,
                     'default_project_id': self[0].project_id.id
-                        if self and all(pid.project_id == self[0].project_id for pid in self) else False,
+                    if self and all(pid.project_id == self[0].project_id for pid in self) else False,
                     'default_location_id': self[0].location_id.id
-                        if all(req.location_id == self[0].location_id for req in self) else False,
+                    if all(req.location_id == self[0].location_id for req in self) else False,
                     'default_requisition_type': "inventory",
                 }
             }
@@ -782,67 +782,69 @@ class RequisitionMain(models.Model):
 
     def confirm(self):
         for requisition in self:
-            if not requisition.budget_id:
-                raise UserError(_("Please Select Budget First."))
+            if requisition.requisition_type == 'store':
 
-            # Step 1: Prepare maps to track requested quantities and amounts
-            product_qty_map = defaultdict(float)
-            product_amt_map = defaultdict(float)
+                if not requisition.budget_id:
+                    raise UserError(_("Please Select Budget First."))
 
-            # Step 2: Get related requisitions with same budget
-            related_requisitions = self.env['requisition.master'].search([
-                ('budget_id', '=', requisition.budget_id.id),
-                ('state', 'not in', ['cancel'])
-            ])
+                # Step 1: Prepare maps to track requested quantities and amounts
+                product_qty_map = defaultdict(float)
+                product_amt_map = defaultdict(float)
 
-            # Step 3: Aggregate requested quantities and amounts
-            for req in related_requisitions:
-                for line in req.product_service_req_id:
-                    if line.product_id:
-                        product_qty_map[line.product_id.id] += line.product_qty or 0.0
-                        product_amt_map[line.product_id.id] += line.price_subtotal or 0.0
+                # Step 2: Get related requisitions with same budget
+                related_requisitions = self.env['requisition.master'].search([
+                    ('budget_id', '=', requisition.budget_id.id),
+                    ('state', 'not in', ['cancel'])
+                ])
 
-            # Step 4: Create a set of budgeted product IDs
-            budget_product_ids = {line.product_id.id for line in requisition.budget_id.raw_material_line_ids}
+                # Step 3: Aggregate requested quantities and amounts
+                for req in related_requisitions:
+                    for line in req.product_service_req_id:
+                        if line.product_id:
+                            product_qty_map[line.product_id.id] += line.product_qty or 0.0
+                            product_amt_map[line.product_id.id] += line.price_subtotal or 0.0
 
-            # Step 5: Ensure all products in requisition exist in budget
-            for req in requisition.product_service_req_id:
-                if req.product_id.id not in budget_product_ids:
-                    raise UserError(
-                        _("Product [%s] in the requisition is not present in the selected budget.")
-                        % req.product_id.display_name
-                    )
+                # Step 4: Create a set of budgeted product IDs
+                budget_product_ids = {line.product_id.id for line in requisition.budget_id.raw_material_line_ids}
 
-            # Step 6: Validate quantities and amounts
-            for budget_line in requisition.budget_id.raw_material_line_ids:
-                product_id = budget_line.product_id.id
-                allowed_qty = budget_line.quantity
-                allowed_amt = budget_line.subtotal
+                # Step 5: Ensure all products in requisition exist in budget
+                for req in requisition.product_service_req_id:
+                    if req.product_id.id not in budget_product_ids:
+                        raise UserError(
+                            _("Product [%s] in the requisition is not present in the selected budget.")
+                            % req.product_id.display_name
+                        )
 
-                req_qty = product_qty_map.get(product_id, 0.0)
-                req_amt = product_amt_map.get(product_id, 0.0)
+                # Step 6: Validate quantities and amounts
+                for budget_line in requisition.budget_id.raw_material_line_ids:
+                    product_id = budget_line.product_id.id
+                    allowed_qty = budget_line.quantity
+                    allowed_amt = budget_line.subtotal
 
-                if req_qty <= allowed_qty and req_amt > allowed_amt:
-                    raise UserError(
-                        _("Requisition amount for product [%s] exceeds the budgeted subtotal.\nAllowed: %.2f, Requested: %.2f")
-                        % (budget_line.product_id.display_name, allowed_amt, req_amt)
-                    )
-                elif req_qty > allowed_qty and req_amt <= allowed_amt:
-                    raise UserError(
-                        _("Requisition quantity for product [%s] exceeds the budgeted quantity.\nAllowed: %.2f, Requested: %.2f")
-                        % (budget_line.product_id.display_name, allowed_qty, req_qty)
-                    )
-                elif req_qty > allowed_qty and req_amt > allowed_amt:
-                    raise UserError(
-                        _("Requisition quantity and amount for product [%s] exceed the budgeted limits.\n"
-                          "Allowed Quantity: %.2f, Requested: %.2f\nAllowed Amount: %.2f, Requested: %.2f")
-                        % (budget_line.product_id.display_name, allowed_qty, req_qty, allowed_amt, req_amt)
-                    )
+                    req_qty = product_qty_map.get(product_id, 0.0)
+                    req_amt = product_amt_map.get(product_id, 0.0)
 
-            # Step 7: Confirm requisition
+                    if req_qty <= allowed_qty and req_amt > allowed_amt:
+                        raise UserError(
+                            _("Requisition amount for product [%s] exceeds the budgeted subtotal.\nAllowed: %.2f, Requested: %.2f")
+                            % (budget_line.product_id.display_name, allowed_amt, req_amt)
+                        )
+                    elif req_qty > allowed_qty and req_amt <= allowed_amt:
+                        raise UserError(
+                            _("Requisition quantity for product [%s] exceeds the budgeted quantity.\nAllowed: %.2f, Requested: %.2f")
+                            % (budget_line.product_id.display_name, allowed_qty, req_qty)
+                        )
+                    elif req_qty > allowed_qty and req_amt > allowed_amt:
+                        raise UserError(
+                            _("Requisition quantity and amount for product [%s] exceed the budgeted limits.\n"
+                              "Allowed Quantity: %.2f, Requested: %.2f\nAllowed Amount: %.2f, Requested: %.2f")
+                            % (budget_line.product_id.display_name, allowed_qty, req_qty, allowed_amt, req_amt)
+                        )
+
+                # Step 7: Confirm requisition
+
             requisition.sudo().write({"state": "confirmed"})
 
-        return super(RequisitionMain, self).button_confirm()
 
     def _create_history_data(self, action_type, from_stage, to_stage, notes='', is_send_back=False):
         self.env['approval.history'].create({
