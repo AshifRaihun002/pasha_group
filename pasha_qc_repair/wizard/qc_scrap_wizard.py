@@ -8,7 +8,7 @@ class QCScrapWizard(models.TransientModel):
 
     quality_check_id = fields.Many2one('quality.check', required=True)
     product_id = fields.Many2one('product.product', required=True)
-    location_id = fields.Many2one('stock.location', required=True)
+    # location_id = fields.Many2one('stock.location', required=True)
     failed_qty = fields.Float('Failed Quantity', required=True)
     actual_failed_qty = fields.Float('Actual Failed Quantity')
     picking_id = fields.Many2one('stock.picking', string='Picking', related='quality_check_id.picking_id', store=True)
@@ -29,7 +29,7 @@ class QCScrapWizard(models.TransientModel):
             'product_id': self.product_id.id,
             'store_picking_id': self.picking_id.id if qc.picking_id else False,
             # 'product_uom_id': qc.product_uom_id.id,
-            'location_id': self.location_id.id,
+            # 'location_id': self.location_id.id,
             'scrap_qty': self.failed_qty,
             'origin': f"Quality Check #{qc.name}",
             'company_id': qc.company_id.id,

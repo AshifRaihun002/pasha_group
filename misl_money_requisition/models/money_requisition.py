@@ -501,6 +501,7 @@ class MoneyRequisitionAdjustmentLine(models.Model):
     reversal_date = fields.Datetime(string='Reversal Date', default=fields.Datetime.now)
     currency_id = fields.Many2one('res.currency', string='Currency', related='money_requisition_id.currency_id',
                                   store=True)
+    payment_id = fields.Many2one('account.payment', string='Payment')
 
     is_reversal = fields.Boolean(string="Is Reversal", default=False)
     original_adjustment_id = fields.Many2one('money.requisition.adjustment.line', string="Original Adjustment")
