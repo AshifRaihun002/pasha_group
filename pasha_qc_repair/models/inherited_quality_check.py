@@ -70,7 +70,7 @@ class QualityCheck(models.Model):
                     'default_failed_qty': self.qty_line,
                     'default_qty_repair': self.qty_line,
                     'default_actual_failed_qty': self.qty_line,
-                    'default_location_id': self.picking_id.location_id.id,
+                    # 'default_location_id': self.picking_id.location_id.id,
                 },
             }
 
@@ -80,7 +80,7 @@ class QualityCheck(models.Model):
                 'product_id': self.product_id.id,
                 'product_qty': self.qty_line,
                 'lot_id': self.lot_id.id,
-                'location_id': self.picking_id.location_id.id,
+                # 'location_id': self.picking_id.location_id.id,
                 # 'origin': f"Quality Check #{self.name or self.id}",
                 # 'quality_check_todo': True,
                 'product_location_src_id': self.picking_id.location_id.id,
@@ -115,7 +115,7 @@ class QualityCheck(models.Model):
                     'default_product_id': self.product_id.id,
                     'default_failed_qty': self.qty_line,
                     'default_actual_failed_qty': self.qty_line,
-                    'default_location_id': self.picking_id.location_id.id,
+                    # 'default_location_id': self.picking_id.location_id.id,
                 }
             }
         else:
@@ -127,7 +127,7 @@ class QualityCheck(models.Model):
                 'picking_id': False,
                 'store_picking_id': self.picking_id.id if self.picking_id else False,
                 # 'product_uom_id': self.product_uom_id.id,
-                'location_id': self.picking_id.location_id.id,
+                # 'location_id': self.picking_id.location_id.id,
                 'scrap_qty': self.qty_line,
                 'origin': f"Quality Check #{self.name}",
                 'company_id': self.company_id.id,
