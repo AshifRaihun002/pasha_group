@@ -62,13 +62,6 @@ class RequestForQuotation(models.Model):
     quotation_count = fields.Integer(compute='_compute_quotation_count')
     quotation_order_ids = fields.One2many('quotation.order', 'rfq_id', string="Quotation Orders")
     comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")
-    # purchase_payment_type = fields.Selection(
-    #     [
-    #         ('cash_purchase', 'Cash Purchase'),
-    #         ('credit_purchase', 'Credit Purchase')
-    #     ], string="Purchase  Type",
-    #     default="cash_purchase", required=True
-    # )
 
     @api.depends('company_id')
     def _compute_approval_config_id(self):
@@ -251,7 +244,6 @@ class RequestForQuotation(models.Model):
             'context': {
                 'default_rfq_id': self.id,
                 'default_purchase_requisition_ids': self.requisition_master_ids.ids,
-                # "default_purchase_payment_type": self.purchase_payment_type,
                 'default_quotation_line_ids': qo_lines,
             }
         }
@@ -413,7 +405,7 @@ class RequestForQuotationLine(models.Model):
     product_id = fields.Many2one(comodel_name='product.product', string='Product', required=True, ondelete='restrict')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     uom_id = fields.Many2one(comodel_name='uom.uom', string='Unit of Measure', store=True)
-    unit_price = fields.Float(string="Unit Price", default=1.0)
+    unit_price = fields.Float(string="Estimated Unit Price", default=1.0)
     price_subtotal = fields.Float(string="Subtotal")
     remarks = fields.Text(string='Remarks', translate=True)
     specification = fields.Text(string='Specification')

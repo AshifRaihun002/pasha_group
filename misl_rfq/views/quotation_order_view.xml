@@ -5,7 +5,7 @@
             <field name="name">Quotation Order Form</field>
             <field name="model">quotation.order</field>
             <field name="arch" type="xml">
-                <form>
+                <form create="false">
                     <header>
                         <button name="button_approve" type="object" string="Approve" class="btn-success"
                                 invisible="state != 'confirm'"/>
@@ -22,7 +22,6 @@
                                 <field name="quotation_date" readonly="1" force_save="1"/>
                                 <field name="requester_id" readonly="1" force_save="1"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
-                                <field name="purchase_payment_type" readonly="state == 'approved'" force_save="1"/>
                                 <field name="rfq_id" readonly="1" force_save="1"/>
                                 <field name="partner_id" readonly="state == 'approved'" force_save="1" required="1"
                                        options="{'no_create': True, 'no_create_edit': True}"/>
@@ -47,8 +46,7 @@
                                                force_save="1"/>
                                         <field name="unit_price" readonly="parent.state in ['approved', 'cancel']"
                                                force_save="1"/>
-                                        <field name="price_subtotal" readonly="parent.state in ['approved', 'cancel']"
-                                               force_save="1"/>
+                                        <field name="price_subtotal" readonly="1" force_save="1"/>
                                         <field name="uom_id" readonly="parent.state in ['approved', 'cancel']"
                                                force_save="1"/>
                                         <field name="rfq_id" column_invisible="1"/>
@@ -75,7 +73,7 @@
             <field name="name">Quotation Order List</field>
             <field name="model">quotation.order</field>
             <field name="arch" type="xml">
-                <list>
+                <list create="false">
                     <field name="name"/>
                     <field name="quotation_date"/>
                     <field name="requester_id"/>
@@ -87,7 +85,6 @@
                 </list>
             </field>
         </record>
-
 
         <record id="view_quotation_order_line_list" model="ir.ui.view">
             <field name="name">quotation.order.line.list</field>
@@ -106,10 +103,10 @@
                     <field name="status"/>
                     <button name="button_choose" string="Choose" type="object"
                             class="o_clear_qty_buttons" icon="fa-bullseye"
-                            invisible="status == 'chosen'"/>
+                            invisible="status == 'chosen' or context.get('cs_state') == 'approved'"/>
                     <button name="button_unselect" string="Unselect" type="object"
                             class="o_clear_qty_buttons" icon="fa-bullseye"
-                            invisible="status != 'chosen'"/>
+                            invisible="status != 'chosen' or context.get('cs_state') == 'approved'"/>
                 </list>
             </field>
         </record>

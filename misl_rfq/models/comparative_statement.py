@@ -213,6 +213,7 @@ class ComparativeStatement(models.Model):
             self.env.context,
             search_default_groupby_product=True,
             comparative_statement_id=self.id,
+            cs_state=self.state,
         )
 
         view_id = self.env.ref("misl_rfq.view_quotation_order_line_list").id

@@ -12,7 +12,7 @@
                             invisible="state in ('cancel', 'approved')"/>
                     <button name="button_cancel" type="object" string="Cancel" class="btn-danger"
                             invisible="state in ('cancel', 'approved')"/>
-                    <button name="action_compare_quotation_lines" type="object" string="Compare Product Lines"
+                    <button name="action_compare_quotation_lines" type="object" string="Compare &amp; Choose Vendor"
                             class="btn-info"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,approval_pending,approved"/>
                     <field name="approval_stage_id" widget="statusbar"/>
