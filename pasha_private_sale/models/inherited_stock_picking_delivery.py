@@ -76,4 +76,4 @@ class IrAttachment(models.Model):
     _inherit = 'ir.attachment'
 
     uploaded_doc_id = fields.Many2one('stock.picking', string='Attaches')
-    uploaded_secondary_doc_id = fields.Many2one('stock.picking', string='Attaches')
+    uploaded_secondary_doc_id = fields.Many2one('stock.picking', string='Secondary Attaches')

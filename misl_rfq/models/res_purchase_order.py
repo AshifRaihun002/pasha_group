@@ -62,7 +62,7 @@ class InheritPurchaseOrder(models.Model):
             ('cash_purchase', 'Cash Purchase'),
             ('credit_purchase', 'Credit Purchase'),
             ('local_purchase', 'Local Purchase')
-        ], string="Purchase Type", default="cash_purchase"
+        ], string="Purchase Types", default="cash_purchase"
     )
 
     @api.model_create_multi
