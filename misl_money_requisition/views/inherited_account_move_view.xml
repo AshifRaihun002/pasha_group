@@ -8,7 +8,7 @@
                 <xpath expr="//field[@name='invoice_date']" position="after">
                     <field name="invoice_origin" invisible="1"/>
                     <field name="all_money_requisitions_ids" invisible="not all_money_requisitions_ids" widget="many2many_tags"/>
-                    <field name="purchase_requisition_type" readonly="state == 'posted'"
+                    <field name="purchase_requisition_type" readonly="1"
                            invisible="move_type != 'in_invoice'"/>
                 </xpath>
             </field>

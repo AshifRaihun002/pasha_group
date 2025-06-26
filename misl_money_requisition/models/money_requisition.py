@@ -499,12 +499,13 @@ class MoneyRequisitionAdjustmentLine(models.Model):
     adjusted_amount = fields.Monetary(string='Adjusted Amount')
     date = fields.Datetime(string='Date', default=fields.Datetime.now)
     reversal_date = fields.Datetime(string='Reversal Date', default=fields.Datetime.now)
-    currency_id = fields.Many2one('res.currency', string='Currency', related='money_requisition_id.currency_id', store=True)
+    currency_id = fields.Many2one('res.currency', string='Currency', related='money_requisition_id.currency_id',
+                                  store=True)
+    payment_id = fields.Many2one('account.payment', string='Payment')
 
     is_reversal = fields.Boolean(string="Is Reversal", default=False)
     original_adjustment_id = fields.Many2one('money.requisition.adjustment.line', string="Original Adjustment")
     is_reversed = fields.Boolean(string="Is Reversed", default=False)
-
 
 
 class InheritedProductServiceLine(models.Model):
@@ -727,7 +728,7 @@ class InheritedHrEmployee(models.Model):
     # _description = "Inherited Hr Employee for Employee Charts of Account"
     employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account')
     employee_iou_journal_id = fields.Many2one('account.journal',
-                                              string='Employee IOU Journal', domain=[('is_cash_purchase', '=', True)])
+                                              string='Employee IOU Journal', domain=[('is_local_purchase', '=', True)])
 
 
 class InheritedPurchaseOrder(models.Model):
@@ -740,7 +741,16 @@ class InheritedPurchaseOrder(models.Model):
         compute='_compute_all_money_requisitions_ids',
         store=False,
     )
+
     # domain = [('state', '=', 'disbursed')]
+
+    def _prepare_invoice(self):
+        invoice_vals = super()._prepare_invoice()
+        invoice_vals.update({
+            'purchase_requisition_type': self.purchase_payment_type,
+        })
+
+        return invoice_vals
 
     @api.depends('requisition_master_ids')
     def _compute_all_money_requisitions_ids(self):

@@ -225,6 +225,7 @@
                                 <field name="adjustment_line_ids" readonly="True">
                                     <list no_open="1">
                                         <field name="bill_id" string="Bill No" width="20"/>
+                                        <field name="payment_id" string="Payment No" width="20"/>
                                         <field name="date" string="Date Time" width="10"/>
                                         <field name="adjusted_amount" string="Adjusted Amount" width="10"/>
 
@@ -314,7 +315,7 @@
                         <group>
                             <field name="employee_iou_journal_id"
                                    options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                   domain="[('is_cash_purchase', '=', True),('company_id', '=', company_id)]"/>
+                                   domain="[('is_local_purchase', '=', True),('company_id', '=', company_id)]"/>
                         </group>
                     </group>
                 </xpath>

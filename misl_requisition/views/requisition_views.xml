@@ -213,6 +213,10 @@
                                 <field name="project_id" readonly="state !=  'draft'"
                                        domain="[('company_id', '=', company_id)]"
                                        options="{'no_create_edit': True, 'no_create':True}"/>
+                                <field name="budget_id" readonly="state !=  'draft'"
+                                       domain="[('company_id', '=', company_id), ('project_id', '=', project_id)]"
+                                       options="{'no_create_edit': True, 'no_create':True}"
+                                       invisible="requisition_type != 'store'"/>
                                 <field name="warehouse_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                        readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"/>

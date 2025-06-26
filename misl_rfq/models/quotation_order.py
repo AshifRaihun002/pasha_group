@@ -92,12 +92,6 @@ class QuotationOrderLine(models.Model):
         string="Status",
     )
 
-    @api.depends('quantity', 'unit_price')
-    def _compute_price_subtotal(self):
-        for rec in self:
-            if rec.quantity and rec.unit_price:
-                rec.price_subtotal = rec.quantity * rec.unit_price
-
     @api.onchange('quantity', 'unit_price')
     def _onchange_price_subtotal(self):
         for rec in self:
