@@ -782,14 +782,13 @@ class RequisitionMain(models.Model):
 
     def confirm(self):
         for requisition in self:
-            if requisition.requisition_type == 'store':
-
+            if requisition.requisition_type == 'use':
                 if not requisition.budget_id:
                     raise UserError(_("Please Select Budget First."))
 
                 # Step 1: Prepare maps to track requested quantities and amounts
                 product_qty_map = defaultdict(float)
-                product_amt_map = defaultdict(float)
+                # product_amt_map = defaultdict(float)
 
                 # Step 2: Get related requisitions with same budget
                 related_requisitions = self.env['requisition.master'].search([
@@ -802,7 +801,7 @@ class RequisitionMain(models.Model):
                     for line in req.product_service_req_id:
                         if line.product_id:
                             product_qty_map[line.product_id.id] += line.product_qty or 0.0
-                            product_amt_map[line.product_id.id] += line.price_subtotal or 0.0
+                            # product_amt_map[line.product_id.id] += line.price_subtotal or 0.0
 
                 # Step 4: Create a set of budgeted product IDs
                 budget_product_ids = {line.product_id.id for line in requisition.budget_id.raw_material_line_ids}
@@ -822,25 +821,27 @@ class RequisitionMain(models.Model):
                     allowed_amt = budget_line.subtotal
 
                     req_qty = product_qty_map.get(product_id, 0.0)
-                    req_amt = product_amt_map.get(product_id, 0.0)
+                    # req_amt = product_amt_map.get(product_id, 0.0)
 
-                    if req_qty <= allowed_qty and req_amt > allowed_amt:
-                        raise UserError(
-                            _("Requisition amount for product [%s] exceeds the budgeted subtotal.\nAllowed: %.2f, Requested: %.2f")
-                            % (budget_line.product_id.display_name, allowed_amt, req_amt)
-                        )
-                    elif req_qty > allowed_qty and req_amt <= allowed_amt:
+                    # if req_qty > allowed_qty and req_amt <= allowed_amt:
+                    if req_qty > allowed_qty:
                         raise UserError(
                             _("Requisition quantity for product [%s] exceeds the budgeted quantity.\nAllowed: %.2f, Requested: %.2f")
                             % (budget_line.product_id.display_name, allowed_qty, req_qty)
                         )
-                    elif req_qty > allowed_qty and req_amt > allowed_amt:
-                        raise UserError(
-                            _("Requisition quantity and amount for product [%s] exceed the budgeted limits.\n"
-                              "Allowed Quantity: %.2f, Requested: %.2f\nAllowed Amount: %.2f, Requested: %.2f")
-                            % (budget_line.product_id.display_name, allowed_qty, req_qty, allowed_amt, req_amt)
-                        )
 
+                    # elif req_qty <= allowed_qty and req_amt > allowed_amt:
+                    #     raise UserError(
+                    #         _("Requisition amount for product [%s] exceeds the budgeted subtotal.\nAllowed: %.2f, Requested: %.2f")
+                    #         % (budget_line.product_id.display_name, allowed_amt, req_amt)
+                    #     )
+
+                    # elif req_qty > allowed_qty and req_amt > allowed_amt:
+                    #     raise UserError(
+                    #         _("Requisition quantity and amount for product [%s] exceed the budgeted limits.\n"
+                    #           "Allowed Quantity: %.2f, Requested: %.2f")
+                    #         % (budget_line.product_id.display_name, allowed_qty, req_qty)
+                    #     )
                 # Step 7: Confirm requisition
 
             requisition.sudo().write({"state": "confirmed"})
