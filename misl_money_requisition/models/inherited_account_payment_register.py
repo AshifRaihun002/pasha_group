@@ -51,14 +51,27 @@ class InheritedAccountPayRegister(models.TransientModel):
         for rec in self:
             move = self.env['account.move'].browse(self._context.get('active_id'))
             if move:
-                journal_iou = move.all_money_requisitions_ids.filtered(lambda r: r.iou_journal_id)
-                journal_wizard = move.all_money_requisitions_ids.filtered(lambda r: rec.journal_id)
+                # journal_iou = move.all_money_requisitions_ids.filtered(lambda r: r.iou_journal_id)
+                # journal_wizard = move.all_money_requisitions_ids.filtered(lambda r: rec.journal_id)
 
                 rec.available_money_requisition_ids = move.all_money_requisitions_ids.filtered(
                     lambda
-                        r: r.state == 'disbursed' and r.remaining_amount > 0 and journal_iou == journal_wizard).ids
+                        r: r.state == 'disbursed' and r.remaining_amount > 0 and r.iou_journal_id.id == rec.journal_id.id).ids
             else:
                 rec.available_money_requisition_ids = False
+
+    @api.onchange('journal_id')
+    def _onchange_journal_id(self):
+        move = self.env['account.move'].browse(self._context.get('active_id'))
+        if move and self.journal_id:
+            self.all_money_requisitions_ids = move.all_money_requisitions_ids.filtered(
+                lambda r: r.iou_journal_id.id == self.journal_id.id and
+                          r.state == 'disbursed' and
+                          r.remaining_amount > 0
+            )
+        else:
+            self.all_money_requisitions_ids = [(5, 0, 0)]
+
 
     @api.depends('all_money_requisitions_ids.remaining_amount')
     def _compute_remaining_money_amount(self):
@@ -128,6 +141,5 @@ class InheritedAccountPayRegister(models.TransientModel):
                         # requisition.adjustment_date = fields.Date.today()
 
                     remaining_to_adjust -= adjust_amount  # Deduct from remaining bill amount
-
 
         return res
