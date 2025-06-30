@@ -1,6 +1,6 @@
 {
     'name': 'Pasha Delivery Chalan',
-    'version': '18.0.1.0',
+    'version': '18.0.1.0.1',
     'category': 'Inventory',
     'summary': 'Pasha Delivery Chalan',
     'author': 'Mazharul Islam Bhuiyan',
