@@ -18,7 +18,7 @@ class ProductRawMaterial(models.Model):
         [('Incoming', 'Incoming'), ('Outgoing', 'Outgoing')],
         string="Material Type")
 
-    # quantity = fields.Integer(string="Quantity", default=1)
+    quantity = fields.Integer(string="Quantity", default=1)
 
     # Auto-related UoM from selected product
     # uom_id = fields.Many2one(
