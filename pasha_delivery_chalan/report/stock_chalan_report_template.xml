@@ -223,10 +223,10 @@
                                        border="1">
                                     <thead>
                                         <tr class="text-start">
-                                            <th style="width: 20%; padding: 8px;">SL.No</th>
-                                            <th style="width: 20%; padding: 8px;">Description of Goods</th>
-                                            <th style="width: 20%; padding: 8px;">Quantity</th>
-                                            <th style="width: 20%; padding: 8px;">Remarks</th>
+                                            <th style="width: 20%; padding: 8px;" class="text-center">SL.No</th>
+                                            <th style="width: 20%; padding: 8px;" class="text-center">Description of Goods</th>
+                                            <th style="width: 20%; padding: 8px;" class="text-center">Quantity</th>
+                                            <th style="width: 20%; padding: 8px;" class="text-center">Remarks</th>
                                         </tr>
                                     </thead>
 
