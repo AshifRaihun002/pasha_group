@@ -21,10 +21,10 @@ class ProductRawMaterial(models.Model):
     quantity = fields.Integer(string="Quantity", default=1)
 
     # Auto-related UoM from selected product
-    uom_id = fields.Many2one(
-        'uom.uom', string="Unit of Measure",
-        related='product_id.uom_id',
-        readonly=True,
-        store=True)
+    # uom_id = fields.Many2one(
+    #     'uom.uom', string="Unit of Measure",
+    #     related='product_id.uom_id',
+    #     readonly=True,
+    #     store=True)
 
     raw_material_description = fields.Html(string="Description")

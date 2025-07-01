@@ -24,13 +24,6 @@ class QuotationOrder(models.Model):
     purchase_order_id = fields.Many2one('purchase.order', string="Purchase Order")
     terms_and_condition = fields.Html(string='Terms & Condition')
     purchase_requisition_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
-    purchase_payment_type = fields.Selection(
-        [
-            ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Type",
-        default="cash_purchase", required=True
-    )
 
     def unlink(self):
         for rec in self:
@@ -85,7 +78,7 @@ class QuotationOrderLine(models.Model):
     specification = fields.Text(string="Specification")
     quantity = fields.Float(string="Quantity", required=True)
     unit_price = fields.Float(string="Unit Price", default=1.0)
-    price_subtotal = fields.Float(string="Price Subtotal", compute='_compute_price_subtotal', store=True)
+    price_subtotal = fields.Float(string="Price Subtotal", default=1.0)
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string="UoM")
     rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation")
     rfq_line_id = fields.Many2one('request.for.quotation.line', string="RFQ Line")
@@ -99,11 +92,10 @@ class QuotationOrderLine(models.Model):
         string="Status",
     )
 
-    @api.depends('quantity', 'unit_price')
-    def _compute_price_subtotal(self):
+    @api.onchange('quantity', 'unit_price')
+    def _onchange_price_subtotal(self):
         for rec in self:
-            if rec.quantity and rec.unit_price:
-                rec.price_subtotal = rec.quantity * rec.unit_price
+            rec.price_subtotal = rec.quantity * rec.unit_price
 
     @api.constrains('quantity')
     def _check_quantity(self):
@@ -126,10 +118,10 @@ class QuotationOrderLine(models.Model):
             cs_product_line_obj = self.env['cs.product.line'].search([
                 ('rfq_id', '=', line.rfq_id.id),
                 ('product_id', '=', line.product_id.id)
-            ], limit=1)
+            ], limit=1, order="id desc")
 
             if cs_product_line_obj and cs_product_line_obj.status == "chosen":
-                raise UserError("This line has already been chosen.")
+                raise UserError("Vendor is already choosen for this product.")
             else:
                 cs_product_line_obj.write({
                     'selected_partner_id': line.qo_partner_id.id,
@@ -146,7 +138,7 @@ class QuotationOrderLine(models.Model):
             cs_product_line_obj = self.env['cs.product.line'].search([
                 ('rfq_id', '=', line.rfq_id.id),
                 ('product_id', '=', line.product_id.id)
-            ], limit=1)
+            ], limit=1, order="id desc")
 
             if cs_product_line_obj and cs_product_line_obj.status == "not_chosen":
                 raise UserError("This Vendor has already been not_chosen.")

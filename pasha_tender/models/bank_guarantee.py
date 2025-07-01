@@ -15,7 +15,8 @@ class BankGuarantee(models.Model):
         'res.company', string='Company', default=lambda self: self.env.company, tracking=True)
     user_id = fields.Many2one(
         'res.users', string='Created By', default=lambda self: self.env.user, tracking=True)
-    tender_id = fields.Many2one('tender.floating', required=True)
+    tender_id = fields.Many2one('tender.floating', required=True, string='Tender',
+                                domain="[('selection_state', '=', 'selected')]")
     pe_name = fields.Char(related='tender_id.pe_name')
     guarantee_reference = fields.Char('Guarantee Reference')
     bank_id = fields.Many2one('res.bank', string='Bank Name')
@@ -70,6 +71,17 @@ class BankGuarantee(models.Model):
     total_margin_amount = fields.Float(string='Total Margin Amount', compute='_compute_total_margin_amount')
     requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today)
     bg_issue_date = fields.Date(string='BG Issue Date', default=fields.Date.context_today)
+
+    @api.constrains('margin_percentage', 'commission_percentage', 'vat_percentage')
+    def _check_percentage(self):
+        for record in self:
+            if record.margin_percentage < 0 or record.margin_percentage > 100:
+                raise ValidationError(_('Margin Percentage must be between 0 and 100!'))
+            if record.commission_percentage < 0 or record.commission_percentage > 100:
+                raise ValidationError(_('Commission Percentage must be between 0 and 100!'))
+            if record.vat_percentage < 0 or record.vat_percentage > 100:
+                raise ValidationError(_('VAT Percentage must be between 0 and 100!'))
+
 
     @api.depends('extension_line_ids.extension_margin_amount', 'margin_amount')
     def _compute_total_margin_amount(self):

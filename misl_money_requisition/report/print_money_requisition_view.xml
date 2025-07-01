@@ -60,9 +60,15 @@
                                     </td>
 
                                     <th class="fw-bold px-2">Department</th>
-                                    <td class="px-2">
-                                        <t t-esc="o.department_id.name"/>
-                                    </td>
+
+                                    <t t-if="o.department_id">
+                                        <td class="px-2">
+                                            <t t-esc="o.department_id.name"/>
+                                        </td>
+                                    </t>
+                                    <t t-else="">
+                                        <td class="px-2">N/A</td>
+                                    </t>
                                 </tr>
                                 <tr>
                                     <th class="fw-bold px-2">Date</th>

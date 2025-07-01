@@ -16,7 +16,7 @@
                     <field name="raw_material_ids">
                         <list editable="bottom" create="true" delete="true">
                             <field name="product_id"/>
-                            <field name="uom_id"/>
+<!--                            <field name="uom_id"/>-->
                             <field name="row_material_type"/>
                             <field name="quantity"/>
                             <field name="raw_material_description"/>

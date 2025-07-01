@@ -60,9 +60,9 @@ class InheritPurchaseOrder(models.Model):
     purchase_payment_type = fields.Selection(
         [
             ('cash_purchase', 'Cash Purchase'),
-            ('credit_purchase', 'Credit Purchase')
-        ], string="Purchase Type",
-        default="cash_purchase", required=True
+            ('credit_purchase', 'Credit Purchase'),
+            ('local_purchase', 'Local Purchase')
+        ], string="Purchase Types", default="cash_purchase"
     )
 
     @api.model_create_multi
@@ -72,6 +72,14 @@ class InheritPurchaseOrder(models.Model):
             if not vals.get('order_line'):
                 raise ValidationError(_("Please add at least one PO line!"))
         return res
+
+    def write(self, vals):
+        order_lines = vals.get('order_line', [])
+        for line in order_lines:
+            # Check if the product is in the tagged Purchase Requisition
+            if self.requisition_master_ids and not line[2].get('requisition_id'):
+                raise UserError(_(f"The product {line[2].get('name')} is not in the tagged Purchase Requisition."))
+        return super(InheritPurchaseOrder, self).write(vals)
 
     @api.depends('company_id')
     def _compute_approval_config_id(self):
@@ -205,10 +213,7 @@ class InheritPurchaseOrder(models.Model):
 class PurchaseOrderLineExt(models.Model):
     _inherit = 'purchase.order.line'
 
-    rfq_id = fields.Many2one(
-        'request.for.quotation', string='RFQ ID',
-        compute='compute_rfq_and_rfq_line'
-    )
+    rfq_id = fields.Many2one('request.for.quotation', string='RFQ ID', compute='compute_rfq_and_rfq_line')
     requisition_id = fields.Many2one('requisition.master')
     requisition_line_id = fields.Many2one('requisition.product.service')
 

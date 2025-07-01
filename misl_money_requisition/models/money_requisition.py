@@ -92,7 +92,15 @@ class MislMoneyRequisition(models.Model):
         string='Project'
     )
 
+    currency_id = fields.Many2one('res.currency', string='Currency', required=True,
+                                  default=lambda self: self.env.company.currency_id)
+
     is_from_wizard = fields.Boolean(string='Is From Wizard', default=False)
+    remaining_history_ids = fields.One2many(
+        'money.requisition.remaining.history.line',
+        'money_requisition_id',
+        string='IOU Remaining History'
+    )
 
     # total iou line money amount:
     @api.depends('product_service_money_req_ids.price_subtotal')
@@ -403,7 +411,19 @@ class MislMoneyRequisition(models.Model):
                 ("state", "=", "approved")
             ])
             selected_ids = rec.purchase_requisition_reference_ids.ids
-            filtered = all_ids.filtered(lambda r: r.id not in selected_ids and len(r.product_service_money_req_ids) > 0)
+
+            def has_remaining_qty(req):
+                for line in req.product_service_req_id:
+                    actual_remaining = line.product_qty - sum(
+                        line.money_money_requisition_line_ids.filtered(
+                            lambda l: l.requisition_id.state != 'cancel'
+                        ).mapped('product_qty')
+                    )
+                    if actual_remaining > 0:
+                        return True
+                return False
+
+            filtered = all_ids.filtered(lambda r: r.id not in selected_ids and has_remaining_qty(r))
             rec.purchase_requisition_linked_domain_ids = filtered
 
     @api.onchange("purchase_requisition_reference_ids")
@@ -478,7 +498,14 @@ class MoneyRequisitionAdjustmentLine(models.Model):
     bill_id = fields.Many2one('account.move', string='Bill')
     adjusted_amount = fields.Monetary(string='Adjusted Amount')
     date = fields.Datetime(string='Date', default=fields.Datetime.now)
-    currency_id = fields.Many2one('res.currency', string='Currency')
+    reversal_date = fields.Datetime(string='Reversal Date', default=fields.Datetime.now)
+    currency_id = fields.Many2one('res.currency', string='Currency', related='money_requisition_id.currency_id',
+                                  store=True)
+    payment_id = fields.Many2one('account.payment', string='Payment')
+
+    is_reversal = fields.Boolean(string="Is Reversal", default=False)
+    original_adjustment_id = fields.Many2one('money.requisition.adjustment.line', string="Original Adjustment")
+    is_reversed = fields.Boolean(string="Is Reversed", default=False)
 
 
 class InheritedProductServiceLine(models.Model):
@@ -701,7 +728,7 @@ class InheritedHrEmployee(models.Model):
     # _description = "Inherited Hr Employee for Employee Charts of Account"
     employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account')
     employee_iou_journal_id = fields.Many2one('account.journal',
-                                              string='Employee IOU Journal', domain=[('is_cash_purchase', '=', True)])
+                                              string='Employee IOU Journal', domain=[('is_local_purchase', '=', True)])
 
 
 class InheritedPurchaseOrder(models.Model):
@@ -713,8 +740,17 @@ class InheritedPurchaseOrder(models.Model):
         string='Money Requisitions',
         compute='_compute_all_money_requisitions_ids',
         store=False,
-        domain=[('state', '=', 'disbursed')]
     )
+
+    # domain = [('state', '=', 'disbursed')]
+
+    def _prepare_invoice(self):
+        invoice_vals = super()._prepare_invoice()
+        invoice_vals.update({
+            'purchase_requisition_type': self.purchase_payment_type,
+        })
+
+        return invoice_vals
 
     @api.depends('requisition_master_ids')
     def _compute_all_money_requisitions_ids(self):
@@ -722,7 +758,7 @@ class InheritedPurchaseOrder(models.Model):
             if rec.requisition_master_ids:
                 money_reqs = self.env['money.requisition'].search([
                     ('purchase_requisition_reference_ids', 'in', rec.requisition_master_ids.ids),
-                    ('state', '=', 'disbursed')
+                    # ('state', '=', 'disbursed')
                 ])
                 rec.all_money_requisitions_ids = money_reqs
             else:

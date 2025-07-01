@@ -167,8 +167,9 @@ class RequisitionWizard(models.TransientModel):
             'employee_id': self.env["hr.employee"].search([("user_id", "=", self.env.user.id)], limit=1).id,
             'company_id': self.master_requisition_ids[0].company_id.id,
             "requisition_type": self.requisition_type,
-            'requesting_warehouse': self.requesting_warehouse.id if len(self.master_requisition_ids) == 1 else False,
-            'location_id': self.location_id.id if len(self.master_requisition_ids)  == 1 else False,
+            'requesting_warehouse': self.requesting_warehouse.id,
+            'location_id': self.location_id.id,
+
             'project_id': self.project_id.id,
             'description': self.description if  len(self.master_requisition_ids) == 1 else False,
 
@@ -234,6 +235,8 @@ class RequisitionWizard(models.TransientModel):
             'company_id': self.master_requisition_ids[0].company_id.id,
             "requisition_type": self.requisition_type,
             'warehouse_id': self.warehouse_id.id,
+            'requesting_warehouse': self.requesting_warehouse.id,
+            'location_id': self.location_id.id,
             'master_requisition_linked_ids': self.master_requisition_ids,
             'product_service_req_id': [(0, 0, line) for line in all_lines],
         })

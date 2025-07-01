@@ -2,7 +2,7 @@
 {
     'name': 'MISL RFQ',
 
-    'version': '18.0.1.2.2',
+    'version': '18.0.1.3.5',
 
     'category': 'Purchase',
     'summary': 'Requisition For Quotation',
@@ -11,7 +11,7 @@
     'maintainer': 'MISL',
     'license': 'LGPL-3',
 
-    'depends': ['misl_requisition', 'project_purchase'],
+    'depends': ['base', 'misl_requisition', 'project_purchase'],
 
     'data': [
         'security/ir.model.access.csv',
@@ -28,6 +28,7 @@
         'views/res_purchase_order.xml',
         'views/quotation_order_view.xml',
         'views/comparative_statement_view.xml',
+        'views/res_config_settings.xml',
 
         'wizard/rfq_send_back.xml',
         'wizard/po_send_back.xml',

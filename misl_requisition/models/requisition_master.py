@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
@@ -35,11 +37,6 @@ class RequisitionMain(models.Model):
         tracking=True, index=True, ondelete='restrict'
     )
 
-    project_id = fields.Many2one(
-        'project.project',
-        string='Project'
-    )
-
     master_requisition_linked_ids = fields.Many2many(
         'requisition.master',
         'requisition_master_rel',
@@ -53,6 +50,21 @@ class RequisitionMain(models.Model):
         compute='_compute_master_requisition_domain_linked_ids',
         store=False
     )
+    project_id = fields.Many2one(
+        'project.project',
+        string='Project'
+    )
+
+    budget_id = fields.Many2one(
+        'budget.management',
+        string='Budget'
+    )
+
+    @api.onchange('project_id')
+    def _onchange_project_id(self):
+        for rec in self:
+            if rec.project_id:
+                rec.budget_id = False
 
     def _default_employee(self):
         return self.env["hr.employee"].search(
@@ -197,6 +209,12 @@ class RequisitionMain(models.Model):
     #     for rec in self:
     #         if rec.requesting_warehouse:
     #             rec.location_id = rec.requesting_warehouse.lot_stock_id  # default stock location
+
+    @api.onchange('requesting_warehouse')
+    def _onchange_requesting_warehouse(self):
+        for rec in self:
+            if rec.requesting_warehouse:
+                rec.location_id = False
 
     requester_department_id = fields.Many2one('hr.department', string='Requesting Department',
                                               default=_get_default_department, tracking=True)
@@ -356,7 +374,7 @@ class RequisitionMain(models.Model):
                 'context': context,
             }
 
-    # multi Master req to Inv req:
+    # multi Master req to Inv req via wizard:
     def action_open_requisition_inventory_wizard(self):
         if not all(state == 'approved' for state in self.mapped('state')):
             raise UserError(_("You can create Inventory requisitions only for Approved Requisitions!"))
@@ -372,11 +390,12 @@ class RequisitionMain(models.Model):
                     'default_initiator_id': self.initiator_id,
                     'default_requisition_ids': self.ids,
                     'default_warehouse_id': self.warehouse_id,
-                    'default_requesting_warehouse': self.requesting_warehouse.id,
+                    'default_requesting_warehouse': self[0].requesting_warehouse.id
+                    if all(req.requesting_warehouse == self[0].requesting_warehouse for req in self) else False,
                     'default_project_id': self[0].project_id.id
-                    if self and all(pid.project_id == self[0].project_id for pid in self)
-                    else False,
-                    'default_location_id': self.location_id.id,
+                    if self and all(pid.project_id == self[0].project_id for pid in self) else False,
+                    'default_location_id': self[0].location_id.id
+                    if all(req.location_id == self[0].location_id for req in self) else False,
                     'default_requisition_type': "inventory",
                 }
             }
@@ -762,10 +781,71 @@ class RequisitionMain(models.Model):
                     raise ValidationError("Requesting Quantity can not be Zero or negative")
 
     def confirm(self):
-        for records in self:
-            records.sudo().write({"state": "confirmed"})
-            # if records.stage_id.self_approval:
-            #     records.approve()
+        for requisition in self:
+            if requisition.requisition_type == 'use':
+                if not requisition.budget_id:
+                    raise UserError(_("Please Select Budget First."))
+
+                # Step 1: Prepare maps to track requested quantities and amounts
+                product_qty_map = defaultdict(float)
+                # product_amt_map = defaultdict(float)
+
+                # Step 2: Get related requisitions with same budget
+                related_requisitions = self.env['requisition.master'].search([
+                    ('budget_id', '=', requisition.budget_id.id),
+                    ('state', 'not in', ['cancel'])
+                ])
+
+                # Step 3: Aggregate requested quantities and amounts
+                for req in related_requisitions:
+                    for line in req.product_service_req_id:
+                        if line.product_id:
+                            product_qty_map[line.product_id.id] += line.product_qty or 0.0
+                            # product_amt_map[line.product_id.id] += line.price_subtotal or 0.0
+
+                # Step 4: Create a set of budgeted product IDs
+                budget_product_ids = {line.product_id.id for line in requisition.budget_id.raw_material_line_ids}
+
+                # Step 5: Ensure all products in requisition exist in budget
+                for req in requisition.product_service_req_id:
+                    if req.product_id.id not in budget_product_ids:
+                        raise UserError(
+                            _("Product [%s] in the requisition is not present in the selected budget.")
+                            % req.product_id.display_name
+                        )
+
+                # Step 6: Validate quantities and amounts
+                for budget_line in requisition.budget_id.raw_material_line_ids:
+                    product_id = budget_line.product_id.id
+                    allowed_qty = budget_line.quantity
+                    allowed_amt = budget_line.subtotal
+
+                    req_qty = product_qty_map.get(product_id, 0.0)
+                    # req_amt = product_amt_map.get(product_id, 0.0)
+
+                    # if req_qty > allowed_qty and req_amt <= allowed_amt:
+                    if req_qty > allowed_qty:
+                        raise UserError(
+                            _("Requisition quantity for product [%s] exceeds the budgeted quantity.\nAllowed: %.2f, Requested: %.2f")
+                            % (budget_line.product_id.display_name, allowed_qty, req_qty)
+                        )
+
+                    # elif req_qty <= allowed_qty and req_amt > allowed_amt:
+                    #     raise UserError(
+                    #         _("Requisition amount for product [%s] exceeds the budgeted subtotal.\nAllowed: %.2f, Requested: %.2f")
+                    #         % (budget_line.product_id.display_name, allowed_amt, req_amt)
+                    #     )
+
+                    # elif req_qty > allowed_qty and req_amt > allowed_amt:
+                    #     raise UserError(
+                    #         _("Requisition quantity and amount for product [%s] exceed the budgeted limits.\n"
+                    #           "Allowed Quantity: %.2f, Requested: %.2f")
+                    #         % (budget_line.product_id.display_name, allowed_qty, req_qty)
+                    #     )
+                # Step 7: Confirm requisition
+
+            requisition.sudo().write({"state": "confirmed"})
+
 
     def _create_history_data(self, action_type, from_stage, to_stage, notes='', is_send_back=False):
         self.env['approval.history'].create({

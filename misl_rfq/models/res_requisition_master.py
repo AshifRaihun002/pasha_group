@@ -58,7 +58,7 @@ class RequisitionMasterExt(models.Model):
         for rec in self:
             domain = [
                 ('company_id', '=', self.env.company.id),
-                ('state', '=', 'done')
+                # ('state', '=', 'done')
             ]
             if requisition_id:
                 domain.append(('requisition_id', '=', requisition_id))
@@ -119,9 +119,9 @@ class RequisitionMasterExt(models.Model):
                 'price_subtotal': line.remaining_qty * line.unit_price,
                 'specification': line.product_id.name,
                 'remarks': line.reason,
-            }) for line in req.product_service_req_id])
-
-        # purchase_payment_type = self.mapped('purchase_requisition_type')
+            }) for line in req.product_service_req_id if line.remaining_qty > 0 and line.payment_type != 'local_purchase'])
+        if not pr_lines:
+            raise ValidationError(_("RFQ can't generate against Empty Requisition Lines."))
         return {
             'type': 'ir.actions.act_window',
             'name': _('Generate RFQ Wizard'),
@@ -129,13 +129,7 @@ class RequisitionMasterExt(models.Model):
             'target': 'new',
             'view_mode': 'form',
             'context': {
-                # 'default_requisition_master_id': first_requisition.id,
                 'default_purchase_requisition_ids': self.ids,
-                # 'default_company_id': self.env.user.company_id.id,
-                # "default_purchase_payment_type": purchase_payment_type[0] if all(
-                #     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
-                # "default_is_pp_type_change": False if all(
-                #     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
                 'default_pr_wizard_line_ids': pr_lines,
             }
         }
@@ -173,9 +167,11 @@ class RequisitionMasterExt(models.Model):
                 'product_id': line.product_id.id,
                 'product_qty': line.remaining_qty,
                 'product_uom': line.product_uom_id.id,
-                'price_unit': line.unit_price,
-                'price_subtotal': line.remaining_qty * line.unit_price
-            }) for line in req.product_service_req_id])
+                'price_unit': line.qo_unit_price if line.qo_unit_price and line.qo_unit_price != 0.0 else line.unit_price,
+                'price_subtotal': line.remaining_qty * line.unit_price,
+                'payment_type': line.payment_type,
+                'qo_partner_id': line.qo_partner_id.id
+            }) for line in req.product_service_req_id if line.remaining_qty > 0])
         # purchase_payment_type = self.mapped('purchase_requisition_type')
         return {
             'type': 'ir.actions.act_window',
@@ -185,10 +181,6 @@ class RequisitionMasterExt(models.Model):
             'view_mode': 'form',
             'context': {
                 'default_purchase_requisition_ids': self.ids,
-                # "default_purchase_payment_type": purchase_payment_type[0] if all(
-                #     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
-                # "default_is_pp_type_change": False if all(
-                #     p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
                 "default_po_wizard_line_ids": po_line,
             }
         }
@@ -200,16 +192,34 @@ class RequisitionLineExt(models.Model):
 
     unit_price = fields.Float(string="Unit Price", tracking=True)
     price_subtotal = fields.Float(string="Subtotal")
+    payment_type = fields.Selection(
+        [
+            ('cash_purchase', 'Cash Purchase'),
+            ('credit_purchase', 'Credit Purchase'),
+            ('local_purchase', 'Local Purchase')
+        ], string="Payment Type", default='local_purchase')
+    last_po_id = fields.Many2one('purchase.order', string='Last PO Ref', ondelete='cascade')
     last_vendor_id = fields.Many2one(
-        'res.partner', string='Last PO Vendor', compute='_get_po_last_vendor_id', store=False)
-    last_cs_id = fields.Many2one('comparative.statement', string=" Last PO CS",
-                                 compute='_get_po_last_cs_id', store=False)
-    po_unit_price = fields.Float(string="Last PO Unit Price", compute='_get_po_unit_price', store=False)
+        'res.partner', string='Last Vendor', compute='_get_po_last_vendor_id', store=False)
+    cs_ref_id = fields.Many2one('comparative.statement', string=" Last CS")
+    po_unit_price = fields.Float(string="Last Unit Price", compute='_get_po_unit_price', store=False)
+    po_currency_id = fields.Many2one(
+        'res.currency', 'Currency', default=lambda self: self.env.company.currency_id.id)
 
-    qo_quantity = fields.Float(string="QO Qty")
-    qo_unit_price = fields.Float(string="QO U.Price")
-    qo_price_subtotal = fields.Float(string="QO P.Subtotal")
-    qo_partner_id = fields.Many2one('res.partner', string="QO Vendor")
+    qo_quantity = fields.Float(string="CS Qty")
+    qo_unit_price = fields.Float(string="CS U.Price")
+    qo_price_subtotal = fields.Float(string="CS P.Subtotal")
+    qo_partner_id = fields.Many2one(
+        'res.partner', string="Selected Vendor", default=lambda self: self.env.company.po_vendor_id.id)
+
+    @api.onchange('payment_type')
+    def _onchange_payment_type(self):
+        if self.payment_type == 'local_purchase':
+            if not self.env.company.po_vendor_id.id:
+                raise ValidationError(_("Please set default vendor for local purchase."))
+            self.qo_partner_id = self.env.company.po_vendor_id.id
+        else:
+            self.qo_partner_id = None
 
     def write(self, vals):
         tracking_notes = []
@@ -253,6 +263,12 @@ class RequisitionLineExt(models.Model):
             po_obj = self._get_last_po_line_obj(rec.product_id.id)
             rec.last_vendor_id = po_obj.order_id.partner_id.id
 
+    @api.onchange('product_id')
+    def _get_last_po_id(self):
+        for rec in self:
+            po_obj = self._get_last_po_line_obj(rec.product_id.id)
+            rec.last_po_id = po_obj.order_id.id
+
     @api.depends('product_id')
     def _get_po_last_cs_id(self):
         """NOTE:: This method is not used anymore."""
@@ -265,6 +281,12 @@ class RequisitionLineExt(models.Model):
         for rec in self:
             po_obj = self._get_last_po_line_obj(rec.product_id.id)
             rec.po_unit_price = po_obj.price_unit
+
+    @api.onchange('po_unit_price')
+    def _get_po_currency_id(self):
+        for rec in self:
+            po_obj = self._get_last_po_line_obj(rec.product_id.id)
+            rec.po_currency_id = po_obj.order_id.currency_id.id
 
     @api.onchange('po_unit_price')
     def _get_unit_price(self):

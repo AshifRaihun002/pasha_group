@@ -16,8 +16,8 @@ class RequestForQuotation(models.Model):
     department_name = fields.Many2one(
         'hr.department', string='Department', default=lambda self: self.env.user.department_id.id
     )
-    requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today,
-                                   help='Requisition Date.')
+    requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today, help='Requisition Date.')
+    qo_deadline_date = fields.Date(string='RFQ Deadline Date')
     state = fields.Selection(
         [
             ('draft', "Draft"), ('approval_pending', "Approval Pending"),
@@ -62,13 +62,6 @@ class RequestForQuotation(models.Model):
     quotation_count = fields.Integer(compute='_compute_quotation_count')
     quotation_order_ids = fields.One2many('quotation.order', 'rfq_id', string="Quotation Orders")
     comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")
-    # purchase_payment_type = fields.Selection(
-    #     [
-    #         ('cash_purchase', 'Cash Purchase'),
-    #         ('credit_purchase', 'Credit Purchase')
-    #     ], string="Purchase  Type",
-    #     default="cash_purchase", required=True
-    # )
 
     @api.depends('company_id')
     def _compute_approval_config_id(self):
@@ -123,9 +116,18 @@ class RequestForQuotation(models.Model):
     def button_generate_cs(self):
         for rfq in self:
             # Check if a Comparative Statement already exists for this RFQ
-            existing_cs = self.env['comparative.statement'].sudo().search([('rfq_id', '=', rfq.id)], limit=1)
-            if existing_cs:
-                raise UserError(_("A Comparative Statement already exists for this RFQ!"))
+            existing_cs = self.env['comparative.statement'].sudo().search([('rfq_id', '=', rfq.id)], limit=1, order="id desc")
+
+            # if existing_cs:
+            #     raise UserError(_("A Comparative Statement already exists for this RFQ!"))
+
+            if rfq.qo_deadline_date < datetime.now().date():
+                # check if quotation deadline date has passed
+                raise UserError(_("RFQ deadline date has passed."))
+
+            if existing_cs.state == 'approved':
+                # check if the Comparative Statement has already been approved
+                raise UserError(_("This Comparative Statement has already been approved."))
 
             approved_quotations = rfq.quotation_order_ids.filtered(lambda q: q.state == 'approved')
 
@@ -147,21 +149,45 @@ class RequestForQuotation(models.Model):
             # Prepare product lines for Comparative Statement
             cs_product_lines = self.prepare_cs_product_lines(rfq)
 
-            purchase_payment_type = approved_quotations.mapped('purchase_payment_type')
-            # Create Comparative Statement
-            cs = self.env['comparative.statement'].sudo().create([{
-                'rfq_id': rfq.id,
-                'user_id': self.env.user.id,
-                'date': fields.Date.context_today(self),
-                'company_id': rfq.company_id.id,
-                'requisition_master_ids': rfq.requisition_master_ids.ids,
-                "purchase_payment_type": purchase_payment_type[0] if all(p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else None,
-                "is_pp_type_change": False if all(p_tye == purchase_payment_type[0] for p_tye in purchase_payment_type) else True,
-                'cs_line_ids': cs_lines,
-                'cs_product_line_ids': cs_product_lines,
-            }])
+            if not cs_lines:
+                raise UserError(_("No quotations available for generating a Comparative Statement."))
+            if not cs_product_lines:
+                raise UserError(_("No product lines available for generating a Comparative Statement."))
 
-            rfq.sudo().write({'comparative_statement_id': cs.id})
+            # Create Comparative Statement
+            if existing_cs:
+                existing_cs.cs_line_ids.unlink()
+                existing_cs.cs_product_line_ids.unlink()
+
+                existing_cs.sudo().write({
+                    'cs_line_ids': cs_lines,
+                    'cs_product_line_ids': cs_product_lines,
+                })
+                return self.return_to_cs_view(existing_cs.id)
+            else:
+                cs = self.env['comparative.statement'].sudo().create([{
+                    'rfq_id': rfq.id,
+                    'user_id': self.env.user.id,
+                    'date': fields.Date.context_today(self),
+                    'company_id': rfq.company_id.id,
+                    'requisition_master_ids': rfq.requisition_master_ids.ids,
+                    'cs_line_ids': cs_lines,
+                    'cs_product_line_ids': cs_product_lines,
+                }])
+
+                rfq.sudo().write({'comparative_statement_id': cs.id})
+                return self.return_to_cs_view(cs.id)
+
+    def return_to_cs_view(self, cs_id):
+            return {
+                'type': 'ir.actions.act_window',
+                'name': _('Comparative Statement'),
+                'res_model': 'comparative.statement',
+                'view_mode': 'list,form',
+                'domain': [('id', '=', cs_id)],
+                'target': 'current',
+                'context': {'create': False, 'edit': False, 'delete': False}
+            }
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -192,6 +218,16 @@ class RequestForQuotation(models.Model):
     def action_for_generate_quotation_order(self):
         qo_lines = []
         for rfq in self:
+            existing_cs = self.env['comparative.statement'].sudo().search([('rfq_id', '=', rfq.id)], limit=1)
+
+            if rfq.qo_deadline_date < datetime.now().date():
+                # check if quotation deadline date has passed
+                raise UserError(_("RFQ deadline date has passed."))
+
+            if existing_cs.state == 'approved':
+                # check if the Comparative Statement has already been approved
+                raise UserError(_("This Comparative Statement has already been approved."))
+
             qo_lines.extend([(0, 0, {
                 'rfq_id': rfq.id,
                 'rfq_line_id': line.id,
@@ -213,7 +249,6 @@ class RequestForQuotation(models.Model):
             'context': {
                 'default_rfq_id': self.id,
                 'default_purchase_requisition_ids': self.requisition_master_ids.ids,
-                # "default_purchase_payment_type": self.purchase_payment_type,
                 'default_quotation_line_ids': qo_lines,
             }
         }
@@ -375,8 +410,8 @@ class RequestForQuotationLine(models.Model):
     product_id = fields.Many2one(comodel_name='product.product', string='Product', required=True, ondelete='restrict')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     uom_id = fields.Many2one(comodel_name='uom.uom', string='Unit of Measure', store=True)
-    unit_price = fields.Float(string="Unit Price", default=1.0)
-    price_subtotal = fields.Float(string="Subtotal")
+    unit_price = fields.Float(string="Estimated Unit Price", default=1.0)
+    price_subtotal = fields.Float(string="Subtotal", default=1.0)
     remarks = fields.Text(string='Remarks', translate=True)
     specification = fields.Text(string='Specification')
     requisition_id = fields.Many2one('requisition.master')

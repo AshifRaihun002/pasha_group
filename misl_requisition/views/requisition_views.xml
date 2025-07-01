@@ -121,6 +121,7 @@
                                 string="Create Transfer"
                                 invisible="requisition_type not in ('use','inventory') or is_fully_received or
                                 state in ('draft', 'confirmed', 'cancel')"
+                                groups="misl_requisition.misl_requisition_inventory"
                                 class="oe_highlight"/>
                         <button name="set_recruit"
                                 type="object"
@@ -138,7 +139,8 @@
                                 string="Create Purchase Requisition"
                                 class="oe_highlight"
                                 invisible="state  in ('draft', 'confirmed', 'cancel') or requisition_type != 'use'
-                                 or receiving_status == 'full'"/>
+                                 or receiving_status == 'full'"
+                                groups="misl_requisition.misl_requisition_purchase"/>
                     </header>
 
                     <sheet>
@@ -201,7 +203,9 @@
                                     Requester Information
                                 </h3>
                                 <field name="initiator_id" readonly="1"/>
-                                <field name="employee_id" readonly="state !=  'draft'" domain="[('company_id', '=', company_id)]"/>
+                                <field name="employee_id" readonly="state !=  'draft'"
+                                       domain="[('company_id', '=', company_id)]"
+                                       options="{'no_create_edit': True, 'no_create':True}"/>
                                 <field name="company_id"/>
                                 <!--                                <field name="can_create_purchase_requisition" column_invisible="1"/>-->
 
@@ -209,7 +213,12 @@
                                 <!--                                <field name="operating_unit_id" options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"/>-->
                                 <field name="department_id"/>
                                 <field name="project_id" readonly="state !=  'draft'"
-                                       domain="[('company_id', '=', company_id)]"/>
+                                       domain="[('company_id', '=', company_id)]"
+                                       options="{'no_create_edit': True, 'no_create':True}"/>
+                                <field name="budget_id" readonly="state !=  'draft'"
+                                       domain="[('company_id', '=', company_id), ('project_id', '=', project_id)]"
+                                       options="{'no_create_edit': True, 'no_create':True}"
+                                       invisible="requisition_type not in ['use']"/>
                                 <field name="warehouse_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                        readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"/>
@@ -303,7 +312,8 @@
 
                                         <!--                                        <field name="product_domain_ids" invisible="1"/>-->
                                         <field name="product_id" width="30"
-                                               readonly="parent.state == 'approved' or  parent.master_requisition"
+                                               readonly="parent.state == 'approved'
+                                                or parent.master_requisition_linked_ids"
                                                context="{'show_attribute': True}" force_save="1"
                                                options="{'no_create_edit': True, 'no_create':True}"/>
                                         <field name="master_requisition_line_id" width="30"
@@ -314,13 +324,13 @@
                                                force_save="1"/>
 
                                         <field name="default_code" optional="hide" width="30"/>
+                                        <field name="product_qty" width="35" string="Requesting Qty"
+                                               readonly="parent.state == 'approved'"
+                                               column_invisible="parent.requisition_type == 'budget'"/>
                                         <field name="product_uom_id"
                                                options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                                width="20" readonly="1"
                                                force_save="1"/>
-                                        <field name="product_qty" width="35" string="Requesting Qty"
-                                               readonly="parent.state == 'approved'"
-                                               column_invisible="parent.requisition_type == 'budget'"/>
                                         <!--                                        <field name="purchase_order_qty"-->
                                         <!--                                               width="30"-->
                                         <!--                                               string="PO Qty"-->
@@ -887,20 +897,20 @@
             </field>
         </record>
 
-        <record model="ir.actions.act_window" id="action_requisition_budget_list">
-            <field name="name">Requisition Plan</field>
-            <field name="type">ir.actions.act_window</field>
-            <field name="res_model">requisition.master</field>
-            <field name="view_mode">list,form</field>
-            <field name="search_view_id" ref="requisition_master_search"/>
-            <field name="domain">[('requisition_type', '=', 'budget')]</field>
-            <field name="context">{
-                "default_requisition_type":'budget',
-                "default_user_id": uid,
-                "budget": 1
-                }
-            </field>
-        </record>
+<!--        <record model="ir.actions.act_window" id="action_requisition_budget_list">-->
+<!--            <field name="name">Requisition Plan</field>-->
+<!--            <field name="type">ir.actions.act_window</field>-->
+<!--            <field name="res_model">requisition.master</field>-->
+<!--            <field name="view_mode">list,form</field>-->
+<!--            <field name="search_view_id" ref="requisition_master_search"/>-->
+<!--            <field name="domain">[('requisition_type', '=', 'budget')]</field>-->
+<!--            <field name="context">{-->
+<!--                "default_requisition_type":'budget',-->
+<!--                "default_user_id": uid,-->
+<!--                "budget": 1-->
+<!--                }-->
+<!--            </field>-->
+<!--        </record>-->
 
 
     </data>

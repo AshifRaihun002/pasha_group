@@ -5,5 +5,7 @@ from . import money_requisition_approval_history
 from . import inherited_stock_picking
 from . import inherited_account_move
 from . import inherited_account_payment_register
+from . import inherit_account_payment
 from . import inherited_account_journal
 from . import project_project_inherit
+from . import iou_return_history

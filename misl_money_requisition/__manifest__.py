@@ -14,7 +14,7 @@
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Accounting/Accounting',
-    'version': '18.0.1.0.9',
+    'version': '18.0.2.0.0',
 
     # any module necessary for this one to work correctly
     'depends': ['misl_requisition', 'account', 'misl_rfq', 'project'],
@@ -23,6 +23,7 @@
     'data': [
         "security/ir.model.access.csv",
         'security/money_requisition_security.xml',
+        'security/money_requisition_record_rules.xml',
         'data/money_requisition_sequences.xml',
         'data/expenses_config.xml',
         'views/money_requisition_views.xml',

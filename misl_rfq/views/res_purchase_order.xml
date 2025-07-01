@@ -72,7 +72,8 @@
 
                 <xpath expr="//field[@name='partner_ref']" position="after">
                     <field name="approval_config_id" invisible="1"/>
-                    <field name="purchase_payment_type" readonly="1" force_save="1"/>
+                    <field name="purchase_payment_type" required="1"
+                           readonly="state in ['purchase','done','cancel'] or requisition_master_ids" force_save="1"/>
                     <field name="rfq_id" readonly="1" force_save="1"/>
                     <field name="requisition_master_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                     <field name="qo_id" readonly="1" force_save="1"/>
@@ -82,6 +83,8 @@
                 <xpath expr="//notebook/page[1]/field[@name='order_line']/list/field[@name='product_id']"
                        position="attributes">
                     <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
+                    <attribute name="readonly">requisition_id</attribute>
+                    <attribute name="force_save">1</attribute>
                 </xpath>
 
                 <xpath expr="//notebook/page[1]/field[@name='order_line']/list/field[@name='product_id']"
@@ -130,5 +133,21 @@
 
             </field>
         </record>
+
+        <record id="view_purchase_order_filter_ext" model="ir.ui.view">
+            <field name="name">request.quotation.select</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//filter[@name='vendor']" position="before">
+                    <filter name="payment_type_cash" string="Cash Purchase" domain="[('purchase_payment_type', '=', 'cash_purchase')]"/>
+                    <filter name="payment_type_credit" string="Credit Purchase" domain="[('purchase_payment_type', '=', 'credit_purchase')]"/>
+                    <filter name="payment_type_local" string="Local Purchase" domain="[('purchase_payment_type', '=', 'local_purchase')]"/>
+
+                    <filter string="Group by Purchase Payment Type" name="group_payment_type" context="{'group_by': 'purchase_payment_type'}"/>
+                </xpath>
+            </field>
+        </record>
+
     </data>
 </odoo>

@@ -10,6 +10,4 @@ from . import rfq_history
 from . import cs_history
 from . import po_history
 
-
-
-
+from . import res_config_settings

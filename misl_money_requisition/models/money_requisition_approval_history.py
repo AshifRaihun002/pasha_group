@@ -13,8 +13,8 @@ class MoneyApprovalHistory(models.Model):
     action_type = fields.Selection(
         [
             ('create', 'Create'),
-            ('approval', 'Approval'),
-            ('sent_approval_back', 'Send Back'),
+            ('approval', 'Approved'),
+            ('sent_approval_back', 'Sent Back'),
             ('cancel', 'Cancel'),
             ('reset', 'Reset')
         ]

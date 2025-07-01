@@ -67,7 +67,7 @@ class TenderFloating(models.Model):
     estimated_total_cost_price = fields.Float(
         string='Estimated Cost Total Price', compute='_compute_estimated_total_cost_price', store=True, tracking=True)
     actual_est_total_price = fields.Float(
-        string='Actual Estimated Total Price', compute='_compute_actual_est_total_price', store=True, tracking=True)
+        string='Actual Total Price', compute='_compute_actual_est_total_price', store=True, tracking=True)
     tender_publication_date = fields.Date(string='Tender Publication Date', tracking=True)
     total_quantity = fields.Float(string='Total Quantity', compute='_compute_total_quantity', store=True, tracking=True)
     bank_guarantee_ids = fields.One2many('bank.guarantee', 'tender_id', string='Bank Guarantees')
@@ -109,6 +109,7 @@ class TenderFloating(models.Model):
     noa_line_ids = fields.One2many('noa.line', 'tender_id', string='Noa Lines')
     bg_amount = fields.Float(string='Bank Guarantee Amount', tracking=True)
     pg_amount = fields.Float(string='Performance Guarantee Amount', tracking=True)
+    apg_amount = fields.Float(string='Advance Performance Guarantee Amount', tracking=True)
     sale_order_ids = fields.One2many('sale.order', 'tender_id', string='Sale Orders')
     sale_order_count = fields.Integer(compute='_compute_sale_order_count', string='Sale Order Count')
     sold_status = fields.Selection([
@@ -134,6 +135,8 @@ class TenderFloating(models.Model):
     noa_file = fields.Binary(string='NOA File', tracking=True)
     performance_certificate_date = fields.Date(string='Performance Certificate Date', tracking=True)
     performance_certificate = fields.Binary(string='Performance Certificate', tracking=True)
+    completion_date = fields.Date(string='Completion Date', tracking=True)
+    completion_certificate = fields.Binary(string='Completion Certificate', tracking=True)
 
 
     @api.depends('last_delivery_date', 'warranty_period')
@@ -592,6 +595,8 @@ class TenderFloating(models.Model):
         for tender in self:
             if tender.state != 'draft':
                 raise ValidationError(_("Only draft tenders can be confirmed."))
+            if not tender.tender_line_ids:
+                raise ValidationError(_("Tender must have at least one line."))
             tender.state = 'confirmed'
             tender.message_post(body=_("Tender has been Confirmed."))
 
@@ -617,8 +622,8 @@ class TenderFloatingLine(models.Model):
     estimated_unit_cost = fields.Float(string='Estimated Unit Cost From APP/DPP/BOM', tracking=True)
     estimated_total_cost = fields.Float(string='Estimated Cost From APP/DPP/BOM', tracking=True)
 
-    actual_est_unit_price = fields.Float(string='Actual Estimated Unit Price', tracking=True)
-    actual_est_total_price = fields.Float(string='Actual Estimated Total Price', tracking=True)
+    actual_est_unit_price = fields.Float(string='Actual Unit Price', tracking=True)
+    actual_est_total_price = fields.Float(string='Actual Total Price', tracking=True)
 
     @api.onchange('quantity', 'estimated_unit_cost')
     def _onchange_estimated_total_cost(self):
@@ -645,6 +650,17 @@ class TenderDeliverySchedule(models.Model):
     percentage = fields.Float(string='Percentage (%)')
     weeks = fields.Float(string='Weeks')
     delivery_date = fields.Date(string='Delivery Date', compute='_compute_delivery_date', store=True)
+    extension_weeks = fields.Float(string='Extension Weeks')
+    extended_date = fields.Date(string='Extended Date', compute='_compute_extended_date', store=True)
+
+    @api.depends('extension_weeks', 'delivery_date')
+    def _compute_extended_date(self):
+        for rec in self:
+            if rec.delivery_date and rec.extension_weeks:
+                rec.extended_date = rec.delivery_date + timedelta(weeks=rec.extension_weeks)
+            else:
+                rec.extended_date = False
+
 
     @api.depends('weeks', 'tender_id.contract_date')
     def _compute_delivery_date(self):

@@ -61,7 +61,7 @@
                         <group>
 <!--                            <field name="name" readonly="1"/>-->
                             <field name="sale_order_id"/>
-                            <field name="project_id"/>
+                            <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"/>
 
                         </group>
                         <group>
