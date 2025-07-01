@@ -33,7 +33,7 @@
     </record>
 
     <record id="view_approval_config_tree" model="ir.ui.view">
-        <field name="name">approval.config.tree</field>
+        <field name="name">approval.config.list</field>
         <field name="model">approval.config</field>
         <field name="arch" type="xml">
             <list>
@@ -54,7 +54,7 @@
     <menuitem id="root_approval_menu"
               name="Approval"
               web_icon="nm_approval,static/description/icon.png"
-              sequence="40"/>
+              sequence="40" />
 
     <menuitem id="approval_menu"
               parent="nm_approval.root_approval_menu"
