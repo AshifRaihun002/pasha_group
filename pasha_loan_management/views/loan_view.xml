@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="loan_management_view_pasha" model="ir.ui.view">
+        <field name="name">Loan Management Form</field>
+        <field name="model">loan.management</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+<!--                    <button name="button_approve_advance" type="object" string="Approve" class="btn-outline-success"-->
+<!--                            invisible="state != 'draft'" groups="pasha_sale_advance.sale_advance_approver"/>-->
+
+<!--                    <button name="button_post_journal_entry" type="object" string="Post Journal Entry"-->
+<!--                            invisible="state != 'approved'" class="btn-success" icon="fa-check"-->
+<!--                            groups="pasha_sale_advance.sale_advance_journal"/>-->
+
+<!--                    <button name="button_cancel_advance" type="object" string="Cancel" class="btn-outline-danger"-->
+<!--                            invisible="state == 'post'"/>-->
+
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+<!--                    <div class="oe_button_box" name="button_box">-->
+<!--                        <button name="action_view_account_move" type="object"-->
+<!--                                groups="pasha_sale_advance.sale_advance_journal"-->
+<!--                                class="oe_stat_button" icon="fa-money" invisible="account_move_id == False">-->
+<!--                            <div class="o_stat_info">-->
+<!--                                <span class="o_stat_text">-->
+<!--                                    Journal Entry-->
+<!--                                </span>-->
+<!--                            </div>-->
+<!--                        </button>-->
+<!--                    </div>-->
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="General Information">
+                            <field name="partner_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="date"/>
+                            <field name="type"/>
+                            <field name="loan_amount"/>
+                            <field name="interest_rate"/>
+                            <field name="loan_period"/>
+                            <field name="company_id" readonly="1" force_save="1"/>
+                        </group>
+                        <group string="Account Information">
+                            <field name="journal_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="account_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Loan Lines">
+                            <field name="loan_line_ids">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="amount"/>
+                                    <field name="interest"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="loan_management_view_list" model="ir.ui.view">
+        <field name="name">Loan List</field>
+        <field name="model">loan.management</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="loan_amount"/>
+                <field name="interest_rate"/>
+                <field name="loan_period"/>
+                <field name="company_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="loan_management_action" model="ir.actions.act_window">
+        <field name="name">Loan</field>
+        <field name="res_model">loan.management</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Loan
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="root_loan_menu"
+              name="Loan"
+              web_icon="misl_loan,static/description/icon.png"
+              sequence="40"/>
+
+    <menuitem id="loan_menu"
+              name="Loan"
+              action="loan_management_action"
+              parent="pasha_loan_management.root_loan_menu"
+              sequence="10"/>
+</odoo>

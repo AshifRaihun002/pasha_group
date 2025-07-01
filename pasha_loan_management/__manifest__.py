@@ -1,0 +1,20 @@
+# -*- coding: utf-8 -*-
+
+{
+    "name": "PASHA Loan Management",
+    "summary": "Loan Management for PASHA",
+    "description": """PASHA Loan Management""",
+    "author": "MISL",
+    "website": "https://www.mirinfosys.com",
+    "version": "18.0.0.1",
+    # any module necessary for this one to work correctly
+    "depends": ["base", "mail", "portal", "account"],
+    # always loaded
+    "data": [
+        'security/security.xml',
+        'security/ir.model.access.csv',
+        'data/sequence.xml',
+        'views/loan_view.xml'
+    ],
+    "license": "LGPL-3",
+}
