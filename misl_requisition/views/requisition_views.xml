@@ -121,6 +121,7 @@
                                 string="Create Transfer"
                                 invisible="requisition_type not in ('use','inventory') or is_fully_received or
                                 state in ('draft', 'confirmed', 'cancel')"
+                                groups="misl_requisition.misl_requisition_inventory"
                                 class="oe_highlight"/>
                         <button name="set_recruit"
                                 type="object"
@@ -138,7 +139,8 @@
                                 string="Create Purchase Requisition"
                                 class="oe_highlight"
                                 invisible="state  in ('draft', 'confirmed', 'cancel') or requisition_type != 'use'
-                                 or receiving_status == 'full'"/>
+                                 or receiving_status == 'full'"
+                                groups="misl_requisition.misl_requisition_purchase"/>
                     </header>
 
                     <sheet>

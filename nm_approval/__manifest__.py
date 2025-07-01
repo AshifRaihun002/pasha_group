@@ -21,7 +21,6 @@ Long description of module's purpose
     'data': [
         'security/ir.model.access.csv',
         'security/approval_multi_company_security_groups.xml',
-        'security/requisition_approval_security.xml',
         'views/approval_view.xml',
     ],
     'license': 'LGPL-3',
