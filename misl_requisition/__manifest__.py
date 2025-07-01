@@ -35,6 +35,7 @@
         "views/inherit_stock_picking_views.xml",
         "views/inherit_employee_transfer_views.xml",
         'views/inherited_project_project_view.xml',
+        'views/inherit_budget_management_view.xml',
         "data/requisition_form_format.xml",
         "report/requisition_form.xml",
         "report/requisition_form_table_layout_template.xml",

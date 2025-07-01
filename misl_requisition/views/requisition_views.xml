@@ -121,6 +121,7 @@
                                 string="Create Transfer"
                                 invisible="requisition_type not in ('use','inventory') or is_fully_received or
                                 state in ('draft', 'confirmed', 'cancel')"
+                                groups="misl_requisition.misl_requisition_inventory"
                                 class="oe_highlight"/>
                         <button name="set_recruit"
                                 type="object"
@@ -138,7 +139,8 @@
                                 string="Create Purchase Requisition"
                                 class="oe_highlight"
                                 invisible="state  in ('draft', 'confirmed', 'cancel') or requisition_type != 'use'
-                                 or receiving_status == 'full'"/>
+                                 or receiving_status == 'full'"
+                                groups="misl_requisition.misl_requisition_purchase"/>
                     </header>
 
                     <sheet>
@@ -159,7 +161,8 @@
                                     class="oe_stat_button"
                                     style="height: 60px;"
                                     icon="fa-list-alt"
-                                    invisible="requisition_type != 'use' or sr_stock_transfer_count == 0">
+                                    invisible="requisition_type != 'use' or sr_stock_transfer_count == 0"
+                                    groups="misl_requisition.misl_requisition_inventory">
                                 <div class="o_field_widget o_stat_info px-2">
                                     <field name="sr_stock_transfer_count" widget="statinfo" nolabel="1"/>
                                     <span class="o_stat_text">Transfer of Store Requisitions</span>
@@ -835,7 +838,8 @@
                             class="oe_stat_button"
                             style="height: 60px;"
                             icon="fa-list-alt"
-                            invisible="purchase_requisition_count == 0 or requisition_type != 'use'">
+                            invisible="purchase_requisition_count == 0 or requisition_type != 'use'"
+                            groups="misl_requisition.misl_requisition_purchase">
                         <div class="o_field_widget o_stat_info px-2">
                             <field name="purchase_requisition_count" widget="statinfo" nolabel="1"/>
                             <span class="o_stat_text">Purchase Requisitions</span>
