@@ -28,7 +28,7 @@ class AccountPayment(models.Model):
     _inherit = 'account.payment'
 
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-                                        domain="[('config_id.approval_type', '=', 'vendor_payment'), ('company_id', '=', company_id))]", readonly=True,
+                                        domain="[('config_id.approval_type', '=', 'vendor_payment'), ('company_id', '=', company_id)]", readonly=True,
                                         help="Current approval stage.",
                                         default=lambda self: self.env["approval.line"].sudo().search(
                                             [('config_id.approval_type', '=', 'vendor_payment'), ('company_id', '=',self.env.company.id)],
