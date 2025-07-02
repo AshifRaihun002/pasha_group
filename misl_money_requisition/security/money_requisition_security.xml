@@ -15,11 +15,16 @@
             <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
         </record>
 
-<!--        <record id="misl_requisition_all" model="res.groups">-->
-<!--            <field name="name">All Requisition Types</field>-->
-<!--            <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>-->
-<!--            <field name="implied_ids" eval="[(4, ref('misl_money_requisition.misl_money_requisitions')),]"/>-->
-<!--        </record>-->
+        <record id="misl_requisition.misl_requisition_all" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('misl_money_requisition.misl_money_requisitions'))]"/>
+        </record>
+
+
+        <!--        <record id="misl_requisition_all" model="res.groups">-->
+        <!--            <field name="name">All Requisition Types</field>-->
+        <!--            <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>-->
+        <!--            <field name="implied_ids" eval="[(4, ref('misl_money_requisition.misl_money_requisitions')),]"/>-->
+        <!--        </record>-->
 
         <!-- money requisition security (ends) -->
     </data>

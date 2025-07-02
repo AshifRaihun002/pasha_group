@@ -64,7 +64,7 @@
                                              (4, ref('misl_requisition_manpower')),
                                              (4, ref('misl_requisition_inventory')),
                                              (4, ref('misl_requisition_budget'))]"/>
-<!--            (4, ref('misl_money_requisitions')),-->
+<!--            (4, ref('misl_money_requisition.misl_money_requisitions')),-->
         </record>
 
         <record id="misl_requisition_admin" model="res.groups">
