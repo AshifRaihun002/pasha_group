@@ -80,6 +80,7 @@ class QualityCheck(models.Model):
                 'product_id': self.product_id.id,
                 'product_qty': self.qty_line,
                 'lot_id': self.lot_id.id,
+                'picking_id': self.picking_id.id if self.picking_id else False,
                 # 'location_id': self.picking_id.location_id.id,
                 # 'origin': f"Quality Check #{self.name or self.id}",
                 # 'quality_check_todo': True,
@@ -188,6 +189,8 @@ class RepairOrder(models.Model):
     _inherit = 'repair.order'
 
     quality_check_id = fields.Many2one('quality.check', string="QC Check Ref")
+    parts_location_id = fields.Many2one(required=False)
+    recycle_location_id = fields.Many2one(required=False)
 
 
 class StockPikingInherit(models.Model):
