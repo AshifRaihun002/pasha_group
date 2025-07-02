@@ -6,7 +6,7 @@
     "description": """PASHA Advance Payment""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.0.3",
+    "version": "18.0.0.4",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "purchase", "misl_rfq", "pasha_invoice_payment", "nm_approval"],
     # always loaded
