@@ -222,7 +222,8 @@
                                        invisible="requisition_type not in ['use']"/>
                                 <field name="warehouse_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
-                                       readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"/>
+                                       readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"
+                                       domain="[('company_id', '=', company_id)]"/>
 
                                 <field name="source_location_id"
                                        options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
@@ -425,13 +426,14 @@
                         <button name="action_open_requisition_wizard"
                                 string="Create Purchase Requisition"
                                 type="object"
-                                class="oe_highlight"/>
+                                class="oe_highlight"
+                                groups="misl_requisition.misl_requisition_purchase"/>
 
                         <!-- inventory wizard from multi selected requisitions of master-->
                         <button name="action_open_requisition_inventory_wizard"
                                 string="Create Inventory Requisition"
                                 type="object"
-                                class="oe_highlight"/>
+                                class="oe_highlight" groups="misl_requisition.misl_requisition_inventory"/>
 
                     </header>
                     <field name="name" readonly="1"/>
@@ -892,7 +894,8 @@
                     </button>
                     <button string="Store Requisitions" type="object" class="oe_stat_button" icon="fa-list-alt"
                             name="action_requisition_master_list_counted"
-                            invisible="master_requisition_count == 0 and requisition_type != 'budget'">
+                            invisible="master_requisition_count == 0 and requisition_type != 'budget'"
+                            groups="misl_requisition.misl_requisition_master">
                         <field name="master_requisition_count" string="Store Requisitions" widget="statinfo"/>
                     </button>
                 </xpath>

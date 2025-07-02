@@ -17,8 +17,8 @@ class RequisitionMain(models.Model):
     _order = "id desc"
     _description = "Requisition"
 
-    warehouse_id = fields.Many2one('stock.warehouse', 'Source-Warehouse', store=True, ondelete='cascade',
-                                   help='Default Warehouse ID', readonly=True)
+    warehouse_id = fields.Many2one('stock.warehouse', 'Source-Warehouse', store=True,
+                                   ondelete='cascade', help='Default Warehouse ID', readonly=True)
     source_location_id = fields.Many2one(
         "stock.location",
         string="Source Location",

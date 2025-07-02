@@ -278,8 +278,8 @@
                     <button name="action_open_money_requisition_wizard"
                             string="Create Money Requisition"
                             type="object"
-                            class="oe_highlight"/>
-                    <!--                    </header>-->
+                            class="oe_highlight" groups="misl_money_requisition.misl_money_requisitions"/>
+                    <!--  </header> -->
                 </xpath>
             </field>
         </record>
@@ -293,7 +293,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//div[@name='button_box']" position="inside">
                     <button string="Money Requisitions" type="object" class="oe_stat_button" icon="fa-money"
-                            name="action_track_mr_ref"
+                            name="action_track_mr_ref" groups="misl_money_requisition.misl_money_requisitions"
                             invisible="money_requisition_count == 0 or requisition_type != 'purchase'">
                         <field name="money_requisition_count" string="Money Requisitions" widget="statinfo"/>
                     </button>
