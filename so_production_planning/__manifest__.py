@@ -1,6 +1,6 @@
 {
     'name': 'SO Production Planning',
-    'version': '18.0.0.0',
+    'version': '18.0.0.0.1',
     'summary': 'Single Sales Order Production Planning',
     'description': """
         Create production plans from individual sales orders with detailed planning lines
@@ -11,6 +11,7 @@
     'depends': ['base', 'sale_management', 'mrp'],
     'data': [
         'security/groups.xml',
+        'security/so_production_planning_rules.xml',
         'security/ir.model.access.csv',
         'data/sequence_data.xml',
         'views/so_production_planning_views.xml',

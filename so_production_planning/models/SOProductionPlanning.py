@@ -55,6 +55,14 @@ class SOProductionPlanning(models.Model):
         store=True
     )
 
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        default=lambda self: self.env.company,
+        required=True,
+        index=True
+    )
+
     @api.depends('planning_line_ids.mrp_id')
     def _compute_mo_count(self):
         for planning in self:
@@ -205,3 +213,4 @@ class SOProductionPlanningLine(models.Model):
                 line.allowed_product_ids = line.planning_id.planned_product_ids.mapped('product_id')
             else:
                 line.allowed_product_ids = False
+
