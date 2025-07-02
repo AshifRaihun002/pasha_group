@@ -707,6 +707,7 @@ class InheritMasterRequisition(models.Model):
             'employee_id': self.employee_id.id,
             'company_id': linked_prs[0].company_id.id,
             'purchase_requisition_reference_ids': [(6, 0, linked_prs.ids)],
+            'project_id': self.project_id.id if self.project_id else False,
             'product_service_money_req_ids': [(0, 0, line) for line in all_lines],
         })
 
