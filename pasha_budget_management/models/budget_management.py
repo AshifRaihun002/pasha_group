@@ -3,6 +3,15 @@ from openpyxl.styles.builtins import total
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 
+from odoo.tools import date_utils
+import io
+import json
+import base64
+try:
+    from odoo.tools.misc import xlsxwriter
+except ImportError:
+    import xlsxwriter
+
 
 class BudgetManagement(models.Model):
     _name = 'budget.management'
@@ -655,6 +664,421 @@ class BudgetManagement(models.Model):
             }
         }
 
+    def _prepare_cost_sheet_data(self):
+        """Prepare data for Cost Sheet (first sheet)"""
+        data = {
+            'raw_materials': [],
+            'other_products': [],
+            'other_costs': []
+        }
+
+        # Prepare raw materials data
+        for line in self.raw_material_line_ids:
+            data['raw_materials'].append({
+                'item_name': line.product_id.name,
+                'specification': line.product_id.default_code or '-',
+                'unit': line.uom_id.name,
+                'unit_price': line.unit_price,
+                'unit_required': line.quantity,
+                'cost': line.subtotal,
+            })
+
+        # Prepare other products data
+        for line in self.other_product_line_ids:
+            data['other_products'].append({
+                'item_name': line.product_id.name,
+                'specification': line.product_id.default_code or '-',
+                'unit': line.uom_id.name,
+                'unit_price': line.unit_price,
+                'unit_required': line.quantity,
+                'cost': line.subtotal,
+            })
+
+        # Prepare other costs data
+        for line in self.other_cost_line_ids:
+            data['other_costs'].append({
+                'item_name': line.product_id.name if line.product_id else line.name,
+                'specification': line.product_id.default_code if line.product_id else '-',
+                'unit': line.uom_id.name if line.uom_id else '-',
+                'unit_price': line.unit_price,
+                'unit_required': line.quantity,
+                'cost': line.subtotal,
+            })
+
+        return data
+
+    def _prepare_cost_vs_actual_data(self):
+        """Prepare data for Cost vs Actual sheet (second sheet)"""
+        data = {
+            'raw_materials': [],
+            'other_products': [],
+            'other_costs': []
+        }
+
+        # Get manufacturing orders related to this budget
+        mo_domain = []
+        if self.project_id:
+            mo_domain.append(('project_id', '=', self.project_id.id))
+
+        mos = self.env['mrp.production'].search(mo_domain)
+
+        # Prepare raw materials data with actuals
+        for line in self.raw_material_line_ids:
+            actual_qty = 0
+            actual_cost = 0
+
+            # Calculate actual consumption from manufacturing orders
+            for mo in mos:
+                for move in mo.move_raw_ids:
+                    if move.product_id == line.product_id:
+                        actual_qty += move.quantity
+                        actual_cost += move.quantity * move.product_id.standard_price
+
+            actual_unit_price = actual_cost / actual_qty if actual_qty else 0
+
+            data['raw_materials'].append({
+                'item_name': line.product_id.name,
+                'specification': line.product_id.default_code or '-',
+                'unit': line.uom_id.name,
+                'budgeted_unit_price': line.unit_price,
+                'budgeted_unit': line.quantity,
+                'budgeted_cost': line.subtotal,
+                'actual_unit_price': actual_unit_price,
+                'actual_unit_consumed': actual_qty,
+                'actual_cost': actual_cost,
+                'unit_price_variance': '-',
+                'unit_variance': '-',
+                'cost_variance': '-',
+            })
+
+        # Prepare other products data (no actuals for these)
+        for line in self.other_product_line_ids:
+            data['other_products'].append({
+                'item_name': line.product_id.name,
+                'specification': line.product_id.default_code or '-',
+                'unit': line.uom_id.name,
+                'budgeted_unit_price': line.unit_price,
+                'budgeted_unit': line.quantity,
+                'budgeted_cost': line.subtotal,
+                'actual_unit_price': '-',
+                'actual_unit_consumed': '-',
+                'actual_cost': '-',
+                'unit_price_variance': '-',
+                'unit_variance': '-',
+                'cost_variance': '-',
+            })
+
+        # Prepare other costs data (no actuals for these)
+        for line in self.other_cost_line_ids:
+            data['other_costs'].append({
+                'item_name': line.product_id.name if line.product_id else line.name,
+                'specification': line.product_id.default_code if line.product_id else '-',
+                'unit': line.uom_id.name if line.uom_id else '-',
+                'budgeted_unit_price': line.unit_price,
+                'budgeted_unit': line.quantity,
+                'budgeted_cost': line.subtotal,
+                'actual_unit_price': '-',
+                'actual_unit_consumed': '-',
+                'actual_cost': '-',
+                'unit_price_variance': '-',
+                'unit_variance': '-',
+                'cost_variance': '-',
+            })
+
+        return data
+
+    def _write_report_header(self, sheet, workbook, company_name, quotation_title):
+        """Write common header for both sheets"""
+        title_format = workbook.add_format({
+            'bold': True,
+            'font_size': 14,
+            'align': 'center',
+            'valign': 'vcenter'
+        })
+        subtitle_format = workbook.add_format({
+            'bold': True,
+            'font_size': 12,
+            'align': 'center',
+            'valign': 'vcenter'
+        })
+
+        # Merge cells for header (adjust columns based on sheet)
+        if sheet.name == 'Cost Sheet':
+            sheet.merge_range('A1:F1', '', title_format)
+            sheet.merge_range('A2:F2', company_name, title_format)
+            sheet.merge_range('A3:F3', quotation_title, subtitle_format)
+            sheet.merge_range('A4:F4', '', title_format)
+            sheet.merge_range('A5:F5', '', title_format)
+        else:  # Cost Vs Actual sheet
+            sheet.merge_range('A1:L1', '', title_format)
+            sheet.merge_range('A2:L2', company_name, title_format)
+            sheet.merge_range('A3:L3', quotation_title, subtitle_format)
+            sheet.merge_range('A4:L4', '', title_format)
+            sheet.merge_range('A5:L5', '', title_format)
+
+        return 5  # Return the row number after header
+
+    def print_raw_materials_excel_report(self):
+        self.ensure_one()
+
+        # Create output stream
+        output = io.BytesIO()
+
+        # Create workbook with two sheets
+        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+
+        # Prepare data
+        cost_sheet_data = self._prepare_cost_sheet_data()
+        cost_vs_actual_data = self._prepare_cost_vs_actual_data()
+
+        # Get header information
+        company_name = self.company_id.name or 'Company Name'
+        quotation_title = self.sale_order_id.quotation_title if self.sale_order_id else 'Budget Report'
+
+        # ========== COST SHEET ==========
+        sheet1 = workbook.add_worksheet('Cost Sheet')
+
+        # Define formats
+        bold_format = workbook.add_format({'bold': True})
+        header_format = workbook.add_format({
+            'bold': True,
+            'align': 'center',
+            'valign': 'vcenter',
+            'bg_color': '#D3D3D3',
+            'border': 1
+        })
+        currency_format = workbook.add_format({'num_format': '#,##0.00'})
+        total_format = workbook.add_format({
+            'bold': True,
+            'top': 1,
+            'num_format': '#,##0.00'
+        })
+
+        # Set column widths
+        sheet1.set_column('A:A', 30)  # Item Name
+        sheet1.set_column('B:B', 20)  # Specification
+        sheet1.set_column('C:C', 10)  # Unit
+        sheet1.set_column('D:D', 15)  # Unit Price
+        sheet1.set_column('E:E', 15)  # Unit Required
+        sheet1.set_column('F:F', 15)  # Cost
+
+        # Write header
+        row = self._write_report_header(sheet1, workbook, company_name, quotation_title)
+
+        # Write headers
+        headers = ['Item Name', 'Specification', 'Unit', 'Unit Price', 'Unit Required', 'Cost']
+        for col, header in enumerate(headers):
+            sheet1.write(row, col, header, header_format)
+        row += 1
+
+        # Write raw materials data
+        sheet1.write(row, 0, 'RAW MATERIALS', bold_format)
+        row += 1
+
+        for item in cost_sheet_data['raw_materials']:
+            sheet1.write(row, 0, item['item_name'])
+            sheet1.write(row, 1, item['specification'])
+            sheet1.write(row, 2, item['unit'])
+            sheet1.write_number(row, 3, item['unit_price'], currency_format)
+            sheet1.write_number(row, 4, item['unit_required'], currency_format)
+            sheet1.write_number(row, 5, item['cost'], currency_format)
+            row += 1
+
+        # Write raw materials total
+        raw_total = sum(item['cost'] for item in cost_sheet_data['raw_materials'])
+        sheet1.write(row, 4, 'Total:', bold_format)
+        sheet1.write_number(row, 5, raw_total, total_format)
+        row += 2
+
+        # Write other products data
+        sheet1.write(row, 0, 'OTHER PRODUCTS', bold_format)
+        row += 1
+
+        for item in cost_sheet_data['other_products']:
+            sheet1.write(row, 0, item['item_name'])
+            sheet1.write(row, 1, item['specification'])
+            sheet1.write(row, 2, item['unit'])
+            sheet1.write_number(row, 3, item['unit_price'], currency_format)
+            sheet1.write_number(row, 4, item['unit_required'], currency_format)
+            sheet1.write_number(row, 5, item['cost'], currency_format)
+            row += 1
+
+        # Write other products total
+        other_prod_total = sum(item['cost'] for item in cost_sheet_data['other_products'])
+        sheet1.write(row, 4, 'Total:', bold_format)
+        sheet1.write_number(row, 5, other_prod_total, total_format)
+        row += 2
+
+        # Write other costs data
+        sheet1.write(row, 0, 'OTHER COSTS', bold_format)
+        row += 1
+
+        for item in cost_sheet_data['other_costs']:
+            sheet1.write(row, 0, item['item_name'])
+            sheet1.write(row, 1, item['specification'])
+            sheet1.write(row, 2, item['unit'])
+            sheet1.write_number(row, 3, item['unit_price'], currency_format)
+            sheet1.write_number(row, 4, item['unit_required'], currency_format)
+            sheet1.write_number(row, 5, item['cost'], currency_format)
+            row += 1
+
+        # Write other costs total
+        other_cost_total = sum(item['cost'] for item in cost_sheet_data['other_costs'])
+        sheet1.write(row, 4, 'Total:', bold_format)
+        sheet1.write_number(row, 5, other_cost_total, total_format)
+        row += 1
+
+        # Write grand total
+        grand_total = raw_total + other_prod_total + other_cost_total
+        sheet1.write(row, 4, 'GRAND TOTAL:', bold_format)
+        sheet1.write_number(row, 5, grand_total, total_format)
+
+        # ========== COST VS ACTUAL SHEET ==========
+        sheet2 = workbook.add_worksheet('Cost Vs Actual')
+
+        # Set column widths for second sheet
+        sheet2.set_column('A:A', 30)  # Item Name
+        sheet2.set_column('B:B', 20)  # Specification
+        sheet2.set_column('C:C', 10)  # Unit
+        sheet2.set_column('D:D', 15)  # Budgeted Unit Price
+        sheet2.set_column('E:E', 15)  # Budgeted Unit
+        sheet2.set_column('F:F', 15)  # Budgeted Cost
+        sheet2.set_column('G:G', 15)  # Actual Unit Price
+        sheet2.set_column('H:H', 15)  # Actual Unit Consumed
+        sheet2.set_column('I:I', 15)  # Actual Cost
+        sheet2.set_column('J:J', 15)  # Unit Price Variance
+        sheet2.set_column('K:K', 15)  # Unit Variance
+        sheet2.set_column('L:L', 15)  # Cost Variance
+
+        # Write header
+        row = self._write_report_header(sheet2, workbook, company_name, quotation_title)
+
+        # Write headers for second sheet
+        headers = [
+            'Item Name', 'Specification', 'Unit',
+            'Budgeted Unit Price', 'Budgeted Unit', 'Budgeted Cost',
+            'Actual Unit Price', 'Actual Unit Consumed', 'Actual Cost',
+            'Unit Price Variance', 'Unit Variance', 'Cost Variance'
+        ]
+        for col, header in enumerate(headers):
+            sheet2.write(row, col, header, header_format)
+        row += 1
+
+        # Write raw materials data
+        sheet2.write(row, 0, 'RAW MATERIALS', bold_format)
+        row += 1
+
+        for item in cost_vs_actual_data['raw_materials']:
+            sheet2.write(row, 0, item['item_name'])
+            sheet2.write(row, 1, item['specification'])
+            sheet2.write(row, 2, item['unit'])
+            sheet2.write_number(row, 3, item['budgeted_unit_price'], currency_format)
+            sheet2.write_number(row, 4, item['budgeted_unit'], currency_format)
+            sheet2.write_number(row, 5, item['budgeted_cost'], currency_format)
+
+            if isinstance(item['actual_unit_price'], (int, float)):
+                sheet2.write_number(row, 6, item['actual_unit_price'], currency_format)
+            else:
+                sheet2.write(row, 6, item['actual_unit_price'])
+
+            if isinstance(item['actual_unit_consumed'], (int, float)):
+                sheet2.write_number(row, 7, item['actual_unit_consumed'], currency_format)
+            else:
+                sheet2.write(row, 7, item['actual_unit_consumed'])
+
+            if isinstance(item['actual_cost'], (int, float)):
+                sheet2.write_number(row, 8, item['actual_cost'], currency_format)
+            else:
+                sheet2.write(row, 8, item['actual_cost'])
+
+            sheet2.write(row, 9, item['unit_price_variance'])
+            sheet2.write(row, 10, item['unit_variance'])
+            sheet2.write(row, 11, item['cost_variance'])
+            row += 1
+
+        # Write raw materials total
+        sheet2.write(row, 4, 'Total:', bold_format)
+        sheet2.write_number(row, 5, raw_total, total_format)
+        if any(isinstance(item['actual_cost'], (int, float)) for item in cost_vs_actual_data['raw_materials']):
+            actual_total = sum(item['actual_cost'] for item in cost_vs_actual_data['raw_materials'] if
+                               isinstance(item['actual_cost'], (int, float)))
+            sheet2.write_number(row, 8, actual_total, total_format)
+        row += 2
+
+        # Write other products data
+        sheet2.write(row, 0, 'OTHER PRODUCTS', bold_format)
+        row += 1
+
+        for item in cost_vs_actual_data['other_products']:
+            sheet2.write(row, 0, item['item_name'])
+            sheet2.write(row, 1, item['specification'])
+            sheet2.write(row, 2, item['unit'])
+            sheet2.write_number(row, 3, item['budgeted_unit_price'], currency_format)
+            sheet2.write_number(row, 4, item['budgeted_unit'], currency_format)
+            sheet2.write_number(row, 5, item['budgeted_cost'], currency_format)
+            sheet2.write(row, 6, item['actual_unit_price'])
+            sheet2.write(row, 7, item['actual_unit_consumed'])
+            sheet2.write(row, 8, item['actual_cost'])
+            sheet2.write(row, 9, item['unit_price_variance'])
+            sheet2.write(row, 10, item['unit_variance'])
+            sheet2.write(row, 11, item['cost_variance'])
+            row += 1
+
+        # Write other products total
+        sheet2.write(row, 4, 'Total:', bold_format)
+        sheet2.write_number(row, 5, other_prod_total, total_format)
+        row += 2
+
+        # Write other costs data
+        sheet2.write(row, 0, 'OTHER COSTS', bold_format)
+        row += 1
+
+        for item in cost_vs_actual_data['other_costs']:
+            sheet2.write(row, 0, item['item_name'])
+            sheet2.write(row, 1, item['specification'])
+            sheet2.write(row, 2, item['unit'])
+            sheet2.write_number(row, 3, item['budgeted_unit_price'], currency_format)
+            sheet2.write_number(row, 4, item['budgeted_unit'], currency_format)
+            sheet2.write_number(row, 5, item['budgeted_cost'], currency_format)
+            sheet2.write(row, 6, item['actual_unit_price'])
+            sheet2.write(row, 7, item['actual_unit_consumed'])
+            sheet2.write(row, 8, item['actual_cost'])
+            sheet2.write(row, 9, item['unit_price_variance'])
+            sheet2.write(row, 10, item['unit_variance'])
+            sheet2.write(row, 11, item['cost_variance'])
+            row += 1
+
+        # Write other costs total
+        sheet2.write(row, 4, 'Total:', bold_format)
+        sheet2.write_number(row, 5, other_cost_total, total_format)
+        row += 1
+
+        # Write grand total
+        sheet2.write(row, 4, 'GRAND TOTAL:', bold_format)
+        sheet2.write_number(row, 5, grand_total, total_format)
+        if 'actual_total' in locals():
+            sheet2.write_number(row, 8, actual_total, total_format)
+
+        workbook.close()
+        output.seek(0)
+
+        # Create attachment
+        report_name = f"Budget_Report_{self.name.replace('/', '_')}"
+        attachment = self.env['ir.attachment'].create({
+            'name': f"{report_name}.xlsx",
+            'type': 'binary',
+            'datas': base64.b64encode(output.read()),
+            'res_model': 'budget.management',
+            'res_id': self.id,
+            'mimetype': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        })
+
+        # Return download action
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/web/content/{attachment.id}?download=true',
+            'target': 'self',
+        }
 
 
 class BudgetRawMaterialLine(models.Model):

@@ -35,6 +35,10 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                          <!-- Add this inside the <header> tag of your form view -->
+                        <button name="print_raw_materials_excel_report"
+                        string="Export Raw Materials to Excel"
+                        type="object"
+                        class="btn-primary"/>
                         <button name="print_budget_report"
                             string="Print Budgetary Costing Report"
                             type="object"
