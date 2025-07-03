@@ -199,6 +199,8 @@ class StockPikingInherit(models.Model):
     def button_validate(self):
         res = super(StockPikingInherit, self).button_validate()
         for picking in self:
-            if picking.check_ids and not all(qc.quality_state == 'pass' for qc in picking.check_ids):
-                raise ValidationError(_('All quality checks must be passed before validation.'))
+            # Only require all quality checks to pass for delivery pickings
+            if picking.picking_type_id.code == 'outgoing':
+                if picking.check_ids and not all(qc.quality_state == 'pass' for qc in picking.check_ids):
+                    raise ValidationError(_('All quality checks must be passed before validation.'))
         return res
