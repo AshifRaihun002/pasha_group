@@ -60,6 +60,7 @@ class RequisitionMain(models.Model):
         string='Budget'
     )
 
+    is_from_sr_wizard = fields.Boolean(string='Is From SR Wizard', default=False)
     @api.onchange('project_id')
     def _onchange_project_id(self):
         for rec in self:

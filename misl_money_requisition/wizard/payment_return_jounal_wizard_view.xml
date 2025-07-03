@@ -15,6 +15,7 @@
                         </group>
                         <group>
                             <field name="returned_date"/>
+                            <field name="company_id" readonly="True"/>
                         </group>
                     </group>
                     <footer>

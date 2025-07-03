@@ -23,7 +23,7 @@ class ProductServiceRequisition(models.Model):
 
     requisition_type = fields.Selection(related='requisition_id.requisition_type', string='Requisition Type')
 
-    product_id = fields.Many2one('product.product', 'Item', required=True)
+    product_id = fields.Many2one('product.product', 'Item', required=True,)
     default_code = fields.Char(related='product_id.default_code', string="Internal Reference")
     description = fields.Many2many(related='product_id.product_template_variant_value_ids', string="Description")
     product_qty = fields.Float('Requesting Quantity', digits='Product Unit of Measure', default=1, required=True)

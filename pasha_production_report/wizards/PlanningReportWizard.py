@@ -29,11 +29,10 @@ class ProductionPlanningReportWizard(models.TransientModel):
 
     def _get_domain(self):
         domain = []
-        if self.date_from and self.date_to:
-            domain += [
-                ('from_date', '<=', self.date_to),
-                ('to_date', '>=', self.date_from),
-            ]
+        if self.date_from:
+            domain.append(('date', '>=', self.date_from))
+        if self.date_to:
+            domain.append(('date', '<=', self.date_to))
         if self.product_ids:
             domain.append(('product_id', 'in', self.product_ids.ids))
         if self.plan_ids:
