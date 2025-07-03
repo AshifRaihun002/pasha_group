@@ -8,17 +8,17 @@
                     <div class="page">
                         <style>
                             .report-table {
-                                width: 100%;
-                                border-collapse: collapse;
-                                margin-top: 20px;
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 20px;
                             }
                             .report-table th, .report-table td {
-                                border: 1px solid #ddd;
-                                padding: 8px;
-                                text-align: left;
+                            border: 1px solid #ddd;
+                            padding: 8px;
+                            text-align: left;
                             }
                             .report-table th {
-                                background-color: #f2f2f2;
+                            background-color: #f2f2f2;
                             }
                             .text-center { text-align: center; }
                             .text-right { text-align: right; }
@@ -27,11 +27,13 @@
                         <h2 class="text-center">Production Planning Report</h2>
                         <div class="row mb-3">
                             <div class="col-6">
-                                <strong>Company:</strong> <span t-esc="docs.company_id.name"/>
+                                <strong>Company:</strong>
+                                <span t-esc="docs.company_id.name"/>
                             </div>
                             <div class="col-6 text-right">
                                 <strong>Period:</strong>
-                                <span t-esc="docs.date_from.strftime('%d/%m/%Y')"/> -
+                                <span t-esc="docs.date_from.strftime('%d/%m/%Y')"/>
+                                -
                                 <span t-esc="docs.date_to.strftime('%d/%m/%Y')"/>
                             </div>
                         </div>
@@ -52,6 +54,7 @@
                                 </tr>
                             </thead>
                             <tbody>
+                                <t t-set="total_target_quantity" t-value="0"/>
                                 <t t-foreach="docs.lines" t-as="line">
                                     <tr>
                                         <td class="text-center" t-esc="line['sn']"/>
@@ -60,7 +63,9 @@
                                         <td t-esc="line['product']"/>
                                         <td class="text-center" t-esc="line['start_date'].strftime('%d/%m/%Y')"/>
                                         <td class="text-center" t-esc="line['end_date'].strftime('%d/%m/%Y')"/>
-                                        <td class="text-right" t-esc="line['target_quantity']"/>
+                                        <td class="text-end" t-esc="line['target_quantity']"/>
+                                        <t t-set="total_target_quantity"
+                                           t-value="total_target_quantity + line['target_quantity']"/>
                                         <td t-esc="line['mo_ref'] or '-'"/>
                                         <td class="text-center">
                                             <span t-attf-class="label label-{{ 'success' if line['mo_state'] == 'done' else 'warning' }}">
@@ -70,6 +75,15 @@
                                         <td t-esc="line['remarks'] or ''"/>
                                     </tr>
                                 </t>
+                                <tr>
+                                    <td colspan="6" class="text-end fw-bold">Total Target Qty</td>
+                                    <td class="text-end fw-bold">
+                                        <t t-esc="total_target_quantity"/>
+                                    </td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>

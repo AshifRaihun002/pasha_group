@@ -9,34 +9,57 @@
                         <div t-if="report_data">
                             <t t-foreach="report_data" t-as="plan">
                                 <t t-if="plan['lines']">
-                                <div class="mb-4">
-                                    <hr/>
-                                    <div class="d-flex justify-content-between">
-                                        <h5>Plan: <span t-esc="plan['name']"/></h5>
-                                        <h5>Sales Order: <span t-esc="plan['sale_order']"/></h5>
-                                        <h5>Plan Date: <span t-esc="plan['date']"/></h5>
-                                    </div>
-                                    <table class="table table-bordered">
-                                        <thead>
-                                            <tr>
-                                                <th>Manufacturing Order</th>
-                                                <th>Date</th>
-                                                <th>Quantity</th>
-                                                <th>Remarks</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <t t-foreach="plan['lines']" t-as="line">
+                                    <div class="mb-4">
+                                        <hr/>
+                                        <div class="d-flex justify-content-between">
+                                            <h5>Plan:
+                                                <span t-esc="plan['name']"/>
+                                            </h5>
+                                            <h5>Sales Order:
+                                                <span t-esc="plan['sale_order']"/>
+                                            </h5>
+                                            <h5>Plan Date:
+                                                <span t-esc="plan['date']"/>
+                                            </h5>
+                                        </div>
+                                        <table class="table table-bordered">
+                                            <thead>
                                                 <tr>
-                                                    <td><span t-esc="line['mrp']"/></td>
-                                                    <td><span t-esc="line['date']"/></td>
-                                                    <td><span t-esc="line['quantity']"/></td>
-                                                    <td><span t-esc="line['remarks']"/></td>
+                                                    <th>Manufacturing Order</th>
+                                                    <th>Date</th>
+                                                    <th>Quantity</th>
+                                                    <th>Remarks</th>
                                                 </tr>
-                                            </t>
-                                        </tbody>
-                                    </table>
-                                </div>
+                                            </thead>
+                                            <tbody>
+                                                <t t-set="total_quantity" t-value="0"/>
+                                                <t t-foreach="plan['lines']" t-as="line">
+                                                    <tr>
+                                                        <td>
+                                                            <span t-esc="line['mrp']"/>
+                                                        </td>
+                                                        <td>
+                                                            <span t-esc="line['date']"/>
+                                                        </td>
+                                                        <td class="text-end">
+                                                            <span t-esc="line['quantity']"/>
+                                                            <t t-set="total_quantity" t-value="total_quantity + line['quantity']"/>
+                                                        </td>
+                                                        <td>
+                                                            <span t-esc="line['remarks']"/>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                                <tr t-if="plan['lines']">
+                                                    <td colspan="2" class="fw-bold text-end">Total Target</td>
+                                                    <td class="fw-bold text-end">
+                                                        <t t-esc="total_quantity"/>
+                                                    </td>
+                                                    <td></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </t>
                             </t>
                         </div>
