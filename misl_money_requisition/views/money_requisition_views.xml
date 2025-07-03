@@ -195,7 +195,7 @@
                                         <field name="product_qty" width="35" string="Requesting Qty"/>
                                         <field name="price_unit"/>
                                         <field name="price_subtotal" optional="show"
-                                               readonly="parent.state in ('approved', 'disbursed',  'adjusted', 'closed', 'cancel')"
+                                               readonly="1"
                                                force_save="1"/>
 
                                         <field name="reason" string="Remarks" width="25" optional="show"/>
