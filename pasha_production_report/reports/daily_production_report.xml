@@ -8,6 +8,7 @@
                         <h2 class="text-center">Daily Production Report</h2>
                         <div t-if="report_data">
                             <t t-foreach="report_data" t-as="plan">
+                                <t t-if="plan['lines']">
                                 <div class="mb-4">
                                     <hr/>
                                     <div class="d-flex justify-content-between">
@@ -36,6 +37,7 @@
                                         </tbody>
                                     </table>
                                 </div>
+                                </t>
                             </t>
                         </div>
                     </div>
