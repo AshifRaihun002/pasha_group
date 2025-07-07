@@ -74,12 +74,21 @@ class InheritPurchaseOrder(models.Model):
         return res
 
     def write(self, vals):
-        order_lines = vals.get('order_line', [])
-        for line in order_lines:
-            # Check if the product is in the tagged Purchase Requisition
-            if self.requisition_master_ids and not line[2].get('requisition_id'):
-                raise UserError(_(f"The product {line[2].get('name')} is not in the tagged Purchase Requisition."))
-        return super(InheritPurchaseOrder, self).write(vals)
+        # Only check if requisition(s) exist
+        if self.requisition_master_ids and vals.get('order_line'):
+            valid_requisition_ids = self.requisition_master_ids.ids
+
+            for line in vals['order_line']:
+                if line[0] == 0:  # (0, 0, {vals}) - New line
+                    line_vals = line[2]
+                    requisition_id = line_vals.get('requisition_id')
+
+                    if not requisition_id or requisition_id not in valid_requisition_ids:
+                        product_name = self.env['product.product'].browse(
+                            line_vals.get('product_id')).display_name or 'Unknown'
+                        raise UserError(_(
+                            "You cannot add product '%s' because it is not linked to any of the existing Purchase Requisitions."
+                        ) % product_name)
 
     @api.depends('company_id')
     def _compute_approval_config_id(self):
