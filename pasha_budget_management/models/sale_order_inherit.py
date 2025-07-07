@@ -77,6 +77,30 @@ class SaleOrder(models.Model):
 
         budget._onchange_project_analytic_account()
         budget._onchange_sale_order()
+        budget.action_confirm()
+
+        main_budget = budget
+
+        for line in main_budget.finish_product_line_ids:
+            product_budget_vals = {
+                'sale_order_id': self.id,
+                'budget_type': 'product',
+                'date_from': fields.Date.today(),
+                'date_to': self.validity_date or fields.Date.add(fields.Date.today(), months=1),
+                'project_id': self.project_id.id,
+                'product_id': line.product_id.id,
+                'merged_from_budget_id': main_budget.id,
+            }
+
+            product_budget = self.env['budget.management'].create(product_budget_vals)
+            product_budget._onchange_project_analytic_account()
+            product_budget._onchange_product_id()
+
+            # Link the product budget to the main budget
+            main_budget.write({
+                'merged_budget_ids': [(4, product_budget.id, 0)]
+            })
+        budget._onchange_sale_order()
 
         return {
             'name': _('Budget'),
