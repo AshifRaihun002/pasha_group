@@ -6,7 +6,7 @@
     "description": """PASHA Loan Management""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.0.1",
+    "version": "18.0.0.2",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "portal", "account"],
     # always loaded
@@ -14,7 +14,10 @@
         'security/security.xml',
         'security/ir.model.access.csv',
         'data/sequence.xml',
-        'views/loan_view.xml'
+        'data/cron.xml',
+        'views/loan_view.xml',
+        'views/loan_config_view.xml',
+        'wizard/loan_interest_wizard_view.xml'
     ],
     "license": "LGPL-3",
 }
