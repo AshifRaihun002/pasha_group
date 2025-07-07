@@ -37,11 +37,11 @@
                                 invisible="state in ('draft', 'done', 'cancel', 'closed') or not is_user_approver"/>
 
                         <button name="button_generate_cs" string="Generate Comparative Statement" type="object"
-                                invisible="state != 'done'" class="btn-outline-success"/>
+                                invisible="state != 'done' or comparative_statement_id" class="btn-outline-success"/>
 
                         <button string="Submit Quotation" class="btn btn-primary"
                                 name="action_for_generate_quotation_order" type="object"
-                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed')"/>
+                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed') or comparative_statement_id"/>
 
                         <button string="Cancel"
                                 invisible="state in ('done','cancel', 'closed') or not is_user_approver"
