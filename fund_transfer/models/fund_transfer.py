@@ -1,9 +1,10 @@
-from odoo import models, fields, api
+from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
 
 class ReceiveFund(models.Model):
     _name = 'receive.fund'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'receive Fund'
 
     from_company_id = fields.Many2one('res.company', string='From Company', default=lambda self: self.env.company,
@@ -12,8 +13,8 @@ class ReceiveFund(models.Model):
 
     date = fields.Date(string='Date', default=fields.Date.today)
     amount = fields.Float(string='Amount', required=True)
-    to_journal_id = fields.Many2one('account.journal', string='To Journal')
-    name = fields.Char(string='Name', store=True)
+    to_journal_id = fields.Many2one('account.journal', string='To Journal', domain="[('type', 'in', ['cash', 'bank'])]")
+    name = fields.Char(string='Name', readonly=True, copy=False, default='New')
     requesting_person_id = fields.Many2one('res.partner', default=lambda self: self.env.user.partner_id,
                                            string='Requesting Person')
     state = fields.Selection(
@@ -24,9 +25,12 @@ class ReceiveFund(models.Model):
     send_fund_id = fields.Many2one('send.fund', string='Send Fund', ondelete='cascade')
 
     @api.model_create_multi
-    def create(self):
-        for rec in self:
-            rec.name = self.env['ir.sequence'].next_by_code('receive.fund')
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = self.env['ir.sequence'].next_by_code('receive.fund') or _('New')
+        return super(ReceiveFund, self).create(vals_list)
+
 
     def action_received(self):
         for rec in self:
@@ -88,6 +92,7 @@ class ReceiveFund(models.Model):
 
 class SendFund(models.Model):
     _name = 'send.fund'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Send Fund'
 
     from_company_id = fields.Many2one('res.company', string='From Company', default=lambda self: self.env.company,
@@ -96,13 +101,20 @@ class SendFund(models.Model):
     date = fields.Date(string='Date', default=fields.Date.today)
     amount = fields.Float(string='Amount', required=True)
     from_journal_id = fields.Many2one('account.journal', string='From Journal')
-    name = fields.Char(string='Name', store=True)
+    name = fields.Char(string='Name', readonly=True, copy=False, default='New')
     state = fields.Selection([('draft', 'Draft'), ('confirm', 'Confirm'), ('settled', 'Settled'), ('cancel', 'Cancel')],
                              default='draft', string='Status')
     sending_person_id = fields.Many2one('res.partner', string='Sending Person')
     receive_fund_id = fields.Many2one('receive.fund', string='Receive Fund', ondelete='cascade')
     is_received = fields.Boolean(string='Is Received', default=False)
     is_settled = fields.Boolean(string='Is Settled', default=False)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = self.env['ir.sequence'].next_by_code('send.fund') or _('New')
+        return super(SendFund, self).create(vals_list)
 
     def action_settled(self):
         for rec in self:
