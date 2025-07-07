@@ -103,8 +103,8 @@ class ComparativeStatement(models.Model):
 
     def unlink(self):
         for rec in self:
-            if rec.state not in ("draft", "cancel"):
-                raise UserError(_("CS can only be deleted in draft and cancel stage!"))
+            if rec.state in ("draft", "approval_pending", "approved", "cancel"):
+                raise UserError(_("Ohh! You can't deleted."))
         return super().unlink()
 
     def _log_approval_history(self, from_stage, to_stage, notes=""):
