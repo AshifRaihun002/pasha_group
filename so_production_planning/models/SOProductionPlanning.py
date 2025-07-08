@@ -219,22 +219,26 @@ class SOProductionPlanningLine(models.Model):
     @api.onchange('target_quantity')
     def _onchnage_taget_quantity(self):
         for rec in self:
-            difference = rec.initial_quantity - rec.target_quantity
-            if difference > 0:
-                plan_id = rec.env['so.production.planning'].search([('display_name', '=', rec.planning_id.name)], limit=1)
-                new_line_vals = {
-                    'product_id': rec.product_id.id,
-                    'target_quantity': difference,
-                    'initial_quantity': difference,
-                    'from_date': rec.from_date,
-                    'to_date': rec.to_date,
-                    'remarks': rec.remarks,
-                    'planning_id': plan_id.id,
-                }
-                new_record = rec.create(new_line_vals)
-                rec.initial_quantity = rec.initial_quantity - difference
-                # rec.planning_id.planning_line_ids = [(0, 0, new_line_vals)]
-            else:
-                raise ValidationError(
-                    "Target quantity cannot be less than or equal to initial quantity."
-                )
+            if rec.target_quantity:
+                difference = rec.initial_quantity - rec.target_quantity
+                if difference > 0:
+                    plan_id = rec.env['so.production.planning'].search([('display_name', '=', rec.planning_id.name)], limit=1)
+                    new_line_vals = {
+                        'product_id': rec.product_id.id,
+                        'target_quantity': difference,
+                        'initial_quantity': difference,
+                        'from_date': rec.from_date,
+                        'to_date': rec.to_date,
+                        'remarks': rec.remarks,
+                        'planning_id': plan_id.id,
+                    }
+                    new_record = rec.create(new_line_vals)
+                    rec.initial_quantity = rec.initial_quantity - difference
+                    # rec.planning_id.planning_line_ids = [(0, 0, new_line_vals)]
+
+                elif not rec.initial_quantity:
+                    rec.initial_quantity = rec.target_quantity
+                else:
+                    raise ValidationError(
+                        "Target quantity cannot be less than or equal to initial quantity."
+                    )

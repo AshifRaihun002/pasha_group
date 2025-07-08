@@ -58,7 +58,7 @@
                                                 </t>
 
                                                 <tr t-if="plan['lines']">
-                                                    <td colspan="2" class="fw-bold text-end px-2 py-1">Total Target</td>
+                                                    <td colspan="2" class="fw-bold text-end px-2 py-1">Total Quantity</td>
                                                     <td class="fw-bold text-end px-2 py-1">
                                                         <t t-esc="total_quantity"/>
                                                     </td>

@@ -26,6 +26,6 @@
         <field name="report_file">pasha_budget_management.budget_report_template</field>
         <field name="binding_model_id" ref="model_budget_management"/>
         <field name="binding_type">report</field>
-        <field name="paperformat_id" ref="pasha_budget_management.paperformat_custom"/>
+<!--        <field name="paperformat_id" ref="pasha_budget_management.paperformat_custom"/>-->
     </record>
 </odoo>

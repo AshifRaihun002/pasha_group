@@ -1,1 +1,1 @@
-from . import models
+from . import loan_interest_wizard
