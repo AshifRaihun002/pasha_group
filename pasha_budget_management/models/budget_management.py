@@ -771,7 +771,7 @@ class BudgetManagement(models.Model):
         # Prepare other costs data (no actuals for these)
         for line in self.other_cost_line_ids:
             data['other_costs'].append({
-                'item_name': line.product_id.name if line.product_id else line.name,
+                'item_name': line.product_id.name if line.product_id else line.cost_type.name,
                 'specification': line.product_id.default_code if line.product_id else '-',
                 'unit': line.uom_id.name if line.uom_id else '-',
                 'budgeted_unit_price': line.unit_price,
@@ -818,7 +818,7 @@ class BudgetManagement(models.Model):
 
         return 5  # Return the row number after header
 
-    def print_raw_materials_excel_report(self):
+    def print_cost_vs_actual_excel_report(self):
         self.ensure_one()
 
         # Create output stream
@@ -1063,7 +1063,142 @@ class BudgetManagement(models.Model):
         output.seek(0)
 
         # Create attachment
-        report_name = f"Budget_Report_{self.name.replace('/', '_')}"
+        report_name = f"Costing_vs_Actual_Report_{self.name.replace('/', '_')}"
+        attachment = self.env['ir.attachment'].create({
+            'name': f"{report_name}.xlsx",
+            'type': 'binary',
+            'datas': base64.b64encode(output.read()),
+            'res_model': 'budget.management',
+            'res_id': self.id,
+            'mimetype': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        })
+
+        # Return download action
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/web/content/{attachment.id}?download=true',
+            'target': 'self',
+        }
+
+    def print_costing_excel_report(self):
+        self.ensure_one()
+
+        # Create output stream
+        output = io.BytesIO()
+
+        # Create workbook with two sheets
+        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+
+        # Prepare data
+        cost_sheet_data = self._prepare_cost_sheet_data()
+
+        # Get header information
+        company_name = self.company_id.name or 'Company Name'
+        quotation_title = self.sale_order_id.quotation_title if self.sale_order_id else 'Budget Report'
+
+        # ========== COST SHEET ==========
+        sheet1 = workbook.add_worksheet('Cost Sheet')
+
+        # Define formats
+        bold_format = workbook.add_format({'bold': True})
+        header_format = workbook.add_format({
+            'bold': True,
+            'align': 'center',
+            'valign': 'vcenter',
+            'bg_color': '#D3D3D3',
+            'border': 1
+        })
+        currency_format = workbook.add_format({'num_format': '#,##0.00'})
+        total_format = workbook.add_format({
+            'bold': True,
+            'top': 1,
+            'num_format': '#,##0.00'
+        })
+
+        # Set column widths
+        sheet1.set_column('A:A', 30)  # Item Name
+        sheet1.set_column('B:B', 20)  # Specification
+        sheet1.set_column('C:C', 10)  # Unit
+        sheet1.set_column('D:D', 15)  # Unit Price
+        sheet1.set_column('E:E', 15)  # Unit Required
+        sheet1.set_column('F:F', 15)  # Cost
+
+        # Write header
+        row = self._write_report_header(sheet1, workbook, company_name, quotation_title)
+
+        # Write headers
+        headers = ['Item Name', 'Specification', 'Unit', 'Unit Price', 'Unit Required', 'Cost']
+        for col, header in enumerate(headers):
+            sheet1.write(row, col, header, header_format)
+        row += 1
+
+        # Write raw materials data
+        sheet1.write(row, 0, 'RAW MATERIALS', bold_format)
+        row += 1
+
+        for item in cost_sheet_data['raw_materials']:
+            sheet1.write(row, 0, item['item_name'])
+            sheet1.write(row, 1, item['specification'])
+            sheet1.write(row, 2, item['unit'])
+            sheet1.write_number(row, 3, item['unit_price'], currency_format)
+            sheet1.write_number(row, 4, item['unit_required'], currency_format)
+            sheet1.write_number(row, 5, item['cost'], currency_format)
+            row += 1
+
+        # Write raw materials total
+        raw_total = sum(item['cost'] for item in cost_sheet_data['raw_materials'])
+        sheet1.write(row, 4, 'Total:', bold_format)
+        sheet1.write_number(row, 5, raw_total, total_format)
+        row += 2
+
+        # Write other products data
+        sheet1.write(row, 0, 'OTHER PRODUCTS', bold_format)
+        row += 1
+
+        for item in cost_sheet_data['other_products']:
+            sheet1.write(row, 0, item['item_name'])
+            sheet1.write(row, 1, item['specification'])
+            sheet1.write(row, 2, item['unit'])
+            sheet1.write_number(row, 3, item['unit_price'], currency_format)
+            sheet1.write_number(row, 4, item['unit_required'], currency_format)
+            sheet1.write_number(row, 5, item['cost'], currency_format)
+            row += 1
+
+        # Write other products total
+        other_prod_total = sum(item['cost'] for item in cost_sheet_data['other_products'])
+        sheet1.write(row, 4, 'Total:', bold_format)
+        sheet1.write_number(row, 5, other_prod_total, total_format)
+        row += 2
+
+        # Write other costs data
+        sheet1.write(row, 0, 'OTHER COSTS', bold_format)
+        row += 1
+
+        for item in cost_sheet_data['other_costs']:
+            sheet1.write(row, 0, item['item_name'])
+            sheet1.write(row, 1, item['specification'])
+            sheet1.write(row, 2, item['unit'])
+            sheet1.write_number(row, 3, item['unit_price'], currency_format)
+            sheet1.write_number(row, 4, item['unit_required'], currency_format)
+            sheet1.write_number(row, 5, item['cost'], currency_format)
+            row += 1
+
+        # Write other costs total
+        other_cost_total = sum(item['cost'] for item in cost_sheet_data['other_costs'])
+        sheet1.write(row, 4, 'Total:', bold_format)
+        sheet1.write_number(row, 5, other_cost_total, total_format)
+        row += 1
+
+        # Write grand total
+        grand_total = raw_total + other_prod_total + other_cost_total
+        sheet1.write(row, 4, 'GRAND TOTAL:', bold_format)
+        sheet1.write_number(row, 5, grand_total, total_format)
+
+        workbook.close()
+        output.seek(0)
+
+        # Create attachment
+        report_name = f"Costing_Report_{self.name.replace('/', '_')}"
         attachment = self.env['ir.attachment'].create({
             'name': f"{report_name}.xlsx",
             'type': 'binary',

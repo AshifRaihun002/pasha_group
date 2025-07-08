@@ -16,6 +16,8 @@
         <field name="report_file">pasha_production_report.report_daily_production</field>
         <field name="print_report_name">'daily_production_report'</field>
         <field name="binding_type">report</field>
+<!--        <field name="paperformat_id" ref="pasha_production_report.paperformat_custom_planning"/>-->
+
     </record>
 
     <record id="production_planning_print_report_preview_action" model="ir.actions.report">
