@@ -500,7 +500,7 @@ class BudgetManagement(models.Model):
 
             # Merge other cost lines
             for line in budget.other_cost_line_ids:
-                key = (line.product_id.id, line.name, line.account_id.id)
+                key = (line.product_id.id, line.cost_type.id, line.account_id.id)
                 if key in other_costs:
                     other_costs[key]['quantity'] += line.quantity
                     other_costs[key]['unit_price'] = (
@@ -512,7 +512,7 @@ class BudgetManagement(models.Model):
                 else:
                     other_costs[key] = {
                         'product_id': line.product_id.id,
-                        'name': line.name,
+                        'cost_type': line.cost_type.id,
                         'account_id': line.account_id.id,
                         'quantity': line.quantity,
                         'uom_id': line.uom_id.id,
@@ -1454,10 +1454,10 @@ class BudgetOtherCostLine(models.Model):
         domain="[('type', '=', 'service')]",
         help="Select a service-type product"
     )
-    name = fields.Char(
-        string='Cost Description',
-        required=False,
-        help="Detailed description of the cost"
+    cost_type = fields.Many2one(
+        'budget.costing.type',
+        string='Cost Type',
+        help='Select a costing type'
     )
     account_id = fields.Many2one(
         'account.account',
