@@ -15,7 +15,7 @@
 
         <!-- Disable header -->
         <field name="header_line" eval="False"/>
-        <field name="header_spacing">50</field>
+        <field name="header_spacing">40</field>
         <field name="dpi">90</field>
     </record>
     <record id="action_report_budget" model="ir.actions.report">

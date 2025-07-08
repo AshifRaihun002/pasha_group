@@ -15,6 +15,7 @@
         'reports/daily_production_report.xml',
         'reports/production_planning_print_report.xml',
         'reports/production_planning_report.xml',
+        'reports/paperformat.xml',
 
         'views/reports.xml',
 
