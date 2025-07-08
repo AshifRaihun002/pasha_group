@@ -329,7 +329,8 @@
                                                force_save="1"/>
 
                                         <field name="default_code" optional="hide" width="30"/>
-                                        <field name="budget_product_qty" width="15" column_invisible="not parent.budget_id"
+                                        <field name="budget_product_qty" width="15"
+                                               column_invisible="not parent.budget_id"
                                                readonly="1"/>
 
                                         <field name="product_qty" width="35" string="Requesting Qty"
@@ -339,6 +340,9 @@
                                                options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                                width="20" readonly="1"
                                                force_save="1"/>
+                                        <field name="store_consumed_qty" optional="show"
+                                               column_invisible="not parent.budget_id" readonly="1"/>
+
                                         <!--                                        <field name="purchase_order_qty"-->
                                         <!--                                               width="30"-->
                                         <!--                                               string="PO Qty"-->
