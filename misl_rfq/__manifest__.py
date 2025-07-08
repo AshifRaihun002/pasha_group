@@ -2,7 +2,7 @@
 {
     'name': 'MISL RFQ',
 
-    'version': '18.0.1.3.6',
+    'version': '18.0.1.3.7',
 
     'category': 'Purchase',
     'summary': 'Requisition For Quotation',
