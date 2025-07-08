@@ -28,6 +28,7 @@ class ProductServiceRequisition(models.Model):
     description = fields.Many2many(related='product_id.product_template_variant_value_ids', string="Description")
     budget_product_qty = fields.Float('Budget Quantity', default=0.0, compute="_compute_budget_product_qty",
                                       store=True)
+    store_consumed_qty = fields.Float(string="SR Consumed Qty")
     product_qty = fields.Float('Requesting Quantity', digits='Product Unit of Measure', default=1, required=True)
     budget_qty = fields.Float('Budget Quantity', digits='Product Unit of Measure')
     rem_budget_qty = fields.Float('Remaining Budget Quantity', digits='Product Unit of Measure')
@@ -69,17 +70,17 @@ class ProductServiceRequisition(models.Model):
                 ], limit=1)
 
                 if raw_budget_line:
-                    qty = raw_budget_line.quantity  # Replace 'quantity' with actual field if needed
+                    qty = raw_budget_line.quantity
+                    rec.budget_product_qty = qty
+
                 else:
-                    # If not found, check in other product budget lines
                     other_budget_line = self.env['budget.other.product.line'].search([
                         ('budget_id', '=', budget_id),
                         ('product_id', '=', product_id)
                     ], limit=1)
                     if other_budget_line:
-                        qty = other_budget_line.quantity  # Replace with actual field
-
-            rec.budget_product_qty = qty
+                        qty = other_budget_line.quantity
+                        rec.budget_product_qty = qty
 
     def _get_overall_received_qty(self):
         for rec in self:
