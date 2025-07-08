@@ -34,7 +34,7 @@ class StockScrap(models.Model):
     def _compute_warehouse(self):
         for scrap in self:
             scrap.warehouse_id = self.env['stock.warehouse'].search([
-                ('lot_stock_id', 'parent_of', scrap.location_id.id),
+                ('id', '=', scrap.location_id.warehouse_id.id),
                 ('company_id', '=', scrap.company_id.id)
             ], limit=1)
 
@@ -52,16 +52,16 @@ class StockScrap(models.Model):
             ('company_id', '=', self.company_id.id)
         ], limit=1)
 
-        if not scrap_location:
-            # Create new scrap location if none exists
-            scrap_location = self.env['stock.location'].create({
-                'name': _('Scrap'),
-                'usage': 'internal',
-                'location_id': self.warehouse_id.view_location_id.id,
-                'company_id': self.company_id.id,
-                'scrap_location': True,
-            })
-            self.warehouse_id.scrap_location_id = scrap_location
+        # if not scrap_location:
+        #     # Create new scrap location if none exists
+        #     scrap_location = self.env['stock.location'].create({
+        #         'name': _('Scrap'),
+        #         'usage': 'internal',
+        #         'location_id': self.warehouse_id.view_location_id.id,
+        #         'company_id': self.company_id.id,
+        #         'scrap_location': True,
+        #     })
+        #     self.warehouse_id.scrap_location_id = scrap_location
 
         return scrap_location
 
@@ -78,14 +78,14 @@ class StockScrap(models.Model):
             ('company_id', '=', self.company_id.id)
         ], limit=1)
 
-        if not inventory_location:
-            # Create new inventory location if none exists
-            inventory_location = self.env['stock.location'].create({
-                'name': _('Inventory Adjustment'),
-                'usage': 'inventory',
-                'location_id': self.warehouse_id.view_location_id.id,
-                'company_id': self.company_id.id,
-            })
+        # if not inventory_location:
+        #     # Create new inventory location if none exists
+        #     inventory_location = self.env['stock.location'].create({
+        #         'name': _('Inventory Adjustment'),
+        #         'usage': 'inventory',
+        #         'location_id': self.warehouse_id.view_location_id.id,
+        #         'company_id': self.company_id.id,
+        #     })
 
         return inventory_location
 

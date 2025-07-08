@@ -827,13 +827,15 @@ class RequisitionMain(models.Model):
                         req_qty = product_qty_map.get(product_id, 0.0)
                         consumed_qty = consumed_product_qty_map.get(product_id, 0.0)
 
-                        if req_qty > allowed_qty:
+                        if (not self.env.user.has_group('misl_requisition.misl_sr_requisition_budget')) and req_qty > allowed_qty:
                             raise UserError(
                                 _("Requisition quantity for [%s] (%s) exceeds budgeted quantity.\n"
                                   "Allowed: %.2f, Requested: %.2f")
                                 % (budget_line.product_id.display_name, line_type_label, allowed_qty, req_qty)
                             )
                         else:
+                            if req_qty > allowed_qty:
+                                pass
                             budget_line.sudo().write({'store_consumed_qty': consumed_qty})
 
                 # Step 5: Ensure all products in requisition are defined in budget

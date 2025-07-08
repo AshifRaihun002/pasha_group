@@ -35,15 +35,24 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                          <!-- Add this inside the <header> tag of your form view -->
-                        <button name="print_raw_materials_excel_report"
-                        string="Export Raw Materials to Excel"
-                        type="object"
-                        class="btn-primary"/>
+                        <button name="print_costing_excel_report"
+                                string="Costing Sheet"
+                                type="object"
+                                icon="fa-file-excel-o"
+                                invisible="budget_type == 'project'"
+                                class="btn-primary"/>
+                        <button name="print_cost_vs_actual_excel_report"
+                                string="Costing Vs Actual Sheet"
+                                type="object"
+                                icon="fa-file-excel-o"
+                                class="btn-primary" invisible="budget_type == 'project'"/>
+
+
                         <button name="print_budget_report"
-                            string="Print Budgetary Costing Report"
+                            string="Budgetary Costing Report"
                             type="object"
                             class="btn-primary"
-                            icon="fa-print"/>
+                            icon="fa-print" invisible="budget_type == 'product'"/>
                         <button name="action_show_merged_budgets"
                                 type="object"
                                 class="oe_stat_button"
@@ -127,7 +136,7 @@
                             <field name="other_cost_line_ids">
                                 <list editable="bottom">
                                     <field name="product_id"/>
-                                    <field name="name"/>
+                                    <field name="cost_type"/>
 
                                     <field name="account_id"/>
                                     <field name="quantity" readonly="False"/>
@@ -203,7 +212,12 @@
             <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"/>
             <field name="sale_order_id"/>
             <field name="total_budget"/>
-            <field name="state"/>
+            <field name="state" widget="badge"
+                   decoration-danger="state == 'cancel'"
+                   decoration-success="state == 'approved'"
+                   decoration-info="state == 'Approval_pending'"
+                   decoration-warning="state == 'confirmed'"
+                   decoration-muted="state == 'draft'"/>
         </list>
     </field>
 </record>

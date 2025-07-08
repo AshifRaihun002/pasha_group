@@ -67,10 +67,10 @@ class ProductionPlanningReport(models.AbstractModel):
         if date_from and date_to:
             date_from_dt = datetime.combine(date_from, time.min)
             date_to_dt = datetime.combine(date_to, time.max)
-            mo_domain += [
-                ('date_start', '>=', date_from_dt),
-                ('date_start', '<=', date_to_dt)
-            ]
+            # mo_domain += [
+            #     ('date_start', '>=', date_from_dt),
+            #     ('date_start', '<=', date_to_dt)
+            # ]
 
         mos = self.env['mrp.production'].search(mo_domain)
 

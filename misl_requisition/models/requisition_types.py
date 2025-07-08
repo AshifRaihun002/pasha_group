@@ -26,6 +26,8 @@ class ProductServiceRequisition(models.Model):
     product_id = fields.Many2one('product.product', 'Item', required=True,)
     default_code = fields.Char(related='product_id.default_code', string="Internal Reference")
     description = fields.Many2many(related='product_id.product_template_variant_value_ids', string="Description")
+    budget_product_qty = fields.Float('Budget Quantity', default=0.0, compute="_compute_budget_product_qty",
+                                      store=True)
     product_qty = fields.Float('Requesting Quantity', digits='Product Unit of Measure', default=1, required=True)
     budget_qty = fields.Float('Budget Quantity', digits='Product Unit of Measure')
     rem_budget_qty = fields.Float('Remaining Budget Quantity', digits='Product Unit of Measure')
@@ -51,6 +53,33 @@ class ProductServiceRequisition(models.Model):
     on_hand_qty = fields.Float(string='On Hand Quantity', digits='Product Unit of Measure', compute="_get_project_on_hand_qty", store=True)
     #
     overall_received_qty = fields.Float(string='Overall Received Quantity (Project)', digits='Product Unit of Measure', compute="_get_overall_received_qty")
+
+    @api.depends('requisition_id.budget_id', 'product_id')
+    def _compute_budget_product_qty(self):
+        for rec in self:
+            qty = 0.0
+            budget_id = rec.requisition_id.budget_id.id
+            product_id = rec.product_id.id
+
+            if budget_id and product_id:
+                # First check in raw material budget lines
+                raw_budget_line = self.env['budget.raw.material.line'].search([
+                    ('budget_id', '=', budget_id),
+                    ('product_id', '=', product_id)
+                ], limit=1)
+
+                if raw_budget_line:
+                    qty = raw_budget_line.quantity  # Replace 'quantity' with actual field if needed
+                else:
+                    # If not found, check in other product budget lines
+                    other_budget_line = self.env['budget.other.product.line'].search([
+                        ('budget_id', '=', budget_id),
+                        ('product_id', '=', product_id)
+                    ], limit=1)
+                    if other_budget_line:
+                        qty = other_budget_line.quantity  # Replace with actual field
+
+            rec.budget_product_qty = qty
 
     def _get_overall_received_qty(self):
         for rec in self:
