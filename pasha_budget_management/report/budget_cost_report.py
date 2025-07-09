@@ -87,7 +87,7 @@ class BudgetReport(models.AbstractModel):
             cost =  line.unit_price * line.quantity,
             margin =  line.subtotal - (line.unit_price * line.quantity)
             costs.append({
-                'name': line.name or line.product_id.name,
+                'name': line.product_id.name,
                 # 'sales_value':line.sale_price * line.quantity,
                 'cost':  line.unit_price * line.quantity,
                 # 'margin': margin,

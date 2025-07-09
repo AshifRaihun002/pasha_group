@@ -3,9 +3,9 @@
 # from odoo import models, fields, api
 
 
-# class pasha_qc_repair(models.Model):
-#     _name = 'pasha_qc_repair.pasha_qc_repair'
-#     _description = 'pasha_qc_repair.pasha_qc_repair'
+# class fund_transfer(models.Model):
+#     _name = 'fund_transfer.fund_transfer'
+#     _description = 'fund_transfer.fund_transfer'
 
 #     name = fields.Char()
 #     value = fields.Integer()

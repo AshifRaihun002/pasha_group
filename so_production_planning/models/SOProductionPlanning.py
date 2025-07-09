@@ -1,5 +1,5 @@
 from odoo import models, fields, api
-
+from odoo.exceptions import ValidationError
 
 class SOProductionPlanning(models.Model):
     _name = 'so.production.planning'
@@ -42,7 +42,6 @@ class SOProductionPlanning(models.Model):
 
     planned_product_ids = fields.One2many('so.production.planning.product', 'so_planning_id', string='Planned Products')
 
-
     planning_line_ids = fields.One2many(
         'so.production.planning.line',
         'planning_id',
@@ -53,6 +52,14 @@ class SOProductionPlanning(models.Model):
         string='Manufacturing Orders',
         compute='_compute_mo_count',
         store=True
+    )
+
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        default=lambda self: self.env.company,
+        required=True,
+        index=True
     )
 
     @api.depends('planning_line_ids.mrp_id')
@@ -137,6 +144,7 @@ class SOProductionPlanning(models.Model):
                 lines.append((0, 0, {
                     'product_id': sol.product_id.id,
                     'target_quantity': sol.product_uom_qty,
+                    'initial_quantity': sol.product_uom_qty,
                     'from_date': self.date,
                     'to_date': self.date,
                     'remarks': sol.name,
@@ -158,8 +166,6 @@ class ProductionPlanningProduct(models.Model):
     product_id = fields.Many2one('product.product', string='Product', required=True)
     quantity = fields.Float(string='Quantity', required=True, default=1.0)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', required=True)
-
-
 
 
 class SOProductionPlanningLine(models.Model):
@@ -190,6 +196,10 @@ class SOProductionPlanningLine(models.Model):
         digits='Product Unit of Measure',
         required=True
     )
+    initial_quantity = fields.Float(
+        string='Initial Qty',
+        digits='Product Unit of Measure'
+    )
     remarks = fields.Text(string='Remarks')
 
     allowed_product_ids = fields.Many2many(
@@ -205,3 +215,30 @@ class SOProductionPlanningLine(models.Model):
                 line.allowed_product_ids = line.planning_id.planned_product_ids.mapped('product_id')
             else:
                 line.allowed_product_ids = False
+
+    @api.onchange('target_quantity')
+    def _onchnage_taget_quantity(self):
+        for rec in self:
+            if rec.target_quantity:
+                difference = rec.initial_quantity - rec.target_quantity
+                if difference > 0:
+                    plan_id = rec.env['so.production.planning'].search([('display_name', '=', rec.planning_id.name)], limit=1)
+                    new_line_vals = {
+                        'product_id': rec.product_id.id,
+                        'target_quantity': difference,
+                        'initial_quantity': difference,
+                        'from_date': rec.from_date,
+                        'to_date': rec.to_date,
+                        'remarks': rec.remarks,
+                        'planning_id': plan_id.id,
+                    }
+                    new_record = rec.create(new_line_vals)
+                    rec.initial_quantity = rec.initial_quantity - difference
+                    # rec.planning_id.planning_line_ids = [(0, 0, new_line_vals)]
+
+                elif not rec.initial_quantity:
+                    rec.initial_quantity = rec.target_quantity
+                else:
+                    raise ValidationError(
+                        "Target quantity cannot be less than or equal to initial quantity."
+                    )

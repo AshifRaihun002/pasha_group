@@ -28,10 +28,10 @@ class AccountPayment(models.Model):
     _inherit = 'account.payment'
 
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-                                        domain="[('config_id.approval_type', '=', 'vendor_payment')]", readonly=True,
+                                        domain="[('config_id.approval_type', '=', 'vendor_payment'), ('company_id', '=', company_id)]", readonly=True,
                                         help="Current approval stage.",
                                         default=lambda self: self.env["approval.line"].sudo().search(
-                                            [('config_id.approval_type', '=', 'vendor_payment')],
+                                            [('config_id.approval_type', '=', 'vendor_payment'), ('company_id', '=',self.env.company.id)],
                                             order="sequence asc", limit=1))
     is_approved = fields.Boolean(default=False, string="Is Approved", readonly=True)
     approval_history_line_ids = fields.One2many('vendor.payment.approval.history', 'payment_id',
@@ -72,7 +72,8 @@ class AccountPayment(models.Model):
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([
             ('config_id.approval_type', '=', 'vendor_payment'),
-            ('sequence', '>', current_stage.sequence)
+            ('sequence', '>', current_stage.sequence),
+            ('company_id', '=', self.env.company.id)
         ], order='sequence', limit=1)
 
         if next_stage and self.env.user in current_stage.user_ids:
@@ -94,7 +95,8 @@ class AccountPayment(models.Model):
 
         previous_stage = self.env['approval.line'].search([
             ('config_id.approval_type', '=', 'vendor_payment'),
-            ('sequence', '<', current_stage.sequence)
+            ('sequence', '<', current_stage.sequence),
+            ('company_id', '=', self.env.company.id)
         ], order='sequence DESC', limit=1)
 
         if not previous_stage:

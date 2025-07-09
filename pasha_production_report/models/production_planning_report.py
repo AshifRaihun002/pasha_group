@@ -8,7 +8,6 @@ class ProductionPlanningReport(models.AbstractModel):
     _description = 'Production Planning Report'
 
     def _get_report_values(self, docids=None, data=None):
-
         # Get data from wizard
         wizard_data = data.get('wizard_data', {}) if data else {}
         plan_ids = data.get('plan_ids', [])
@@ -16,9 +15,16 @@ class ProductionPlanningReport(models.AbstractModel):
         date_from = data.get('date_from')
         date_to = data.get('date_to')
 
-        # Get plans either from wizard selection or all visible
-        if not plan_ids:
-            plan_ids = self.env['so.production.planning'].search([]).ids
+        # Flexible date filtering: apply if either date_from or date_to is set, using 'date' field
+        plan_domain = []
+        if date_from:
+            plan_domain.append(('date', '>=', date_from))
+        if date_to:
+            plan_domain.append(('date', '<=', date_to))
+        if plan_ids:
+            plan_domain.append(('id', 'in', plan_ids))
+        plans = self.env['so.production.planning'].search(plan_domain)
+        plan_ids = plans.ids
 
         # Prepare report data
         report_data = self._prepare_report_data(

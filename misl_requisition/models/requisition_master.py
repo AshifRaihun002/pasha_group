@@ -17,8 +17,8 @@ class RequisitionMain(models.Model):
     _order = "id desc"
     _description = "Requisition"
 
-    warehouse_id = fields.Many2one('stock.warehouse', 'Source-Warehouse', store=True, ondelete='cascade',
-                                   help='Default Warehouse ID', readonly=True)
+    warehouse_id = fields.Many2one('stock.warehouse', 'Source-Warehouse', store=True,
+                                   ondelete='cascade', help='Default Warehouse ID', readonly=True)
     source_location_id = fields.Many2one(
         "stock.location",
         string="Source Location",
@@ -59,6 +59,8 @@ class RequisitionMain(models.Model):
         'budget.management',
         string='Budget'
     )
+
+    is_from_sr_wizard = fields.Boolean(string='Is From SR Wizard', default=False)
 
     @api.onchange('project_id')
     def _onchange_project_id(self):
@@ -786,66 +788,82 @@ class RequisitionMain(models.Model):
                 if not requisition.budget_id:
                     raise UserError(_("Please Select Budget First."))
 
-                # Step 1: Prepare maps to track requested quantities and amounts
-                product_qty_map = defaultdict(float)
-                # product_amt_map = defaultdict(float)
+                # Step 0: Check for duplicate products across raw and other product lines
+                raw_products = {line.product_id.id for line in requisition.budget_id.raw_material_line_ids}
 
-                # Step 2: Get related requisitions with same budget
+                other_products = {line.product_id.id for line in requisition.budget_id.other_product_line_ids}
+                duplicate_products = raw_products.intersection(other_products)
+                if duplicate_products:
+                    dup_names = ', '.join(
+                        self.env['product.product'].browse(pid).display_name for pid in duplicate_products
+                    )
+                    raise UserError(_(
+                        "The following products exist in both Raw Material and Other Product budget lines: %s"
+                    ) % dup_names)
+
+                # Step 1: Prepare quantity maps
+                product_qty_map = defaultdict(float)
+                consumed_product_qty_map = defaultdict(float)
+
+                # Step 2: Get related requisitions using the same budget (excluding cancelled)
                 related_requisitions = self.env['requisition.master'].search([
                     ('budget_id', '=', requisition.budget_id.id),
                     ('state', 'not in', ['cancel'])
                 ])
 
-                # Step 3: Aggregate requested quantities and amounts
+                # Step 3: Aggregate product quantities across requisitions
                 for req in related_requisitions:
                     for line in req.product_service_req_id:
                         if line.product_id:
                             product_qty_map[line.product_id.id] += line.product_qty or 0.0
-                            # product_amt_map[line.product_id.id] += line.price_subtotal or 0.0
+                            consumed_product_qty_map[line.product_id.id] += line.product_qty or 0.0
 
-                # Step 4: Create a set of budgeted product IDs
-                budget_product_ids = {line.product_id.id for line in requisition.budget_id.raw_material_line_ids}
+                # Step 4: Collect all budgeted product IDs
+                budget_product_ids = raw_products.union(other_products)
 
-                # Step 5: Ensure all products in requisition exist in budget
-                for req in requisition.product_service_req_id:
-                    if req.product_id.id not in budget_product_ids:
+                # Step 6: Validate quantities against both budget line types
+                def validate_budget_lines(req_line, budget_lines, line_type_label):
+                    for budget_line in budget_lines:
+                        product_id = budget_line.product_id.id
+                        allowed_qty = budget_line.quantity
+                        req_qty = product_qty_map.get(product_id, 0.0)
+                        consumed_qty = consumed_product_qty_map.get(product_id, 0.0)
+
+                        if product_id != req_line.product_id.id:
+                            continue
+
+                        if (not self.env.user.has_group(
+                                'misl_requisition.misl_sr_requisition_budget')) and req_qty > allowed_qty:
+                            raise UserError(
+                                _("Requisition quantity for [%s] (%s) exceeds budgeted quantity.\n"
+                                  "Allowed: %.2f, Requested: %.2f")
+                                % (budget_line.product_id.display_name, line_type_label, allowed_qty, req_qty)
+                            )
+                        else:
+                            # if req_qty > allowed_qty:
+                            #     pass
+
+                            budget_line.sudo().write({'store_consumed_qty': consumed_qty})
+                            req_line.sudo().write({'store_consumed_qty': consumed_qty})
+
+                # Step 5: Ensure all products in requisition are defined in budget
+                for req_line in requisition.product_service_req_id:
+                    if req_line.product_id.id not in budget_product_ids:
                         raise UserError(
                             _("Product [%s] in the requisition is not present in the selected budget.")
-                            % req.product_id.display_name
+                            % req_line.product_id.display_name
                         )
 
-                # Step 6: Validate quantities and amounts
-                for budget_line in requisition.budget_id.raw_material_line_ids:
-                    product_id = budget_line.product_id.id
-                    allowed_qty = budget_line.quantity
-                    allowed_amt = budget_line.subtotal
+                    else:
+                        if req_line.product_id.id in raw_products:
+                            validate_budget_lines(req_line, requisition.budget_id.raw_material_line_ids, "Raw Material")
 
-                    req_qty = product_qty_map.get(product_id, 0.0)
-                    # req_amt = product_amt_map.get(product_id, 0.0)
+                        elif req_line.product_id.id in other_products:
+                            validate_budget_lines(req_line, requisition.budget_id.other_product_line_ids,
+                                                  "Other Product")
 
-                    # if req_qty > allowed_qty and req_amt <= allowed_amt:
-                    if req_qty > allowed_qty:
-                        raise UserError(
-                            _("Requisition quantity for product [%s] exceeds the budgeted quantity.\nAllowed: %.2f, Requested: %.2f")
-                            % (budget_line.product_id.display_name, allowed_qty, req_qty)
-                        )
-
-                    # elif req_qty <= allowed_qty and req_amt > allowed_amt:
-                    #     raise UserError(
-                    #         _("Requisition amount for product [%s] exceeds the budgeted subtotal.\nAllowed: %.2f, Requested: %.2f")
-                    #         % (budget_line.product_id.display_name, allowed_amt, req_amt)
-                    #     )
-
-                    # elif req_qty > allowed_qty and req_amt > allowed_amt:
-                    #     raise UserError(
-                    #         _("Requisition quantity and amount for product [%s] exceed the budgeted limits.\n"
-                    #           "Allowed Quantity: %.2f, Requested: %.2f")
-                    #         % (budget_line.product_id.display_name, allowed_qty, req_qty)
-                    #     )
-                # Step 7: Confirm requisition
-
+            # Final state update
             requisition.sudo().write({"state": "confirmed"})
-
 
     def _create_history_data(self, action_type, from_stage, to_stage, notes='', is_send_back=False):
         self.env['approval.history'].create({
@@ -909,6 +927,42 @@ class RequisitionMain(models.Model):
     def action_draft(self):
         for record in self:
             if record.state == "cancel":
+
+                # for SR Budget resetting/canceling the consumed qty reverting calculation
+
+                if record.requisition_type == 'use' and record.budget_id:
+                    budget = record.budget_id
+
+                    # record.sudo().write({'state': 'draft'})
+
+                    active_reqs = self.env['requisition.master'].search([
+                        ('budget_id', '=', budget.id),
+                        ('id', '!=', record.id),
+                        ('state', 'not in', ['cancel', 'draft']),
+                        ('requisition_type', '=', 'use'),
+                    ])
+
+                    consumed_qty_map = defaultdict(float)
+                    for req in active_reqs:
+                        for line in req.product_service_req_id:
+                            if line.product_id:
+                                consumed_qty_map[line.product_id.id] += line.product_qty or 0.0
+
+                    for budget_line in budget.raw_material_line_ids:
+                        product_id = budget_line.product_id.id
+                        updated_qty = consumed_qty_map.get(product_id, 0.0)
+                        budget_line.sudo().write({'store_consumed_qty': updated_qty})
+
+                    for budget_line in budget.other_product_line_ids:
+                        product_id = budget_line.product_id.id
+                        updated_qty = consumed_qty_map.get(product_id, 0.0)
+                        budget_line.sudo().write({'store_consumed_qty': updated_qty})
+
+                    record.product_service_req_id.sudo().write({'store_consumed_qty': 0.0})
+
+
+                # for SR Budget resetting/canceling the consumed qty reverting calculation(ends)
+
                 record.state = "draft"
                 history_data = {
                     'action_type': 'reset',

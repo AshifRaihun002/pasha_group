@@ -1,6 +1,6 @@
 {
     'name': 'Pasha Production Report',
-    'version': '18.0.0.1',
+    'version': '18.0.0.3',
     'summary': 'Pasha Production Report',
     'description': """
         Create production report with detailed information of production.
@@ -15,6 +15,7 @@
         'reports/daily_production_report.xml',
         'reports/production_planning_print_report.xml',
         'reports/production_planning_report.xml',
+        'reports/paperformat.xml',
 
         'views/reports.xml',
 

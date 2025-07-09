@@ -103,8 +103,8 @@ class ComparativeStatement(models.Model):
 
     def unlink(self):
         for rec in self:
-            if rec.state not in ("draft", "cancel"):
-                raise UserError(_("CS can only be deleted in draft and cancel stage!"))
+            if rec.state in ("draft", "approval_pending", "approved", "cancel"):
+                raise UserError(_("Ohh! You can't deleted."))
         return super().unlink()
 
     def _log_approval_history(self, from_stage, to_stage, notes=""):
@@ -288,10 +288,13 @@ class ComparativeStatement(models.Model):
                 if vendor_name not in vendor_terms:
                     vendor_terms[vendor_name] = {
                         "tc": quotation_order.terms_and_condition,
-                        "approve": "Chosen" if cs_line.status == "chosen" else "",
+                        # "approve": "Chosen" if cs_line.status == "chosen" else "",
                     }
 
         report_data = list(product_wise_data.values())
+
+        for cs_product in self.cs_product_line_ids:
+            product_wise_data[cs_product.product_id.name]["approve"] = cs_product.selected_partner_id.name
 
         return {
             "report_data": report_data,

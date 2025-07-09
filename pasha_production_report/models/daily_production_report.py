@@ -1,6 +1,6 @@
-from odoo import models, fields, api
-from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime, time
+
+from odoo import models, fields
 
 
 class ProductionPlanningReport(models.AbstractModel):
@@ -65,18 +65,20 @@ class ProductionPlanningReport(models.AbstractModel):
             ]
 
         if date_from and date_to:
-            mo_domain += [
-                ('date_start', '>=', date_from),
-                ('date_start', '<=', date_to)
-            ]
+            date_from_dt = datetime.combine(date_from, time.min)
+            date_to_dt = datetime.combine(date_to, time.max)
+            # mo_domain += [
+            #     ('date_start', '>=', date_from_dt),
+            #     ('date_start', '<=', date_to_dt)
+            # ]
 
         mos = self.env['mrp.production'].search(mo_domain)
 
         for mo in mos:
             for daily_line in mo.daily_production_ids:
-                if date_from and daily_line.date <= date_from:
+                if date_from and daily_line.date < date_from:
                     continue
-                if date_to and daily_line.date >= date_to:
+                if date_to and daily_line.date > date_to:
                     continue
                 line = {
                     'mrp': mo.name,

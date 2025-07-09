@@ -2,12 +2,12 @@
 <odoo>
     <template id="budget_report_template">
         <t t-call="web.html_container">
-            <t t-call="web.basic_layout">
+            <t t-call="web.external_layout">
                 <div class="page">
                     <t t-foreach="docs" t-as="doc">
                         <!-- Header -->
-                        <div>
-                            <h3 class="text-center mb-5">ORDER BUDGETARY COSTING SHEET </h3>
+                        <div class="mb-5">
+                            <h3 class="text-center">ORDER BUDGETARY COSTING SHEET </h3>
                         </div>
                         <div class="d-flex justify-content-between">
                             <div class="">
@@ -19,8 +19,16 @@
                                         <tr>
                                             <th class="text-center p-2" t-esc="doc.sale_order_id.partner_id.name"/>
                                         </tr>
+<!--                                        <tr>-->
+<!--                                            <th class="text-center p-2"> Location: <span  t-esc="doc.sale_order_id.partner_id.address_get(['default'])"/></th>-->
+<!--                                        </tr>-->
+
                                         <tr>
-                                            <th class="text-center p-2"> Location: <span  t-esc="doc.sale_order_id.partner_id.address_get(['default'])"/></th>
+                                            <th class="text-center p-2" style="white-space: nowrap;">
+                                                Location:
+                                                <span t-field="doc.sale_order_id.partner_id"
+                                                      t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
+                                            </th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -33,7 +41,7 @@
                                             <th colspan="2" class="text-center"></th>
                                         </tr>
                                         <tr>
-                                            <th class="text-center border-0" style="border: none;">Project Offer Value</th>
+                                            <th class="text-center border-0 p-2" style="border: none;">Project Offer Value</th>
                                             <th class="text-center" t-esc="'%.2f' % get_totals(doc)['grand']['sales']"/>
                                             <th class="text-center"></th>
                                         </tr>
@@ -49,8 +57,8 @@
                                         </tr>
                                         <tr>
                                             <th class="text-center border-0" style="border: none;">NM</th>
-                                            <th class="text-center" t-esc="'%.2f' % get_totals(doc)['grand']['net_margin']"/>
-                                            <th class="text-center" t-esc="'%.2f' % get_totals(doc)['grand']['margin_percent']"/>
+                                            <th class="text-center p-2" t-esc="'%.2f' % get_totals(doc)['grand']['net_margin']"/>
+                                            <th class="text-center p-2" t-esc="'%.2f' % get_totals(doc)['grand']['margin_percent']  + ' %'"/>
                                         </tr>
                                         <tr>
                                             <th class="text-center border-0">Advance Received</th>
@@ -74,16 +82,17 @@
                         <div class="row mt-4">
                             <div class="col-12">
                                 <table class="table table-bordered">
-                                    <thead>
+                                   <thead style="background-color: #f2f2f2;">
                                         <tr>
-                                            <th class="text-center">SIN No.</th>
-                                            <th class="text-center">Items</th>
-                                            <th class="text-center">Sales Value (Tk.)</th>
-                                            <th class="text-center">Cost (Approx) (Tk.)</th>
-                                            <th class="text-center">Margin (Tk.)</th>
-                                            <th class="text-center">% on Total Value</th>
+                                            <th class="text-center fw-bold">SIN No.</th>
+                                            <th class="text-center fw-bold">Items</th>
+                                            <th class="text-center fw-bold">Sales Value (Tk.)</th>
+                                            <th class="text-center fw-bold">Cost (Approx) (Tk.)</th>
+                                            <th class="text-center fw-bold">Margin (Tk.)</th>
+                                            <th class="text-center fw-bold">% on Total Value</th>
                                         </tr>
                                     </thead>
+
                                     <tbody>
                                         <!-- Manufacturing Products Section -->
                                         <tr>

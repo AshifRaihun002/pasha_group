@@ -56,6 +56,13 @@
             <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
         </record>
 
+        <!-- independent sr-budget groups -->
+        <record id="misl_sr_requisition_budget" model="res.groups">
+            <field name="name">SR Budget Admin</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
+        </record>
+        <!-- independent sr-budget groups(ends) -->
+
         <record id="misl_requisition_all" model="res.groups">
             <field name="name">All Requisition Types</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
@@ -64,7 +71,7 @@
                                              (4, ref('misl_requisition_manpower')),
                                              (4, ref('misl_requisition_inventory')),
                                              (4, ref('misl_requisition_budget'))]"/>
-<!--            (4, ref('misl_money_requisitions')),-->
+            <!--            (4, ref('misl_money_requisition.misl_money_requisitions')),-->
         </record>
 
         <record id="misl_requisition_admin" model="res.groups">
@@ -79,10 +86,10 @@
         </record>
 
         <record model="ir.rule" id="master_requisition_comp_rule">
-        <field name="name">Requisition multi-company</field>
-        <field name="model_id" ref="model_requisition_master"/>
-        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
-    </record>
+            <field name="name">Requisition multi-company</field>
+            <field name="model_id" ref="model_requisition_master"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
 
     </data>
 </odoo>

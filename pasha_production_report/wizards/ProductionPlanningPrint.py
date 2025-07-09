@@ -67,8 +67,9 @@ class ProductionPlanningPrintReportWizard(models.TransientModel):
             self.env.cr.execute(query, params)
             results = self.env.cr.dictfetchall()
 
-            if not results:
-                raise UserError(_("No confirmed production plans found for the selected criteria."))
+            # Report Exception handling(future updates)
+            # if not results:
+            #     raise UserError(_("No confirmed production plans found for the selected criteria."))
 
             record.lines = results
             record.ctx = {

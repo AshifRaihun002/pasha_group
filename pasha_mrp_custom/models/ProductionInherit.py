@@ -79,6 +79,9 @@ class MrpProduction(models.Model):
             'context': {'default_production_id': self.id},
         }
 
+    def action_create_budget_store_requisition(self):
+        pass
+
     def action_view_repairs(self):
         self.ensure_one()
         action = self.env.ref('repair.action_repair_order_tree').read()[0]

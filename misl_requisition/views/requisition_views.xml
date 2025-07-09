@@ -161,7 +161,8 @@
                                     class="oe_stat_button"
                                     style="height: 60px;"
                                     icon="fa-list-alt"
-                                    invisible="requisition_type != 'use' or sr_stock_transfer_count == 0">
+                                    invisible="requisition_type != 'use' or sr_stock_transfer_count == 0"
+                                    groups="misl_requisition.misl_requisition_inventory">
                                 <div class="o_field_widget o_stat_info px-2">
                                     <field name="sr_stock_transfer_count" widget="statinfo" nolabel="1"/>
                                     <span class="o_stat_text">Transfer of Store Requisitions</span>
@@ -207,6 +208,7 @@
                                        domain="[('company_id', '=', company_id)]"
                                        options="{'no_create_edit': True, 'no_create':True}"/>
                                 <field name="company_id"/>
+                                <field name="is_from_sr_wizard" invisible="True"/>
                                 <!--                                <field name="can_create_purchase_requisition" column_invisible="1"/>-->
 
                                 <!--   -->
@@ -214,14 +216,16 @@
                                 <field name="department_id"/>
                                 <field name="project_id" readonly="state !=  'draft'"
                                        domain="[('company_id', '=', company_id)]"
-                                       options="{'no_create_edit': True, 'no_create':True}"/>
+                                       options="{'no_create_edit': True, 'no_create':True}"
+                                       required="requisition_type == 'use'"/>
                                 <field name="budget_id" readonly="state !=  'draft'"
                                        domain="[('company_id', '=', company_id), ('project_id', '=', project_id)]"
                                        options="{'no_create_edit': True, 'no_create':True}"
                                        invisible="requisition_type not in ['use']"/>
                                 <field name="warehouse_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
-                                       readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"/>
+                                       readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"
+                                       domain="[('company_id', '=', company_id)]"/>
 
                                 <field name="source_location_id"
                                        options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
@@ -242,7 +246,7 @@
                                        widget="many2many_tags"
                                        force_save="1"
                                        invisible="requisition_type in ('use')"
-                                       readonly="state == 'approved'"/>
+                                       readonly="state == 'approved' or is_from_sr_wizard"/>
 
 
                                 <!--                                <field name="master_requisition" options="{'no_create_edit': True, 'no_create':True}"-->
@@ -304,7 +308,8 @@
                         <notebook>
                             <page id="requi_tab_product" string="Product Details">
                                 <!--                                <field name="product_service_req_id" attrs="{'readonly': [('state', 'in', ('approved', 'closed', 'cancel'))]}">-->
-                                <field name="product_service_req_id" readonly="state in ('approved', 'closed', 'cancel')">
+                                <field name="product_service_req_id"
+                                       readonly="state in ('approved', 'closed', 'cancel')">
                                     <list string="Requisition Lines" editable="bottom">
                                         <field name="requisition_type" column_invisible="1"/>
                                         <!--    -->
@@ -324,6 +329,10 @@
                                                force_save="1"/>
 
                                         <field name="default_code" optional="hide" width="30"/>
+                                        <field name="budget_product_qty" width="15"
+                                               column_invisible="not parent.budget_id"
+                                               readonly="1"/>
+
                                         <field name="product_qty" width="35" string="Requesting Qty"
                                                readonly="parent.state == 'approved'"
                                                column_invisible="parent.requisition_type == 'budget'"/>
@@ -331,6 +340,9 @@
                                                options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                                width="20" readonly="1"
                                                force_save="1"/>
+                                        <field name="store_consumed_qty" optional="show"
+                                               column_invisible="not parent.budget_id" readonly="1"/>
+
                                         <!--                                        <field name="purchase_order_qty"-->
                                         <!--                                               width="30"-->
                                         <!--                                               string="PO Qty"-->
@@ -424,13 +436,14 @@
                         <button name="action_open_requisition_wizard"
                                 string="Create Purchase Requisition"
                                 type="object"
-                                class="oe_highlight"/>
+                                class="oe_highlight"
+                                groups="misl_requisition.misl_requisition_purchase"/>
 
                         <!-- inventory wizard from multi selected requisitions of master-->
                         <button name="action_open_requisition_inventory_wizard"
                                 string="Create Inventory Requisition"
                                 type="object"
-                                class="oe_highlight"/>
+                                class="oe_highlight" groups="misl_requisition.misl_requisition_inventory"/>
 
                     </header>
                     <field name="name" readonly="1"/>
@@ -825,7 +838,9 @@
                 <xpath expr="//notebook/page[@id='requi_tab_product']/field[@name='product_service_req_id']/list/field[@name='product_id']"
                        position="attributes">
                     <!--                    <attribute name="domain">[('product_type', '!=', 'boq')]</attribute>-->
-                    <attribute name="domain">[('type', '!=', 'service')]</attribute>
+                    <attribute name="domain">[('type', '!=', 'service'), '|', ('company_id', '=', False), ('company_id',
+                        '=', company_id)]
+                    </attribute>
                 </xpath>
                 <!--                <xpath expr="//field[@name='product_service_req_id']" position="attributes">-->
                 <!--                    <attribute name="create">0</attribute>-->
@@ -837,7 +852,8 @@
                             class="oe_stat_button"
                             style="height: 60px;"
                             icon="fa-list-alt"
-                            invisible="purchase_requisition_count == 0 or requisition_type != 'use'">
+                            invisible="purchase_requisition_count == 0 or requisition_type != 'use'"
+                            groups="misl_requisition.misl_requisition_purchase">
                         <div class="o_field_widget o_stat_info px-2">
                             <field name="purchase_requisition_count" widget="statinfo" nolabel="1"/>
                             <span class="o_stat_text">Purchase Requisitions</span>
@@ -890,27 +906,28 @@
                     </button>
                     <button string="Store Requisitions" type="object" class="oe_stat_button" icon="fa-list-alt"
                             name="action_requisition_master_list_counted"
-                            invisible="master_requisition_count == 0 and requisition_type != 'budget'">
+                            invisible="master_requisition_count == 0 and requisition_type != 'budget'"
+                            groups="misl_requisition.misl_requisition_master">
                         <field name="master_requisition_count" string="Store Requisitions" widget="statinfo"/>
                     </button>
                 </xpath>
             </field>
         </record>
 
-<!--        <record model="ir.actions.act_window" id="action_requisition_budget_list">-->
-<!--            <field name="name">Requisition Plan</field>-->
-<!--            <field name="type">ir.actions.act_window</field>-->
-<!--            <field name="res_model">requisition.master</field>-->
-<!--            <field name="view_mode">list,form</field>-->
-<!--            <field name="search_view_id" ref="requisition_master_search"/>-->
-<!--            <field name="domain">[('requisition_type', '=', 'budget')]</field>-->
-<!--            <field name="context">{-->
-<!--                "default_requisition_type":'budget',-->
-<!--                "default_user_id": uid,-->
-<!--                "budget": 1-->
-<!--                }-->
-<!--            </field>-->
-<!--        </record>-->
+        <!--        <record model="ir.actions.act_window" id="action_requisition_budget_list">-->
+        <!--            <field name="name">Requisition Plan</field>-->
+        <!--            <field name="type">ir.actions.act_window</field>-->
+        <!--            <field name="res_model">requisition.master</field>-->
+        <!--            <field name="view_mode">list,form</field>-->
+        <!--            <field name="search_view_id" ref="requisition_master_search"/>-->
+        <!--            <field name="domain">[('requisition_type', '=', 'budget')]</field>-->
+        <!--            <field name="context">{-->
+        <!--                "default_requisition_type":'budget',-->
+        <!--                "default_user_id": uid,-->
+        <!--                "budget": 1-->
+        <!--                }-->
+        <!--            </field>-->
+        <!--        </record>-->
 
 
     </data>

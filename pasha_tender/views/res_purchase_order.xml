@@ -10,7 +10,7 @@
                     <button class="oe_stat_button"
                             name="action_view_tender"
                             type="object"
-                            icon="fa-money" invisible="tender_ids == False">
+                            icon="fa-money" invisible="not tender_ids">
                         Tender
                     </button>
                 </xpath>

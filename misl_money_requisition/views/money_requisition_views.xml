@@ -187,15 +187,16 @@
                                                options="{'no_create_edit': True, 'no_create':True}"/>
                                         <field name="money_requisition_lines_id"
                                                options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                               optional="show" width="30"/>
+                                               optional="show" width="30" readonly="1"/>
                                         <field name="default_code" optional="hide" width="30"/>
-                                        <field name="product_uom_id" width="15" string="UOM"
+                                        <field name="product_qty" width="35" string="Requesting Qty"
+                                               readonly="money_requisition_lines_id"/>
+                                         <field name="product_uom_id" width="15" string="UOM"
                                                options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                        />
-                                        <field name="product_qty" width="35" string="Requesting Qty"/>
+                                               readonly="money_requisition_lines_id"/>
                                         <field name="price_unit"/>
                                         <field name="price_subtotal" optional="show"
-                                               readonly="parent.state in ('approved', 'disbursed',  'adjusted', 'closed', 'cancel')"
+                                               readonly="1"
                                                force_save="1"/>
 
                                         <field name="reason" string="Remarks" width="25" optional="show"/>
@@ -278,8 +279,8 @@
                     <button name="action_open_money_requisition_wizard"
                             string="Create Money Requisition"
                             type="object"
-                            class="oe_highlight"/>
-                    <!--                    </header>-->
+                            class="oe_highlight" groups="misl_money_requisition.misl_money_requisitions"/>
+                    <!--  </header> -->
                 </xpath>
             </field>
         </record>
@@ -293,7 +294,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//div[@name='button_box']" position="inside">
                     <button string="Money Requisitions" type="object" class="oe_stat_button" icon="fa-money"
-                            name="action_track_mr_ref"
+                            name="action_track_mr_ref" groups="misl_money_requisition.misl_money_requisitions"
                             invisible="money_requisition_count == 0 or requisition_type != 'purchase'">
                         <field name="money_requisition_count" string="Money Requisitions" widget="statinfo"/>
                     </button>
