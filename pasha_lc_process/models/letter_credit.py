@@ -393,7 +393,7 @@ class LetterOfCredit(models.Model):
                 .mapped("picking_ids")
                 .filtered(lambda pi: pi.state == "done")
                 .ids,
-                "lc_id":self.id,
+                "default_lc_id": self.id,
                 "default_company_id": self.company_id.id,
                 "default_cost_lines": lc_lines,
             },
