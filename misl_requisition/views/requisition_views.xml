@@ -341,7 +341,7 @@
                                                width="20" readonly="1"
                                                force_save="1"/>
                                         <field name="store_consumed_qty" optional="show"
-                                               column_invisible="not parent.budget_id" readonly="1"/>
+                                               column_invisible="not parent.budget_id" readonly="1" width="10%"/>
 
                                         <!--                                        <field name="purchase_order_qty"-->
                                         <!--                                               width="30"-->

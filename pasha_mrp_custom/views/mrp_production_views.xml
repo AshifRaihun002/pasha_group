@@ -6,12 +6,28 @@
         <field name="model">mrp.production</field>
         <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
         <field name="arch" type="xml">
+            <xpath expr="//sheet//div[@name='button_box']" position="inside">
+                <button name="action_view_sr_requisition"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-clipboard"
+                        invisible="store_requisition_count == 0">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"> <field name="store_requisition_count"/>
+                        </span>
+                        <span class="o_stat_text">Store Requisition</span>
+                    </div>
+                </button>
+            </xpath>
 
             <xpath expr="//field[@name='user_id']" position="after">
                 <field name="picking_type_id" options="{'no_open': True}"/>
             </xpath>
             <xpath expr="//field[@name='user_id']" position="after">
                 <field name="project_id" options="{'no_open': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="is_sr_created"/>
             </xpath>
             <xpath expr="//field[@name='product_id']" position="after">
                 <field name="parent_mo_id" readonly="1"/>
@@ -38,6 +54,7 @@
                         string="Create Store Requisition"
                         type="object"
                         class="oe_highlight"
+                        invisible="state not in ('confirmed') or is_sr_created"
                 />
             </xpath>
 
