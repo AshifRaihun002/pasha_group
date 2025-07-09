@@ -34,6 +34,7 @@
             <field name="account_move_id" position="after">
                 <field name="actual_account_move_id" invisible="state != 'actual'"/>
                 <field name="actual_cost_val_date" invisible="state != 'actual'"/>
+                <field name="lc_id" readonly="1" force_save="1" invisible="1"/>
             </field>
 
             <xpath expr="//page[@name='additional_costs']/field[@name='cost_lines']" position="attributes">
