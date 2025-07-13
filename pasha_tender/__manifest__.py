@@ -6,7 +6,7 @@
     "description": """PASHA Tender.""",
     "author": "Mehedi Khan",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.1.0.8",
+    "version": "18.0.1.0.9",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "account", "product", "purchase", "misl_money_requisition", "calendar", "sale"],
     # always loaded
@@ -22,6 +22,7 @@
 
         "reports/tender_preparation_report.xml",
 
+        "views/all_tenders_views.xml",
         "views/tender_floating_view.xml",
         "views/bank_guarantee_view.xml",
         "views/joint_venture_view.xml",

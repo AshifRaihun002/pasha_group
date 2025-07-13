@@ -137,7 +137,7 @@ class TenderFloating(models.Model):
     performance_certificate = fields.Binary(string='Performance Certificate', tracking=True)
     completion_date = fields.Date(string='Completion Date', tracking=True)
     completion_certificate = fields.Binary(string='Completion Certificate', tracking=True)
-
+    all_tenders_id = fields.Many2one('all.tenders', string='All Tender')
 
     @api.depends('last_delivery_date', 'warranty_period')
     def _compute_warranty_expire_date(self):
