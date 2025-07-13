@@ -24,6 +24,8 @@ class StockLandedCost(models.Model):
         string="Show Populate Cost Line", compute="_compute_show_populate_cost_line"
     )
 
+    lc_id = fields.Many2one('letter.credit', string='Letter of Credit')
+
     # date = fields.Date(
     #     states={"done": [("readonly", True)], "actual": [("readonly", True)]}
     # )

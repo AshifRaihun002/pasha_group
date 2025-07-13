@@ -1,6 +1,9 @@
 from openpyxl.styles.builtins import total
 
-from odoo import models, fields, api
+from odoo import models, fields, api, _
+from odoo.api import readonly
+from odoo.exceptions import UserError
+import math
 
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
@@ -20,6 +23,33 @@ class MrpProduction(models.Model):
         'parent_mo_id',
         string='Reproduction Scraps'
     )
+
+    is_sr_created = fields.Boolean(string='Is SR Created', default=False, readonly=True)
+
+    store_requisition_count = fields.Integer(
+        string="Store Requisition Count",
+        compute="_compute_store_requisition_count"
+    )
+
+    def _compute_store_requisition_count(self):
+        for rec in self:
+            rec.store_requisition_count = self.env['requisition.master'].sudo().search_count([
+                ('mo_origin', '=', rec.name), ('requisition_type', '=', 'use')
+            ])
+
+    def action_view_sr_requisition(self):
+        self.ensure_one()
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Store Requisition'),
+            'view_mode': 'list,form',
+            'res_model': 'requisition.master',
+            'domain': [('mo_origin', '=', self.name), ('requisition_type', '=', 'use')],
+            'target': 'current',
+            'context': "{'create': False}",
+        }
+
 
     def _compute_scrap_reproduction_count(self):
         for mo in self:
@@ -79,9 +109,71 @@ class MrpProduction(models.Model):
             'context': {'default_production_id': self.id},
         }
 
+    def action_create_budget_store_requisition(self):
+        RequisitionMaster = self.env['requisition.master']
+        # RequisitionLine = self.env['requisition.product.service']
+
+        for production in self:
+            product_lines = []
+
+            for move in production.move_raw_ids.filtered(lambda m: m.product_id.type in ['product', 'consu']):
+                product = move.product_id
+
+                # product_qty_required = move.product_uom_qty
+                # Get virtual_available (via forecast report logic)
+                # forecast = product.with_context(
+                #     warehouse=production.location_src_id.warehouse_id.id).action_product_forecast_report()
+                # virtual_available = forecast.get('virtual_available', 0.0)
+                # required_qty = product_qty_required - virtual_available
+
+                required_qty = abs(move.forecast_availability)
+
+                if required_qty > 0 and (move.forecast_availability < 0):
+                    product_lines.append((0, 0, {
+                        'product_id': product.id,
+                        'mo_origin': production.name,
+                        'product_qty': required_qty,
+                        'product_uom_id': move.product_uom.id,
+                    }))
+
+                    production.is_sr_created = True
+
+            if not product_lines:
+                raise UserError(_("All required raw materials are available. No requisition necessary."))
+
+            requisition = RequisitionMaster.create({
+                'requisition_type': 'use',
+                'mo_origin': production.name,
+                'project_id': production.project_id.id if production.project_id else False,
+                'product_service_req_id': product_lines,
+                'company_id': production.company_id.id,
+                # Add any other necessary fields: requester, warehouse, etc.
+            })
+
+            # Optionally link back to MRP
+            # production.write({'store_requisition_id': requisition.id})
+
+            return {
+                # 'name': _('Store Requisition'),
+                'view_mode': 'form',
+                'res_model': 'requisition.master',
+                'type': 'ir.actions.act_window',
+                'res_id': requisition.id,
+            }
+
     def action_view_repairs(self):
         self.ensure_one()
         action = self.env.ref('repair.action_repair_order_tree').read()[0]
         action['domain'] = [('production_id', '=', self.id)]
         action['context'] = {'default_production_id': self.id}
         return action
+
+class InheritMasterRequisitionLine(models.Model):
+    _inherit = 'requisition.product.service'
+
+    mo_origin = fields.Char(string='MO Reference', copy=False, readonly=True)
+
+class InheritMasterRequisition(models.Model):
+    _inherit = 'requisition.master'
+
+    mo_origin = fields.Char(string='Manufacturing Order Ref', copy=False, readonly=True)

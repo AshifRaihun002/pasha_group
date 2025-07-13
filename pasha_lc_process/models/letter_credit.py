@@ -29,8 +29,6 @@ class LetterOfCredit(models.Model):
         required=True,
     )
 
-
-
     po_id = fields.Many2one(
         "purchase.order",
         string="Purchase Order",
@@ -48,13 +46,23 @@ class LetterOfCredit(models.Model):
         copy=False,
     )
 
+    purchase_process = fields.Selection(
+        [
+            ('local_purchase', 'Local'),
+            ('foreign_purchase', 'Foreign')
+        ],
+        string='Currency Type',
+        default='foreign_purchase',
+        required=True
+    )
+
     requisition_id = fields.Many2many(
         "requisition.master",
         string="Requisition",
         copy=True,
         index=True,
         readonly=False,
-        domain="[('state', '=', 'done'), ('company_id', '=', company_id)]",)
+        domain="[('state', '=', 'done'), ('company_id', '=', company_id)]", )
     origin = fields.Char(string="Source Document", tracking=True)
     lc_number = fields.Char(string="L/C Number", copy=False, tracking=True)
     partner_id = fields.Many2one(
@@ -77,6 +85,8 @@ class LetterOfCredit(models.Model):
             ("draft", "Draft"),
             ("confirm", "Confirmed"),
             ("approve", "Rate Approved"),
+            ("lc_open", "LC Opening"),
+            ("lc_document", "LC Document"),
             ("done", "Done"),
             ("cancel", "Cancelled"),
         ],
@@ -107,6 +117,8 @@ class LetterOfCredit(models.Model):
         index=True,
         default=lambda self: self.env.company,
     )
+    currency_id = fields.Many2one('res.currency', string='Account Currency', tracking=True)
+    local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
     warehouse_id = fields.Many2one(
         "stock.warehouse",
         string="Warehouse",
@@ -118,7 +130,22 @@ class LetterOfCredit(models.Model):
         help="Location where the system will look for components.",
         default=_default_warehouse_id,
     )
-
+    lc_journal_id = fields.Many2one(
+        'account.journal',
+        string="Margin Journal Entry"
+    )
+    lc_margin_acc = fields.Many2one(
+        'account.account',
+        string="LC Margin Acc"
+    )
+    lc_margin_journal = fields.Many2one(
+        'account.journal',
+        string="Margin Journal"
+    )
+    lc_vendor_payment_journal = fields.Many2one(
+        'account.journal',
+        string="Vendor Journal"
+    )
     po_count = fields.Integer(string="Purchase Order Count", compute="_compute_purchase_related")
     offer_count = fields.Integer(string="Quotation Count", compute="_compute_purchase_related")
     picking_ready_count = fields.Integer(string="Receipt Ready Count", compute="_compute_incoming_picking_count")
@@ -128,6 +155,84 @@ class LetterOfCredit(models.Model):
                                               compute="_compute_incoming_picking_count")
     landed_cost_actual_count = fields.Integer(string="Landed Cost Actual Count",
                                               compute="_compute_incoming_picking_count")
+
+    @api.depends('lc_lines.price_subtotal')
+    def _compute_amount_total(self):
+        for lc in self:
+            lc.amount_total = sum(line.price_subtotal for line in lc.lc_lines)
+
+    amount_total = fields.Float(string="Total Amount",
+                                compute="_compute_amount_total",
+                                store=True,
+                                )
+
+    notes = fields.Text(string='Terms and Conditions')
+
+    lc_margin = fields.Float(
+        string="LC Margin (%)",
+        help="Percentage margin on total amount",
+        default=0.0,
+        tracking=True,
+    )
+
+    lc_margin_value = fields.Monetary(
+        string="LC Margin Amount",
+        compute="_compute_lc_margin_value",
+        store=True,
+        currency_field="currency_id",
+        help="Calculated margin value based on total amount and LC margin %",
+    )
+    margin_value_bdt = fields.Monetary(
+        string="Margin Value in BDT",
+        compute="_compute_margin_value_bdt",
+        store=True,
+        currency_field="company_currency_id",
+    )
+
+    company_currency_id = fields.Many2one(
+        'res.currency',
+        string="Company Currency",
+        readonly=True,
+        compute="_compute_company_currency",
+        store=True
+    )
+    lc_cost_line_ids = fields.One2many(
+        "letter.credit.cost.line",
+        "lc_id",
+        string="LC Landed Cost Lines"
+    )
+
+    voucher_number = fields.Many2one('account.move', string="Journal Entry", readonly=True)
+    lc_margin_voucher_number = fields.Many2one('account.move', string="Margin Payment", readonly=False)
+    lc_vendor_voucher = fields.Many2one('account.move', string="Vendor Payment", readonly=False)
+
+    lc_total_amount_bdt = fields.Float(
+        string="Total Amount (BDT)",
+        compute="_compute_lc_total_amount_bdt",
+        store=True,
+        tracking=True,
+    )
+
+    @api.depends('amount_total', 'local_currency')
+    def _compute_lc_total_amount_bdt(self):
+        for lc in self:
+            lc.lc_total_amount_bdt = lc.amount_total * lc.local_currency if lc.local_currency else 0.0
+
+    @api.depends('lc_margin_value', 'local_currency')
+    def _compute_margin_value_bdt(self):
+        for rec in self:
+            rec.margin_value_bdt = rec.lc_margin_value * rec.local_currency if rec.lc_margin_value and rec.local_currency else 0.0
+
+    @api.depends('company_id')
+    def _compute_company_currency(self):
+        for rec in self:
+            rec.company_currency_id = rec.company_id.currency_id
+
+    @api.depends('lc_margin', 'amount_total')
+    def _compute_lc_margin_value(self):
+        for rec in self:
+            rec.lc_margin_value = (
+                                          rec.amount_total * rec.lc_margin) / 100.0 if rec.amount_total and rec.lc_margin else 0.0
 
     _sql_constraints = [
         ("name", "unique (name)", "The name of the Consumption Order must be unique!"),
@@ -175,18 +280,21 @@ class LetterOfCredit(models.Model):
 
     def action_view_landed_cost(self):
         self.ensure_one()
-        picking_ids = self.po_id.mapped("picking_ids").filtered(lambda pi: pi.state == "done").ids
-        landed_costs = self.env["stock.landed.cost"].search([("picking_ids", "in", picking_ids)])
 
-        result = self.env["ir.actions.actions"]._for_xml_id("stock_landed_costs.action_stock_landed_cost")
-        result["context"] = {"default_picking_ids": picking_ids, "default_company_id": self.company_id.id}
+        landed_costs = self.env["stock.landed.cost"].search([("lc_id", "=", self.id)])
 
-        if len(landed_costs) > 1:
-            result["domain"] = [("picking_ids", "in", picking_ids)]
-        elif landed_costs:
-            result["res_id"] = landed_costs.ids[0]
-
-        return result
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Landed Costs',
+            'res_model': 'stock.landed.cost',
+            'view_mode': 'list,form',
+            'domain': [('lc_id', '=', self.id)],
+            'context': {
+                'default_lc_id': self.id,
+                'default_company_id': self.company_id.id,
+            },
+            'res_id': landed_costs.id if len(landed_costs) == 1 else False,
+        }
 
     def action_confirm(self):
         without_lc_lines = self.filtered(lambda rec: not rec.lc_lines)
@@ -214,20 +322,17 @@ class LetterOfCredit(models.Model):
                 )
             )
 
-        for lc in self:
-            lc.purchase_ids.button_cancel()
+    def action_draft(self):
+        self.ensure_one()
+        if self.state == 'cancel':
+            raise UserError("You cannot reset to Draft from Cancelled state.")
+        self.write({'state': 'draft'})
 
-            for po in lc.purchase_ids:
-                po.message_post(
-                    body=_("Cancelled by the L/C associated with this quotation.")
-                )
-
-        self.write({"state": "cancel"})
 
     def action_done(self):
-        if self.filtered(lambda lc: lc.state != "approve"):
+        if self.filtered(lambda lc: lc.state != "lc_document"):
             raise ValidationError(
-                _("You can only complete the L/C once it has been rate approved.")
+                _("You can only complete the L/C once it has been LC Document.")
             )
 
         invalid_records = self.filtered(
@@ -264,6 +369,17 @@ class LetterOfCredit(models.Model):
     def action_new_landed_cost(self):
         self.ensure_one()
 
+        # Prepare landed cost lines from your LC cost lines with product filter
+        lc_lines = []
+        for line in self.lc_cost_line_ids.filtered(lambda l: l.product_id.landed_cost_ok):
+            lc_lines.append((0, 0, {
+                'product_id': line.product_id.id,
+                'price_unit': line.amount,
+                'account_id': line.product_id.property_account_expense_id.id or line.account_id.id,
+                'split_method': 'equal',  # You can change this to dynamic if needed
+                'name': line.product_id.name or line.landed_cost_type,
+            }))
+
         return {
             "name": _("New Landed Cost"),
             "type": "ir.actions.act_window",
@@ -274,10 +390,12 @@ class LetterOfCredit(models.Model):
                 "default_picking_ids": self.po_id.filtered(
                     lambda po: po.state in ("purchase", "done")
                 )
-                    .mapped("picking_ids")
-                    .filtered(lambda pi: pi.state == "done")
-                    .ids,
+                .mapped("picking_ids")
+                .filtered(lambda pi: pi.state == "done")
+                .ids,
+                "default_lc_id": self.id,
                 "default_company_id": self.company_id.id,
+                "default_cost_lines": lc_lines,
             },
         }
 
@@ -312,60 +430,6 @@ class LetterOfCredit(models.Model):
 
         return result
 
-    # def _action_done(self):
-    #     self.ensure_one()
-    #
-    #     if not self.lc_number:
-    #         raise ValidationError(
-    #             _("Please provide L/C Number for setting status of L/C to done.")
-    #         )
-    #
-    #     done_po = self.po_id.filtered(
-    #         lambda po: po.state in ("purchase", "done")
-    #     )
-    #
-    #     if not done_po:
-    #         raise ValidationError(_("You must have at least one purchase order."))
-    #
-    #     for po in done_po:
-    #         po_partner = po.partner_id
-    #
-    #         if po_partner:
-    #             vals = {
-    #                 # "name": f"{po_partner.name} #{self.lc_number}",
-    #                 "property_stock_customer": po_partner.property_stock_customer,
-    #                 "property_stock_supplier": po_partner.property_stock_supplier,
-    #                 "property_product_pricelist": po_partner.property_product_pricelist,
-    #                 "credit_limit": po_partner.credit_limit,
-    #                 "total_due": po_partner.total_due,
-    #                 "total_overdue": po_partner.total_overdue,
-    #                 "user_id": po_partner.user_id.id,
-    #                 "trust": po_partner.trust,
-    #                 "company_type": po_partner.company_type,
-    #             }
-    #             po.partner_id = po_partner.copy(vals)
-    #             po.picking_ids.write({"partner_id": po.partner_id.id})
-    #
-    #     keep_lc_offer = (
-    #         self.env["ir.config_parameter"].sudo().get_param("brac_lc_process.keep_lc_offer")
-    #     )
-    #
-    #     lc_offers = self.purchase_ids.filtered(
-    #         lambda po: po.state not in ("purchase", "done")
-    #     )
-    #
-    #     if lc_offers and not keep_lc_offer:
-    #         lc_offers.button_cancel()
-    #
-    #         for offer in lc_offers:
-    #             offer.message_post(
-    #                 body=_(
-    #                     "Cancelled by the L/C associated with this quotation. Reason: L/C Done"
-    #                 )
-    #             )
-    #
-    #     self.write({"state": "done"})
-
     def _action_done(self):
         self.ensure_one()
 
@@ -396,7 +460,7 @@ class LetterOfCredit(models.Model):
                     "company_type": po_partner.company_type,
                 }
                 # Create the new partner first
-                new_partner = po_partner.copy(vals)
+                new_partner = po_partner
                 # Then set the stock locations separately
                 if po_partner.property_stock_customer:
                     new_partner.property_stock_customer = po_partner.property_stock_customer.id
@@ -457,12 +521,238 @@ class LetterOfCredit(models.Model):
 
         return super().create(vals_list)
 
+    def action_create_lc_journal_entry(self):
+        for record in self:
+            if not record.lc_journal_id:
+                raise UserError("Please define a Journal in the LC record.")
+
+            # Include only lines with landed_cost_type == 'custom_duty'
+            lc_lines = record.lc_cost_line_ids.filtered(
+                lambda l: l.amount > 0 and l.landed_cost_type == 'custom_duty'
+            )
+
+            if not lc_lines:
+                raise UserError("No 'Custom Duty' cost lines with amount found.")
+
+            move_vals = {
+                'journal_id': record.lc_journal_id.id,
+                'ref': f'LC: {record.name}',
+                'date': fields.Date.context_today(self),
+                'line_ids': [],
+            }
+
+            total_debit = 0.0
+
+            # Debit lines
+            for line in lc_lines:
+                if not line.account_id:
+                    raise UserError(f"Missing account on cost line: {line.product_id.display_name}")
+                move_vals['line_ids'].append((0, 0, {
+                    'name': line.product_id.display_name or line.landed_cost_type,
+                    'account_id': line.account_id.id,
+                    'debit': line.amount,
+                    'credit': 0.0,
+                    'currency_id': line.currency_id.id if line.currency_id else False,
+                }))
+                total_debit += line.amount
+
+            # Credit line
+            credit_account = record.lc_journal_id.default_account_id
+            if not credit_account:
+                raise UserError("The selected journal does not have a default account.")
+
+            move_vals['line_ids'].append((0, 0, {
+                'name': 'Landed Cost Credit',
+                'account_id': credit_account.id,
+                'debit': 0.0,
+                'credit': total_debit,
+                'currency_id': lc_lines[0].currency_id.id if lc_lines and lc_lines[0].currency_id else False,
+            }))
+
+            # Create and post journal entry
+            move = self.env['account.move'].create(move_vals)
+            move.action_post()
+            record.voucher_number = move.id
+
+            record.message_post(
+                body=f"Journal Entry <a href='/web#id={move.id}&model=account.move'>{move.name}</a> created.")
+
+            return {
+                'name': 'Landed Cost Journal Entry',
+                'type': 'ir.actions.act_window',
+                'res_model': 'account.move',
+                'res_id': move.id,
+                'view_mode': 'form',
+            }
+
+    def action_create_lc_margin_entry(self):
+        for record in self:
+            if not record.lc_margin_journal:
+                raise UserError("Please define a Margin Journal on the LC record.")
+            if not record.lc_margin_acc:
+                raise UserError("Please define the LC Margin Account.")
+            if not record.margin_value_bdt or record.margin_value_bdt <= 0:
+                raise UserError("Margin Value must be greater than 0 to create a journal entry.")
+
+            credit_account = record.lc_margin_journal.default_account_id
+            if not credit_account:
+                raise UserError("The selected margin journal does not have a default account.")
+
+            move_vals = {
+                'journal_id': record.lc_margin_journal.id,
+                'ref': f'LC Margin: {record.name}',
+                'date': fields.Date.context_today(self),
+                'line_ids': [],
+            }
+
+            # Debit: LC Margin Account
+            move_vals['line_ids'].append((0, 0, {
+                'name': f"LC Margin for {record.name}",
+                'account_id': record.lc_margin_acc.id,
+                'debit': record.margin_value_bdt,
+                'credit': 0.0,
+                'currency_id': record.currency_id.id if record.currency_id else False,
+            }))
+
+            # Credit: Journal's default account
+            move_vals['line_ids'].append((0, 0, {
+                'name': f"LC Margin for {record.name}",
+                'account_id': credit_account.id,
+                'debit': 0.0,
+                'credit': record.margin_value_bdt,
+                'currency_id': record.currency_id.id if record.currency_id else False,
+            }))
+
+            # Create and post move
+            move = self.env['account.move'].create(move_vals)
+            move.action_post()
+
+            # Optionally store the journal entry ID
+            record.lc_margin_voucher_number = move.id
+            record.state = 'lc_open'
+
+            # Post message in chatter
+            record.message_post(
+                body=f"LC Margin Journal Entry <a href='/web#id={move.id}&model=account.move'>{move.name}</a> created.")
+
+            return {
+                'name': 'LC Margin Journal Entry',
+                'type': 'ir.actions.act_window',
+                'res_model': 'account.move',
+                'res_id': move.id,
+                'view_mode': 'form',
+            }
+
+    def action_create_lc_payment_entry(self):
+        for record in self:
+            if not record.partner_id:
+                raise UserError("Vendor must be defined.")
+
+            if not record.lc_vendor_payment_journal:
+                raise UserError("Vendor Payment Journal must be set.")
+
+            if not record.lc_vendor_payment_journal.default_account_id:
+                raise UserError("The selected Vendor Journal does not have a default account.")
+
+            if record.lc_total_amount_bdt <= 0:
+                raise UserError("LC Total Amount must be greater than 0.")
+
+            margin_amount = record.margin_value_bdt or 0.0
+            total_amount = record.lc_total_amount_bdt
+            bank_amount = total_amount - margin_amount
+
+            if bank_amount < 0:
+                raise UserError("Bank amount cannot be negative. Check margin or total amounts.")
+
+            if margin_amount > 0 and not record.lc_margin_acc:
+                raise UserError("LC Margin Account must be defined when margin amount is greater than 0.")
+
+            bank_account = record.lc_vendor_payment_journal.default_account_id
+
+            move_vals = {
+                'journal_id': record.lc_vendor_payment_journal.id,
+                'ref': f'LC Payment: {record.name}',
+                'date': fields.Date.context_today(self),
+                'line_ids': [],
+            }
+
+            # Credit: Vendor Payable (so it appears as an outstanding debit on the Vendor Bill)
+            move_vals['line_ids'].append((0, 0, {
+                'name': f"LC Payment to {record.partner_id.name}",
+                'account_id': record.partner_id.property_account_payable_id.id,
+                'partner_id': record.partner_id.id,
+                'debit': 0.0,
+                'credit': total_amount,
+                'currency_id': record.currency_id.id if record.currency_id else False,
+            }))
+
+            # Debit: Bank/Cash (Actual payment)
+            if bank_amount > 0:
+                move_vals['line_ids'].append((0, 0, {
+                    'name': f"Bank Payment for LC {record.name}",
+                    'account_id': bank_account.id,
+                    'partner_id': record.partner_id.id,
+                    'debit': bank_amount,
+                    'credit': 0.0,
+                    'currency_id': record.currency_id.id if record.currency_id else False,
+                }))
+
+            # Debit: LC Margin (if applicable)
+            if margin_amount > 0:
+                move_vals['line_ids'].append((0, 0, {
+                    'name': f"LC Margin for {record.name}",
+                    'account_id': record.lc_margin_acc.id,
+                    'partner_id': record.partner_id.id,
+                    'debit': margin_amount,
+                    'credit': 0.0,
+                    'currency_id': record.currency_id.id if record.currency_id else False,
+                }))
+
+            # Create and post the journal entry
+            move = self.env['account.move'].create(move_vals)
+            move.action_post()
+
+            # Attempt to reconcile with the latest open Vendor Bill
+            bill = self.env['account.move'].search([
+                ('partner_id', '=', record.partner_id.id),
+                ('move_type', '=', 'in_invoice'),
+                ('state', '=', 'posted'),
+                ('amount_residual', '>', 0),
+            ], order='date asc', limit=1)
+
+            if bill:
+                bill_lines = bill.line_ids.filtered(
+                    lambda l: l.account_id == record.partner_id.property_account_payable_id and l.amount_residual > 0)
+                payment_lines = move.line_ids.filtered(
+                    lambda l: l.account_id == record.partner_id.property_account_payable_id and l.amount_residual > 0)
+
+                if bill_lines and payment_lines:
+                    (bill_lines + payment_lines).reconcile()
+
+            # Store the created move and update state
+            record.lc_vendor_voucher = move.id
+            record.state = 'lc_document'
+
+            # Chatter log
+            record.message_post(
+                body=f"LC Payment Journal Entry <a href='/web#id={move.id}&model=account.move'>{move.name}</a> created."
+            )
+
+            return {
+                'name': 'LC Payment Journal Entry',
+                'type': 'ir.actions.act_window',
+                'res_model': 'account.move',
+                'res_id': move.id,
+                'view_mode': 'form',
+            }
+
 
 class LetterCreditLine(models.Model):
     _name = "letter.credit.line"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = "L/C Line"
     _rec_name = "product_id"
+    _order = "id desc"
 
     lc_id = fields.Many2one(
         "letter.credit",
@@ -477,7 +767,6 @@ class LetterCreditLine(models.Model):
         string="Product",
         required=True,
         check_company=True,
-        domain="['|', ('company_id', '=', company_id), ('company_id', '=', False)]",
     )
     default_code = fields.Char(
         string="Internal Reference", readonly=True, related="product_id.default_code"
@@ -511,33 +800,50 @@ class LetterCreditLine(models.Model):
     company_id = fields.Many2one(
         related="lc_id.company_id", store=True, index=True, readonly=True
     )
+    price_unit = fields.Float(
+        string='Unit Price', required=True, digits='Product Price', readonly=False, )
+    foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0)
+    foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0, compute='compute_foreign_currency',
+                                          compute_sudo=True)
+    company_currency_id = fields.Many2one(
+        'res.currency',
+        compute='_compute_company_currency',
+        string='Currency',
+        store=True
+    )
 
-    # @api.constrains("requisition_line_id", "product_id")
-    # def _check_requisition_line(self):
-    #     for line in self:
-    #         if line.lc_id.requisition_id and not line.requisition_line_id:
-    #             raise ValidationError(
-    #                 _(
-    #                     "The L/C line must have a requisition line.\n Product: [%s]"
-    #                     % line.product_id.display_name
-    #                 )
-    #             )
+    price_subtotal = fields.Monetary(
+        compute='_compute_amount',
+        string='Subtotal',
+        store=True,
+        currency_field='company_currency_id'
+    )
 
-    # def _check_product_line(self):
-    #     for line in self:
-    #         if line.requisition_line_id:
-    #             if line.requisition_line_id.remaining_qty < line.product_qty:
-    #                 raise ValidationError(
-    #                     _(
-    #                         "The quantity of the L/C line can't be greater than the remaining quantity of the requisition line."
-    #                     )
-    #                 )
-    #             if line.requisition_line_id.product_id != line.product_id:
-    #                 raise ValidationError(
-    #                     _(
-    #                         "The product of the requisition line must be the same as the product of the L/C line."
-    #                     )
-    #                 )
+    @api.depends('product_qty', 'price_unit')
+    def _compute_amount(self):
+        for line in self:
+            line.price_subtotal = line.product_qty * line.price_unit
+
+    @api.depends('company_id')
+    def _compute_company_currency(self):
+        for line in self:
+            line.company_currency_id = line.company_id.currency_id
+
+    @api.depends('price_unit', 'lc_id.currency_id', 'lc_id.local_currency',
+                 'product_qty')
+    def compute_foreign_currency(self):
+        for line in self:
+            if line.lc_id.purchase_process == 'foreign_purchase':
+                line.foreign_currency = line.price_unit * line.lc_id.local_currency
+                line.foreign_price_subtotal = line.foreign_currency * line.product_qty
+            else:
+                line.foreign_currency = line.price_unit * line.lc_id.local_currency
+                line.foreign_price_subtotal = 0
+
+    @api.depends('product_qty', 'price_unit')
+    def _compute_amount(self):
+        for line in self:
+            line.price_subtotal = line.product_qty * line.price_unit
 
     @api.depends("product_id")
     def _compute_product_uom(self):
@@ -575,3 +881,33 @@ class LetterCreditLine(models.Model):
         if self.product_id:
             self.product_uom = self.product_id.uom_id.id
             self.product_qty = 1.0
+
+
+class LetterCreditCostLine(models.Model):
+    _name = "letter.credit.cost.line"
+    _description = "LC Landed Cost Line"
+
+    lc_id = fields.Many2one("letter.credit", string="LC Reference", ondelete="cascade", required=True, index=True)
+
+    product_id = fields.Many2one(
+        "product.product",
+        string="Cost Product",
+        domain=[("type", "=", "service")],
+    )
+
+    landed_cost_type = fields.Selection([
+        ('custom_duty', 'Custom Duty'),
+        ('cnf_charge', 'CNF Charge')
+    ], string="Cost Type", required=True)
+    account_id = fields.Many2one(
+        "account.account",
+        "Account",
+        domain="[('deprecated', '=', False)]",
+        required=True,
+    )
+
+    amount = fields.Monetary(string="Amount", required=True)
+
+    currency_id = fields.Many2one(related="lc_id.currency_id", readonly=True, store=True)
+
+    lc_journal_id = fields.Many2one('account.journal', string="Duty Journal")
