@@ -18,7 +18,7 @@
                     <sheet>
                         <div class="oe_button_box" name="button_box">
                             <button class="oe_stat_button" name="action_view_tender_floating" type="object"
-                                    icon="fa-list" invisible="tender_floating_ids == False">
+                                    icon="fa-list" invisible="not tender_floating_ids">
                                 Tender Floating
                             </button>
                         </div>
@@ -34,7 +34,7 @@
                                 <field name="sub_package_no" readonly="state in ['confirmed', 'cancel']" force_save="1"/>
                                 <field name="procurement_method" readonly="state in ['confirmed', 'cancel']" force_save="1"/>
                                 <field name="source_of_fund" readonly="state in ['confirmed', 'cancel']" force_save="1"/>
-                                <field name="tender_floating_ids" invisible="1"/>
+                                <field name="tender_floating_ids" widget="many2many_tags" invisible="1"/>
                             </group>
                             <group>
                                 <field name="tender_opening_date" readonly="state in ['confirmed', 'cancel']" force_save="1"/>
