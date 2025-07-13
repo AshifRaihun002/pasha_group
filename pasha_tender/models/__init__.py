@@ -12,3 +12,4 @@ from . import performance_guarantee
 from . import tender_opening
 from . import advance_performance_gurantee
 from . import sale_order
+from . import all_tenders
