@@ -223,6 +223,7 @@ class TenderFloating(models.Model):
             'is_tender_sale': True,
             'order_line': [(0, 0, {
                 'product_id': line.product_id.id,
+                'product_uom_qty': line.noa_qty,
                 'noa_line_id': line.id
             }) for line in self.noa_line_ids]
         })
