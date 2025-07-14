@@ -2,6 +2,7 @@ from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 from dateutil.relativedelta import relativedelta
 from calendar import monthrange
+from odoo.tools.float_utils import float_is_zero
 
 
 class AccountMove(models.Model):
@@ -409,25 +410,27 @@ class LoanManagement(models.Model):
         current_date = self.loan_received_date
         lines = []
 
-        for i in range(self.no_of_months):
-            interest = round(opening_principal * (self.interest_rate / 100.0) / self.no_of_months, 2)
-            principal_part = round(self.installment_amount - interest, 2)
-
-            if principal_part <= 0:
-                raise UserError(_("Installment amount must be greater than monthly interest."))
-
-            closing_principal = round(opening_principal - principal_part, 2)
-
+        while not float_is_zero(opening_principal, precision_digits=2):
             year = current_date.year
             month = current_date.month
             days_in_month = monthrange(year, month)[1]
-
             due_date = current_date + relativedelta(days=days_in_month)
+
+            interest = round(opening_principal * (self.interest_rate / 100.0) / 12, 2)
+            principal_part = round(self.installment_amount - interest, 2)
+
+            if principal_part > opening_principal:
+                principal_part = opening_principal
+                installment = round(principal_part + interest, 2)
+            else:
+                installment = self.installment_amount
+
+            closing_principal = round(opening_principal - principal_part, 2)
 
             lines.append((0, 0, {
                 'loan_id': self.id,
                 'opening_principal': opening_principal,
-                'installment': self.installment_amount,
+                'installment': installment,
                 'interest': interest,
                 'due_date': due_date,
                 'closing_principal': closing_principal,
@@ -437,7 +440,6 @@ class LoanManagement(models.Model):
             current_date = due_date
 
         self.installment_line_ids = lines
-
 
 
 class LoanManagementLine(models.Model):
