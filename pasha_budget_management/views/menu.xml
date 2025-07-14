@@ -19,7 +19,7 @@
     <!-- Single App Root Menu -->
     <menuitem id="menu_budget_management_root"
               name="Budget"
-              sequence="10"
+              sequence="2"
               web_icon="pasha_budget_management,static/description/icon.png"/>
 
     <!-- Two submenus under app -->
