@@ -1,6 +1,7 @@
 from odoo import models, fields, api
 from odoo.tools import date_utils
 from datetime import datetime
+from datetime import date
 
 
 class ActualCostPrintReportWizard(models.TransientModel):
@@ -19,8 +20,8 @@ class ActualCostPrintReportWizard(models.TransientModel):
     )
     project_id = fields.Many2one("project.project", string="Project")
 
-    date_from = fields.Date(string='From Date')
-    date_to = fields.Date(string='To Date')
+    date_from = fields.Date(string='From Date', default=lambda self: date.today().replace(day=1))
+    date_to = fields.Date(string='To Date', default=lambda self: date.today())
 
     def action_print_report(self):
         self.ensure_one()
@@ -84,7 +85,6 @@ class ActualCostPrintReportWizard(models.TransientModel):
             if mo_entry['lines']:
                 report_data.append(mo_entry)
 
-        print('report**********', report_data)
         return report_data
 
 
