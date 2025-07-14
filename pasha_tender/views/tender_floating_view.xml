@@ -142,6 +142,7 @@
                                 <field name="selection_state" readonly="1" force_save="1"/>
                                 <field name="opening_status"/>
                                 <field name="preparation_status"/>
+                                <field name="all_tenders_id" readonly="1" force_save="1"/>
                                 <field name="purchase_order_id" invisible="1"
                                        options="{'no_create_edit': True, 'no_open': True}"/>
                                 <field name="money_requisition_id" invisible="1"
@@ -387,7 +388,7 @@
 
         <menuitem name="Tender" id="tender_main_menu" web_icon="pasha_tender,static/description/icon.png"/>
 
-        <menuitem name="Tender" id="tender_manu" parent="pasha_tender.tender_main_menu" sequence="1"/>
+        <menuitem name="Tender" id="tender_manu" parent="pasha_tender.tender_main_menu" sequence="2"/>
 
         <menuitem name="Tender Floating" id="tender_floating_menu" parent="pasha_tender.tender_manu"
                   action="tender_floating_act_window" sequence="1"/>

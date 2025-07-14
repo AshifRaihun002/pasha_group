@@ -28,3 +28,6 @@ pasha_tender.access_tender_delivery_schedule,access_tender_delivery_schedule,pas
 pasha_tender.access_noa_wizard,access_noa_wizard,pasha_tender.model_noa_wizard,base.group_user,1,1,1,1
 pasha_tender.access_noa_line_wizard,access_noa_line_wizard,pasha_tender.model_noa_line_wizard,base.group_user,1,1,1,1
 pasha_tender.access_noa_line,access_noa_line,pasha_tender.model_noa_line,base.group_user,1,1,1,1
+
+pasha_tender.access_all_tenders,access_all_tenders,pasha_tender.model_all_tenders,base.group_user,1,1,1,1
+pasha_tender.access_all_tender_line,access_all_tender_line,pasha_tender.model_all_tender_line,base.group_user,1,1,1,1

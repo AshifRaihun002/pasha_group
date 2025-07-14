@@ -70,6 +70,8 @@ class PurchaseOrder(models.Model):
             'requisition_id': [(6, 0, requisition_ids)],
             'partner_id': self.partner_id.id,
             'company_id': self.company_id.id,
+            'local_currency': self.local_currency,
+            'currency_id': self.currency_id.id,
             'warehouse_id': self.picking_type_id.warehouse_id.id,
             'state': 'draft',
         })
@@ -80,6 +82,10 @@ class PurchaseOrder(models.Model):
                 'product_uom': po_line.product_uom.id,
                 'product_qty': po_line.product_qty,
                 'requisition_id': po_line.requisition_id.id,
+                'price_unit': po_line.price_unit,
+                'foreign_currency': po_line.foreign_currency,
+                'foreign_price_subtotal':po_line.foreign_price_subtotal,
+                # 'price_subtotal':po_line.price_subtotal,
                 'requisition_line_id': po_line.requisition_line_id.id if po_line.requisition_line_id else False,
             }) for po_line in self.order_line
         ]
@@ -177,6 +183,7 @@ class PurchaseOrderLine(models.Model):
                                     store=False)
     # foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
     foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0, compute='compute_foreign_currency', compute_sudo=True)
+
 
     @api.depends('price_unit', 'order_id.currency_id', 'order_id.purchase_process', 'order_id.local_currency',
                  'product_qty')

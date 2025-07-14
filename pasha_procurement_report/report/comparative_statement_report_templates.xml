@@ -40,6 +40,7 @@
                                                 </t>
                                             </t>
                                         </t>
+                                        <th rowspan="2" class="text-center">Approved</th>
                                         <th rowspan="2" class="text-center">Remarks</th>
                                     </tr>
                                     <tr style="text-align: center; background-color: #dee2e6">
@@ -83,6 +84,9 @@
                                                 </t>
                                             </t>
                                             <td class="text-center">
+                                                <t t-esc="product['approve']"/>
+                                            </td>
+                                            <td class="text-center">
                                                 <t t-esc="product['remarks']"/>
                                             </td>
                                         </tr>
@@ -95,16 +99,17 @@
                                             </td>
                                         </t>
                                         <td class="text-center"></td>
-                                    </tr>
-                                    <tr style="background-color: #c0e2cc; font-weight: bold;">
-                                        <td class="text-center" colspan="2">Approved</td>
-                                        <t t-foreach="visible" t-as="vendor">
-                                            <td class="text-end" colspan="3">
-                                                <t t-esc="report_data['vendor_terms'].get(vendor, 0).get('approve', '')"/>
-                                            </td>
-                                        </t>
                                         <td class="text-center"></td>
                                     </tr>
+<!--                                    <tr style="background-color: #c0e2cc; font-weight: bold;">-->
+<!--                                        <td class="text-center" colspan="2">Approved</td>-->
+<!--                                        <t t-foreach="visible" t-as="vendor">-->
+<!--                                            <td class="text-end" colspan="3">-->
+<!--                                                <t t-esc="report_data['vendor_terms'].get(vendor, 0).get('approve', '')"/>-->
+<!--                                            </td>-->
+<!--                                        </t>-->
+<!--                                        <td class="text-center"></td>-->
+<!--                                    </tr>-->
                                     <tr style="background-color: #c0e2cc; font-weight: bold;">
                                         <td class="text-center" colspan="12">Term &amp; Conditions</td>
                                     </tr>
@@ -116,10 +121,10 @@
                                             </td>
                                         </t>
                                         <td class="text-center"></td>
+                                        <td class="text-center"></td>
                                     </tr>
                                 </tbody>
                             </table>
-
 
                             <div class="row pt-5 d-flex justify-content-between">
                                 <div class="col-4">
