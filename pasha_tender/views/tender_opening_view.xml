@@ -49,6 +49,7 @@
                             <page string="Opening Details">
                                 <field name="tender_opening_line_ids">
                                     <list editable="bottom">
+                                        <field name="all_tenders_id" column_invisible="1"/>
                                         <field name="tender_opening_id" column_invisible="1"/>
                                         <field name="bidder_id"/>
                                         <field name="quoted_price"/>

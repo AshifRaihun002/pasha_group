@@ -25,6 +25,19 @@ class AllTenders(models.Model):
     approximate_tender_opening_date = fields.Date(string='Approximate Tender Opening date')
     line_ids = fields.One2many('all.tender.line', 'all_tender_id', string='Tender Lines')
     tender_floating_ids = fields.One2many('tender.floating', 'all_tenders_id', string='Tender Floating')
+    tender_opening_line_ids = fields.One2many('tender.opening.line', 'all_tenders_id', string='Tender Opening Lines')
+    floating_status = fields.Selection([
+        ('floated', 'Floated'),
+        ('not_floated', 'Not Floated')
+    ], tracking=True, string='Floating Status', compute='_compute_floating_status', store=True)
+
+    @api.depends('tender_floating_ids')
+    def _compute_floating_status(self):
+        for rec in self:
+            if rec.tender_floating_ids:
+                rec.floating_status = 'floated'
+            else:
+                rec.floating_status = 'not_floated'
 
     def create_tender_floating(self):
         for record in self:
