@@ -71,7 +71,7 @@ class AccountMove(models.Model):
             self.write({
                 'is_approved': True,
             })
-            # self.action_post()
+            self.action_post()
 
     def action_sent_back(self, notes=''):
         self.ensure_one()
@@ -103,3 +103,22 @@ class AccountMove(models.Model):
             'view_id': self.env.ref('pasha_accounting.sent_back_wizard_form').id,
             'target': 'new',
         }
+
+    def action_post(self):
+        for move in self:
+            if move.move_type == 'entry':
+                approval_config = self.env['approval.config'].sudo().search([
+                    ('approval_type', '=', 'journal_entry'),
+                    ('company_id', '=', move.company_id.id)
+                ], limit=1)
+
+                if approval_config:
+                    last_stage = self.env['approval.line'].sudo().search([
+                        ('config_id', '=', approval_config.id),
+                        ('company_id', '=', move.company_id.id)
+                    ], order='sequence desc', limit=1)
+
+                    if last_stage:
+                        move.approval_stage_id = last_stage.id
+
+        return super(AccountMove, self).action_post()
