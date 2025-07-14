@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 {
-    "name": "PASHA Advance Management",
-    "summary": "Advance Management for PASHA",
-    "description": """PASHA Advance Management""",
+    "name": "PASHA Sales Advance Management",
+    "summary": "Sales Advance Management for PASHA",
+    "description": """PASHA Sales Advance Management""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
     "version": "18.0.0.1",
