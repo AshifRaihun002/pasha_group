@@ -127,7 +127,7 @@ class SOProductionPlanning(models.Model):
             'res_model': 'mo.selection.wizard',
             'view_mode': 'form',
             'target': 'new',
-            'context': {'default_planning_id': self.id},
+            'context': {'default_planning_id': self.id, 'default_project_id': self.project_id.id},
         }
 
     @api.onchange('sale_order_id')
