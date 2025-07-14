@@ -35,6 +35,7 @@
         'wizard/sent_back_budget_wizard_view.xml',
         'wizard/budget_creation_wizard.xml',
         'wizard/actual_cost_print_report.xml',
+        'wizard/costing_report_print_wizard.xml',
 
     ],
     'installable': True,

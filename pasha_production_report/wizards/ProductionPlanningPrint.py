@@ -4,12 +4,17 @@ from odoo.exceptions import UserError
 import io
 import base64
 import xlsxwriter
+from datetime import date
 
 class ProductionPlanningPrintReportWizard(models.TransientModel):
     _name = "production.planning.print.report.wizard"
     _description = "Production Planning Report Generator"
 
-    date_from = fields.Date(string='From Date', required=True, default=fields.Date.context_today)
+    date_from = fields.Date(
+        string='From Date',
+        required=True,
+        default=lambda self: date.today().replace(day=1)
+    )
     date_to = fields.Date(string='To Date', required=True, default=fields.Date.context_today)
     plan_ids = fields.Many2many(
         'so.production.planning',

@@ -168,6 +168,23 @@
                                 <field name="total_raw_material_cost" readonly="1"/>
                             </group>
                         </page>
+
+                        <page string="Material Consumption" invisible="budget_type == 'product'">
+                            <field name="material_consumption_line_ids">
+                                <list editable="bottom">
+                                    <field name="product_id" />
+                                    <field name="from_date"/>
+                                    <field name="to_date"/>
+                                    <field name="quantity" readonly="False"/>
+                                    <field name="uom_id" />
+                                    <field name="unit_price" />
+                                    <field name="subtotal" />
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right fw-bold">
+                                <field name="total_raw_material_cost" readonly="1"/>
+                            </group>
+                        </page>
                         <page string="Summary">
                             <group>
 
