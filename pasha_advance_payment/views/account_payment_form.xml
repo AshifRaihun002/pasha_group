@@ -16,7 +16,11 @@
             </xpath>
 
             <xpath expr="//header/button[@name='action_post']" position="attributes">
-                <attribute name="invisible">payment_type == 'outbound' and is_approved != True or payment_type == 'outbound' and state in ('cancel','paid') or payment_type == 'inbound' and state not in ('draft','in_process')</attribute>
+                <attribute name="invisible">payment_type == 'outbound' and is_approved != True or payment_type == 'outbound' and state != 'draft' or payment_type == 'outbound' and state in ('cancel','paid') or payment_type == 'inbound' and state != 'draft'</attribute>
+            </xpath>
+
+            <xpath expr="//header/button[@name='action_validate']" position="attributes">
+                <attribute name="invisible">payment_type == 'inbound' and state != 'in_process' or payment_type == 'outbound' and is_approved != True or payment_type == 'outbound' and state in ('cancel','paid')</attribute>
             </xpath>
 
             <xpath expr="//header/field[@name='state']" position="before">

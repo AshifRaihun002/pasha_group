@@ -2,6 +2,7 @@ from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 from dateutil.relativedelta import relativedelta
 from calendar import monthrange
+from odoo.tools.float_utils import float_is_zero
 
 
 class AccountMove(models.Model):
@@ -56,6 +57,12 @@ class LoanManagement(models.Model):
     installment_move_ids = fields.One2many('account.move', 'loan_installment_id', string='Installment Journal Entries')
     installment_move_count = fields.Integer(compute='_compute_installment_move_count', store=True,
                                             string='Installment Journal Entries Count')
+
+    @api.constrains('installment_amount')
+    def _check_installment_amount(self):
+        for loan in self:
+            if loan.installment_amount > loan.principle_amount:
+                raise UserError(_('Installment Amount must be less than or equal to Principal Amount'))
 
     def action_view_installment_moves(self):
         self.ensure_one()
@@ -120,10 +127,15 @@ class LoanManagement(models.Model):
             'context': {'create': False, 'delete': False, 'edit': False}
         }
 
-    @api.depends('loan_line_ids.interest')
+    @api.depends('loan_line_ids.interest', 'installment_line_ids.interest', 'payment_type')
     def _compute_total_interest(self):
         for loan in self:
-            loan.total_interest = sum(loan.loan_line_ids.mapped('interest')) if loan.loan_line_ids else 0
+            if loan.payment_type == 'adhoc':
+                loan.total_interest = sum(loan.loan_line_ids.mapped('interest')) if loan.loan_line_ids else 0
+            elif loan.payment_type == 'installment':
+                loan.total_interest = sum(loan.installment_line_ids.mapped('interest')) if loan.installment_line_ids else 0
+            else:
+                loan.total_interest = 0
 
     @api.depends('interest_move_ids')
     def compute_interest_journal_entry_count(self):
@@ -409,25 +421,27 @@ class LoanManagement(models.Model):
         current_date = self.loan_received_date
         lines = []
 
-        for i in range(self.no_of_months):
-            interest = round(opening_principal * (self.interest_rate / 100.0) / self.no_of_months, 2)
-            principal_part = round(self.installment_amount - interest, 2)
-
-            if principal_part <= 0:
-                raise UserError(_("Installment amount must be greater than monthly interest."))
-
-            closing_principal = round(opening_principal - principal_part, 2)
-
+        while not float_is_zero(opening_principal, precision_digits=2):
             year = current_date.year
             month = current_date.month
             days_in_month = monthrange(year, month)[1]
-
             due_date = current_date + relativedelta(days=days_in_month)
+
+            interest = round(opening_principal * (self.interest_rate / 100.0) / self.no_of_months, 2)
+            principal_part = round(self.installment_amount - interest, 2)
+
+            if principal_part > opening_principal:
+                principal_part = opening_principal
+                installment = round(principal_part + interest, 2)
+            else:
+                installment = self.installment_amount
+
+            closing_principal = round(opening_principal - principal_part, 2)
 
             lines.append((0, 0, {
                 'loan_id': self.id,
                 'opening_principal': opening_principal,
-                'installment': self.installment_amount,
+                'installment': installment,
                 'interest': interest,
                 'due_date': due_date,
                 'closing_principal': closing_principal,
@@ -437,7 +451,6 @@ class LoanManagement(models.Model):
             current_date = due_date
 
         self.installment_line_ids = lines
-
 
 
 class LoanManagementLine(models.Model):

@@ -19,12 +19,25 @@ class AllTenders(models.Model):
     procurement_method = fields.Selection([
         ('nct', 'National Competitive Tender'),
         ('ict', 'International Competitive Tender'),
-    ], string='Procurement Type', default='nct', tracking=True)
+    ], string='Procurement Method', default='nct', tracking=True)
     source_of_fund = fields.Char(string='Source of Fund', tracking=True)
     tender_opening_date = fields.Date(string='Tender Opening Date')
     approximate_tender_opening_date = fields.Date(string='Approximate Tender Opening date')
     line_ids = fields.One2many('all.tender.line', 'all_tender_id', string='Tender Lines')
     tender_floating_ids = fields.One2many('tender.floating', 'all_tenders_id', string='Tender Floating')
+    tender_opening_line_ids = fields.One2many('tender.opening.line', 'all_tenders_id', string='Tender Opening Lines')
+    floating_status = fields.Selection([
+        ('floated', 'Floated'),
+        ('not_floated', 'Not Floated')
+    ], tracking=True, string='Floating Status', compute='_compute_floating_status', store=True)
+
+    @api.depends('tender_floating_ids')
+    def _compute_floating_status(self):
+        for rec in self:
+            if rec.tender_floating_ids:
+                rec.floating_status = 'floated'
+            else:
+                rec.floating_status = 'not_floated'
 
     def create_tender_floating(self):
         for record in self:
@@ -90,8 +103,4 @@ class AllTenderLine(models.Model):
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
     quantity = fields.Float(string='Qty', tracking=True)
     estimated_unit_cost = fields.Float(string='Estd. Cost in BDT', tracking=True)
-    floated_estimated_unit_cost = fields.Float(string='Floated Estd. Cost in BDT', tracking=True)
-    not_floated_estimated_unit_cost = fields.Float(string='Not Floated Estd. Cost in BDT', tracking=True)
-    floated_tender_quantity = fields.Float(string='Floated Tender Qty', tracking=True)
-    not_floated_tender_quantity = fields.Float(string='Not Floated Tender Qty', tracking=True)
     remarks = fields.Text(string='Remarks')

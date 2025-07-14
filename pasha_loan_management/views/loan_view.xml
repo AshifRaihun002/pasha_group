@@ -7,29 +7,34 @@
             <form>
                 <header>
                     <button name="button_approve_loan" type="object" string="Approve"
-                            class="btn-info" icon="fa-check" invisible="state != 'draft'"/>
+                            class="btn-info" icon="fa-check" invisible="state != 'draft'"
+                            confirm="Are you sure want to approve loan?"
+                            groups="pasha_loan_management.loan_approver"/>
 
                     <button name="button_receive_loan" type="object" string="Receive Loan"
                             invisible="state != 'approved'" class="btn-success" icon="fa-check"
-                            confirm="Are you sure want to receive loan?"/>
+                            confirm="Are you sure want to receive loan?"
+                            groups="account.group_account_invoice"/>
 
                     <button name="button_generate_installment_schedule"
                             invisible="payment_type != 'installment' or state != 'received'"
                             type="object" string="Generate Installment Schedule" class="btn-info" icon="fa-bullseye"
-                            confirm="Are you sure want to generate installment schedule?"/>
+                            confirm="Are you sure want to generate installment schedule?"
+                            groups="account.group_account_invoice"/>
 
                     <button name="button_create_interest" type="object" string="Pay Interest"
                             invisible="payment_type != 'adhoc' or state != 'received'" class="btn-info"
-                            icon="fa-bullseye"/>
+                            icon="fa-bullseye" groups="account.group_account_invoice"/>
 
                     <button name="button_make_payment" type="object" string="Pay"
                             invisible="payment_type != 'adhoc' or state != 'received'" class="btn-success"
-                            icon="fa-money"
+                            icon="fa-money" groups="account.group_account_invoice"
                             confirm="Are you sure want to make payment?"/>
 
                     <button name="button_cancel_loan" type="object" string="Cancel" class="btn-outline-danger"
                             invisible="state in ('received', 'paid')" icon="fa-close"
-                            confirm="Are you sure want to cancel loan?"/>
+                            confirm="Are you sure want to cancel loan?"
+                            groups="account.group_account_invoice"/>
 
                     <field name="state" widget="statusbar"/>
                 </header>
@@ -122,6 +127,7 @@
                                     <field name="installment" width="200%"/>
                                     <field name="interest" width="200%"/>
                                     <field name="due_date" width="200%"/>
+                                    <field name="closing_principal" width="200%"/>
                                     <field name="payment_status" readonly="1" force_save="1" widget="badge"
                                            decoration-info="payment_status == 'unpaid'"
                                            decoration-success="payment_status == 'paid'"/>
@@ -171,6 +177,7 @@
 
     <menuitem id="root_loan_menu"
               name="Loan"
+              groups="pasha_loan_management.loan_root_group"
               web_icon="pasha_loan_management,static/description/icon.png"
               sequence="40"/>
 
@@ -178,5 +185,6 @@
               name="Loan"
               action="loan_management_action"
               parent="pasha_loan_management.root_loan_menu"
+              groups="pasha_loan_management.loan_root_group"
               sequence="10"/>
 </odoo>

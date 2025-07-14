@@ -8,6 +8,7 @@ access_approval_budget_sent_back_wizard,budget.approval.sent.back.wizard,model_a
 access_budget_finish_product_line,budget.finish.product.line,model_budget_finish_product_line,account.group_account_user,1,1,1,1
 
 access_budget_other_product_line,budget.other.product.line,model_budget_other_product_line,account.group_account_user,1,1,1,1
+access_budget_material_consumption_line,budget.material.consumption.line,model_budget_material_consumption_line,account.group_account_user,1,1,1,1
 
 access_budget_creation_wizard,budget.creation.wizard,model_budget_creation_wizard,base.group_user,1,1,1,1
 
@@ -16,3 +17,5 @@ access_actual_cost_print_report_wizard_all,access_actual_cost_print_report_wizar
 
 access_budget_costing_type,budget.costing.type,model_budget_costing_type,base.group_user,1,1,1,1
 access_budget_costing_type_user,budget.costing.type,model_budget_costing_type,base.group_user,1,1,1,1
+
+access_costing_print_report_wizard_all,access_costing_print_report_wizard_all,model_costing_print_report_wizard,base.group_user,1,1,1,1

@@ -6,7 +6,7 @@
     "description": """PASHA Loan Management""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.0.2",
+    "version": "18.0.0.4",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "portal", "account"],
     # always loaded

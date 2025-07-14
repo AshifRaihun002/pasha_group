@@ -66,11 +66,13 @@
     <menuitem id="root_config_menu"
               name="Configuration"
               parent="pasha_loan_management.root_loan_menu"
+              groups="pasha_loan_management.loan_configuration"
               sequence="40"/>
 
     <menuitem id="loan_config_menu"
               name="Loan Configuration"
               action="loan_config_action"
               parent="pasha_loan_management.root_config_menu"
+              groups="pasha_loan_management.loan_configuration"
               sequence="10"/>
 </odoo>

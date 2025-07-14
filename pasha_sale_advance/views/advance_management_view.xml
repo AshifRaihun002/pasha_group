@@ -38,18 +38,18 @@
                     </div>
                     <group>
                         <group string="General Information">
-                            <field name="partner_id"/>
-                            <field name="sale_order_id"/>
+                            <field name="partner_id" readonly="state in ('post', 'adjusted', 'cancel')"/>
+                            <field name="sale_order_id" readonly="state in ('post', 'adjusted', 'cancel')"/>
                             <field name="sale_order_total" readonly="1" force_save="1"/>
-                            <field name="date_of_advance"/>
-                            <field name="account_id"/>
-                            <field name="journal_id"/>
+                            <field name="date_of_advance" readonly="state in ('post', 'adjusted', 'cancel')"/>
+                            <field name="account_id" readonly="state in ('post', 'adjusted', 'cancel')"/>
+                            <field name="journal_id" readonly="state in ('post', 'adjusted', 'cancel')"/>
                             <field name="company_id" readonly="1" force_save="1"/>
                         </group>
                         <group string="Advance Information">
-                            <field name="advance_amount"/>
+                            <field name="advance_amount" readonly="state in ('post', 'adjusted', 'cancel')"/>
                             <field name="adjusted_amount" readonly="1" force_save="1"/>
-                            <field name="note"/>
+                            <field name="note" readonly="state in ('post', 'adjusted', 'cancel')"/>
                         </group>
                     </group>
 
