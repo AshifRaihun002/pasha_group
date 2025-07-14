@@ -100,7 +100,7 @@ class SaleOrder(models.Model):
             main_budget.write({
                 'merged_budget_ids': [(4, product_budget.id, 0)]
             })
-        budget._onchange_sale_order()
+        main_budget._onchange_sale_order()
 
         return {
             'name': _('Budget'),

@@ -150,6 +150,7 @@ class BudgetManagement(models.Model):
         if  self.budget_type == 'project' and self.sale_order_id:
             self.raw_material_line_ids = False
             self.finish_product_line_ids = False
+            self.other_product_line_ids = False
 
             # Dictionary to aggregate raw materials by product
             raw_materials = {}
@@ -199,9 +200,9 @@ class BudgetManagement(models.Model):
                         'product_id': order_line.product_id.id,
                         'quantity': order_line.product_uom_qty,
                         'uom_id': order_line.product_uom.id,
-                        'unit_price': order_line.price_unit,
-                        'sale_price': order_line.price_unit,
-                        'margin_price': 0
+                        'unit_price': order_line.product_id.standard_price,
+                        # 'sale_price': order_line.price_unit,
+                        # 'margin_price': 0
                     }))
 
             # Create merged raw material lines
@@ -847,9 +848,8 @@ class BudgetManagement(models.Model):
         #         'cost_variance': '-',
         #     })
 
-            # 4️⃣ OTHER COSTS
-
-            # Compute total finished quantity from sale order lines with BOM
+        # 4️⃣ OTHER COSTS
+        # Compute total finished quantity from sale order lines with BOM
             total_finished_qty = sum(
                 line.product_uom_qty
                 for line in self.sale_order_id.order_line
@@ -860,6 +860,7 @@ class BudgetManagement(models.Model):
 
             AnalyticLine = self.env['account.analytic.line']
 
+            print(self.analytic_account_id.id, total_finished_qty)
             for line in self.other_cost_line_ids:
                 domain = [
                     ('account_id', '=', self.analytic_account_id.id),
@@ -1834,7 +1835,7 @@ class BudgetOtherCostLine(models.Model):
         for line in self:
             cost_info = {
                 'product_id': line.product_id.id,
-                'name': line.name,
+                'cost_type': line.cost_type.id,
                 'account_id': line.account_id.id
             }
             parent = line.budget_id.merged_from_budget_id
@@ -1842,7 +1843,7 @@ class BudgetOtherCostLine(models.Model):
             if parent:
                 for cost_line in parent.other_cost_line_ids:
                     if (cost_line.product_id.id == cost_info['product_id'] and
-                            cost_line.name == cost_info['name'] and
+                            cost_line.name == cost_info['cost_type'] and
                             cost_line.account_id.id == cost_info['account_id']):
                         current_qty = cost_line.quantity - line.quantity
                         if current_qty == 0:
