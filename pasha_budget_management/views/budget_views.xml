@@ -214,7 +214,7 @@
     <field name="name">budget.management.list</field>
     <field name="model">budget.management</field>
     <field name="arch" type="xml">
-        <list default_order="state asc, create_date desc">
+        <list default_order="create_date desc">
             <header>
                 <button name="action_merge_budgets"
                         string="Merge Budgets"
