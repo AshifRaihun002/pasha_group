@@ -80,6 +80,7 @@ class TenderOpeningLine(models.Model):
     _name = 'tender.opening.line'
     _description = 'Tender Opening Line'
 
+    all_tenders_id = fields.Many2one('all.tenders', string='All APP')
     tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening')
     bidder_id = fields.Many2one('res.partner', string='Bidder')
     quoted_price = fields.Float(string='Quoted Price')
