@@ -22,9 +22,9 @@
                 <xpath expr="//header/button[@name='action_confirm']" position="before">
                     <button
                         name="action_create_planning"
-                        string="Create planning"
+                        string="Create Production Planning"
                         type="object"
-                        invisible="not is_initial_stage"
+                        invisible="state != 'sale'"
                         class="btn-primary"/>
                 </xpath>
             </field>
