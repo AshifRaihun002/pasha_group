@@ -18,6 +18,13 @@ class InheritedAccountMove(models.Model):
             ('local_purchase', 'Local Purchase')], string="Purchase Type",
         default="local_purchase", required=True, tracking=True)
 
+    has_money_requisition = fields.Boolean(string='Has Money Requisition', default=False)
+    def action_register_payment(self):
+        result = super().action_register_payment()
+
+        result['context']['default_has_money_requisition'] = True if self.all_money_requisitions_ids else False
+        return result
+
     def _compute_money_req_to_bill(self):
         for rec in self:
             rec.all_money_requisitions_ids = self.env['money.requisition'].browse([])

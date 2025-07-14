@@ -1,3 +1,5 @@
+from openpyxl.styles.builtins import currency
+
 from odoo import fields, models, api, _
 
 
@@ -17,6 +19,13 @@ class PRToPOWizard(models.TransientModel):
         default=lambda self: self.env.company,
         index=True,
     )
+    currency_id = fields.Many2one('res.currency', string='Currency', required=True)
+    purchase_type = fields.Selection([
+        ('local_purchase', 'Local Purchase'),
+        ('foreign_purchase', 'Foreign Purchase'),
+    ], string='Purchase Type')
+
+    local_currency = fields.Float(string="Conversion Rate", default=0.0)
 
     def generate_po(self):
         po_datas = {}
@@ -46,12 +55,14 @@ class PRToPOWizard(models.TransientModel):
                     'price_subtotal': line.price_subtotal,
                 })
 
-        # Create Purchase Orders and collect their IDs
         for po_data in po_datas.values():
             po = self.env['purchase.order'].create([{
                 'partner_id': po_data['partner_id'],
                 'requisition_master_ids': [(6, 0, po_data['requisition_master_ids'])],
                 'purchase_payment_type': po_data['payment_type'],
+                'purchase_process': self.purchase_type,  # From wizard field
+                'currency_id': self.currency_id.id,  # From wizard field
+                'local_currency': self.local_currency,
                 'order_line': [(0, 0, line) for line in po_data['order_line']],
             }])
             created_po_ids.append(po.id)

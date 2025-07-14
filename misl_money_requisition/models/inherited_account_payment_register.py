@@ -1,3 +1,5 @@
+from email.policy import default
+
 from odoo import api, models, fields, _
 from odoo.exceptions import UserError
 
@@ -45,6 +47,7 @@ class InheritedAccountPayRegister(models.TransientModel):
         index=True,
         default="entry",
     )
+    has_money_requisition = fields.Boolean(string='Has Money Requisition', default=False)
 
     @api.depends('journal_id')
     def _compute_available_money_requisition_ids(self):
