@@ -33,14 +33,14 @@
             <form string="Letter Of Credit">
                 <header>
                     <field name="state" widget="statusbar"
-                           statusbar_visible="draft,confirm,lc_open,lc_document,done,approve,"/>
+                           statusbar_visible="draft,confirm,lc_open,lc_document,done,"/>
                     <button name="action_confirm" type="object" string="Confirm" class="oe_highlight"
                             invisible="state!='draft'"
                             groups="pasha_lc_process.group_lc_user"/>
                     <!--                    <button name="action_new_po" type="object" string="New Quotation" class="oe_highlight"-->
                     <!--                            state="confirm" groups="brac_lc_process.group_lc_user" invisible="state !='confirm'"/>-->
                     <button name="action_done" type="object" string="L/C Done" class="oe_highlight" state="approve"
-                            invisible="state in ('done','cancel','draft')"
+                            invisible="state in ('done','cancel','draft','confirm','lc_open')"
                             groups="pasha_lc_process.group_lc_manager"/>
                     <button name="action_cancel" type="object" string="Cancel" class="btn btn-danger"
                             confirm="This will cancel all related Purchase Order. Do you still want to proceed?"
@@ -59,7 +59,7 @@
                             groups="pasha_lc_process.group_lc_manager"/>
                     <button name="action_create_lc_margin_entry" type="object" string="LC Margin Entry"
                             class="oe_highlight"
-                            invisible="state in ('draft','approve', 'done','lc_open','lc_document')"
+                            invisible="state in ('draft', 'done','lc_open','lc_document')"
                             groups="pasha_lc_process.group_lc_manager"/>
                     <button name="action_create_lc_payment_entry"
                             type="object"
@@ -223,7 +223,7 @@
                         <page string="Description">
                             <field name="description" placeholder="Add Description" readonly="state=='done'"/>
                         </page>
-                        <page string="LC Margin with Charges">
+                        <page string="LC Open">
                             <group>
                                 <group>
                                     <field name="lc_margin"
