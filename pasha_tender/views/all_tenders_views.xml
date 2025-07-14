@@ -50,11 +50,7 @@
                                         <field name="description"/>
                                         <field name="uom_id"/>
                                         <field name="quantity" width="100"/>
-                                        <field name="estimated_unit_cost" width="100"/>
-                                        <field name="floated_estimated_unit_cost" width="100"/>
-                                        <field name="not_floated_estimated_unit_cost" width="100"/>
-                                        <field name="floated_tender_quantity" width="100"/>
-                                        <field name="not_floated_tender_quantity" width="100"/>
+                                        <field name="estimated_unit_cost" width="150"/>
                                         <field name="remarks"/>
                                     </list>
                                 </field>
@@ -79,6 +75,7 @@
                     <field name="source_of_fund"/>
                     <field name="tender_opening_date"/>
                     <field name="approximate_tender_opening_date"/>
+                    <field name="tender_floating_ids" widget="many2many_tags"/>
                 </list>
             </field>
         </record>
