@@ -38,11 +38,14 @@ class BudgetManagement(models.Model):
     finish_product_line_ids = fields.One2many('budget.finish.product.line', 'budget_id', string='Manufacturing Product Lines')
     other_product_line_ids = fields.One2many('budget.other.product.line', 'budget_id', string='Other Product Lines')
     other_cost_line_ids = fields.One2many('budget.other.cost.line', 'budget_id', string='Overhead Cost Lines')
+    material_consumption_line_ids = fields.One2many('budget.material.consumption.line', 'budget_id', string='Material consumption Lines')
 
     total_raw_material_cost = fields.Float(string='Total Raw Material Cost', compute='_compute_totals', store=True)
     total_finish_product_cost = fields.Float(string='Total Manufacturing Products Cost', compute='_compute_totals', store=True)
     total_other_product_cost = fields.Float(string='Total Other Products Cost', compute='_compute_totals', store=True)
     total_other_cost = fields.Float(string='Total Others Cost',compute='_compute_totals', store=True)
+    total_material_consumption = fields.Float(string='Total Material Consumption',compute='_compute_totals', store=True)
+
 
     total_budget = fields.Float(string='Total Budget', compute='_compute_totals', store=True)
 
@@ -122,7 +125,7 @@ class BudgetManagement(models.Model):
             }
         return {}
 
-    @api.depends('raw_material_line_ids.subtotal','finish_product_line_ids.subtotal', 'other_product_line_ids.subtotal', 'other_cost_line_ids.subtotal')
+    @api.depends('raw_material_line_ids.subtotal','finish_product_line_ids.subtotal', 'other_product_line_ids.subtotal', 'other_cost_line_ids.subtotal', 'material_consumption_line_ids.subtotal')
     def _compute_totals(self):
         for budget in self:
             budget.total_raw_material_cost = sum(line.subtotal for line in budget.raw_material_line_ids)
@@ -131,6 +134,8 @@ class BudgetManagement(models.Model):
             budget.total_other_product_cost = sum(
                 line.unit_price * line.quantity for line in budget.other_product_line_ids)
             budget.total_other_cost = sum(line.subtotal for line in budget.other_cost_line_ids)
+            budget.total_material_consumption = sum(line.subtotal for line in budget.material_consumption_line_ids)
+
             budget.total_budget = budget.total_finish_product_cost + budget.total_other_product_cost + budget.total_other_cost
 
 
@@ -708,33 +713,51 @@ class BudgetManagement(models.Model):
         return data
 
     def _prepare_cost_vs_actual_data(self):
-        """Prepare data for Cost vs Actual sheet (second sheet)"""
+        """Prepare data for Cost vs Actual sheet using MO Overview report logic"""
         data = {
             'raw_materials': [],
             'other_products': [],
-            'other_costs': []
+            'other_costs': [],
+            'operations': [],  # Added operations section
+
         }
 
-        # Get manufacturing orders related to this budget
-        mo_domain = []
-        if self.project_id:
-            mo_domain.append(('project_id', '=', self.project_id.id))
+        # Get all MOs for this project
+        mos = self.env['mrp.production'].search([
+            ('project_id', '=', self.project_id.id)
+        ])
 
-        mos = self.env['mrp.production'].search(mo_domain)
-
-        # Prepare raw materials data with actuals
+        # Prepare raw materials using MO Overview report logic
         for line in self.raw_material_line_ids:
-            actual_qty = 0
-            actual_cost = 0
+            total_actual_qty = 0
+            total_actual_cost = 0
 
-            # Calculate actual consumption from manufacturing orders
             for mo in mos:
-                for move in mo.move_raw_ids:
-                    if move.product_id == line.product_id:
-                        actual_qty += move.quantity
-                        actual_cost += move.quantity * move.product_id.standard_price
+                # Find matching raw moves for this product
+                for move in mo.move_raw_ids.filtered(lambda m: m.product_id == line.product_id):
+                    if move.state == 'done':
+                        # Use the same cost calculation as MO Overview report
+                        unit_cost = move.product_id.uom_id._compute_price(
+                            move.product_id.standard_price,
+                            move.product_uom
+                        )
+                        actual_qty = move.quantity
+                        actual_cost = unit_cost * actual_qty
 
-            actual_unit_price = actual_cost / actual_qty if actual_qty else 0
+                        total_actual_qty += actual_qty
+                        total_actual_cost += actual_cost
+
+            # Calculate averages and variances
+            actual_unit_price = total_actual_cost / total_actual_qty if total_actual_qty else 0
+
+            if total_actual_qty:
+                unit_price_var = line.unit_price - actual_unit_price
+                qty_var = line.quantity - total_actual_qty
+                cost_var = line.subtotal - total_actual_cost
+            else:
+                unit_price_var = '-'
+                qty_var = '-'
+                cost_var = '-'
 
             data['raw_materials'].append({
                 'item_name': line.product_id.name,
@@ -744,14 +767,54 @@ class BudgetManagement(models.Model):
                 'budgeted_unit': line.quantity,
                 'budgeted_cost': line.subtotal,
                 'actual_unit_price': actual_unit_price,
-                'actual_unit_consumed': actual_qty,
-                'actual_cost': actual_cost,
-                'unit_price_variance': '-',
-                'unit_variance': '-',
-                'cost_variance': '-',
+                'actual_unit_consumed': total_actual_qty,
+                'actual_cost': total_actual_cost,
+                'unit_price_variance': unit_price_var,
+                'unit_variance': qty_var,
+                'cost_variance': cost_var,
             })
 
-        # Prepare other products data (no actuals for these)
+        # 2. Operational Costs (new section)
+        total_operations_cost = 0
+        operation_details = []
+
+        for mo in mos:
+            if mo.state == 'done':
+                # Calculate work center costs
+                for workorder in mo.workorder_ids:
+                    duration = workorder.duration / 60  # Convert minutes to hours
+                    hourly_cost = workorder.workcenter_id.costs_hour
+                    op_cost = duration * hourly_cost
+
+                    operation_details.append({
+                        'mo_name': mo.name,
+                        'workcenter': workorder.workcenter_id.name,
+                        'operation': workorder.operation_id.name or 'Main Operation',
+                        'duration': duration,
+                        'hourly_cost': hourly_cost,
+                        'total_cost': op_cost
+                    })
+                    total_operations_cost += op_cost
+
+        # Add operations summary to data
+        data['operations'].append({
+            'item_name': 'Manufacturing Operations',
+            'specification': 'All work centers',
+            'unit': 'Hours',
+            'budgeted_unit_price': '-',  # Can add your budgeted rates if available
+            'budgeted_unit': '-',
+            'budgeted_cost': '-',
+            'actual_unit_price': total_operations_cost / sum(
+                op['duration'] for op in operation_details) if operation_details else 0,
+            'actual_unit_consumed': sum(op['duration'] for op in operation_details),
+            'actual_cost': total_operations_cost,
+            'unit_price_variance': '-',
+            'unit_variance': '-',
+            'cost_variance': '-',
+            'details': operation_details  # Keep detailed breakdown
+        })
+
+        # Keep existing other products and costs logic
         for line in self.other_product_line_ids:
             data['other_products'].append({
                 'item_name': line.product_id.name,
@@ -768,22 +831,77 @@ class BudgetManagement(models.Model):
                 'cost_variance': '-',
             })
 
-        # Prepare other costs data (no actuals for these)
-        for line in self.other_cost_line_ids:
-            data['other_costs'].append({
-                'item_name': line.product_id.name if line.product_id else line.cost_type.name,
-                'specification': line.product_id.default_code if line.product_id else '-',
-                'unit': line.uom_id.name if line.uom_id else '-',
-                'budgeted_unit_price': line.unit_price,
-                'budgeted_unit': line.quantity,
-                'budgeted_cost': line.subtotal,
-                'actual_unit_price': '-',
-                'actual_unit_consumed': '-',
-                'actual_cost': '-',
-                'unit_price_variance': '-',
-                'unit_variance': '-',
-                'cost_variance': '-',
-            })
+        # for line in self.other_cost_line_ids:
+        #     data['other_costs'].append({
+        #         'item_name': line.product_id.name if line.product_id else line.cost_type.name,
+        #         'specification': line.product_id.default_code if line.product_id else '-',
+        #         'unit': line.uom_id.name if line.uom_id else '-',
+        #         'budgeted_unit_price': line.unit_price,
+        #         'budgeted_unit': line.quantity,
+        #         'budgeted_cost': line.subtotal,
+        #         'actual_unit_price': '-',
+        #         'actual_unit_consumed': '-',
+        #         'actual_cost': '-',
+        #         'unit_price_variance': '-',
+        #         'unit_variance': '-',
+        #         'cost_variance': '-',
+        #     })
+
+            # 4️⃣ OTHER COSTS
+
+            # Compute total finished quantity from sale order lines with BOM
+            total_finished_qty = sum(
+                line.product_uom_qty
+                for line in self.sale_order_id.order_line
+                if line.product_id.bom_ids
+            ) if self.sale_order_id else 0.0
+            if total_finished_qty == 0.0:
+                total_finished_qty = 1.0  # avoid division by zero
+
+            AnalyticLine = self.env['account.analytic.line']
+
+            for line in self.other_cost_line_ids:
+                domain = [
+                    ('account_id', '=', self.analytic_account_id.id),
+                    # ('general_account_id', '=', line.account_id.id),
+                ]
+                # if self.date_from:
+                #     domain.append(('date', '>=', self.date_from))
+                # if self.date_to:
+                #     domain.append(('date', '<=', self.date_to))
+
+                analytic_lines = AnalyticLine.search(domain)
+                actual_cost = -sum(analytic_lines.mapped('amount'))
+
+                actual_unit_price = actual_cost / total_finished_qty if total_finished_qty else 0
+
+                unit_price_var = line.unit_price - actual_unit_price
+                qty_var = line.quantity - total_finished_qty
+                cost_var = line.subtotal - actual_cost
+
+                data['other_costs'].append({
+                    'item_name': line.product_id.name if line.product_id else (line.cost_type.name or '-'),
+                    'specification': line.product_id.default_code if line.product_id else '-',
+                    'unit': line.uom_id.name if line.uom_id else '-',
+                    'budgeted_unit_price': line.unit_price,
+                    'budgeted_unit': line.quantity,
+                    'budgeted_cost': line.subtotal,
+                    'actual_unit_price': actual_unit_price,
+                    'actual_unit_consumed': total_finished_qty,
+                    'actual_cost': actual_cost,
+                    'unit_price_variance': unit_price_var,
+                    'unit_variance': qty_var,
+                    'cost_variance': cost_var,
+                    # 'analytic_entries': [
+                    #     {
+                    #         'date': al.date,
+                    #         'name': al.name,
+                    #         'amount': -al.amount,
+                    #         'move_name': al.move_id.name if al.move_id else '',
+                    #     }
+                    #     for al in analytic_lines
+                    # ]
+                })
 
         return data
 
@@ -838,8 +956,8 @@ class BudgetManagement(models.Model):
         # ========== COST SHEET ==========
         sheet1 = workbook.add_worksheet('Cost Sheet')
 
-        # Define formats
-        bold_format = workbook.add_format({'bold': True})
+        # Define formats with borders
+        bold_format = workbook.add_format({'bold': True, 'border': 1})
         header_format = workbook.add_format({
             'bold': True,
             'align': 'center',
@@ -847,14 +965,16 @@ class BudgetManagement(models.Model):
             'bg_color': '#D3D3D3',
             'border': 1
         })
-        currency_format = workbook.add_format({'num_format': '#,##0.00'})
+        currency_format = workbook.add_format({'num_format': '#,##0.00', 'border': 1})
         total_format = workbook.add_format({
             'bold': True,
             'top': 1,
-            'num_format': '#,##0.00'
+            'num_format': '#,##0.00',
+            'border': 1
         })
+        regular_format = workbook.add_format({'border': 1})  # For regular cells with border
 
-        # Set column widths
+        # Set column widths for Cost Sheet
         sheet1.set_column('A:A', 30)  # Item Name
         sheet1.set_column('B:B', 20)  # Specification
         sheet1.set_column('C:C', 10)  # Unit
@@ -862,81 +982,95 @@ class BudgetManagement(models.Model):
         sheet1.set_column('E:E', 15)  # Unit Required
         sheet1.set_column('F:F', 15)  # Cost
 
-        # Write header
+        # Write header for Cost Sheet
         row = self._write_report_header(sheet1, workbook, company_name, quotation_title)
 
-        # Write headers
+        # Write headers for Cost Sheet
         headers = ['Item Name', 'Specification', 'Unit', 'Unit Price', 'Unit Required', 'Cost']
         for col, header in enumerate(headers):
             sheet1.write(row, col, header, header_format)
         row += 1
 
-        # Write raw materials data
+        # Write raw materials data with borders
         sheet1.write(row, 0, 'RAW MATERIALS', bold_format)
+        for col in range(1, len(headers)):  # Fill remaining cells with bordered empty cells
+            sheet1.write(row, col, '', regular_format)
         row += 1
 
         for item in cost_sheet_data['raw_materials']:
-            sheet1.write(row, 0, item['item_name'])
-            sheet1.write(row, 1, item['specification'])
-            sheet1.write(row, 2, item['unit'])
+            sheet1.write(row, 0, item['item_name'], regular_format)
+            sheet1.write(row, 1, item['specification'], regular_format)
+            sheet1.write(row, 2, item['unit'], regular_format)
             sheet1.write_number(row, 3, item['unit_price'], currency_format)
             sheet1.write_number(row, 4, item['unit_required'], currency_format)
             sheet1.write_number(row, 5, item['cost'], currency_format)
             row += 1
 
-        # Write raw materials total
+        # Write raw materials total with borders
         raw_total = sum(item['cost'] for item in cost_sheet_data['raw_materials'])
         sheet1.write(row, 4, 'Total:', bold_format)
         sheet1.write_number(row, 5, raw_total, total_format)
+        for col in range(0, 4):  # Fill remaining cells with bordered empty cells
+            sheet1.write(row, col, '', regular_format)
         row += 2
 
-        # Write other products data
+        # Write other products data with borders
         sheet1.write(row, 0, 'OTHER PRODUCTS', bold_format)
+        for col in range(1, len(headers)):  # Fill remaining cells with bordered empty cells
+            sheet1.write(row, col, '', regular_format)
         row += 1
 
         for item in cost_sheet_data['other_products']:
-            sheet1.write(row, 0, item['item_name'])
-            sheet1.write(row, 1, item['specification'])
-            sheet1.write(row, 2, item['unit'])
+            sheet1.write(row, 0, item['item_name'], regular_format)
+            sheet1.write(row, 1, item['specification'], regular_format)
+            sheet1.write(row, 2, item['unit'], regular_format)
             sheet1.write_number(row, 3, item['unit_price'], currency_format)
             sheet1.write_number(row, 4, item['unit_required'], currency_format)
             sheet1.write_number(row, 5, item['cost'], currency_format)
             row += 1
 
-        # Write other products total
+        # Write other products total with borders
         other_prod_total = sum(item['cost'] for item in cost_sheet_data['other_products'])
         sheet1.write(row, 4, 'Total:', bold_format)
         sheet1.write_number(row, 5, other_prod_total, total_format)
+        for col in range(0, 4):  # Fill remaining cells with bordered empty cells
+            sheet1.write(row, col, '', regular_format)
         row += 2
 
-        # Write other costs data
+        # Write other costs data with borders
         sheet1.write(row, 0, 'OTHER COSTS', bold_format)
+        for col in range(1, len(headers)):  # Fill remaining cells with bordered empty cells
+            sheet1.write(row, col, '', regular_format)
         row += 1
 
         for item in cost_sheet_data['other_costs']:
-            sheet1.write(row, 0, item['item_name'])
-            sheet1.write(row, 1, item['specification'])
-            sheet1.write(row, 2, item['unit'])
+            sheet1.write(row, 0, item['item_name'], regular_format)
+            sheet1.write(row, 1, item['specification'], regular_format)
+            sheet1.write(row, 2, item['unit'], regular_format)
             sheet1.write_number(row, 3, item['unit_price'], currency_format)
             sheet1.write_number(row, 4, item['unit_required'], currency_format)
             sheet1.write_number(row, 5, item['cost'], currency_format)
             row += 1
 
-        # Write other costs total
+        # Write other costs total with borders
         other_cost_total = sum(item['cost'] for item in cost_sheet_data['other_costs'])
         sheet1.write(row, 4, 'Total:', bold_format)
         sheet1.write_number(row, 5, other_cost_total, total_format)
+        for col in range(0, 4):  # Fill remaining cells with bordered empty cells
+            sheet1.write(row, col, '', regular_format)
         row += 1
 
-        # Write grand total
+        # Write grand total with borders
         grand_total = raw_total + other_prod_total + other_cost_total
         sheet1.write(row, 4, 'GRAND TOTAL:', bold_format)
         sheet1.write_number(row, 5, grand_total, total_format)
+        for col in range(0, 4):  # Fill remaining cells with bordered empty cells
+            sheet1.write(row, col, '', regular_format)
 
         # ========== COST VS ACTUAL SHEET ==========
         sheet2 = workbook.add_worksheet('Cost Vs Actual')
 
-        # Set column widths for second sheet
+        # Set column widths for Cost Vs Actual sheet
         sheet2.set_column('A:A', 30)  # Item Name
         sheet2.set_column('B:B', 20)  # Specification
         sheet2.set_column('C:C', 10)  # Unit
@@ -950,10 +1084,10 @@ class BudgetManagement(models.Model):
         sheet2.set_column('K:K', 15)  # Unit Variance
         sheet2.set_column('L:L', 15)  # Cost Variance
 
-        # Write header
+        # Write header for Cost Vs Actual sheet
         row = self._write_report_header(sheet2, workbook, company_name, quotation_title)
 
-        # Write headers for second sheet
+        # Write headers for Cost Vs Actual sheet
         headers = [
             'Item Name', 'Specification', 'Unit',
             'Budgeted Unit Price', 'Budgeted Unit', 'Budgeted Cost',
@@ -964,14 +1098,16 @@ class BudgetManagement(models.Model):
             sheet2.write(row, col, header, header_format)
         row += 1
 
-        # Write raw materials data
+        # 1. Write raw materials data with borders
         sheet2.write(row, 0, 'RAW MATERIALS', bold_format)
+        for col in range(1, len(headers)):  # Fill remaining cells with bordered empty cells
+            sheet2.write(row, col, '', regular_format)
         row += 1
 
         for item in cost_vs_actual_data['raw_materials']:
-            sheet2.write(row, 0, item['item_name'])
-            sheet2.write(row, 1, item['specification'])
-            sheet2.write(row, 2, item['unit'])
+            sheet2.write(row, 0, item['item_name'], regular_format)
+            sheet2.write(row, 1, item['specification'], regular_format)
+            sheet2.write(row, 2, item['unit'], regular_format)
             sheet2.write_number(row, 3, item['budgeted_unit_price'], currency_format)
             sheet2.write_number(row, 4, item['budgeted_unit'], currency_format)
             sheet2.write_number(row, 5, item['budgeted_cost'], currency_format)
@@ -979,85 +1115,143 @@ class BudgetManagement(models.Model):
             if isinstance(item['actual_unit_price'], (int, float)):
                 sheet2.write_number(row, 6, item['actual_unit_price'], currency_format)
             else:
-                sheet2.write(row, 6, item['actual_unit_price'])
+                sheet2.write(row, 6, item['actual_unit_price'], regular_format)
 
             if isinstance(item['actual_unit_consumed'], (int, float)):
                 sheet2.write_number(row, 7, item['actual_unit_consumed'], currency_format)
             else:
-                sheet2.write(row, 7, item['actual_unit_consumed'])
+                sheet2.write(row, 7, item['actual_unit_consumed'], regular_format)
 
             if isinstance(item['actual_cost'], (int, float)):
                 sheet2.write_number(row, 8, item['actual_cost'], currency_format)
             else:
-                sheet2.write(row, 8, item['actual_cost'])
+                sheet2.write(row, 8, item['actual_cost'], regular_format)
 
-            sheet2.write(row, 9, item['unit_price_variance'])
-            sheet2.write(row, 10, item['unit_variance'])
-            sheet2.write(row, 11, item['cost_variance'])
+            sheet2.write(row, 9, item['unit_price_variance'], regular_format)
+            sheet2.write(row, 10, item['unit_variance'], regular_format)
+            sheet2.write(row, 11, item['cost_variance'], regular_format)
             row += 1
 
-        # Write raw materials total
+        # Write raw materials total with borders
         sheet2.write(row, 4, 'Total:', bold_format)
         sheet2.write_number(row, 5, raw_total, total_format)
         if any(isinstance(item['actual_cost'], (int, float)) for item in cost_vs_actual_data['raw_materials']):
             actual_total = sum(item['actual_cost'] for item in cost_vs_actual_data['raw_materials'] if
                                isinstance(item['actual_cost'], (int, float)))
             sheet2.write_number(row, 8, actual_total, total_format)
+        # Fill remaining cells with bordered empty cells
+        for col in [0, 1, 2, 3, 6, 7, 9, 10, 11]:
+            sheet2.write(row, col, '', regular_format)
         row += 2
 
-        # Write other products data
+        # 2. Write operational costs (commented section with borders)
+        """
+        # Operational costs section - commented but with border formatting if uncommented
+        sheet2.write(row, 0, 'OPERATIONAL COSTS', bold_format)
+        for col in range(1, len(headers)):  # Fill remaining cells with bordered empty cells
+            sheet2.write(row, col, '', regular_format)
+        row += 1
+
+        # Calculate operational costs from all MOs
+        total_operational_cost = 0
+        total_operational_hours = 0
+
+        for mo in self.env['mrp.production'].search([('project_id', '=', self.project_id.id)]):
+            if mo.state == 'done':
+                for wo in mo.workorder_ids:
+                    duration_hours = wo.duration / 60.0  # Convert minutes to hours
+                    total_operational_hours += duration_hours
+                    total_operational_cost += duration_hours * wo.workcenter_id.costs_hour
+
+        # Write operational cost summary with borders
+        avg_hourly_rate = total_operational_cost / total_operational_hours if total_operational_hours else 0
+
+        sheet2.write(row, 0, 'Manufacturing Operations', regular_format)
+        sheet2.write(row, 1, 'All work centers', regular_format)
+        sheet2.write(row, 2, 'Hours', regular_format)
+        sheet2.write(row, 3, '-', regular_format)  # Budgeted unit price
+        sheet2.write(row, 4, '-', regular_format)  # Budgeted unit
+        sheet2.write(row, 5, '-', regular_format)  # Budgeted cost
+        sheet2.write_number(row, 6, avg_hourly_rate, currency_format)  # Actual unit price
+        sheet2.write_number(row, 7, total_operational_hours, currency_format)  # Actual unit consumed
+        sheet2.write_number(row, 8, total_operational_cost, currency_format)  # Actual cost
+        sheet2.write(row, 9, '-', regular_format)  # Unit price variance
+        sheet2.write(row, 10, '-', regular_format)  # Unit variance
+        sheet2.write(row, 11, '-', regular_format)  # Cost variance
+        row += 1
+
+        # Update actual total to include operational costs
+        if 'actual_total' in locals():
+            actual_total += total_operational_cost
+        else:
+            actual_total = total_operational_cost
+        """
+
+        # 3. Write other products data with borders
         sheet2.write(row, 0, 'OTHER PRODUCTS', bold_format)
+        for col in range(1, len(headers)):  # Fill remaining cells with bordered empty cells
+            sheet2.write(row, col, '', regular_format)
         row += 1
 
         for item in cost_vs_actual_data['other_products']:
-            sheet2.write(row, 0, item['item_name'])
-            sheet2.write(row, 1, item['specification'])
-            sheet2.write(row, 2, item['unit'])
+            sheet2.write(row, 0, item['item_name'], regular_format)
+            sheet2.write(row, 1, item['specification'], regular_format)
+            sheet2.write(row, 2, item['unit'], regular_format)
             sheet2.write_number(row, 3, item['budgeted_unit_price'], currency_format)
             sheet2.write_number(row, 4, item['budgeted_unit'], currency_format)
             sheet2.write_number(row, 5, item['budgeted_cost'], currency_format)
-            sheet2.write(row, 6, item['actual_unit_price'])
-            sheet2.write(row, 7, item['actual_unit_consumed'])
-            sheet2.write(row, 8, item['actual_cost'])
-            sheet2.write(row, 9, item['unit_price_variance'])
-            sheet2.write(row, 10, item['unit_variance'])
-            sheet2.write(row, 11, item['cost_variance'])
+            sheet2.write(row, 6, item['actual_unit_price'], regular_format)
+            sheet2.write(row, 7, item['actual_unit_consumed'], regular_format)
+            sheet2.write(row, 8, item['actual_cost'], regular_format)
+            sheet2.write(row, 9, item['unit_price_variance'], regular_format)
+            sheet2.write(row, 10, item['unit_variance'], regular_format)
+            sheet2.write(row, 11, item['cost_variance'], regular_format)
             row += 1
 
-        # Write other products total
+        # Write other products total with borders
         sheet2.write(row, 4, 'Total:', bold_format)
         sheet2.write_number(row, 5, other_prod_total, total_format)
+        # Fill remaining cells with bordered empty cells
+        for col in [0, 1, 2, 3, 6, 7, 8, 9, 10, 11]:
+            sheet2.write(row, col, '', regular_format)
         row += 2
 
-        # Write other costs data
+        # 4. Write other costs data with borders
         sheet2.write(row, 0, 'OTHER COSTS', bold_format)
+        for col in range(1, len(headers)):  # Fill remaining cells with bordered empty cells
+            sheet2.write(row, col, '', regular_format)
         row += 1
 
         for item in cost_vs_actual_data['other_costs']:
-            sheet2.write(row, 0, item['item_name'])
-            sheet2.write(row, 1, item['specification'])
-            sheet2.write(row, 2, item['unit'])
+            sheet2.write(row, 0, item['item_name'], regular_format)
+            sheet2.write(row, 1, item['specification'], regular_format)
+            sheet2.write(row, 2, item['unit'], regular_format)
             sheet2.write_number(row, 3, item['budgeted_unit_price'], currency_format)
             sheet2.write_number(row, 4, item['budgeted_unit'], currency_format)
             sheet2.write_number(row, 5, item['budgeted_cost'], currency_format)
-            sheet2.write(row, 6, item['actual_unit_price'])
-            sheet2.write(row, 7, item['actual_unit_consumed'])
-            sheet2.write(row, 8, item['actual_cost'])
-            sheet2.write(row, 9, item['unit_price_variance'])
-            sheet2.write(row, 10, item['unit_variance'])
-            sheet2.write(row, 11, item['cost_variance'])
+            sheet2.write(row, 6, item['actual_unit_price'], regular_format)
+            sheet2.write(row, 7, item['actual_unit_consumed'], regular_format)
+            sheet2.write(row, 8, item['actual_cost'], regular_format)
+            sheet2.write(row, 9, item['unit_price_variance'], regular_format)
+            sheet2.write(row, 10, item['unit_variance'], regular_format)
+            sheet2.write(row, 11, item['cost_variance'], regular_format)
             row += 1
 
-        # Write other costs total
+        # Write other costs total with borders
         sheet2.write(row, 4, 'Total:', bold_format)
         sheet2.write_number(row, 5, other_cost_total, total_format)
+        # Fill remaining cells with bordered empty cells
+        for col in [0, 1, 2, 3, 6, 7, 8, 9, 10, 11]:
+            sheet2.write(row, col, '', regular_format)
         row += 1
 
-        # Write grand total
+        # Write grand total with borders (now includes operational costs)
         sheet2.write(row, 4, 'GRAND TOTAL:', bold_format)
         sheet2.write_number(row, 5, grand_total, total_format)
-        if 'actual_total' in locals():
-            sheet2.write_number(row, 8, actual_total, total_format)
+        sheet2.write_number(row, 8, actual_total, total_format)
+        # Fill remaining cells with bordered empty cells
+        for col in [0, 1, 2, 3, 6, 7, 9, 10, 11]:
+            sheet2.write(row, col, '', regular_format)
 
         workbook.close()
         output.seek(0)
@@ -1091,6 +1285,7 @@ class BudgetManagement(models.Model):
 
         # Prepare data
         cost_sheet_data = self._prepare_cost_sheet_data()
+        # cost_vs_actual_data = self._prepare_cost_vs_actual_data()
 
         # Get header information
         company_name = self.company_id.name or 'Company Name'
@@ -1100,7 +1295,7 @@ class BudgetManagement(models.Model):
         sheet1 = workbook.add_worksheet('Cost Sheet')
 
         # Define formats
-        bold_format = workbook.add_format({'bold': True})
+        bold_format = workbook.add_format({'bold': True, 'border': 1})
         header_format = workbook.add_format({
             'bold': True,
             'align': 'center',
@@ -1108,12 +1303,14 @@ class BudgetManagement(models.Model):
             'bg_color': '#D3D3D3',
             'border': 1
         })
-        currency_format = workbook.add_format({'num_format': '#,##0.00'})
+        currency_format = workbook.add_format({'num_format': '#,##0.00', 'border': 1})
         total_format = workbook.add_format({
             'bold': True,
             'top': 1,
-            'num_format': '#,##0.00'
+            'num_format': '#,##0.00',
+            'border': 1
         })
+        regular_format = workbook.add_format({'border': 1})  # New format for regular cells with border
 
         # Set column widths
         sheet1.set_column('A:A', 30)  # Item Name
@@ -1134,12 +1331,15 @@ class BudgetManagement(models.Model):
 
         # Write raw materials data
         sheet1.write(row, 0, 'RAW MATERIALS', bold_format)
+        # Fill remaining cells in the row with bordered empty cells
+        for col in range(1, len(headers)):
+            sheet1.write(row, col, '', regular_format)
         row += 1
 
         for item in cost_sheet_data['raw_materials']:
-            sheet1.write(row, 0, item['item_name'])
-            sheet1.write(row, 1, item['specification'])
-            sheet1.write(row, 2, item['unit'])
+            sheet1.write(row, 0, item['item_name'], regular_format)
+            sheet1.write(row, 1, item['specification'], regular_format)
+            sheet1.write(row, 2, item['unit'], regular_format)
             sheet1.write_number(row, 3, item['unit_price'], currency_format)
             sheet1.write_number(row, 4, item['unit_required'], currency_format)
             sheet1.write_number(row, 5, item['cost'], currency_format)
@@ -1149,16 +1349,22 @@ class BudgetManagement(models.Model):
         raw_total = sum(item['cost'] for item in cost_sheet_data['raw_materials'])
         sheet1.write(row, 4, 'Total:', bold_format)
         sheet1.write_number(row, 5, raw_total, total_format)
+        # Fill remaining cells in the total row with bordered empty cells
+        for col in range(0, 4):
+            sheet1.write(row, col, '', regular_format)
         row += 2
 
         # Write other products data
         sheet1.write(row, 0, 'OTHER PRODUCTS', bold_format)
+        # Fill remaining cells in the row with bordered empty cells
+        for col in range(1, len(headers)):
+            sheet1.write(row, col, '', regular_format)
         row += 1
 
         for item in cost_sheet_data['other_products']:
-            sheet1.write(row, 0, item['item_name'])
-            sheet1.write(row, 1, item['specification'])
-            sheet1.write(row, 2, item['unit'])
+            sheet1.write(row, 0, item['item_name'], regular_format)
+            sheet1.write(row, 1, item['specification'], regular_format)
+            sheet1.write(row, 2, item['unit'], regular_format)
             sheet1.write_number(row, 3, item['unit_price'], currency_format)
             sheet1.write_number(row, 4, item['unit_required'], currency_format)
             sheet1.write_number(row, 5, item['cost'], currency_format)
@@ -1168,16 +1374,22 @@ class BudgetManagement(models.Model):
         other_prod_total = sum(item['cost'] for item in cost_sheet_data['other_products'])
         sheet1.write(row, 4, 'Total:', bold_format)
         sheet1.write_number(row, 5, other_prod_total, total_format)
+        # Fill remaining cells in the total row with bordered empty cells
+        for col in range(0, 4):
+            sheet1.write(row, col, '', regular_format)
         row += 2
 
         # Write other costs data
         sheet1.write(row, 0, 'OTHER COSTS', bold_format)
+        # Fill remaining cells in the row with bordered empty cells
+        for col in range(1, len(headers)):
+            sheet1.write(row, col, '', regular_format)
         row += 1
 
         for item in cost_sheet_data['other_costs']:
-            sheet1.write(row, 0, item['item_name'])
-            sheet1.write(row, 1, item['specification'])
-            sheet1.write(row, 2, item['unit'])
+            sheet1.write(row, 0, item['item_name'], regular_format)
+            sheet1.write(row, 1, item['specification'], regular_format)
+            sheet1.write(row, 2, item['unit'], regular_format)
             sheet1.write_number(row, 3, item['unit_price'], currency_format)
             sheet1.write_number(row, 4, item['unit_required'], currency_format)
             sheet1.write_number(row, 5, item['cost'], currency_format)
@@ -1187,12 +1399,18 @@ class BudgetManagement(models.Model):
         other_cost_total = sum(item['cost'] for item in cost_sheet_data['other_costs'])
         sheet1.write(row, 4, 'Total:', bold_format)
         sheet1.write_number(row, 5, other_cost_total, total_format)
+        # Fill remaining cells in the total row with bordered empty cells
+        for col in range(0, 4):
+            sheet1.write(row, col, '', regular_format)
         row += 1
 
         # Write grand total
         grand_total = raw_total + other_prod_total + other_cost_total
         sheet1.write(row, 4, 'GRAND TOTAL:', bold_format)
         sheet1.write_number(row, 5, grand_total, total_format)
+        # Fill remaining cells in the grand total row with bordered empty cells
+        for col in range(0, 4):
+            sheet1.write(row, col, '', regular_format)
 
         workbook.close()
         output.seek(0)
@@ -1648,14 +1866,14 @@ class BudgetOtherCostLine(models.Model):
             # Check if this cost line already exists in parent
             existing_line = parent.other_cost_line_ids.filtered(
                 lambda l: (l.product_id.id == vals.get('product_id') and
-                           l.name == vals.get('name') and
+                           l.cost_type == vals.get('cost_type') and
                            l.account_id.id == vals.get('account_id'))
             )
 
             if not existing_line:
                 parent_updates.append({
                     'product_id': vals.get('product_id'),
-                    'name': vals.get('name'),
+                    'cost_type': vals.get('cost_type'),
                     'account_id': vals.get('account_id'),
                     'quantity': vals.get('quantity', 1.0),
                     'uom_id': vals.get('uom_id'),
@@ -1670,7 +1888,7 @@ class BudgetOtherCostLine(models.Model):
         return records
 
     @api.depends('budget_id.merged_budget_ids.other_cost_line_ids.product_id',
-                 'budget_id.merged_budget_ids.other_cost_line_ids.name',
+                 'budget_id.merged_budget_ids.other_cost_line_ids.cost_type',
                  'budget_id.merged_budget_ids.other_cost_line_ids.account_id',
                  'budget_id.merged_budget_ids.other_cost_line_ids.quantity',
                  'budget_id.merged_budget_ids.other_cost_line_ids.unit_price')
@@ -1684,7 +1902,7 @@ class BudgetOtherCostLine(models.Model):
                 for child_budget in line.budget_id.merged_budget_ids:
                     child_lines = child_budget.other_cost_line_ids.filtered(
                         lambda l: (l.product_id == line.product_id and
-                                   l.name == line.name and
+                                   l.cost_type.id == line.cost_type.id and
                                    l.account_id == line.account_id)
                     )
                     for child_line in child_lines:
@@ -1705,8 +1923,45 @@ class BudgetOtherCostLine(models.Model):
     @api.onchange('product_id')
     def _onchange_product_id(self):
         if self.product_id:
-            self.name = self.product_id.name
+            self.unit_price = self.product_id.standard_price
             if self.product_id.property_account_expense_id:
                 self.account_id = self.product_id.property_account_expense_id
             elif self.product_id.categ_id.property_account_expense_categ_id:
                 self.account_id = self.product_id.categ_id.property_account_expense_categ_id
+
+
+
+class BudgetMaterialConsumptionLine(models.Model):
+    _name = 'budget.material.consumption.line'
+    _description = 'Budget Material Consumption Line'
+
+    budget_id = fields.Many2one('budget.management', string='Budget Reference', ondelete='cascade')
+    product_id = fields.Many2one(
+        'product.product',
+        string='Material Item',
+    )
+    from_date = fields.Date(string='From Date', required=True)
+    to_date = fields.Date(string='To Date', required=True)
+
+    quantity = fields.Float(string='Quantity', default=1.0)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
+    unit_price = fields.Float(string='Cost Price', digits='Product Price')
+
+
+    subtotal = fields.Float(
+        string='Subtotal',
+        compute='_compute_subtotal',
+        store=True,
+        digits='Product Price'
+    )
+
+
+    @api.depends('quantity', 'unit_price')
+    def _compute_subtotal(self):
+        for line in self:
+            line.subtotal = line.quantity * line.unit_price
+
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        if self.product_id:
+            self.unit_price = self.product_id.standard_price

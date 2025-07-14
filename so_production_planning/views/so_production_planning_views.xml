@@ -32,7 +32,7 @@
                         invisible="state == 'cancel' or state == 'done'"/>
                     <button name="action_draft" string="Set to Draft" type="object"
                         invisible="state != 'cancel' or state != 'done'"/>
-                    <button name="action_create_mo" string="Create MOs" type="object"
+                    <button name="action_create_mo" string="Create Manufacturing Order" type="object"
                         class="oe_highlight"
                         invisible ="state != 'confirmed'"/>
                     <field name="state" widget="statusbar"/>
