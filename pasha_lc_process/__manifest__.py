@@ -8,7 +8,7 @@
     'summary': 'Manage your foreign purchase activities',
     'description': """Manage your foreign purchase activities.""",
     'author': 'Mir InfoSys',
-    'depends': ['base', 'purchase', 'mail', 'stock', 'accountant', 'stock_landed_costs',],
+    'depends': ['base', 'purchase', 'mail', 'stock', 'accountant', 'stock_landed_costs', 'stock_accountant', 'misl_requisition'],
     'data': [
         'security/lc_groups.xml',
         'security/ir.model.access.csv',

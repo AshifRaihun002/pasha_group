@@ -10,6 +10,12 @@ class RequisitionMasterExt(models.Model):
 
     rfq_count = fields.Integer(string='RFQ count', default=0, compute='compute_rfq_count')
     po_count = fields.Integer(string='PO count', default=0, compute='_compute_po_count')
+    purchase_currency_type = fields.Selection(
+        [
+            ('local_purchase', 'Local Purchase'),
+            ('foreign_purchase', 'Foreign Purchase')
+        ], string="Purchase Currency Types", default="local_purchase"
+    )
 
     def get_user_department(self):
         for rec in self:
@@ -172,6 +178,7 @@ class RequisitionMasterExt(models.Model):
                 'payment_type': line.payment_type,
                 'qo_partner_id': line.qo_partner_id.id
             }) for line in req.product_service_req_id if line.remaining_qty > 0])
+        purchase_currency_type = self[0].purchase_currency_type if len(self) else 'local_purchase'
         # purchase_payment_type = self.mapped('purchase_requisition_type')
         return {
             'type': 'ir.actions.act_window',
@@ -182,6 +189,7 @@ class RequisitionMasterExt(models.Model):
             'context': {
                 'default_purchase_requisition_ids': self.ids,
                 "default_po_wizard_line_ids": po_line,
+                'default_purchase_type': purchase_currency_type,
             }
         }
 

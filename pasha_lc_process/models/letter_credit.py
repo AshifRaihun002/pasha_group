@@ -247,7 +247,7 @@ class LetterOfCredit(models.Model):
 
             state = lc.state
             if lc.state == "confirm" and purchases:
-                state = "approve"
+                state = "confirm"
             elif lc.state in ("approve", "done") and not purchases:
                 state = "confirm"
 
@@ -602,46 +602,47 @@ class LetterOfCredit(models.Model):
                 'journal_id': record.lc_margin_journal.id,
                 'ref': f'LC Margin: {record.name}',
                 'date': fields.Date.context_today(self),
-                'line_ids': [],
+                'line_ids': [
+                    # Debit: LC Margin Account
+                    (0, 0, {
+                        'name': f"LC Margin for {record.name}",
+                        'account_id': record.lc_margin_acc.id,
+                        'debit': record.margin_value_bdt,
+                        'credit': 0.0,
+                        'currency_id': record.currency_id.id if record.currency_id else False,
+                    }),
+                    # Credit: Journal's default account
+                    (0, 0, {
+                        'name': f"LC Margin for {record.name}",
+                        'account_id': credit_account.id,
+                        'debit': 0.0,
+                        'credit': record.margin_value_bdt,
+                        'currency_id': record.currency_id.id if record.currency_id else False,
+                    }),
+                ],
             }
 
-            # Debit: LC Margin Account
-            move_vals['line_ids'].append((0, 0, {
-                'name': f"LC Margin for {record.name}",
-                'account_id': record.lc_margin_acc.id,
-                'debit': record.margin_value_bdt,
-                'credit': 0.0,
-                'currency_id': record.currency_id.id if record.currency_id else False,
-            }))
+            try:
+                move = self.env['account.move'].create(move_vals)
+                move.action_post()
 
-            # Credit: Journal's default account
-            move_vals['line_ids'].append((0, 0, {
-                'name': f"LC Margin for {record.name}",
-                'account_id': credit_account.id,
-                'debit': 0.0,
-                'credit': record.margin_value_bdt,
-                'currency_id': record.currency_id.id if record.currency_id else False,
-            }))
+                # Only update state after successful post
+                record.lc_margin_voucher_number = move.id
+                record.state = 'lc_open'
 
-            # Create and post move
-            move = self.env['account.move'].create(move_vals)
-            move.action_post()
+                record.message_post(
+                    body=f"LC Margin Journal Entry <a href='/web#id={move.id}&model=account.move'>{move.name}</a> created.")
 
-            # Optionally store the journal entry ID
-            record.lc_margin_voucher_number = move.id
-            record.state = 'lc_open'
+                return {
+                    'name': 'LC Margin Journal Entry',
+                    'type': 'ir.actions.act_window',
+                    'res_model': 'account.move',
+                    'res_id': move.id,
+                    'view_mode': 'form',
+                }
 
-            # Post message in chatter
-            record.message_post(
-                body=f"LC Margin Journal Entry <a href='/web#id={move.id}&model=account.move'>{move.name}</a> created.")
-
-            return {
-                'name': 'LC Margin Journal Entry',
-                'type': 'ir.actions.act_window',
-                'res_model': 'account.move',
-                'res_id': move.id,
-                'view_mode': 'form',
-            }
+            except Exception as e:
+                raise UserError(f"Failed to create or post journal entry: {str(e)}")
 
     def action_create_lc_payment_entry(self):
         for record in self:
@@ -676,35 +677,35 @@ class LetterOfCredit(models.Model):
                 'line_ids': [],
             }
 
-            # Credit: Vendor Payable (so it appears as an outstanding debit on the Vendor Bill)
+            # CREDIT: Vendor Payable
             move_vals['line_ids'].append((0, 0, {
-                'name': f"LC Payment to {record.partner_id.name}",
+                'name': f"LC Payable to {record.partner_id.name}",
                 'account_id': record.partner_id.property_account_payable_id.id,
                 'partner_id': record.partner_id.id,
-                'debit': 0.0,
-                'credit': total_amount,
+                'debit': total_amount,
+                'credit': 0.0,
                 'currency_id': record.currency_id.id if record.currency_id else False,
             }))
 
-            # Debit: Bank/Cash (Actual payment)
-            if bank_amount > 0:
-                move_vals['line_ids'].append((0, 0, {
-                    'name': f"Bank Payment for LC {record.name}",
-                    'account_id': bank_account.id,
-                    'partner_id': record.partner_id.id,
-                    'debit': bank_amount,
-                    'credit': 0.0,
-                    'currency_id': record.currency_id.id if record.currency_id else False,
-                }))
-
-            # Debit: LC Margin (if applicable)
+            # DEBIT: LC Margin (if applicable)
             if margin_amount > 0:
                 move_vals['line_ids'].append((0, 0, {
                     'name': f"LC Margin for {record.name}",
                     'account_id': record.lc_margin_acc.id,
                     'partner_id': record.partner_id.id,
-                    'debit': margin_amount,
-                    'credit': 0.0,
+                    'debit': 0.0,
+                    'credit': margin_amount,
+                    'currency_id': record.currency_id.id if record.currency_id else False,
+                }))
+
+            # DEBIT: Bank/Cash (actual payment)
+            if bank_amount > 0:
+                move_vals['line_ids'].append((0, 0, {
+                    'name': f"Bank Payment for LC {record.name}",
+                    'account_id': bank_account.id,
+                    'partner_id': record.partner_id.id,
+                    'debit': 0.0,
+                    'credit': bank_amount,
                     'currency_id': record.currency_id.id if record.currency_id else False,
                 }))
 
@@ -712,7 +713,7 @@ class LetterOfCredit(models.Model):
             move = self.env['account.move'].create(move_vals)
             move.action_post()
 
-            # Attempt to reconcile with the latest open Vendor Bill
+            # Reconcile with earliest open vendor bill
             bill = self.env['account.move'].search([
                 ('partner_id', '=', record.partner_id.id),
                 ('move_type', '=', 'in_invoice'),
@@ -729,11 +730,11 @@ class LetterOfCredit(models.Model):
                 if bill_lines and payment_lines:
                     (bill_lines + payment_lines).reconcile()
 
-            # Store the created move and update state
+            # Save journal entry and update state
             record.lc_vendor_voucher = move.id
             record.state = 'lc_document'
 
-            # Chatter log
+            # Log to chatter
             record.message_post(
                 body=f"LC Payment Journal Entry <a href='/web#id={move.id}&model=account.move'>{move.name}</a> created."
             )
@@ -745,6 +746,73 @@ class LetterOfCredit(models.Model):
                 'res_id': move.id,
                 'view_mode': 'form',
             }
+
+    # def action_create_lc_payment_entry(self):
+    #     for record in self:
+    #         if not record.partner_id:
+    #             raise UserError("Vendor must be defined.")
+    #
+    #         if not record.lc_vendor_payment_journal:
+    #             raise UserError("Vendor Payment Journal must be set.")
+    #
+    #         if not record.lc_vendor_payment_journal.default_account_id:
+    #             raise UserError("The selected Vendor Journal does not have a default account.")
+    #
+    #         if record.lc_total_amount_bdt <= 0:
+    #             raise UserError("LC Total Amount must be greater than 0.")
+    #
+    #         # Find the matching vendor bill
+    #         bill = self.env['account.move'].search([
+    #             ('partner_id', '=', record.partner_id.id),
+    #             ('move_type', '=', 'in_invoice'),
+    #             ('state', '=', 'posted'),
+    #             ('amount_residual', '>', 0),
+    #         ], order='date asc', limit=1)
+    #
+    #         if not bill:
+    #             raise UserError("No posted vendor bill found to register payment.")
+    #
+    #         # Find payable line from the bill
+    #         payable_line = bill.line_ids.filtered(
+    #             lambda l: l.account_id == record.partner_id.property_account_payable_id and l.amount_residual > 0)
+    #
+    #         # if not payable_line:
+    #         #     raise UserError("No open payable line found for selected vendor bill.")
+    #
+    #         # Trigger payment register wizard manually
+    #         register_payment_wizard = self.env['account.payment.register'].with_context(
+    #             active_model='account.move.line',
+    #             active_ids=payable_line.ids
+    #         ).create({
+    #             'payment_date': fields.Date.context_today(self),
+    #             'journal_id': record.lc_vendor_payment_journal.id,
+    #             'amount': record.lc_total_amount_bdt,
+    #             'currency_id': record.currency_id.id,
+    #             'local_currency': record.local_currency or 1.0,
+    #             'partner_id': record.partner_id.id,
+    #             'payment_type': 'outbound',
+    #             'partner_type': 'supplier',
+    #         })
+    #
+    #         payments = register_payment_wizard._create_payments()
+    #
+    #         if not payments:
+    #             raise UserError("Payment could not be created.")
+    #
+    #         payment = payments[0]
+    #         record.lc_vendor_voucher = payment.move_id.id
+    #         record.state = 'lc_document'
+    #
+    #         record.message_post(
+    #             body=f"LC Payment created via Payment Wizard. Journal Entry: <a href='/web#id={payment.move_id.id}&model=account.move'>{payment.move_id.name}</a>")
+    #
+    #         return {
+    #             'name': 'LC Payment Entry',
+    #             'type': 'ir.actions.act_window',
+    #             'res_model': 'account.move',
+    #             'res_id': payment.move_id.id,
+    #             'view_mode': 'form',
+    #         }
 
 
 class LetterCreditLine(models.Model):
