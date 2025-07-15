@@ -10,7 +10,7 @@ class SalesReportWizard(models.TransientModel):
 
     # from_date = fields.Date(string='From Date', required=True)
     # to_date = fields.Date(string='To Date', required=True)
-    year_ids = fields.Many2many('account.fiscal.year', string='Years', required=True)
+    year_ids = fields.Many2many('delivery.report.year', string='Years', required=True)
     product_ids = fields.Many2many('product.product', string='Products', required=True)
     project_ids = fields.Many2many('project.project', string='Projects')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
