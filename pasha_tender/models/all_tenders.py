@@ -12,7 +12,8 @@ class AllTenders(models.Model):
     state = fields.Selection([
         ('draft', 'Draft'),
         ('confirmed', 'Confirmed'),
-        ('cancel', 'Cancel')
+        ('cancel', 'Cancel'),
+        ('close', 'Close')
     ], default='draft', tracking=True, string='Status')
     bid_package_no = fields.Char(string='BID Package', tracking=True)
     sub_package_no = fields.Char(string='Sub package No', tracking=True)
@@ -81,6 +82,10 @@ class AllTenders(models.Model):
     def action_confirm(self):
         for record in self:
             record.state = 'confirmed'
+
+    def action_close(self):
+        for record in self:
+            record.state = 'close'
 
     @api.model_create_multi
     def create(self, vals_list):
