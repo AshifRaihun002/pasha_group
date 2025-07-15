@@ -24,7 +24,7 @@ class MrpProduction(models.Model):
         string='Reproduction Scraps'
     )
 
-    is_sr_created = fields.Boolean(string='Is SR Created', default=False, readonly=True)
+    is_sr_created = fields.Boolean(string='Is SR Created', default=False, readonly=True, copy=False)
 
     store_requisition_count = fields.Integer(
         string="Store Requisition Count",
@@ -149,6 +149,7 @@ class MrpProduction(models.Model):
                 'company_id': production.company_id.id,
                 # Add any other necessary fields: requester, warehouse, etc.
             })
+            requisition._compute_get_budget_domain()
 
             # Optionally link back to MRP
             # production.write({'store_requisition_id': requisition.id})
