@@ -39,8 +39,8 @@
             <field name="target">new</field>
         </record>
 
-        <menuitem name="Sale Order Delivery" id="sale_delivery_report_ico_menu"
-                  web_icon="sales_delivery_report,static/description/menu_icon.png"/>
+        <menuitem name="Sales Delivery" id="sale_delivery_report_ico_menu" sequence="1"
+                  web_icon="sales_delivery_report,static/description/icon.png"/>
 
         <menuitem name="Reporting" id="inherited_menu_reporting_sale_reporting"
                   parent="sales_delivery_report.sale_delivery_report_ico_menu"
