@@ -850,59 +850,50 @@ class BudgetManagement(models.Model):
 
         # 4️⃣ OTHER COSTS
         # Compute total finished quantity from sale order lines with BOM
-            total_finished_qty = sum(
-                line.product_uom_qty
-                for line in self.sale_order_id.order_line
-                if line.product_id.bom_ids
-            ) if self.sale_order_id else 0.0
-            if total_finished_qty == 0.0:
-                total_finished_qty = 1.0  # avoid division by zero
+        total_finished_qty = sum(
+            line.product_uom_qty
+            for line in self.sale_order_id.order_line
+            if line.product_id.bom_ids
+        ) if self.sale_order_id else 0.0
+        if total_finished_qty == 0.0:
+            total_finished_qty = 1.0  # avoid division by zero
 
-            AnalyticLine = self.env['account.analytic.line']
+        AnalyticLine = self.env['account.analytic.line']
 
-            print(self.analytic_account_id.id, total_finished_qty)
-            for line in self.other_cost_line_ids:
-                domain = [
-                    ('account_id', '=', self.analytic_account_id.id),
-                    # ('general_account_id', '=', line.account_id.id),
-                ]
-                # if self.date_from:
-                #     domain.append(('date', '>=', self.date_from))
-                # if self.date_to:
-                #     domain.append(('date', '<=', self.date_to))
+        for line in self.other_cost_line_ids:
+            domain = [
+                ('account_id', '=', self.analytic_account_id.id),
+                ('general_account_id', '=', line.account_id.id),
+            ]
+            # if self.date_from:
+            #     domain.append(('date', '>=', self.date_from))
+            # if self.date_to:
+            #     domain.append(('date', '<=', self.date_to))
 
-                analytic_lines = AnalyticLine.search(domain)
-                actual_cost = -sum(analytic_lines.mapped('amount'))
+            analytic_lines = AnalyticLine.search(domain)
+            actual_cost = -sum(analytic_lines.mapped('amount'))
 
-                actual_unit_price = actual_cost / total_finished_qty if total_finished_qty else 0
+            actual_unit_price = actual_cost / total_finished_qty if total_finished_qty else 0
 
-                unit_price_var = line.unit_price - actual_unit_price
-                qty_var = line.quantity - total_finished_qty
-                cost_var = line.subtotal - actual_cost
+            unit_price_var = line.unit_price - actual_unit_price
+            qty_var = line.quantity - total_finished_qty
+            cost_var = line.subtotal - actual_cost
 
-                data['other_costs'].append({
-                    'item_name': line.product_id.name if line.product_id else (line.cost_type.name or '-'),
-                    'specification': line.product_id.default_code if line.product_id else '-',
-                    'unit': line.uom_id.name if line.uom_id else '-',
-                    'budgeted_unit_price': line.unit_price,
-                    'budgeted_unit': line.quantity,
-                    'budgeted_cost': line.subtotal,
-                    'actual_unit_price': actual_unit_price,
-                    'actual_unit_consumed': total_finished_qty,
-                    'actual_cost': actual_cost,
-                    'unit_price_variance': unit_price_var,
-                    'unit_variance': qty_var,
-                    'cost_variance': cost_var,
-                    # 'analytic_entries': [
-                    #     {
-                    #         'date': al.date,
-                    #         'name': al.name,
-                    #         'amount': -al.amount,
-                    #         'move_name': al.move_id.name if al.move_id else '',
-                    #     }
-                    #     for al in analytic_lines
-                    # ]
-                })
+            data['other_costs'].append({
+                'item_name': line.product_id.name if line.product_id else (line.cost_type.name or '-'),
+                'specification': line.product_id.default_code if line.product_id else '-',
+                'unit': line.uom_id.name if line.uom_id else '-',
+                'budgeted_unit_price': line.unit_price,
+                'budgeted_unit': line.quantity,
+                'budgeted_cost': line.subtotal,
+                'actual_unit_price': actual_unit_price,
+                'actual_unit_consumed': total_finished_qty,
+                'actual_cost': actual_cost,
+                'unit_price_variance': unit_price_var,
+                'unit_variance': qty_var,
+                'cost_variance': cost_var,
+
+            })
 
         return data
 
@@ -1902,9 +1893,9 @@ class BudgetOtherCostLine(models.Model):
 
                 for child_budget in line.budget_id.merged_budget_ids:
                     child_lines = child_budget.other_cost_line_ids.filtered(
-                        lambda l: (l.product_id == line.product_id and
+                        lambda l: (l.product_id.id == line.product_id.id and
                                    l.cost_type.id == line.cost_type.id and
-                                   l.account_id == line.account_id)
+                                   l.account_id.id == line.account_id.id)
                     )
                     for child_line in child_lines:
                         sum_qty += child_line.quantity
