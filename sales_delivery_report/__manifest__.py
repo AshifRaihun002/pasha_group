@@ -24,6 +24,7 @@ Long description of module's purpose
     'data': [
         'security/ir.model.access.csv',
         'views/sales_delivery_menu.xml',
+        'views/delivery_report_year_views.xml',
         'report/custom_so_delivery_report.xml',
     ],
 
