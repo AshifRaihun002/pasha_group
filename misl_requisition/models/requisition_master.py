@@ -1,6 +1,8 @@
 from collections import defaultdict
+from datetime import date
 
 from odoo import _, api, fields, models
+from odoo.api import readonly
 from odoo.exceptions import UserError, ValidationError
 
 RECEIVING_STATUS = [
@@ -55,18 +57,43 @@ class RequisitionMain(models.Model):
         string='Project'
     )
 
-    budget_id = fields.Many2one(
-        'budget.management',
-        string='Budget'
-    )
-
     is_from_sr_wizard = fields.Boolean(string='Is From SR Wizard', default=False)
 
+    budget_id = fields.Many2one(
+        'budget.management',
+        string='Budget', compute="_compute_get_budget_domain", store=True,
+    )
+
+    # domain = lambda self: self.get_budget_domain()
+    # @api.depends('company_id', 'project_id')
+    # def get_budget_domain(self):
+    #     today = date.today()
+    #     return [
+    #         ('company_id', '=', self.company_id.id),
+    #         ('project_id', '=', self.project_id.id),
+    #         ('budget_type', '=', 'project'),
+    #         ('date_from', '<=', today),
+    #         ('date_to', '>=', today),
+    #     ]
+
     @api.onchange('project_id')
-    def _onchange_project_id(self):
+    def _compute_get_budget_domain(self):
+        today = date.today()
+        domain = [('company_id', '=', self.company_id.id),
+                  ('project_id', '=', self.project_id.id),
+                  ('budget_type', '=', 'project'),
+                  ('date_from', '<=', today),
+                  ('date_to', '>=', today),
+                  ]
         for rec in self:
             if rec.project_id:
-                rec.budget_id = False
+                rec.budget_id = self.env['budget.management'].search(domain, limit=1)
+
+    # @api.onchange('project_id')
+    # def _onchange_project_id(self):
+    #     for rec in self:
+    #         if rec.project_id:
+    #             rec.budget_id = False
 
     def _default_employee(self):
         return self.env["hr.employee"].search(
@@ -959,7 +986,6 @@ class RequisitionMain(models.Model):
                         budget_line.sudo().write({'store_consumed_qty': updated_qty})
 
                     record.product_service_req_id.sudo().write({'store_consumed_qty': 0.0})
-
 
                 # for SR Budget resetting/canceling the consumed qty reverting calculation(ends)
 
