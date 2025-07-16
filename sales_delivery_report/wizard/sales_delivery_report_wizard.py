@@ -10,7 +10,7 @@ class SalesReportWizard(models.TransientModel):
 
     # from_date = fields.Date(string='From Date', required=True)
     # to_date = fields.Date(string='To Date', required=True)
-    year_ids = fields.Many2many('account.fiscal.year', string='Years', required=True)
+    year_ids = fields.Many2many('delivery.report.year', string='Years', required=True)
     product_ids = fields.Many2many('product.product', string='Products', required=True)
     project_ids = fields.Many2many('project.project', string='Projects')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
@@ -31,7 +31,7 @@ class SalesReportWizard(models.TransientModel):
 
         for year in self.year_ids:
             year_start = datetime(year.date_from.year, 1, 1)
-            year_end = datetime(year.date_from.year, 12, 31, 23, 59, 59)
+            year_end = datetime(year.date_to.year, 12, 31, 23, 59, 59)
 
             for product in self.product_ids:
                 for project in self.project_ids:
@@ -39,8 +39,8 @@ class SalesReportWizard(models.TransientModel):
                         ('product_id', '=', product.id),
                         ('order_id.state', 'in', ['sale', 'done']),
                         ('order_id.project_id', '=', project.id),
-                        ('create_date', '>=', year_start),
-                        ('create_date', '<=', year_end),
+                        ('order_id.date_order', '>=', year_start),
+                        ('order_id.date_order', '<=', year_end),
                     ]
 
                     lines = SaleOrderLine.search(domain)
