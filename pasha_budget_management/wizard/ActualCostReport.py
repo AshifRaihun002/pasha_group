@@ -40,10 +40,6 @@ class ActualCostPrintReportWizard(models.TransientModel):
             'docs': self,
             'report_data': report_data,
         }
-        for da in report_data:
-            print(da, '*********')
-            print(da['lines'], '###############')
-
         return self.env.ref('pasha_budget_management.report_action_actual_cost_print_report').report_action(self,
                                                                                                             data=data)
 
