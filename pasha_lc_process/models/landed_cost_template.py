@@ -158,6 +158,10 @@ class LandedCostTemplateLine(models.Model):
         domain="[('deprecated', '=', False)]",
         required=True,
     )
+    landed_cost_type = fields.Selection([
+        ('custom_duty', 'Custom Duty'),
+        ('cnf_charge', 'CNF Charge')
+    ], string="Cost Type", default='custom_duty', required=True)
     split_method = fields.Selection(
         SPLIT_METHOD,
         string="Split Method",
