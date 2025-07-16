@@ -31,7 +31,7 @@ class SalesReportWizard(models.TransientModel):
 
         for year in self.year_ids:
             year_start = datetime(year.date_from.year, 1, 1)
-            year_end = datetime(year.date_from.year, 12, 31, 23, 59, 59)
+            year_end = datetime(year.date_to.year, 12, 31, 23, 59, 59)
 
             for product in self.product_ids:
                 for project in self.project_ids:
@@ -39,8 +39,8 @@ class SalesReportWizard(models.TransientModel):
                         ('product_id', '=', product.id),
                         ('order_id.state', 'in', ['sale', 'done']),
                         ('order_id.project_id', '=', project.id),
-                        ('create_date', '>=', year_start),
-                        ('create_date', '<=', year_end),
+                        ('order_id.date_order', '>=', year_start),
+                        ('order_id.date_order', '<=', year_end),
                     ]
 
                     lines = SaleOrderLine.search(domain)
