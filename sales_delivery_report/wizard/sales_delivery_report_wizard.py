@@ -1,4 +1,5 @@
 from odoo import models, fields, api
+from odoo.api import readonly
 from odoo.exceptions import ValidationError
 from collections import defaultdict
 from datetime import datetime, timedelta
@@ -13,17 +14,21 @@ class SalesReportWizard(models.TransientModel):
     year_ids = fields.Many2many('delivery.report.year', string='Years', required=True)
     product_ids = fields.Many2many('product.product', string='Products', required=True)
     project_ids = fields.Many2many('project.project', string='Projects')
-    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company,
+                                 readonly=True)
 
     @api.onchange('product_ids')
     def _onchange_product_ids(self):
         if self.product_ids:
             project_ids = self.env['sale.order.line'].sudo().search([
                 ('product_id', 'in', self.product_ids.ids),
-                ('order_id.state', 'in', ['sale', 'done'])
+                ('order_id.state', 'in', ['sale', 'done']),
+                ('order_id.company_id', '=', self.company_id.id)
             ]).mapped('order_id.project_id')
 
             self.project_ids = project_ids
+        else:
+            self.project_ids = False
 
     def get_detailed_report_data(self):
         result = defaultdict(lambda: defaultdict(list))

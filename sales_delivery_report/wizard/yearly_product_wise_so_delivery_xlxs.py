@@ -11,6 +11,7 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
         company = data['company']
 
         worksheet = workbook.add_worksheet("Yearly Delivery Report")
+        worksheet_2 = workbook.add_worksheet("test Delivery Report")
 
         title_format = workbook.add_format({
             'bold': True, 'font_size': 14, 'align': 'center', 'valign': 'vcenter'})
