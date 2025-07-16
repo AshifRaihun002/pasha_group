@@ -74,6 +74,37 @@
                             class="btn-secondary"
                             invisible="state in ('cancel')"
                             groups="pasha_lc_process.group_lc_manager"/>
+
+                    <button name="action_create_loan"
+                            string="Create Loan"
+                            type="object"
+                            class="btn-primary"
+                            groups="pasha_lc_process.group_lc_manager"
+                            invisible="loan_id != False or lc_vendor_voucher != False or state in ('draft','approve','done','lc_document')"/>
+
+                    <button name="action_create_vendor_payment"
+                            string="Additional Charge Payment"
+                            type="object"
+                            class="btn-primary"
+                            groups="pasha_lc_process.group_lc_manager"/>
+
+                    <button name="action_open_payment_wizard"
+                            type="object"
+                            string="Create Vendor Payment"
+                            class="btn-primary"
+                            icon="fa-plus"/>
+                    <button name="action_create_vendor_bill"
+                            type="object"
+                            string="Create Additional Bill"
+                            class="btn-primary"
+                            invisible="1"
+                    />
+                    <button name="action_open_vendor_bill_wizard"
+                            string="Create Additional Bill"
+                            type="object"
+                            class="btn-primary"/>
+
+
                 </header>
                 <sheet>
 
@@ -131,6 +162,32 @@
                                 </span>
                             </div>
                         </button>
+                        <field name="loan_id" invisible="1"/>
+
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_open_related_loan"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-money"
+                                    invisible="loan_id == False">
+                                <div class="o_stat_info">
+                                    <span class="o_stat_text">Loan</span>
+                                </div>
+                            </button>
+                            <button name="action_view_vendor_payments"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-money"
+                                    invisible="payment_count == 0">
+                                <field name="payment_count" widget="statinfo" string="Vendor Payment"/>
+                            </button>
+                            <button name="action_view_add_charge_vendor_bills"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-file-invoice-dollar">
+                                <field name="add_charge_vendor_bill_count" widget="statinfo" string="Vendor Bills"/>
+                            </button>
+                        </div>
 
                     </div>
                     <div class="oe_title mb-3">
@@ -206,6 +263,10 @@
                         <page string="Landed Cost Lines" readonly="state in ('done')">
                             <group>
                                 <field name="lc_journal_id" readonly="state=='done'"/>
+                                <field name="add_journal_id" readonly="state=='done'"/>
+                                <field name="add_partner_id"/>
+                                <field name="payment_id" readonly="1" force_save="1" invisible="1"/>
+                                <field name="add_charge_vendor_bill" readonly="1" force_save="1"/>
                             </group>
                             <field name="lc_cost_line_ids">
                                 <list editable="bottom" create="True">

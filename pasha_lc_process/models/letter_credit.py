@@ -132,8 +132,13 @@ class LetterOfCredit(models.Model):
     )
     lc_journal_id = fields.Many2one(
         'account.journal',
-        string="Margin Journal Entry"
+        string="Custom Duty Journal"
     )
+    add_journal_id = fields.Many2one(
+        'account.journal',
+        string="Additional Journal"
+    )
+    add_payment_entry = fields.Many2one('account.move', string="Additional Duty Payment", readonly=True)
     lc_margin_acc = fields.Many2one(
         'account.account',
         string="LC Margin Acc"
@@ -202,7 +207,7 @@ class LetterOfCredit(models.Model):
         string="LC Landed Cost Lines"
     )
 
-    voucher_number = fields.Many2one('account.move', string="Journal Entry", readonly=True)
+    voucher_number = fields.Many2one('account.move', string="Custom Duty Payment", readonly=True)
     lc_margin_voucher_number = fields.Many2one('account.move', string="Margin Payment", readonly=False)
     lc_vendor_voucher = fields.Many2one('account.move', string="Vendor Payment", readonly=False)
 
@@ -212,6 +217,82 @@ class LetterOfCredit(models.Model):
         store=True,
         tracking=True,
     )
+    payment_id = fields.Many2one('account.payment', string="Vendor Payment")
+    add_partner_id = fields.Many2one('res.partner', string='Vendor for Additional Charge')
+
+    loan_id = fields.Many2one('loan.management', string="Related Loan", readonly=True, copy=False)
+
+    payment_ids = fields.Many2many('account.payment', string="Vendor Payments", readonly=True)
+
+    payment_count = fields.Integer(compute='_compute_payment_count', string="Payment Count")
+    add_charge_vendor_bill = fields.Many2many(
+        'account.move',
+        'lc_vendor_bill_rel',
+        'lc_id',
+        'bill_id',
+        string="Vendor Bills",
+        domain=[('move_type', '=', 'in_invoice')],
+        copy=False,
+    )
+    add_charge_vendor_bill_count = fields.Integer(
+        string="Vendor Bill Count",
+        compute="_compute_add_charge_vendor_bill_count"
+    )
+
+    def _compute_add_charge_vendor_bill_count(self):
+        for record in self:
+            record.add_charge_vendor_bill_count = len(record.add_charge_vendor_bill)
+
+    def action_view_add_charge_vendor_bills(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Additional Vendor Bills',
+            'res_model': 'account.move',
+            'view_mode': 'list,form',
+            'domain': [('id', 'in', self.add_charge_vendor_bill.ids)],
+            'context': {'create': False},
+            'target': 'current',
+        }
+
+    def action_open_vendor_bill_wizard(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Create Vendor Bill',
+            'res_model': 'lc.vendor.bill.wizard',
+            'view_mode': 'form',
+            'view_id': self.env.ref('pasha_lc_process.view_lc_vendor_bill_wizard_form').id,
+            'target': 'new',
+            'context': {
+                'default_lc_id': self.id,
+            },
+        }
+
+    def _compute_payment_count(self):
+        for rec in self:
+            rec.payment_count = len(rec.payment_ids)
+
+    def action_open_payment_wizard(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'lc.vendor.payment.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_lc_id': self.id,
+            }
+        }
+
+    def action_view_vendor_payments(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Vendor Payments',
+            'res_model': 'account.payment',
+            'view_mode': 'list,form',
+            'domain': [('id', 'in', self.payment_ids.ids)],
+        }
 
     @api.depends('amount_total', 'local_currency')
     def _compute_lc_total_amount_bdt(self):
@@ -322,12 +403,159 @@ class LetterOfCredit(models.Model):
                 )
             )
 
+    def action_create_loan(self):
+        self.ensure_one()
+
+        if self.loan_id:
+            return {
+                'type': 'ir.actions.act_window',
+                'res_model': 'loan.management',
+                'view_mode': 'form',
+                'res_id': self.loan_id.id,
+                'target': 'current',
+            }
+
+        loan = self.env['loan.management'].create({
+            'principle_amount': self.lc_total_amount_bdt,
+            'company_id': self.company_id.id,
+            'date': fields.Date.context_today(self),
+            'name': 'New',  # This will trigger default
+            # Add more mappings if necessary, like config_id, bank, journal, etc.
+        })
+
+        self.loan_id = loan.id
+
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'loan.management',
+            'view_mode': 'form',
+            'res_id': loan.id,
+            'target': 'current',
+        }
+
+    def action_open_related_loan(self):
+        self.ensure_one()
+        if not self.loan_id:
+            raise UserError(_("No related loan has been created yet."))
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Loan'),
+            'res_model': 'loan.management',
+            'view_mode': 'form',
+            'res_id': self.loan_id.id,
+            'target': 'current',
+        }
+
+    def action_create_vendor_payment(self):
+        for record in self:
+            if not record.lc_journal_id:
+                raise UserError("Please define a Journal in the LC record.")
+
+            # Filter CNF charge lines
+            cnf_lines = record.lc_cost_line_ids.filtered(
+                lambda l: l.amount > 0 and l.landed_cost_type == 'cnf_charge'
+            )
+
+            if not cnf_lines:
+                raise UserError("No 'CNF Charge' lines with amount found.")
+
+            # Sum all cnf_charge line amounts
+            total_amount = sum(cnf_lines.mapped('amount'))
+
+            # Determine partner: (Assuming you have a field or logic)
+            # For now, raise error if not explicitly given
+            partner = record.partner_id if hasattr(record, 'partner_id') and record.partner_id else None
+            if not partner:
+                raise UserError("Please assign a Vendor to the LC record.")
+
+            payment_vals = {
+                'partner_id': partner.id,
+                'partner_type': 'supplier',
+                'payment_type': 'outbound',
+                'journal_id': record.lc_journal_id.id,
+                'amount': total_amount,
+                'currency_id': record.company_id.currency_id.id,
+                'date': fields.Date.context_today(self),
+                'memo': f'Additional Charges Payment for LC: {record.name}',
+            }
+
+            payment = self.env['account.payment'].create(payment_vals)
+            payment.action_post()  # comment out this line if you want to keep it in draft
+
+            record.payment_id = payment.id
+
+            record.message_post(
+                body=f"Vendor Payment <a href='/web#id={payment.id}&model=account.payment'>{payment.name}</a> created.")
+
+            return {
+                'name': 'Vendor Payment',
+                'type': 'ir.actions.act_window',
+                'res_model': 'account.payment',
+                'res_id': payment.id,
+                'view_mode': 'form',
+            }
+
+    def action_create_vendor_bill(self):
+        for record in self:
+            if not record.add_partner_id:
+                raise UserError("Please assign an Additional Charge Vendor (add_partner_id).")
+
+            # Filter only CNF charge lines
+            cnf_lines = record.lc_cost_line_ids.filtered(
+                lambda l: l.amount > 0 and l.landed_cost_type == 'cnf_charge'
+            )
+
+            if not cnf_lines:
+                raise UserError("No 'CNF Charge' lines with amount found.")
+
+            invoice_lines = []
+            for line in cnf_lines:
+                if not line.account_id:
+                    raise UserError(f"No account set for CNF line '{line.product_id.name or line.id}'.")
+                if not line.product_id:
+                    raise UserError(f"No product selected for CNF line with amount {line.amount}.")
+
+                invoice_lines.append((0, 0, {
+                    'product_id': line.product_id.id,
+                    'name': line.product_id.name,
+                    'quantity': 1,
+                    'price_unit': line.amount,
+                    'account_id': line.account_id.id,
+                    'currency_id': record.currency_id.id,
+                }))
+
+            move_vals = {
+                'move_type': 'in_invoice',
+                'partner_id': record.add_partner_id.id,
+                'invoice_date': fields.Date.context_today(self),
+                'invoice_origin': record.name,
+                'company_id': record.company_id.id,
+                'currency_id': record.company_id.currency_id.id,
+                'invoice_line_ids': invoice_lines,
+            }
+
+            bill = self.env['account.move'].with_company(record.company_id).create(move_vals)
+            record.add_charge_vendor_bill = bill.id
+
+            record.message_post(
+                body=f"Vendor Bill <a href='/web#id={bill.id}&model=account.move'>{bill.name}</a> created from CNF Charges."
+            )
+
+            return {
+                'type': 'ir.actions.act_window',
+                'res_model': 'account.move',
+                'res_id': bill.id,
+                'view_mode': 'form',
+                'target': 'current',
+                'context': {'force_company': record.company_id.id},
+            }
+
     def action_draft(self):
         self.ensure_one()
         if self.state == 'cancel':
             raise UserError("You cannot reset to Draft from Cancelled state.")
         self.write({'state': 'draft'})
-
 
     def action_done(self):
         if self.filtered(lambda lc: lc.state != "lc_document"):
@@ -965,7 +1193,7 @@ class LetterCreditCostLine(models.Model):
 
     landed_cost_type = fields.Selection([
         ('custom_duty', 'Custom Duty'),
-        ('cnf_charge', 'CNF Charge')
+        ('cnf_charge', 'Additional Charge')
     ], string="Cost Type", required=True)
     account_id = fields.Many2one(
         "account.account",
@@ -979,3 +1207,18 @@ class LetterCreditCostLine(models.Model):
     currency_id = fields.Many2one(related="lc_id.currency_id", readonly=True, store=True)
 
     lc_journal_id = fields.Many2one('account.journal', string="Duty Journal")
+    payment_amount = fields.Float(string="Payed Amount")
+    remaining_amount = fields.Float(string="Remaining Amount")
+
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        if self.product_id:
+            # Get default expense account (if you still want to do something with it)
+            expense_account = self.product_id.property_account_expense_id
+
+            # Set amount from product standard cost
+            self.amount = self.product_id.standard_price
+
+            # Optionally set the expense account as default
+            if expense_account:
+                self.account_id = expense_account
