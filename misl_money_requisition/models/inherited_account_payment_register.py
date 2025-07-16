@@ -53,13 +53,18 @@ class InheritedAccountPayRegister(models.TransientModel):
     def _compute_available_money_requisition_ids(self):
         for rec in self:
             move = self.env['account.move'].browse(self._context.get('active_id'))
-            if move:
-                # journal_iou = move.all_money_requisitions_ids.filtered(lambda r: r.iou_journal_id)
-                # journal_wizard = move.all_money_requisitions_ids.filtered(lambda r: rec.journal_id)
+            non_filtered_mr = non_filtered_mr = self.env['money.requisition'].search([
+                ('state', '=', 'disbursed'),
+                ('remaining_amount', '>', 0),
+                ('iou_journal_id', '=', rec.journal_id.id)
+            ]).ids
 
-                rec.available_money_requisition_ids = move.all_money_requisitions_ids.filtered(
-                    lambda
-                        r: r.state == 'disbursed' and r.remaining_amount > 0 and r.iou_journal_id.id == rec.journal_id.id).ids
+            if move:
+                # rec.available_money_requisition_ids = move.all_money_requisitions_ids.filtered(
+                #     lambda
+                #         r: r.state == 'disbursed' and r.remaining_amount > 0 and r.iou_journal_id.id == rec.journal_id.id).ids
+                #
+                rec.available_money_requisition_ids = non_filtered_mr
             else:
                 rec.available_money_requisition_ids = False
 
@@ -74,7 +79,6 @@ class InheritedAccountPayRegister(models.TransientModel):
             )
         else:
             self.all_money_requisitions_ids = [(5, 0, 0)]
-
 
     @api.depends('all_money_requisitions_ids.remaining_amount')
     def _compute_remaining_money_amount(self):
