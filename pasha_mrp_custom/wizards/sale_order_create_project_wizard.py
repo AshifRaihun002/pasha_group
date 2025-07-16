@@ -9,6 +9,7 @@ class SaleOrderCreateProjectWizard(models.TransientModel):
     name = fields.Char(string='Project Name', required=True)
     date_start = fields.Date(string='Start Date')
     date_end = fields.Date(string='End Date')
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
     @api.model
     def default_get(self, fields_list):
@@ -19,6 +20,7 @@ class SaleOrderCreateProjectWizard(models.TransientModel):
             res.update({
                 'sale_order_id': sale_order.id,
                 'name': f"{sale_order.partner_id.name} - {sale_order.name}",
+                'company_id': sale_order.company_id.id,
             })
         return res
 
@@ -29,17 +31,20 @@ class SaleOrderCreateProjectWizard(models.TransientModel):
 
         # Check for existing project with the same name
         existing_project = self.env['project.project'].search([
-            ('name', '=', self.name)
+            ('name', '=', self.name),
+            ('company_id', '=', self.company_id.id)
         ], limit=1)
 
         if existing_project:
             self.sale_order_id.project_id = existing_project
         else:
+            # Create project with analytic account
             project_vals = {
                 'name': self.name,
                 'partner_id': self.sale_order_id.partner_id.id,
                 'date_start': self.date_start,
                 'date': self.date_end,
+                'company_id': self.company_id.id,
             }
             project = self.env['project.project'].create(project_vals)
             self.sale_order_id.project_id = project

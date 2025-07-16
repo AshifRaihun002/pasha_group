@@ -36,8 +36,5 @@
 
 
 
-    <menuitem id="menu_budget_cost_report" name="Reports" parent="menu_budget_management_root"/>
-    <menuitem id="menu_actual_cost_report" name="Actual Cost" parent="menu_budget_cost_report" action="action_actual_cost_print_report_wizard"/>
-
 
 </odoo>

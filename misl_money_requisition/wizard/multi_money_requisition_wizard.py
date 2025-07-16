@@ -138,12 +138,12 @@ class RequisitionWizard(models.TransientModel):
             'type': 'ir.actions.act_window',
             # 'name': 'Money Requisition',
             'res_model': 'money.requisition',
-            'view_mode': 'form',
+            'view_mode': 'form,list',
             'res_id': money_requisition.id,
             'view_id': self.env.ref('misl_money_requisition.money_requisition_master_form').id,
             # 'domain': [('id', '=', money_requisition.id), ('requisition_type', '=', 'money')],
             'domain': [('id', '=', money_requisition.id)],
-            'target': 'main',
+            'target': 'current',
             # 'tag': 'reload'
         }
 

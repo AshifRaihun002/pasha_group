@@ -6,7 +6,7 @@
     "description": """PASHA Tender.""",
     "author": "Mehedi Khan",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.1.1.2",
+    "version": "18.0.1.1.4",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "account", "product", "purchase", "misl_money_requisition", "calendar", "sale"],
     # always loaded

@@ -26,9 +26,7 @@ class ReturnPaymentJournal(models.TransientModel):
                                              default = lambda self: self.env['account.journal'].search([
                                                  ('type', 'in', ('bank', 'cash')),
                                                  ('company_id', '=', self.active_mr.company_id.id)],
-                                                 limit=1)
-    ,
-                                             required=True)
+                                                 limit=1), required=True)
     money_requisition_id = fields.Many2one('money.requisition', string="Money Requisition",
                                            default=lambda self: self.env.context.get('money_requisition_id', False))
     money_requisition_state = fields.Selection(

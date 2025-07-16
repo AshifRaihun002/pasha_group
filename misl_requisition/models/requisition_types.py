@@ -26,7 +26,7 @@ class ProductServiceRequisition(models.Model):
     product_id = fields.Many2one('product.product', 'Item', required=True,)
     default_code = fields.Char(related='product_id.default_code', string="Internal Reference")
     description = fields.Many2many(related='product_id.product_template_variant_value_ids', string="Description")
-    budget_product_qty = fields.Float('Budget Quantity', default=0.0, compute="_compute_budget_product_qty",
+    budget_product_qty = fields.Float('Quantity of Budget', default=0.0, compute="_compute_budget_product_qty",
                                       store=True)
     store_consumed_qty = fields.Float(string="SR Consumed Qty")
     product_qty = fields.Float('Requesting Quantity', digits='Product Unit of Measure', default=1, required=True)

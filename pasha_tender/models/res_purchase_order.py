@@ -27,6 +27,20 @@ class InheritPurchaseOrder(models.Model):
             'context': {'create': False, 'edit': False, 'delete': False}
         }
 
+    @api.depends('requisition_master_ids', 'tender_ids')
+    def _compute_all_money_requisitions_ids(self):
+        """Override the method to include tender_ids"""
+        super(InheritPurchaseOrder, self)._compute_all_money_requisitions_ids()
+        for rec in self:
+            if rec.tender_ids:
+                money_reqs = self.env['money.requisition'].search([
+                    ('tender_ids', 'in', rec.tender_ids.ids),
+                ])
+                rec.all_money_requisitions_ids = money_reqs.ids
+
+            # else:
+            #     rec.all_money_requisitions_ids = False
+
 
 class PurchaseOrderLineExt(models.Model):
     _inherit = 'purchase.order.line'
