@@ -3,6 +3,7 @@ from collections import defaultdict
 
 class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
     _name = 'report.sales_delivery_report.yearly_so_delivery_xlsx'
+    _description = 'Product wise Delivery xlxs reports'
     _inherit = 'report.report_xlsx.abstract'
 
     def generate_xlsx_report(self, workbook, data, wizard):
