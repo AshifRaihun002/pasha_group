@@ -7,6 +7,7 @@ from odoo.tools import date_utils
 import io
 import json
 import base64
+from datetime import date
 try:
     from odoo.tools.misc import xlsxwriter
 except ImportError:
@@ -37,8 +38,10 @@ class BudgetManagement(models.Model):
     raw_material_line_ids = fields.One2many('budget.raw.material.line', 'budget_id', string='Raw Material Lines')
     finish_product_line_ids = fields.One2many('budget.finish.product.line', 'budget_id', string='Manufacturing Product Lines')
     other_product_line_ids = fields.One2many('budget.other.product.line', 'budget_id', string='Other Product Lines')
-    other_cost_line_ids = fields.One2many('budget.other.cost.line', 'budget_id', string='Overhead Cost Lines')
+    other_cost_line_ids = fields.One2many('budget.other.cost.line', 'budget_id', string='Other Cost Lines')
     material_consumption_line_ids = fields.One2many('budget.material.consumption.line', 'budget_id', string='Material consumption Lines')
+    other_cost_budgeted_line_ids = fields.One2many('other.cost.budgeted.line', 'budget_id', string='Other Cost Budgeted Lines')
+
 
     total_raw_material_cost = fields.Float(string='Total Raw Material Cost', compute='_compute_totals', store=True)
     total_finish_product_cost = fields.Float(string='Total Manufacturing Products Cost', compute='_compute_totals', store=True)
@@ -179,6 +182,7 @@ class BudgetManagement(models.Model):
                             else:
                                 raw_materials[key] = {
                                     'product_id': bom_line.product_id.id,
+                                    'item_origin': bom_line.product_id.item_origin,
                                     'uom_id': bom_line.product_uom_id.id,
                                     'quantity': bom_line.product_qty * order_line.product_uom_qty,
                                     'unit_price': bom_line.product_id.standard_price,
@@ -208,6 +212,7 @@ class BudgetManagement(models.Model):
             # Create merged raw material lines
             raw_lines = [(0, 0, {
                 'product_id': vals['product_id'],
+                'item_origin': vals['item_origin'],
                 'quantity': vals['quantity'],
                 'uom_id': vals['uom_id'],
                 'unit_price': vals['unit_price'],
@@ -258,6 +263,7 @@ class BudgetManagement(models.Model):
                         else:
                             raw_materials[key] = {
                                 'product_id': bom_line.product_id.id,
+                                'item_origin': bom_line.product_id.item_origin,
                                 'uom_id': bom_line.product_uom_id.id,
                                 'quantity': bom_line.product_qty * quantity,
                                 'unit_price': bom_line.product_id.standard_price,
@@ -268,6 +274,7 @@ class BudgetManagement(models.Model):
             # Create merged raw material lines
             raw_lines = [(0, 0, {
                 'product_id': vals['product_id'],
+                'item_origin': vals['item_origin'],
                 'quantity': vals['quantity'],
                 'uom_id': vals['uom_id'],
                 'unit_price': vals['unit_price'],
@@ -447,6 +454,7 @@ class BudgetManagement(models.Model):
                 else:
                     raw_materials[key] = {
                         'product_id': line.product_id.id,
+                        'item_origin': line.product_id.item_origin,
                         'uom_id': line.uom_id.id,
                         'quantity': line.quantity,
                         'unit_price': line.unit_price,
@@ -682,6 +690,7 @@ class BudgetManagement(models.Model):
         for line in self.raw_material_line_ids:
             data['raw_materials'].append({
                 'item_name': line.product_id.name,
+                'item_origin': line.product_id.item_origin,
                 'specification': line.product_id.default_code or '-',
                 'unit': line.uom_id.name,
                 'unit_price': line.unit_price,
@@ -762,6 +771,7 @@ class BudgetManagement(models.Model):
 
             data['raw_materials'].append({
                 'item_name': line.product_id.name,
+
                 'specification': line.product_id.default_code or '-',
                 'unit': line.uom_id.name,
                 'budgeted_unit_price': line.unit_price,
@@ -1432,6 +1442,12 @@ class BudgetRawMaterialLine(models.Model):
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product')
+    item_origin = fields.Selection(
+        [('local', 'Local'), ('foreign', 'Foreign')],
+        string='Item Origin',
+        default='local',
+        help='Indicates whether this product is Local or Foreign'
+    )
     quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price')
@@ -1547,6 +1563,28 @@ class BudgetRawMaterialLine(models.Model):
             else:
                 line.subtotal = line.quantity * line.unit_price
 
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        if self.product_id:
+            self.item_origin = self.product_id.item_origin
+
+
+    def action_open_plan_consumption_wizard(self):
+        self.ensure_one()
+        return {
+            'name': 'Plan Raw Material Consumption',
+            'type': 'ir.actions.act_window',
+            'res_model': 'plan.raw.material.consumption.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_budget_line_id': self.id,
+                'default_product_id': self.product_id.id,
+                'default_uom_id': self.uom_id.id,
+                'default_unit_price': self.unit_price,
+                'default_budget_id': self.budget_id.id,
+            }
+        }
 
 class BudgetFinishProductLine(models.Model):
     _name = 'budget.finish.product.line'
@@ -1921,7 +1959,25 @@ class BudgetOtherCostLine(models.Model):
             elif self.product_id.categ_id.property_account_expense_categ_id:
                 self.account_id = self.product_id.categ_id.property_account_expense_categ_id
 
-
+    def action_open_plan_wizard(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Plan Consumption',
+            'res_model': 'budget.plan.other.cost.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_budget_line_id': self.id,
+                'default_product_id': self.product_id.id,
+                'default_cost_type': self.cost_type.id,
+                'default_account_id': self.account_id.id,
+                'default_quantity': self.quantity,
+                'default_uom_id': self.uom_id.id,
+                'default_unit_price': self.unit_price,
+                'default_budget_id': self.budget_id.id,
+            }
+        }
 
 class BudgetMaterialConsumptionLine(models.Model):
     _name = 'budget.material.consumption.line'
@@ -1957,3 +2013,57 @@ class BudgetMaterialConsumptionLine(models.Model):
     def _onchange_product_id(self):
         if self.product_id:
             self.unit_price = self.product_id.standard_price
+
+
+class OtherCostBudgetedLine(models.Model):
+    _name = 'other.cost.budgeted.line'
+    _description = 'Budgeted Cost Line (Services & Expenses)'
+
+    budget_id = fields.Many2one('budget.management', string='Budget Reference', ondelete='cascade')
+    cost_type = fields.Many2one(
+        'budget.costing.type',
+        string='Cost Type',
+        help='Select a costing type'
+    )
+    product_id = fields.Many2one(
+        'product.product',
+        string='Cost Item',
+        domain="[('type', '=', 'service')]",
+        help="Select a service-type product"
+    )
+
+    account_id = fields.Many2one(
+        'account.account',
+        string='Expense Account',
+        domain="[('account_type', 'in', ('expense', 'expense_depreciation', 'expense_direct_cost'))]",
+        help="Accounting entry for this cost"
+    )
+    date_from = fields.Date(string='From Date', default=lambda self: date.today().replace(day=1))
+    date_to = fields.Date(string='To Date', default=lambda self: date.today())
+
+    quantity = fields.Float(string='Quantity', default=1.0)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
+    unit_price = fields.Float(string='Cost Price', digits='Product Price')
+
+
+    subtotal = fields.Float(
+        string='Subtotal',
+        compute='_compute_subtotal',
+        store=True,
+        digits='Product Price'
+    )
+
+
+    @api.depends('quantity', 'unit_price')
+    def _compute_subtotal(self):
+        for line in self:
+            line.subtotal = line.quantity * line.unit_price
+
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        if self.product_id:
+            self.unit_price = self.product_id.standard_price
+            if self.product_id.property_account_expense_id:
+                self.account_id = self.product_id.property_account_expense_id
+            elif self.product_id.categ_id.property_account_expense_categ_id:
+                self.account_id = self.product_id.categ_id.property_account_expense_categ_id

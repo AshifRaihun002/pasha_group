@@ -144,6 +144,29 @@
                                     <field name="unit_price"/>
 
                                     <field name="subtotal" readonly="1"/>
+                                    <button name="action_open_plan_wizard" string="Consume Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
+
+
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_other_cost" readonly="1" force_save="1"/>
+                            </group>
+                        </page>
+                         <page string="Other Costs Consumption" invisible="budget_type == 'product'">
+                            <field name="other_cost_budgeted_line_ids">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="cost_type"/>
+
+                                    <field name="account_id"/>
+                                    <field name="date_from" widget="date"/>
+                                    <field name="date_to" widget="date"/>
+                                    <field name="quantity" readonly="False"/>
+                                    <field name="uom_id"/>
+                                    <field name="unit_price"/>
+
+                                    <field name="subtotal" readonly="1"/>
 
                                 </list>
                             </field>
@@ -157,11 +180,14 @@
 <!--                                    <field name="is_section" column_invisible="1"/>-->
 <!--                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>-->
                                     <field name="product_id" />
+                                    <field name="item_origin" />
                                     <field name="quantity" readonly="False"/>
                                     <field name="uom_id" />
                                     <field name="unit_price" />
 <!--                                    <field name="sale_price" invisible="is_section"/>-->
                                     <field name="subtotal" />
+                                    <button name="action_open_plan_consumption_wizard" string="Consume Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
+
                                 </list>
                             </field>
                             <group class="oe_subtotal_footer oe_right fw-bold">
@@ -169,7 +195,7 @@
                             </group>
                         </page>
 
-                        <page string="Material Consumption" invisible="budget_type == 'product'">
+                        <page string="Raw Material Consumption" invisible="budget_type == 'product'">
                             <field name="material_consumption_line_ids">
                                 <list editable="bottom">
                                     <field name="product_id" />
