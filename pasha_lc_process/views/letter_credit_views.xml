@@ -104,7 +104,8 @@
                             type="object"
                             class="btn-primary"/>
 
-
+                    <button name="get_lc_cost_line_values" string="Preload" type="object" class="btn-info"
+                    invisible="state in ('draft', 'done','lc_document', 'cancel')"/>
                 </header>
                 <sheet>
 
@@ -270,8 +271,10 @@
                             </group>
                             <field name="lc_cost_line_ids">
                                 <list editable="bottom" create="True">
+                                    <field name="lc_product_id"/>
                                     <field name="product_id"/>
                                     <field name="landed_cost_type"/>
+                                    <field name="split_method"/>
                                     <field name="account_id"/>
                                     <field name="amount"/>
                                 </list>

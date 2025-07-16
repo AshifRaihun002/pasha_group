@@ -161,6 +161,45 @@ class LetterOfCredit(models.Model):
     landed_cost_actual_count = fields.Integer(string="Landed Cost Actual Count",
                                               compute="_compute_incoming_picking_count")
 
+    def get_lc_cost_line_values(self):
+        """Auto-fill those fields that are related to the LC product"""
+        self.ensure_one()
+        lc_product_ids = self.lc_lines.mapped('product_id')
+        if not lc_product_ids:
+            return
+
+        lc_templates = self.env['landed.cost.template'].search([('product_id', 'in', lc_product_ids.ids)])
+        if not lc_templates:
+            return
+
+        lc_cost_line_vals = []
+        for template in lc_templates:
+            for line in template.cost_lines:
+                lc_cost_line_vals.append((
+                    0, 0, {
+                        'lc_id': self.id,
+                        'lc_product_id': template.product_id.id,
+                        'product_id': line.product_id.id,
+                        'landed_cost_type': line.landed_cost_type,
+                        'split_method': line.split_method,
+                        'account_id': line.account_id.id,
+                        'amount': line.price_unit,
+                    }
+                ))
+
+        # Write the One2many field with new lines
+        if lc_cost_line_vals:
+            self.write({'lc_cost_line_ids': lc_cost_line_vals})
+
+        # Return action to reload current record
+        return {
+            'name': _('Letter of Credit'),
+            'view_mode': 'form',
+            'res_model': 'letter.credit',
+            'res_id': self.id,
+            'type': 'ir.actions.act_window'
+        }
+
     @api.depends('lc_lines.price_subtotal')
     def _compute_amount_total(self):
         for lc in self:
@@ -556,6 +595,7 @@ class LetterOfCredit(models.Model):
         if self.state == 'cancel':
             raise UserError("You cannot reset to Draft from Cancelled state.")
         self.write({'state': 'draft'})
+
 
     def action_done(self):
         if self.filtered(lambda lc: lc.state != "lc_document"):
@@ -1183,7 +1223,21 @@ class LetterCreditCostLine(models.Model):
     _name = "letter.credit.cost.line"
     _description = "LC Landed Cost Line"
 
+    SPLIT_METHOD = [
+        ("equal", "Equal"),
+        ("by_quantity", "By Quantity"),
+        ("by_current_cost_price", "By Current Cost"),
+        ("by_weight", "By Weight"),
+        ("by_volume", "By Volume"),
+    ]
+
     lc_id = fields.Many2one("letter.credit", string="LC Reference", ondelete="cascade", required=True, index=True)
+
+    lc_product_id = fields.Many2one(
+        "product.product",
+        string="LC Product",
+        domain=[("type", "=", "service")],
+    )
 
     product_id = fields.Many2one(
         "product.product",
@@ -1194,7 +1248,8 @@ class LetterCreditCostLine(models.Model):
     landed_cost_type = fields.Selection([
         ('custom_duty', 'Custom Duty'),
         ('cnf_charge', 'Additional Charge')
-    ], string="Cost Type", required=True)
+    ], string="Cost Type", default='custom_duty', required=True)
+    split_method = fields.Selection(SPLIT_METHOD, string="Split Method")
     account_id = fields.Many2one(
         "account.account",
         "Account",
