@@ -153,8 +153,8 @@
                                 <field name="total_other_cost" readonly="1" force_save="1"/>
                             </group>
                         </page>
-                         <page string="Other Costs Consumption" invisible="budget_type == 'product'">
-                            <field name="other_cost_budgeted_line_ids">
+                         <page string="Other Costs Consumption" invisible="budget_type == 'product'" name="other_cost_budgeted_line_ids" id="other_cost_budgeted_line_ids">
+                            <field name="other_cost_budgeted_line_ids" >
                                 <list editable="bottom">
                                     <field name="product_id"/>
                                     <field name="cost_type"/>
@@ -199,6 +199,7 @@
                             <field name="material_consumption_line_ids">
                                 <list editable="bottom">
                                     <field name="product_id" />
+                                    <field name="item_origin" />
                                     <field name="from_date"/>
                                     <field name="to_date"/>
                                     <field name="quantity" readonly="False"/>

@@ -38,8 +38,8 @@ class InheritPurchaseOrder(models.Model):
                 ])
                 rec.all_money_requisitions_ids = money_reqs.ids
 
-            else:
-                rec.all_money_requisitions_ids = False
+            # else:
+            #     rec.all_money_requisitions_ids = False
 
 
 class PurchaseOrderLineExt(models.Model):
