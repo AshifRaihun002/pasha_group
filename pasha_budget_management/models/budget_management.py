@@ -1459,6 +1459,11 @@ class BudgetRawMaterialLine(models.Model):
     finished_product_id = fields.Many2one('product.product', string='Finished Product')
     sale_order_line_id = fields.Many2one('sale.order.line', string='Sale Order Line')
 
+    created_budgeted_line_ids = fields.One2many(
+        'budget.material.consumption.line',
+        'original_budget_raw_material_line_id',
+        string='Created Planned Lines'
+    )
 
     @api.depends('budget_id.merged_budget_ids.raw_material_line_ids.product_id','budget_id.merged_budget_ids.raw_material_line_ids.quantity', 'budget_id.merged_budget_ids.raw_material_line_ids.unit_price')
     def _compute_quantity(self):
@@ -1571,6 +1576,11 @@ class BudgetRawMaterialLine(models.Model):
 
     def action_open_plan_consumption_wizard(self):
         self.ensure_one()
+
+        total_planned_qty = sum(
+            self.created_budgeted_line_ids.mapped('quantity')
+        )
+        planned_quantity = self.quantity - total_planned_qty
         return {
             'name': 'Plan Raw Material Consumption',
             'type': 'ir.actions.act_window',
@@ -1582,7 +1592,9 @@ class BudgetRawMaterialLine(models.Model):
                 'default_product_id': self.product_id.id,
                 'default_uom_id': self.uom_id.id,
                 'default_unit_price': self.unit_price,
+                'default_quantity': planned_quantity,
                 'default_budget_id': self.budget_id.id,
+                'default_item_origin': self.item_origin
             }
         }
 
@@ -1860,6 +1872,12 @@ class BudgetOtherCostLine(models.Model):
         digits='Product Price'
     )
 
+    created_budgeted_line_ids = fields.One2many(
+        'other.cost.budgeted.line',
+        'original_budget_other_cost_line_id',
+        string='Created Planned Lines'
+    )
+
     def unlink(self):
         for line in self:
             cost_info = {
@@ -1961,6 +1979,10 @@ class BudgetOtherCostLine(models.Model):
 
     def action_open_plan_wizard(self):
         self.ensure_one()
+        total_planned_amount = sum(
+            self.created_budgeted_line_ids.mapped('unit_price')
+        )
+        remaining_amount = self.unit_price - total_planned_amount
         return {
             'type': 'ir.actions.act_window',
             'name': 'Plan Consumption',
@@ -1974,7 +1996,7 @@ class BudgetOtherCostLine(models.Model):
                 'default_account_id': self.account_id.id,
                 'default_quantity': self.quantity,
                 'default_uom_id': self.uom_id.id,
-                'default_unit_price': self.unit_price,
+                'default_unit_price': remaining_amount,
                 'default_budget_id': self.budget_id.id,
             }
         }
@@ -1987,6 +2009,12 @@ class BudgetMaterialConsumptionLine(models.Model):
     product_id = fields.Many2one(
         'product.product',
         string='Material Item',
+    )
+    item_origin = fields.Selection(
+        [('local', 'Local'), ('foreign', 'Foreign')],
+        string='Item Origin',
+        default='local',
+        help='Indicates whether this product is Local or Foreign'
     )
     from_date = fields.Date(string='From Date', required=True)
     to_date = fields.Date(string='To Date', required=True)
@@ -2001,6 +2029,12 @@ class BudgetMaterialConsumptionLine(models.Model):
         compute='_compute_subtotal',
         store=True,
         digits='Product Price'
+    )
+
+    original_budget_raw_material_line_id = fields.Many2one(
+        'budget.raw.material.line',
+        string='Original Budget Line',
+        readonly=True
     )
 
 
@@ -2053,6 +2087,11 @@ class OtherCostBudgetedLine(models.Model):
         digits='Product Price'
     )
 
+    original_budget_other_cost_line_id = fields.Many2one(
+        'budget.other.cost.line',
+        string='Original Budget Line',
+        readonly=True
+    )
 
     @api.depends('quantity', 'unit_price')
     def _compute_subtotal(self):
