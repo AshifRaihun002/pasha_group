@@ -15,6 +15,7 @@
         'data/lc_sequence.xml',
         'wizard/add_custom_payment_wizard_view.xml',
         'wizard/add_vendor_bill_view.xml',
+        'wizard/custom_duty_wizard_vew.xml',
         'views/menu_items.xml',
         'views/letter_credit_views.xml',
         'views/purchase_order_view.xml',
