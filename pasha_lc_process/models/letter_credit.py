@@ -189,6 +189,7 @@ class LetterOfCredit(models.Model):
 
         # Write the One2many field with new lines
         if lc_cost_line_vals:
+            self.lc_cost_line_ids = None
             self.write({'lc_cost_line_ids': lc_cost_line_vals})
 
         # Return action to reload current record

@@ -1,14 +1,17 @@
 {
     'name': 'LC Management',
 
-    'version': '18.0.5.2',
+    'version': '18.0.5.3',
 
     'category': 'Purchase',
     'sequence': 1,
     'summary': 'Manage your foreign purchase activities',
     'description': """Manage your foreign purchase activities.""",
     'author': 'Mir InfoSys',
-    'depends': ['base', 'purchase', 'mail', 'stock', 'accountant', 'stock_landed_costs', 'stock_accountant', 'misl_requisition', 'pasha_loan_management'],
+    'depends': [
+        'base', 'purchase', 'mail', 'stock', 'accountant', 'stock_landed_costs', 'stock_accountant',
+        'misl_requisition', 'pasha_loan_management'
+    ],
     'data': [
         'security/lc_groups.xml',
         'security/ir.model.access.csv',

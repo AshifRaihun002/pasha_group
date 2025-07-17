@@ -248,7 +248,7 @@
                     </group>
 
                     <notebook>
-                        <page string="Product Lines">
+                        <page string="Product Lines" name="lc_lines_page">
                             <field name="lc_lines"
                                    readonly="state!='draft'">
                                 <list editable="bottom">
@@ -275,7 +275,7 @@
                                 </group>
                             </group>
                         </page>
-                        <page string="Landed Cost Lines" readonly="state in ('done')">
+                        <page string="Landed Cost Lines" name="lc_cost_line_page" readonly="state in ('done')">
                             <group>
                                 <field name="lc_journal_id" readonly="state=='done'" invisible="1"/>
                                 <field name="add_journal_id" readonly="state=='done'" invisible="1"/>
