@@ -1,6 +1,6 @@
 {
     'name': 'Budget Management',
-    'version': '18.0.2.1',
+    'version': '18.0.2.2',
     'summary': 'Manage Budget & Costing',
     'description': """
         Manage Budget & Calculate Costing
@@ -40,6 +40,11 @@
         'wizard/plan_rawmaterial_consumption_wizard_view.xml',
         'views/menu.xml',
     ],
+    # 'assets': {
+    #     'web.assets_backend': [
+    #         'pasha_budget_management/static/src/js/form_controller.js',
+    #     ],
+    # },
     'installable': True,
     'application': True,
     'license': 'LGPL-3',
