@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-
-
     <!-- Tree View -->
     <record id="landed_cost_template_view_tree" model="ir.ui.view">
         <field name="name">Landed Cost Template View Tree</field>
@@ -25,12 +23,9 @@
         <field name="arch" type="xml">
             <form string="Landed Cost Template">
                 <sheet>
-
                     <h1>
                         <field name="name"/>
                     </h1>
-
-
                     <field name="company_id"/>
                     <group>
                         <group name="lc_info">
@@ -48,28 +43,15 @@
                         <page string="Additional Cost Lines" name="cost_lines">
                             <field name="cost_lines" context="{'default_company_id': company_id}">
                                 <list string="Cost Lines" editable="bottom">
-                                    <field name="company_id" invisible="1" force_save="1"/>
-                                    <field name="template_id" invisible="1" force_save="1"/>
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="template_id" column_invisible="1"/>
                                     <field name="product_id"/>
                                     <field name="account_id"/>
+                                    <field name="landed_cost_type"/>
                                     <field name="split_method"/>
                                     <field name="price_unit"/>
-                                    <field name="company_id" groups="base.group_multi_company" readonly="1"
-                                           optional="hide"/>
+                                    <field name="company_id" groups="base.group_multi_company" readonly="1" force_save="1" optional="hide"/>
                                 </list>
-                                <!--                                <form string="Cost Lines">-->
-                                <!--                                    <field name="company_id" invisible="1"/>-->
-                                <!--                                    <group>-->
-                                <!--                                        <group>-->
-                                <!--                                            <field name="template_id" invisible="1" force_save="1"/>-->
-                                <!--                                            <field name="product_id"/>-->
-                                <!--                                            <field name="account_id"/>-->
-                                <!--                                            <field name="split_method"/>-->
-                                <!--                                            <field name="price_unit"/>-->
-                                <!--                                            <field name="company_id" groups="base.group_multi_company"/>-->
-                                <!--                                        </group>-->
-                                <!--                                    </group>-->
-                                <!--                                </form>-->
                             </field>
                         </page>
                         <page string="Internal Notes">
@@ -78,7 +60,6 @@
                     </notebook>
                 </sheet>
                 <chatter reload_on_follower="True"/>
-
             </form>
         </field>
     </record>
