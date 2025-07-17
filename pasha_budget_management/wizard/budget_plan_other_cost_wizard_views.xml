@@ -13,7 +13,7 @@
                             <field name="uom_id"/>
                         </group>
                         <group>
-                            <field name="month"/>
+<!--                            <field name="month"/>-->
                             <field name="date_from"/>
                             <field name="date_to"/>
                             <field name="unit_price"/>
