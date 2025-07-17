@@ -30,9 +30,6 @@
                             invisible="state in ('draft', 'confirmed', 'cancel', 'closed') or requisition_type!='purchase'"
                             class="oe_highlight"/>
                 </xpath>
-                <xpath expr="//field[@name='company_id']" position="after">
-                    <field name="purchase_currency_type"/>
-                </xpath>
 
                 <xpath expr="//sheet/div[hasclass('oe_button_box')]" position="inside">
                     <button string="RFQ" class="oe_stat_button" type="object" icon="fa-file-text"
@@ -70,6 +67,7 @@
                     <field name="unit_price" column_invisible="parent.requisition_type not in ('purchase')"/>
                     <field name="payment_type" force_save="1"
                            column_invisible="parent.requisition_type not in ('purchase')" width="50px"/>
+                    <field name="purchase_currency_type" width="50px"/>
                     <field name="price_subtotal" column_invisible="parent.requisition_type not in ('purchase')"
                            readonly="True" force_save="1"/>
                     <field name="qo_quantity" width="50px" optional="hide"
