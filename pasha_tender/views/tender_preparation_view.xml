@@ -112,7 +112,7 @@
 
         <!-- Tender Preparation Menu -->
         <menuitem name="Tender Preparation" id="tender_preparation_menu" parent="pasha_tender.tender_main_menu"
-                  action="tender_preparation_act_window" sequence="3"/>
+                  action="tender_preparation_act_window" sequence="3" groups="pasha_tender.tender_admin"/>
 
     </data>
 </odoo>

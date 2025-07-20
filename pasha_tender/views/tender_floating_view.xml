@@ -386,18 +386,30 @@
             <field name="domain">[('selection_state','=', 'selected')]</field>
         </record>
 
-        <menuitem name="Tender" id="tender_main_menu" web_icon="pasha_tender,static/description/icon.png"/>
+        <record id="tender_awarded_act_window" model="ir.actions.act_window">
+            <field name="name">Awarded Tenders</field>
+            <field name="res_model">tender.floating</field>
+            <field name="view_mode">list,form,search</field>
+            <field name="domain">[('state','=','is_won')]</field>
+        </record>
 
-        <menuitem name="Tender" id="tender_manu" parent="pasha_tender.tender_main_menu" sequence="2"/>
+        <menuitem name="Tender" id="tender_main_menu" web_icon="pasha_tender,static/description/icon.png"
+                  groups="pasha_tender.tender_admin"/>
+
+        <menuitem name="Tender" id="tender_manu" parent="pasha_tender.tender_main_menu" sequence="2"
+                  groups="pasha_tender.tender_admin"/>
 
         <menuitem name="Tender Floating" id="tender_floating_menu" parent="pasha_tender.tender_manu"
-                  action="tender_floating_act_window" sequence="1"/>
+                  action="tender_floating_act_window" sequence="2" groups="pasha_tender.tender_admin"/>
 
         <menuitem name="Purchased Tenders" id="tender_purchased_menu" parent="pasha_tender.tender_manu"
-                  action="tender_purchased_act_window" sequence="2"/>
+                  action="tender_purchased_act_window" sequence="3" groups="pasha_tender.tender_admin"/>
 
         <menuitem name="Selected Tenders" id="tender_selection_state_menu" parent="pasha_tender.tender_manu"
-                  action="tender_selection_state_act_window" sequence="3"/>
+                  action="tender_selection_state_act_window" sequence="4" groups="pasha_tender.tender_admin"/>
+
+        <menuitem name="Awarded Tenders" id="tender_awarded_menu" parent="pasha_tender.tender_manu"
+                  action="tender_awarded_act_window" sequence="1" groups="pasha_tender.tender_admin"/>
 
     </data>
 </odoo>

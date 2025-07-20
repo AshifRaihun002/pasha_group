@@ -101,6 +101,6 @@
         </record>
 
         <menuitem name="All APP" id="all_tenders_menu" parent="pasha_tender.tender_main_menu"
-                  action="all_tenders_action" sequence="1"/>
+                  action="all_tenders_action" sequence="1" groups="pasha_tender.tender_admin" />
     </data>
 </odoo>
