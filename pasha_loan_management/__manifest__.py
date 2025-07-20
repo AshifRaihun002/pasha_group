@@ -6,7 +6,7 @@
     "description": """PASHA Loan Management""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.0.4",
+    "version": "18.0.0.5",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "portal", "account"],
     # always loaded
@@ -20,4 +20,5 @@
         'wizard/loan_interest_wizard_view.xml'
     ],
     "license": "LGPL-3",
+    'application': True,
 }
