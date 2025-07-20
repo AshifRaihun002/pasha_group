@@ -75,7 +75,7 @@
                     <notebook>
                         <page string="Planning Lines">
                             <field name="planning_line_ids">
-                                <list editable="bottom" draggable="true" default_order="sequence">
+                                <list editable="bottom" draggable="true" default_order="from_date">
                                     <field name="sequence" widget="handle"/>
                                     <field name="from_date"/>
                                     <field name="to_date"/>
