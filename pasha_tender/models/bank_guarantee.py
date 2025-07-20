@@ -64,7 +64,7 @@ class BankGuarantee(models.Model):
     commission_debit_account_id = fields.Many2one('account.account', string='Commission Account', domain="[('account_type', '=', 'expense')]")
     vat_debit_account_id = fields.Many2one('account.account', string='VAT Account', domain="[('account_type', '=', 'expense')]")
     no_of_quarters = fields.Integer(string='Number of Quarters', default=1)
-    total_bank_guarantee_amount = fields.Float(string='Total Bank Guarantee Amount')
+    total_bank_guarantee_amount = fields.Float(string='Total Bank Commission Amount')
     move_ids = fields.One2many('account.move', 'bank_guarantee_id', string='Account Moves')
     move_count = fields.Integer(string='Move Count', compute='_compute_move_count', store=True)
     extension_line_ids = fields.One2many('extension.history', 'bank_guarantee_id', string='Extension History')
