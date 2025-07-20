@@ -11,7 +11,7 @@
                             <t t-foreach="report_data" t-as="plan">
                                 <div class="mb-4">
                                     <hr class="mb-2"/>
-                                    <div class="d-flex justify-content-between mb-2 px-1">
+                                    <div class="d-flex justify-content-between mb-2 px-1" style="page-break-inside: avoid; break-inside: avoid;">
                                         <div>
                                             <span class="fw-bold">Plan:</span>
                                             <span t-esc="plan['name']"/>
