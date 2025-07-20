@@ -49,6 +49,9 @@ class BudgetManagement(models.Model):
     total_other_cost = fields.Float(string='Total Others Cost',compute='_compute_totals', store=True)
     total_material_consumption = fields.Float(string='Total Material Consumption',compute='_compute_totals', store=True)
 
+    total_other_cost_consumption = fields.Float(string='Total Other Cost Consumption',compute='_compute_totals', store=True)
+
+
 
     total_budget = fields.Float(string='Total Budget', compute='_compute_totals', store=True)
 
@@ -128,7 +131,7 @@ class BudgetManagement(models.Model):
             }
         return {}
 
-    @api.depends('raw_material_line_ids.subtotal','finish_product_line_ids.subtotal', 'other_product_line_ids.subtotal', 'other_cost_line_ids.subtotal', 'material_consumption_line_ids.subtotal')
+    @api.depends('raw_material_line_ids.subtotal','finish_product_line_ids.subtotal', 'other_product_line_ids.subtotal', 'other_cost_line_ids.subtotal', 'material_consumption_line_ids.subtotal', 'material_consumption_line_ids.subtotal', 'other_cost_budgeted_line_ids.subtotal')
     def _compute_totals(self):
         for budget in self:
             budget.total_raw_material_cost = sum(line.subtotal for line in budget.raw_material_line_ids)
@@ -137,6 +140,7 @@ class BudgetManagement(models.Model):
             budget.total_other_product_cost = sum(
                 line.unit_price * line.quantity for line in budget.other_product_line_ids)
             budget.total_other_cost = sum(line.subtotal for line in budget.other_cost_line_ids)
+            budget.total_other_cost_consumption = sum(line.subtotal for line in budget.other_cost_budgeted_line_ids)
             budget.total_material_consumption = sum(line.subtotal for line in budget.material_consumption_line_ids)
 
             budget.total_budget = budget.total_finish_product_cost + budget.total_other_product_cost + budget.total_other_cost
@@ -224,6 +228,7 @@ class BudgetManagement(models.Model):
             self.other_product_line_ids = other_product_lines
 
 
+
     @api.onchange('product_id')
     def _onchange_product_id(self):
         """Load BOM components when product is selected for product-wise budgets"""
@@ -252,20 +257,20 @@ class BudgetManagement(models.Model):
 
                 if bom:
                     for bom_line in bom.bom_line_ids:
-                        component_cost = bom_line.product_qty * quantity * bom_line.product_id.standard_price
+                        component_cost = bom_line.product_qty * bom_line.product_id.standard_price
                         finish_product_cost += component_cost
 
                         # Aggregate raw materials
                         key = (bom_line.product_id.id, bom_line.product_uom_id.id)
                         if key in raw_materials:
-                            raw_materials[key]['quantity'] += bom_line.product_qty * quantity
+                            raw_materials[key]['quantity'] += bom_line.product_qty
                             raw_materials[key]['component_cost'] += component_cost
                         else:
                             raw_materials[key] = {
                                 'product_id': bom_line.product_id.id,
                                 'item_origin': bom_line.product_id.item_origin,
                                 'uom_id': bom_line.product_uom_id.id,
-                                'quantity': bom_line.product_qty * quantity,
+                                'quantity': bom_line.product_qty,
                                 'unit_price': bom_line.product_id.standard_price,
                                 'sale_price': bom_line.product_id.list_price,
                                 'component_cost': component_cost
@@ -287,8 +292,8 @@ class BudgetManagement(models.Model):
                 'product_id': self.product_id.id,
                 'quantity': quantity,
                 'uom_id': self.product_id.uom_id.id,
-                'unit_price': finish_product_cost / quantity if quantity else 0,
-                'sale_price': finish_product_cost / quantity if quantity else 0,
+                'unit_price': finish_product_cost,
+                'sale_price': finish_product_cost
             })]
 
     def action_update_prices(self):
@@ -1506,10 +1511,10 @@ class BudgetRawMaterialLine(models.Model):
                                 total_finish_price = 0
 
                         # for raw in child_budget.raw_material_line_ids:
+                    finish_qty = sum(finish.quantity for finish in child_budget.merged_from_budget_id.finish_product_line_ids)
+                    line.quantity = sum_qty*finish_qty
 
-
-
-                    line.quantity = sum_qty
+                    line.quantity = sum_qty * finish_qty
                     if count != 0:
                         line.unit_price = line_price/count
 
