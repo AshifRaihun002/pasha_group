@@ -133,7 +133,7 @@
 
         <!-- Bank Guarantee Menu -->
         <menuitem name="Bank Guarantee" id="bank_guarantee_menu" parent="pasha_tender.tender_main_menu"
-                  action="bank_guarantee_act_window" sequence="4"/>
+                  action="bank_guarantee_act_window" sequence="4" groups="pasha_tender.tender_accounts"/>
 
     </data>
 </odoo>

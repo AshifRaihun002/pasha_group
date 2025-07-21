@@ -126,5 +126,5 @@
     </record>
 
     <menuitem name="Performance Guarantee" id="performance_guarantee_menu" parent="pasha_tender.tender_main_menu"
-              action="performance_guarantee_act_window" sequence="4"/>
+              action="performance_guarantee_act_window" sequence="4" groups="pasha_tender.tender_accounts"/>
 </odoo>
