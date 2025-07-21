@@ -86,6 +86,7 @@
                             string="Custom Duty Payment"
                             type="object"
                             class="btn-primary"
+                            invisible="1"
                             groups="pasha_lc_process.group_lc_manager"/>
 
                     <button name="action_open_payment_wizard"
@@ -109,7 +110,7 @@
                             type="object"
                             string="Create Custom Duty payment"
                             class="btn-primary"
-                            invisible="state in ('draft','confirm','done','lc_open','done')"/>
+                            invisible="state in ('draft','confirm','done','done')"/>
 
                     <button name="get_lc_cost_line_values" string="Preload" type="object" class="btn-info"
                             invisible="state in ('draft', 'done','lc_document', 'cancel')"/>
