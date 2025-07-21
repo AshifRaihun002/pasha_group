@@ -53,6 +53,7 @@ class LCVendorBillWizard(models.TransientModel):
             'invoice_origin': self.lc_id.name,
             'company_id': self.lc_id.company_id.id,
             'currency_id': self.currency_id.id,
+            'purchase_requisition_type': self.lc_id.po_id.purchase_payment_type,
             'invoice_line_ids': invoice_lines,
         })
 

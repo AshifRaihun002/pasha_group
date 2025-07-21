@@ -76,6 +76,7 @@ class LcCustomDutyWizard(models.TransientModel):
         lc.custom_duty_journals = [(4, move.id)]
         lc.message_post(
             body=f"Custom Duty Journal Entry <a href='/web#id={move.id}&model=account.move'>{move.name}</a> created.")
+        lc.state = 'lc_document'
 
         return {
             'type': 'ir.actions.act_window',
