@@ -120,8 +120,8 @@ class RequisitionMasterExt(models.Model):
                 'specification': line.product_id.name,
                 'remarks': line.reason,
             }) for line in req.product_service_req_id if line.remaining_qty > 0 and line.payment_type != 'local_purchase'])
-        if not pr_lines:
-            raise ValidationError(_("RFQ can't generate against Empty Requisition Lines."))
+        # if not pr_lines:
+        #     raise ValidationError(_("RFQ can't generate against Empty Requisition Lines."))
         return {
             'type': 'ir.actions.act_window',
             'name': _('Generate RFQ Wizard'),
