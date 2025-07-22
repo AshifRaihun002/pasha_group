@@ -94,7 +94,7 @@
                             string="Create Vendor Payment"
                             class="btn-primary"
                             icon="fa-plus"
-                            invisible="state in ('draft','cancel','confirm','lc_open','done')"            />
+                            invisible="state in ('draft','cancel','confirm','lc_open','done')"/>
                     <button name="action_create_vendor_bill"
                             type="object"
                             string="Create Additional Bill"
