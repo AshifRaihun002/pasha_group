@@ -31,3 +31,5 @@ pasha_tender.access_noa_line,access_noa_line,pasha_tender.model_noa_line,base.gr
 
 pasha_tender.access_all_tenders,access_all_tenders,pasha_tender.model_all_tenders,base.group_user,1,1,1,1
 pasha_tender.access_all_tender_line,access_all_tender_line,pasha_tender.model_all_tender_line,base.group_user,1,1,1,1
+
+pasha_tender.access_tender_list,access_tender_list,pasha_tender.model_tender_list,base.group_user,1,1,1,1
