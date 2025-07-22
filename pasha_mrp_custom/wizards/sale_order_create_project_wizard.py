@@ -49,5 +49,6 @@ class SaleOrderCreateProjectWizard(models.TransientModel):
             }
             project = self.env['project.project'].create(project_vals)
             self.sale_order_id.project_id = project
+        self.sale_order_id.is_project_created = True
 
         return {'type': 'ir.actions.act_window_close'}
