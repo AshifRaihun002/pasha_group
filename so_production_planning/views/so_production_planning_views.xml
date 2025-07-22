@@ -73,6 +73,16 @@
                     </group>
 
                     <notebook>
+                         <page string="Products to Manufacture">
+                            <field name="planned_product_ids">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                    <button name="action_manufacturing_plan_wizard" string="Manufacturing Plan" type="object" icon="fa-wrench" class="btn-primary"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Planning Lines">
                             <field name="planning_line_ids">
                                 <list editable="bottom" draggable="true" default_order="from_date">
@@ -83,15 +93,6 @@
                                     <field name="target_quantity"/>
                                     <field name="initial_quantity" column_invisible="1"/>
                                     <field name="remarks"/>
-                                </list>
-                            </field>
-                        </page>
-                         <page string="Products to Manufacture">
-                            <field name="planned_product_ids">
-                                <list>
-                                    <field name="product_id"/>
-                                    <field name="quantity"/>
-                                    <field name="uom_id"/>
                                 </list>
                             </field>
                         </page>
