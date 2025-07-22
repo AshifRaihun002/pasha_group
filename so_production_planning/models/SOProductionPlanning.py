@@ -167,6 +167,36 @@ class ProductionPlanningProduct(models.Model):
     quantity = fields.Float(string='Quantity', required=True, default=1.0)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', required=True)
 
+    def action_manufacturing_plan_wizard(self):
+        self.ensure_one()
+        spp_line = self.env['so.production.planning.line'].search(
+            [
+                ('planning_id', '=', self.so_planning_id.id),
+                ('product_id', '=', self.product_id.id)
+            ], order="id ASC")
+        date_from = self.so_planning_id.date
+        remaining_qty = self.quantity
+        if spp_line:
+            date_from = spp_line[0].to_date
+            sum_line_qty = sum(spp_line.mapped('target_quantity'))
+            remaining_qty = max(self.quantity - sum_line_qty, 0.0)
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Manufacturing Plan Consumption',
+            'res_model': 'so.production.planning.product.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_so_planning_id': self.so_planning_id.id,
+                'default_so_planning_line_id': self.id,
+                'default_product_id': self.product_id.id,
+                'default_quantity': remaining_qty,
+                'default_uom_id': self.uom_id.id,
+                'default_date_from': date_from,
+            }
+        }
+
 
 class SOProductionPlanningLine(models.Model):
     _name = 'so.production.planning.line'
