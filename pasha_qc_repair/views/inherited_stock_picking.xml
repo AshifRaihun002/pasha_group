@@ -21,9 +21,12 @@
 <!--                            <field name="uom_id"-->
 <!--                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}" readonly="1"-->
 <!--                                   width="30"/>-->
-                            <field name="inspected_qty"
+                            <field name="inspected_pass_qty"
                                    options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}" readonly="1"
-                                   width="60"/>
+                                   width="30"/>
+                            <field name="inspected_fail_qty"
+                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}" readonly="1"
+                                   width="30"/>
                         </list>
                     </field>
                 </page>
