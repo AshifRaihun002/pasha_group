@@ -64,7 +64,7 @@
                            column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
                     <field name="qo_unit_price" width="50px" optional="hide" readonly="1" force_save="1"
                            column_invisible="parent.requisition_type not in ('purchase')"/>
-                    <field name="unit_price" column_invisible="parent.requisition_type not in ('purchase')"/>
+                    <field name="unit_price" column_invisible="1" force_save="1"/>
                     <field name="payment_type" force_save="1"
                            column_invisible="parent.requisition_type not in ('purchase')" width="50px"/>
                     <field name="purchase_currency_type" width="50px"/>
