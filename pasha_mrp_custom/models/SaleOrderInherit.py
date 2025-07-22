@@ -1,3 +1,5 @@
+from email.policy import default
+
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
@@ -15,6 +17,8 @@ class SaleOrderInherit(models.Model):
         string='Planning Count',
         compute='_compute_planning_count'
     )
+    is_project_created = fields.Boolean(string="Is Project Created?", default=False)
+    is_project_closed = fields.Boolean(string="Is Project Closed?", default=False)
 
     def _compute_planning_count(self):
         for order in self:
@@ -49,6 +53,12 @@ class SaleOrderInherit(models.Model):
             'view_mode': 'form',
             'target': 'current',
         }
+
+    def action_close_project(self):
+        for rec in self:
+            if rec.project_id:
+                rec.project_id.write({'stage_id': 3})
+                rec.is_project_closed = True
 
     # @api.model_create_multi
     # def create(self, vals_list):
