@@ -44,6 +44,7 @@ class SaleOrderCreateProjectWizard(models.TransientModel):
                 'partner_id': self.sale_order_id.partner_id.id,
                 'date_start': self.date_start,
                 'date': self.date_end,
+                'allow_billable': True,
                 'company_id': self.company_id.id,
             }
             project = self.env['project.project'].create(project_vals)
