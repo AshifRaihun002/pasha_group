@@ -19,6 +19,10 @@ class RequisitionWizard(models.TransientModel):
         domain=[('state', '=', 'approved')],
         default=lambda self: self.env.context.get('default_requisition_ids', [])
     )
+    project_id = fields.Many2one(
+        'project.project',
+        string='Project',  default=lambda self: self.env.context.get('default_project_id', False)
+    )
 
     total_amount = fields.Float("Total Amount", compute='_compute_total_amount')
 
@@ -123,7 +127,7 @@ class RequisitionWizard(models.TransientModel):
         employee_ids = self.purchase_requisition_ids.mapped('employee_id.id')
 
         # Create the merged money requisition
-        money_requisition = money_requisition_model.create({
+        money_requisition = money_requisition_model.create([{
             # 'name': 'Merged Money Requisition',
             'state': 'draft',
             'employee_id': employee_ids[0] if employee_ids and all(
@@ -131,14 +135,15 @@ class RequisitionWizard(models.TransientModel):
             'company_id': self.purchase_requisition_ids[0].company_id.id,
             'purchase_requisition_reference_ids': self.purchase_requisition_ids,
             'product_service_money_req_ids': [(0, 0, line) for line in all_lines],
+            'project_id': self.project_id.id if self.project_id else False,
             'is_from_wizard':True
-        })
+        }])
 
         return {
             'type': 'ir.actions.act_window',
             # 'name': 'Money Requisition',
             'res_model': 'money.requisition',
-            'view_mode': 'form,list',
+            'view_mode': 'form',
             'res_id': money_requisition.id,
             'view_id': self.env.ref('misl_money_requisition.money_requisition_master_form').id,
             # 'domain': [('id', '=', money_requisition.id), ('requisition_type', '=', 'money')],
