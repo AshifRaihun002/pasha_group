@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="tender_list_form_view" model="ir.ui.view">
+            <field name="name">Tenders</field>
+            <field name="model">tender.list</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="pe_name"/>
+                                <field name="bid_package_no"/>
+                                <field name="sub_package_no"/>
+                                <field name="description"/>
+                                <field name="uom_id"/>
+                                <field name="quantity"/>
+                            </group>
+                            <group>
+                                <field name="estimated_unit_cost"/>
+                                <field name="procurement_method"/>
+                                <field name="tender_opening_date"/>
+                                <field name="remarks"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="tender_list_list_view" model="ir.ui.view">
+            <field name="name">Tenders List</field>
+            <field name="model">tender.list</field>
+            <field name="arch" type="xml">
+                <list string="ModelTitle">
+                    <field name="pe_name"/>
+                    <field name="bid_package_no"/>
+                    <field name="sub_package_no"/>
+                    <field name="description"/>
+                    <field name="uom_id"/>
+                    <field name="quantity"/>
+                    <field name="estimated_unit_cost"/>
+                    <field name="procurement_method"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="tender_list_action" model="ir.actions.act_window">
+            <field name="name">Tenders List Action</field>
+            <field name="res_model">tender.list</field>
+            <field name="view_mode">list,form</field>
+        </record>
+        <menuitem name="Tenders" id="tender_list_root" web_icon="pasha_tender,static/description/tenders.png"/>
+        <menuitem name="All Tender" id="tenders_list_menu" parent="pasha_tender.tender_list_root"
+                  action="tender_list_action" sequence="1"/>
+    </data>
+</odoo>
