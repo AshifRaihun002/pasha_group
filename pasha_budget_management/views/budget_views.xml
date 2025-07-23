@@ -30,6 +30,12 @@
                         invisible="budget_type == 'product'"
                         class="btn-primary"/>
 
+                    <!-- Add this button to your budget.management form view -->
+                    <button name="%(action_budget_consumption_plan_wizard)d"
+                            string="Prepare Consumption Plan"
+                            type="action"
+                            class="btn-primary"/>
+
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed"/>
                 </header>
                 <sheet>

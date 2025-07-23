@@ -1,6 +1,6 @@
 {
     'name': 'Budget Management',
-    'version': '18.0.2.4',
+    'version': '18.0.2.5',
     'summary': 'Manage Budget & Costing',
     'description': """
         Manage Budget & Calculate Costing
@@ -26,6 +26,7 @@
         'security/ir.model.access.csv',
         'report/budget_cost_report.xml',
         'report/actual_cost_print_report.xml',
+        'wizard/budget_consumption_plan_wizard.xml',
         'views/budget_report.xml',
         'views/budget_views.xml',
         'views/sale_order_view_inherit.xml',

@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 from odoo.exceptions import ValidationError
+from datetime import timedelta
 
 class SOProductionPlanning(models.Model):
     _name = 'so.production.planning'
@@ -139,22 +140,22 @@ class SOProductionPlanning(models.Model):
             lines = []
             product_lines = []
             for sol in self.sale_order_id.order_line.filtered(
-                    lambda l: l.product_id.type in ['consu',]
+                    lambda l: l.product_id.type in ['consu',] and l.product_id.bom_id
             ):
-                lines.append((0, 0, {
-                    'product_id': sol.product_id.id,
-                    'target_quantity': sol.product_uom_qty,
-                    'initial_quantity': sol.product_uom_qty,
-                    'from_date': self.date,
-                    'to_date': self.date,
-                    'remarks': sol.name,
-                }))
+                # lines.append((0, 0, {
+                #     'product_id': sol.product_id.id,
+                #     'target_quantity': sol.product_uom_qty,
+                #     'initial_quantity': sol.product_uom_qty,
+                #     'from_date': self.date,
+                #     'to_date': self.date,
+                #     'remarks': sol.name,
+                # }))
                 product_lines.append((0, 0, {
                     'product_id': sol.product_id.id,
                     'quantity': sol.product_uom_qty,
                     'uom_id': sol.product_uom.id,
                 }))
-            self.planning_line_ids = lines
+            # self.planning_line_ids = lines
             self.planned_product_ids = product_lines
 
 
@@ -173,11 +174,11 @@ class ProductionPlanningProduct(models.Model):
             [
                 ('planning_id', '=', self.so_planning_id.id),
                 ('product_id', '=', self.product_id.id)
-            ], order="id ASC")
+            ], order="id desc")
         date_from = self.so_planning_id.date
         remaining_qty = self.quantity
         if spp_line:
-            date_from = spp_line[0].to_date
+            date_from = spp_line[0].to_date + timedelta(days=1)
             sum_line_qty = sum(spp_line.mapped('target_quantity'))
             remaining_qty = max(self.quantity - sum_line_qty, 0.0)
 
