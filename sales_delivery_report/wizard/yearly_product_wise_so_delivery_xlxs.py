@@ -86,7 +86,7 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
         worksheet.write(row, 0, 'Total', total_format)
         worksheet.merge_range(row, 1, row, 4, '', total_format)
         worksheet.write(row, 5, total_contract, total_format)
-        worksheet.write(row, 6, total_delivered, total_format)
+        worksheet.write(row, 6, total_inspection_completed, total_format)
         worksheet.write(row, 7, total_delivered, total_format)
         worksheet.write(row, 8, total_remaining, total_format)
 
@@ -158,7 +158,7 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
         summary_worksheet_3.set_column(4, 7, 20)  # Quantity columns
 
         summary_worksheet_3.merge_range(0, 0, 0, 8, company, company_title_format)
-        summary_worksheet_3.merge_range(1, 0, 1, 8, "Ongoing Project's Delivery Report", title_format)
+        summary_worksheet_3.merge_range(1, 0, 1, 8, "Summary Project's Delivery Report", title_format)
 
         summary_worksheet_3_headers = [
             'Product Name', 'Project Name', 'Contract Date',
