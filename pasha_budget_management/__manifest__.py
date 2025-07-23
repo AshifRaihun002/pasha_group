@@ -39,6 +39,7 @@
         'wizard/budget_report_wizard_views.xml',
         'wizard/plan_rawmaterial_consumption_wizard_view.xml',
         'views/menu.xml',
+        'views/inherited_action.xml'
     ],
     # 'assets': {
     #     'web.assets_backend': [
