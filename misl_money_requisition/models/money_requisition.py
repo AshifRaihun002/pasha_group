@@ -732,6 +732,13 @@ class InheritedHrEmployee(models.Model):
                                               string='Employee IOU Journal', domain=[('is_local_purchase', '=', True)])
 
 
+class InheritedHrEmployeePublic(models.Model):
+    _inherit = "hr.employee.public"
+
+    employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account', readonly=True)
+    employee_iou_journal_id = fields.Many2one('account.journal', string='Employee IOU Journal', readonly=True)
+
+
 class InheritedPurchaseOrder(models.Model):
     _inherit = 'purchase.order'
     # _description = "Inherited Purchase Order for Money Requisition Reference"
