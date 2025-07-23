@@ -55,25 +55,65 @@
 
                     <button name="action_create_lc_journal_entry" type="object" string="Custom Duty Journal Entry"
                             class="oe_highlight"
-                            invisible="state in ('draft','approve','done','lc_open')"
+                            invisible="1"
                             groups="pasha_lc_process.group_lc_manager"/>
                     <button name="action_create_lc_margin_entry" type="object" string="LC Margin Entry"
                             class="oe_highlight"
-                            invisible="state in ('draft', 'done','lc_open','lc_document')"
+                            invisible="state in ('draft', 'done','lc_open','lc_document','cancel')"
                             groups="pasha_lc_process.group_lc_manager"/>
                     <button name="action_create_lc_payment_entry"
                             type="object"
                             string="Create LC Payment Entry"
                             class="btn-primary"
-                            invisible="state in ('draft','approve', 'done','lc_document')"
+                            invisible="state != 'done'"
                             groups="pasha_lc_process.group_lc_manager"/>
 
                     <button name="action_draft"
                             string="Set to Draft"
                             type="object"
                             class="btn-secondary"
-                            invisible="state in ('cancel')"
+                            invisible="1"
                             groups="pasha_lc_process.group_lc_manager"/>
+
+                    <button name="action_create_loan"
+                            string="Create Loan"
+                            type="object"
+                            class="btn-primary"
+                            groups="pasha_lc_process.group_lc_manager"
+                            invisible="loan_id != False or lc_vendor_voucher != False or state in ('draft','approve','done','lc_document')"/>
+
+                    <button name="action_create_vendor_payment"
+                            string="Custom Duty Payment"
+                            type="object"
+                            class="btn-primary"
+                            invisible="1"
+                            groups="pasha_lc_process.group_lc_manager"/>
+
+                    <button name="action_open_payment_wizard"
+                            type="object"
+                            string="Create Vendor Payment"
+                            class="btn-primary"
+                            icon="fa-plus"
+                            invisible="state in ('draft','cancel','confirm','lc_open','done')"            />
+                    <button name="action_create_vendor_bill"
+                            type="object"
+                            string="Create Additional Bill"
+                            class="btn-primary"
+                            invisible="1"
+                    />
+                    <button name="action_open_vendor_bill_wizard"
+                            string="Create Additional Bill"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state in ('draft','confirm','done','lc_open','done')"/>
+                    <button name="open_custom_duty_wizard"
+                            type="object"
+                            string="Create Custom Duty payment"
+                            class="btn-primary"
+                            invisible="state in ('draft','confirm','done','done')"/>
+
+                    <button name="get_lc_cost_line_values" string="Preload" type="object" class="btn-info"
+                            invisible="state in ('draft', 'done','lc_document', 'cancel')"/>
                 </header>
                 <sheet>
 
@@ -131,6 +171,39 @@
                                 </span>
                             </div>
                         </button>
+                        <field name="loan_id" invisible="1"/>
+
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_open_related_loan"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-money"
+                                    invisible="loan_id == False">
+                                <div class="o_stat_info">
+                                    <span class="o_stat_text">Loan</span>
+                                </div>
+                            </button>
+                            <button name="action_view_vendor_payments"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-money"
+                                    invisible="payment_count == 0">
+                                <field name="payment_count" widget="statinfo" string="Vendor Payment"/>
+                            </button>
+                            <button name="action_view_add_charge_vendor_bills"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-pencil-square-o">
+                                <field name="add_charge_vendor_bill_count" widget="statinfo" string="Vendor Bills"/>
+                            </button>
+                            <button name="action_view_custom_duty_journals"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-file-text-o"
+                                    invisible="custom_duty_journal_count == 0">
+                                <field name="custom_duty_journal_count" widget="statinfo" string="Custom Journals"/>
+                            </button>
+                        </div>
 
                     </div>
                     <div class="oe_title mb-3">
@@ -169,14 +242,14 @@
                             <field name="warehouse_id" options="{'no_create': True}" readonly="state!='draft'"/>
                             <field name="company_id" groups="base.group_multi_company"
                                    options="{'no_create': True}" readonly="state!='draft'"/>
-                            <field name="currency_id" readonly="1" force_save="1"/>
+                            <field name="currency_id" readonly="1" force_save="1" invisible="1"/>
                             <field name="local_currency" readonly="1" force_save="1"/>
-                            <field name="voucher_number" force_save="1" readonly="1"/>
+                            <field name="voucher_number" force_save="1" readonly="1" invisible="1"/>
                         </group>
                     </group>
 
                     <notebook>
-                        <page string="Product Lines">
+                        <page string="Product Lines" name="lc_lines_page">
                             <field name="lc_lines"
                                    readonly="state!='draft'">
                                 <list editable="bottom">
@@ -203,14 +276,21 @@
                                 </group>
                             </group>
                         </page>
-                        <page string="Landed Cost Lines" readonly="state in ('done')">
+                        <page string="Landed Cost Lines" name="lc_cost_line_page" readonly="state in ('done')">
                             <group>
-                                <field name="lc_journal_id" readonly="state=='done'"/>
+                                <field name="lc_journal_id" readonly="state=='done'" invisible="1"/>
+                                <field name="add_journal_id" readonly="state=='done'" invisible="1"/>
+                                <field name="add_partner_id" invisible="1"/>
+                                <field name="payment_id" readonly="1" force_save="1" invisible="1"/>
+                                <field name="add_charge_vendor_bill" readonly="1" force_save="1" widget="many2many_tags"/>
+                                <field name="custom_duty_journals" readonly="1" force_save="1" widget="many2many_tags"/>
                             </group>
                             <field name="lc_cost_line_ids">
                                 <list editable="bottom" create="True">
+                                    <field name="lc_product_id"/>
                                     <field name="product_id"/>
                                     <field name="landed_cost_type"/>
+                                    <field name="split_method"/>
                                     <field name="account_id"/>
                                     <field name="amount"/>
                                 </list>
@@ -271,7 +351,7 @@
 
                             </group>
                         </page>
-                        <page string="LC Payment Journal">
+                        <page string="LC Payment Entry">
 
                             <group>
                                 <field name="lc_vendor_payment_journal"

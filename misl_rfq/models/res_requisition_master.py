@@ -10,12 +10,6 @@ class RequisitionMasterExt(models.Model):
 
     rfq_count = fields.Integer(string='RFQ count', default=0, compute='compute_rfq_count')
     po_count = fields.Integer(string='PO count', default=0, compute='_compute_po_count')
-    purchase_currency_type = fields.Selection(
-        [
-            ('local_purchase', 'Local Purchase'),
-            ('foreign_purchase', 'Foreign Purchase')
-        ], string="Purchase Currency Types", default="local_purchase"
-    )
 
     def get_user_department(self):
         for rec in self:
@@ -176,9 +170,9 @@ class RequisitionMasterExt(models.Model):
                 'price_unit': line.qo_unit_price if line.qo_unit_price and line.qo_unit_price != 0.0 else line.unit_price,
                 'price_subtotal': line.remaining_qty * line.unit_price,
                 'payment_type': line.payment_type,
-                'qo_partner_id': line.qo_partner_id.id
+                'qo_partner_id': line.qo_partner_id.id,
+                'purchase_currency_type': line.purchase_currency_type,
             }) for line in req.product_service_req_id if line.remaining_qty > 0])
-        purchase_currency_type = self[0].purchase_currency_type if len(self) else 'local_purchase'
         # purchase_payment_type = self.mapped('purchase_requisition_type')
         return {
             'type': 'ir.actions.act_window',
@@ -189,7 +183,6 @@ class RequisitionMasterExt(models.Model):
             'context': {
                 'default_purchase_requisition_ids': self.ids,
                 "default_po_wizard_line_ids": po_line,
-                'default_purchase_type': purchase_currency_type,
             }
         }
 
@@ -219,6 +212,12 @@ class RequisitionLineExt(models.Model):
     qo_price_subtotal = fields.Float(string="CS P.Subtotal")
     qo_partner_id = fields.Many2one(
         'res.partner', string="Selected Vendor", default=lambda self: self.env.company.po_vendor_id.id)
+    purchase_currency_type = fields.Selection(
+        [
+            ('local_purchase', 'Local Purchase'),
+            ('foreign_purchase', 'Foreign Purchase')
+        ], string="Purchase Currency Types", default="local_purchase"
+    )
 
     @api.onchange('payment_type')
     def _onchange_payment_type(self):

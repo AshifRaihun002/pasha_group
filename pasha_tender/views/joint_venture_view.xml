@@ -103,9 +103,10 @@
             <field name="view_mode">list,form,search</field>
         </record>
 
-        <menuitem id="tender_main_menu_root" name="Joint Ventures" parent="pasha_tender.tender_main_menu" sequence="3"/>
+        <menuitem id="tender_main_menu_root" name="Joint Ventures" parent="pasha_tender.tender_main_menu" sequence="3"
+                  groups="pasha_tender.tender_admin"/>
 
         <menuitem name="Joint Venture" id="joint_venture_menu" parent="pasha_tender.tender_main_menu_root"
-                  action="joint_venture_act_window" sequence="5"/>
+                  action="joint_venture_act_window" sequence="5" groups="pasha_tender.tender_admin"/>
     </data>
 </odoo>

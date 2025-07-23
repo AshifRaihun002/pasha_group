@@ -19,50 +19,57 @@ class PRToPOWizard(models.TransientModel):
         default=lambda self: self.env.company,
         index=True,
     )
-    currency_id = fields.Many2one('res.currency', string='Currency', required=True)
-    purchase_type = fields.Selection([
-        ('local_purchase', 'Local Purchase'),
-        ('foreign_purchase', 'Foreign Purchase'),
-    ], string='Purchase Type')
+    currency_id = fields.Many2one(
+        'res.currency', string='Currency', compute='_compute_total_price', readonly=False, store=True)
 
-    local_currency = fields.Float(string="Conversion Rate", default=0.0)
+    @api.depends('po_wizard_line_ids')
+    def _compute_total_price(self):
+        for rec in self:
+            currency_list = rec.po_wizard_line_ids.mapped('purchase_currency_type')
+            currency_list_type = all(currency=='local_purchase' for currency in currency_list)
+            rec.currency_id = self.env.company.currency_id.id if currency_list_type else None
 
     def generate_po(self):
+        """Generate purchase orders based on the selected requisitions."""
+        self.ensure_one()
         po_datas = {}
         created_po_ids = []
 
-        for req in self:
-            for line in req.po_wizard_line_ids:
-                payment_type = line.payment_type
-                partner_id = line.qo_partner_id.id
-                key = (partner_id, payment_type)
+        for line in self.po_wizard_line_ids:
+            payment_type = line.payment_type
+            currency_type = line.purchase_currency_type
+            partner_id = line.qo_partner_id.id
+            key = (partner_id, payment_type, currency_type)
 
-                if key not in po_datas:
-                    po_datas[key] = {
-                        'partner_id': partner_id,
-                        'requisition_master_ids': req.purchase_requisition_ids.ids,
-                        'payment_type': payment_type,  # Now used for purchase_payment_type
-                        'order_line': []
-                    }
+            if key not in po_datas:
+                po_datas[key] = {
+                    'partner_id': partner_id,
+                    'requisition_master_ids': self.purchase_requisition_ids.ids,
+                    'payment_type': payment_type,  # Now used for purchase_payment_type
+                    'currency_type': currency_type,  # purchase_currency_type
+                    'order_line': []
+                }
 
-                po_datas[key]['order_line'].append({
-                    'requisition_id': line.requisition_id.id,
-                    'requisition_line_id': line.requisition_line_id.id,
-                    'product_id': line.product_id.id,
-                    'product_qty': line.product_qty,
-                    'product_uom': line.product_uom.id,
-                    'price_unit': line.price_unit,
-                    'price_subtotal': line.price_subtotal,
-                })
-
+            po_datas[key]['order_line'].append({
+                'requisition_id': line.requisition_id.id,
+                'requisition_line_id': line.requisition_line_id.id,
+                'product_id': line.product_id.id,
+                'product_qty': line.product_qty,
+                'product_uom': line.product_uom.id,
+                'price_unit': line.price_unit,
+                'price_subtotal': line.price_subtotal,
+            })
         for po_data in po_datas.values():
+            currency_id = self.currency_id.id if po_data[
+                'currency_type'] == 'foreign_purchase' else self.env.company.currency_id.id
+
             po = self.env['purchase.order'].create([{
                 'partner_id': po_data['partner_id'],
                 'requisition_master_ids': [(6, 0, po_data['requisition_master_ids'])],
                 'purchase_payment_type': po_data['payment_type'],
-                'purchase_process': self.purchase_type,  # From wizard field
-                'currency_id': self.currency_id.id,  # From wizard field
-                'local_currency': self.local_currency,
+                'currency_id': currency_id,
+                'purchase_process': po_data['currency_type'],
+                'local_currency': 1.0 if po_data['currency_type'] == 'foreign_purchase' else False,
                 'order_line': [(0, 0, line) for line in po_data['order_line']],
             }])
             created_po_ids.append(po.id)
@@ -106,6 +113,12 @@ class RFQWizardLine(models.TransientModel):
             ('local_purchase', 'Local Purchase')
         ], string="Payment Type", default='local_purchase')
     qo_partner_id = fields.Many2one('res.partner', string="Selected Vendor")
+    purchase_currency_type = fields.Selection(
+        [
+            ('local_purchase', 'Local Purchase'),
+            ('foreign_purchase', 'Foreign Purchase')
+        ], string="Purchase Currency Types", default="local_purchase"
+    )
 
     @api.onchange('product_qty', 'price_unit')
     def _onchange_price_subtotal(self):

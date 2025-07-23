@@ -124,5 +124,5 @@
     </record>
 
     <menuitem name="Advance Performance Guarantee" id="adv_performance_guarantee_menu" parent="pasha_tender.tender_main_menu"
-              action="adv_performance_guarantee_act_window" sequence="4"/>
+              action="adv_performance_guarantee_act_window" sequence="4" groups="pasha_tender.tender_accounts"/>
 </odoo>
