@@ -33,6 +33,7 @@ class SalesReportWizard(models.TransientModel):
     def get_detailed_report_data(self):
         result = defaultdict(lambda: defaultdict(list))
         SaleOrderLine = self.env['sale.order.line'].sudo()
+        StockPickingLine = self.env['stock.picking.inspection.line'].sudo()
 
         for year in self.year_ids:
             year_start = datetime(year.date_from.year, 1, 1)
@@ -47,10 +48,19 @@ class SalesReportWizard(models.TransientModel):
                         ('order_id.date_order', '>=', year_start),
                         ('order_id.date_order', '<=', year_end),
                     ]
-
                     lines = SaleOrderLine.search(domain)
+
+                    inspection_domain = [
+                        ('product_id', '=', product.id),
+                        ('sale_stock_picking_id.state', 'in', ['sale', 'done']),
+                        ('sale_stock_picking_id.origin', '=', lines.order_id.name),
+                    ]
+
+                    inspection_lines = StockPickingLine.search(inspection_domain)
+
                     contract_qty = sum(lines.mapped('product_uom_qty'))
                     delivered_qty = sum(lines.mapped('qty_delivered'))
+                    inspected_pass_qty = sum(inspection_lines.mapped('inspected_pass_qty'))
 
                     if contract_qty or delivered_qty:
                         first_line = lines[0]
@@ -64,7 +74,8 @@ class SalesReportWizard(models.TransientModel):
                             'contract_date': contract_date,
                             'last_delivery_date': last_delivery_date,
                             'contract_qty': contract_qty,
-                            'inspection_completed': delivered_qty,
+                            # 'inspection_completed': delivered_qty,
+                            'inspection_completed': inspected_pass_qty,
                             'delivered': delivered_qty,
                             'remaining_qty': contract_qty - delivered_qty,
                         })

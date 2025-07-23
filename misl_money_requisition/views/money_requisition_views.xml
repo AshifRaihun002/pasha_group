@@ -126,7 +126,7 @@
                                 <field name="designation"/>
                                 <field name="company_id"/>
                                 <field name="project_id" readonly="state !=  'draft'"
-                                       options="{'no_create_edit': True, 'no_create':True}"/>
+                                       options="{'no_create_edit': True, 'no_create':True}" required="True"/>
                                 <field name="submitted_user"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"
