@@ -152,7 +152,7 @@
                                 <field name="total_other_cost" readonly="1" force_save="1"/>
                             </group>
                         </page>
-                         <page string="Other Costs Consumption" invisible="budget_type == 'product'" name="other_cost_budgeted_line_ids" id="other_cost_budgeted_line_ids">
+                         <page string="Costs Consumption Plan" invisible="budget_type == 'product'" name="other_cost_budgeted_line_ids" id="other_cost_budgeted_line_ids">
                             <field name="other_cost_budgeted_line_ids" >
                                 <list editable="bottom">
                                     <field name="product_id"/>
@@ -194,7 +194,7 @@
                             </group>
                         </page>
 
-                        <page string="Raw Material Consumption" invisible="budget_type == 'product'">
+                        <page string="Material Consumption Plan" invisible="budget_type == 'product'">
                             <field name="material_consumption_line_ids">
                                 <list editable="bottom">
                                     <field name="product_id" />
@@ -214,14 +214,14 @@
                         <page string="Summary">
                             <group>
                                 <group>
-                                    <field name="total_finish_product_cost" readonly="1"/>
+                                    <field name="total_raw_material_cost" readonly="1"/>
                                     <field name="total_other_product_cost" readonly="1" />
                                     <field name="total_other_cost" readonly="1" />
-
-                                    <field name="total_budget" readonly="1" class="oe_subtotal_footer oe_right" />
+                                    <field name="total_budget" readonly="1" class="oe_subtotal_footer oe_right" invisible="budget_type == 'product'" />
                                 </group>
                                  <group>
-                                    <field name="total_raw_material_cost" readonly="1"/>
+                                     <field name="total_finish_product_cost" readonly="1"/>
+
                                 </group>
                             </group>
                         </page>
@@ -281,4 +281,6 @@
             </search>
         </field>
     </record>
+
+
 </odoo>
