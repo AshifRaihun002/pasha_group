@@ -22,6 +22,7 @@
 
         "reports/tender_preparation_report.xml",
 
+        "views/upcoming_tenders_views.xml",
         "views/tenders_list_views.xml",
         "views/all_tenders_views.xml",
         "views/tender_floating_view.xml",
