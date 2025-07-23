@@ -11,7 +11,11 @@
                 </group>
                 <footer>
                     <button name="action_generate_excel_report"
-                            string="Generate Excel"
+                            string="Budget Report"
+                            type="object"
+                            class="btn-primary"/>
+                     <button name="action_generate_budget_actual_report"
+                            string="Budget Vs Actual Report"
                             type="object"
                             class="btn-primary"/>
                     <button string="Cancel" special="cancel" class="btn-secondary"/>
