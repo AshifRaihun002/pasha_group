@@ -7,7 +7,7 @@ class TendersList(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'id desc'
 
-    pe_name = fields.Char(string='PE', tracking=True)
+    name = fields.Char(string='PE', tracking=True)
     bid_package_no = fields.Char(string='BID Package', tracking=True)
     sub_package_no = fields.Char(string='Sub package No', tracking=True)
     description = fields.Char(string='Description of Goods', tracking=True)
