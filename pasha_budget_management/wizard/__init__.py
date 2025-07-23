@@ -5,3 +5,4 @@ from . import costing_report
 from . import BudgetPlanOtherCostWizard
 from . import budget_report_wizard
 from . import PlanRawmaterialConsumptionWizard
+from . import BudgetConsumptionPlanWizard

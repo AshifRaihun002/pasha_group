@@ -1516,15 +1516,15 @@ class BudgetRawMaterialLine(models.Model):
                         #     })
                         total_finish_price = 0
 
-                        for finish in child_budget.merged_from_budget_id.finish_product_line_ids:
-                            if finish.product_id == child_budget.product_id:
-                                is_finish_in = True
-                                for raw in child_budget.raw_material_line_ids:
-                                    total_finish_price += raw.subtotal
-                                finish.write({'unit_price': total_finish_price, 'sale_price': total_finish_price + (
-                                            (total_finish_price * finish.margin_percent) / 100),
-                                              'margin_price': (total_finish_price * finish.margin_percent) / 100})
-                                total_finish_price = 0
+                        # for finish in child_budget.merged_from_budget_id.finish_product_line_ids:
+                        #     if finish.product_id == child_budget.product_id:
+                        #         is_finish_in = True
+                        #         for raw in child_budget.raw_material_line_ids:
+                        #             total_finish_price += raw.subtotal
+                        #         finish.write({'unit_price': total_finish_price, 'sale_price': total_finish_price + (
+                        #                     (total_finish_price * finish.margin_percent) / 100),
+                        #                       'margin_price': (total_finish_price * finish.margin_percent) / 100})
+                        #         total_finish_price = 0
                     #
                     # finish_qty = sum(finish.quantity for finish in child_budget.merged_from_budget_id.finish_product_line_ids)
                     # #

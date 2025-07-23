@@ -420,82 +420,22 @@ class BudgetedReportWizard(models.TransientModel):
             current_row += 2
 
         # === COST COMPARISON TABLES ===
-        # Group costs by cost type first
-        cost_by_type = defaultdict(list)
+        # Prepare combined data for cost comparison
+        cost_comparison_data = {
+            'cost_data': budget_data['cost_data'],
+            'actual_cost_data': actual_data['cost_data'],
+            'sorted_months': all_months
+        }
 
-        # Add budgeted cost types
-        for cost_type, products in budget_data['cost_data'].items():
-            for product in products:
-                if product not in cost_by_type[cost_type]:
-                    cost_by_type[cost_type].append(product)
-
-        # Add actual cost types that might not be in budget
-        for cost_type, products in actual_data['cost_data'].items():
-            for product in products:
-                if product not in cost_by_type[cost_type]:
-                    cost_by_type[cost_type].append(product)
-
-        for cost_type, products in cost_by_type.items():
-            # Header
-            compare_sheet.write(current_row, 0,
-                                f"{cost_type} Budget vs Actual",
-                                formats['group_header_format'])
-            current_row += 1
-
-            # Column headers
-            compare_sheet.write(current_row, 0, 'SL. NO.', formats['header_format'])
-            compare_sheet.write(current_row, 1, 'Particulars', formats['header_format'])
-
-            # Month headers - Budget | Actual format
-            for idx, month in enumerate(all_months):
-                start_col = 2 + idx * 2
-                compare_sheet.write(current_row, start_col, f"{month} Budget", formats['header_format'])
-                compare_sheet.write(current_row, start_col + 1, f"{month} Actual", formats['header_format'])
-
-            current_row += 1
-
-            # Initialize totals
-            monthly_totals = {
-                month: {
-                    'budget': 0.0,
-                    'actual': 0.0
-                } for month in all_months
-            }
-
-            sl_no = 1
-            for product in sorted(products):
-                compare_sheet.write(current_row, 0, sl_no, formats['sn_format'])
-                compare_sheet.write(current_row, 1, product, formats['cell_format'])
-
-                for idx, month in enumerate(all_months):
-                    start_col = 2 + idx * 2
-
-                    # Budget values
-                    budget_amt = budget_data['cost_data'].get(cost_type, {}).get(product, {}).get(month, 0.0)
-
-                    # Actual values
-                    actual_amt = actual_data['cost_data'].get(cost_type, {}).get(product, {}).get(month, 0.0)
-
-                    compare_sheet.write(current_row, start_col, budget_amt, formats['money_format'])
-                    compare_sheet.write(current_row, start_col + 1, actual_amt, formats['money_format'])
-
-                    # Update totals
-                    monthly_totals[month]['budget'] += budget_amt
-                    monthly_totals[month]['actual'] += actual_amt
-
-                current_row += 1
-                sl_no += 1
-
-            # Add totals row
-            compare_sheet.write(current_row, 0, '', formats['total_label_format'])
-            compare_sheet.write(current_row, 1, 'TOTAL', formats['total_label_format'])
-            for idx, month in enumerate(all_months):
-                start_col = 2 + idx * 2
-                compare_sheet.write(current_row, start_col, monthly_totals[month]['budget'], formats['total_format'])
-                compare_sheet.write(current_row, start_col + 1, monthly_totals[month]['actual'],
-                                    formats['total_format'])
-
-            current_row += 2
+        # Write cost comparison table with merged month headers
+        current_row = self._write_cost_table(
+            compare_sheet,
+            current_row,
+            formats,
+            cost_comparison_data,
+            "Budget vs Actual",
+            is_comparison=True
+        )
 
         workbook.close()
         output.seek(0)
@@ -815,52 +755,102 @@ class BudgetedReportWizard(models.TransientModel):
 
         return current_row
 
-    def _write_cost_table(self, sheet, current_row, formats, data, title_prefix):
+    def _write_cost_table(self, sheet, current_row, formats, data, title_prefix, is_comparison=False):
         """Write properly grouped cost tables"""
-        cost_data = data['cost_data']
-        sorted_months = data['sorted_months']
+        cost_data = data.get('cost_data', {})
+        actual_cost_data = data.get('actual_cost_data', {})
+        sorted_months = data.get('sorted_months', [])
 
         for cost_type, products in cost_data.items():
             # Write table header
-            sheet.write(current_row, 0, f"{cost_type} {title_prefix}", formats['group_header_format'])
+            sheet.write(current_row, 0, f"{cost_type.name} {title_prefix}", formats['group_header_format'])
             current_row += 1
 
-            # Write column headers
-            sheet.write(current_row, 0, 'SL. NO.', formats['header_format'])
-            sheet.write(current_row, 1, 'Particulars', formats['header_format'])
-            for idx, month in enumerate(sorted_months):
-                sheet.write(current_row, 2 + idx, month, formats['header_format'])
-            sheet.write(current_row, 2 + len(sorted_months), 'Total', formats['header_format'])
-            current_row += 1
+            if is_comparison:
+                # Comparison sheet format - merged month headers with budget/actual columns
+                sheet.write(current_row, 0, 'SL. NO.', formats['header_format'])
+                sheet.write(current_row, 1, 'Particulars', formats['header_format'])
+
+                # Write merged month headers
+                for idx, month in enumerate(sorted_months):
+                    start_col = 2 + idx * 2
+                    sheet.merge_range(current_row, start_col, current_row, start_col + 1, month,
+                                      formats['header_format'])
+                    sheet.write(current_row + 1, start_col, 'Budget', formats['header_format'])
+                    sheet.write(current_row + 1, start_col + 1, 'Actual', formats['header_format'])
+
+                # Write 'Total' header
+                total_col = 2 + len(sorted_months) * 2
+                sheet.merge_range(current_row, total_col, current_row + 1, total_col, 'Total', formats['header_format'])
+
+                current_row += 2  # Move past the header rows
+            else:
+                # Budget sheet format - original single column per month
+                sheet.write(current_row, 0, 'SL. NO.', formats['header_format'])
+                sheet.write(current_row, 1, 'Particulars', formats['header_format'])
+                for idx, month in enumerate(sorted_months):
+                    sheet.write(current_row, 2 + idx, month, formats['header_format'])
+                sheet.write(current_row, 2 + len(sorted_months), 'Total', formats['header_format'])
+                current_row += 1
 
             # Initialize totals
-            monthly_totals = defaultdict(float)
+            monthly_totals = defaultdict(lambda: {'budget': 0.0, 'actual': 0.0})
             grand_total = 0.0
             sl_no = 1
 
             # Write product rows
             for product, months in products.items():
-                row_total = 0.0
                 sheet.write(current_row, 0, sl_no, formats['sn_format'])
                 sheet.write(current_row, 1, product, formats['cell_format'])
 
-                for idx, month in enumerate(sorted_months):
-                    amount = months.get(month, 0.0)
-                    sheet.write(current_row, 2 + idx, amount, formats['money_format'])
-                    monthly_totals[month] += amount
-                    row_total += amount
+                row_total = 0.0
 
-                sheet.write(current_row, 2 + len(sorted_months), row_total, formats['money_format'])
+                if is_comparison:
+                    # Comparison sheet - two columns per month (budget/actual)
+                    for idx, month in enumerate(sorted_months):
+                        start_col = 2 + idx * 2
+                        budget_amt = months.get(month, 0.0)
+                        actual_amt = actual_cost_data.get(cost_type, {}).get(product, {}).get(month, 0.0)
+
+                        sheet.write(current_row, start_col, budget_amt, formats['money_format'])
+                        sheet.write(current_row, start_col + 1, actual_amt, formats['money_format'])
+
+                        monthly_totals[month]['budget'] += budget_amt
+                        monthly_totals[month]['actual'] += actual_amt
+                        row_total += budget_amt
+                else:
+                    # Budget sheet - single column per month
+                    for idx, month in enumerate(sorted_months):
+                        amount = months.get(month, 0.0)
+                        sheet.write(current_row, 2 + idx, amount, formats['money_format'])
+                        monthly_totals[month]['budget'] += amount
+                        row_total += amount
+
+                # Write row total
+                total_col = 2 + len(sorted_months) * 2 if is_comparison else 2 + len(sorted_months)
+                sheet.write(current_row, total_col, row_total, formats['money_format'])
                 grand_total += row_total
                 current_row += 1
                 sl_no += 1
 
-            # Write totals row
+            # Add totals row
             sheet.write(current_row, 0, '', formats['total_label_format'])
             sheet.write(current_row, 1, 'TOTAL', formats['total_label_format'])
-            for idx, month in enumerate(sorted_months):
-                sheet.write(current_row, 2 + idx, monthly_totals[month], formats['total_format'])
-            sheet.write(current_row, 2 + len(sorted_months), grand_total, formats['total_format'])
+
+            if is_comparison:
+                # Comparison sheet totals
+                for idx, month in enumerate(sorted_months):
+                    start_col = 2 + idx * 2
+                    sheet.write(current_row, start_col, monthly_totals[month]['budget'], formats['total_format'])
+                    sheet.write(current_row, start_col + 1, monthly_totals[month]['actual'], formats['total_format'])
+            else:
+                # Budget sheet totals
+                for idx, month in enumerate(sorted_months):
+                    sheet.write(current_row, 2 + idx, monthly_totals[month]['budget'], formats['total_format'])
+
+            # Write grand total
+            total_col = 2 + len(sorted_months) * 2 if is_comparison else 2 + len(sorted_months)
+            sheet.write(current_row, total_col, grand_total, formats['total_format'])
             current_row += 2
 
         return current_row
