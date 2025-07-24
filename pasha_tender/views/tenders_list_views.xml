@@ -75,8 +75,8 @@
             <field name="res_model">tender.list</field>
             <field name="view_mode">list,form,search</field>
         </record>
-        <menuitem name="Tenders" id="tender_list_root" web_icon="pasha_tender,static/description/tenders.png"/>
-        <menuitem name="All Tender" id="tenders_list_menu" parent="pasha_tender.tender_list_root"
+        <menuitem name="Tenders" id="tender_list_root" web_icon="pasha_tender,static/description/tenders.png" groups="pasha_tender.tender_admin"/>
+        <menuitem name="All Tender" id="tenders_list_menu" parent="pasha_tender.tender_list_root" groups="pasha_tender.tender_admin"
                   action="tender_list_action" sequence="1"/>
     </data>
 </odoo>
