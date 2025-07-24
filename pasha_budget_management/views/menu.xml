@@ -38,7 +38,10 @@
     <menuitem id="menu_budget_cost_report" name="Reports" parent="menu_budget_management_root"/>
     <menuitem id="menu_actual_cost_report" name="Material Costs" parent="menu_budget_cost_report" action="action_actual_cost_print_report_wizard"/>
     <menuitem id="menu_budgeted_report" name="Budget Report" parent="menu_budget_cost_report" action="action_budget_report_wizard"/>
-
+    <menuitem id="menu_costing_config" name="Configuration" parent="menu_budget_management_root" sequence="10"/>
+    <menuitem id="menu_budget_costing_type" name="Budget Costing Types"
+              parent="menu_costing_config"
+              action="action_budget_costing_type" sequence="10"/>
 
 
 </odoo>
