@@ -43,5 +43,9 @@
               parent="menu_costing_config"
               action="action_budget_costing_type" sequence="10"/>
 
+    <menuitem id="menu_budget_cost_report" name="Reports" parent="menu_budget_management_root"/>
+    <menuitem id="menu_costing_report" name="Costing Reports" parent="menu_budget_cost_report" action="action_costing_print_report_wizard"/>
+
+
 
 </odoo>
