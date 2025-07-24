@@ -31,15 +31,6 @@
             </field>
         </record>
 
-<!--        &lt;!&ndash; Report Actions &ndash;&gt;-->
-<!--        <record id="action_production_planning_report" model="ir.actions.act_window">-->
-<!--            <field name="name">Production Planning Report</field>-->
-<!--            <field name="res_model">production.planning.print.report.wizard</field>-->
-<!--            <field name="view_mode">form</field>-->
-<!--            <field name="target">new</field>-->
-<!--        </record>-->
-
-
 
         <!-- Report Registration -->
         <record id="production_planning_print_report_preview_action" model="ir.actions.report">

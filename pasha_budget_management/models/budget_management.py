@@ -1723,7 +1723,7 @@ class BudgetOtherProductLine(models.Model):
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product')
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True)
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', digits='Product Price')
 
@@ -1899,7 +1899,7 @@ class BudgetOtherCostLine(models.Model):
         domain="[('account_type', 'in', ('expense', 'expense_depreciation', 'expense_direct_cost'))]",
         help="Accounting entry for this cost"
     )
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True)
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', digits='Product Price')
 

@@ -34,7 +34,7 @@
                     <button name="%(action_budget_consumption_plan_wizard)d"
                             string="Prepare Consumption Plan"
                             type="action"
-                            class="btn-primary"/>
+                            class="btn-primary" invisible="budget_type == 'product'"/>
 
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed"/>
                 </header>

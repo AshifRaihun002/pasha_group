@@ -1,8 +1,0 @@
-<odoo>
-    <data>
-        <!-- Inherit and modify view_mode to include pivot -->
-        <record id="action_budget_costing" model="ir.actions.act_window">
-            <field name="view_mode">list,form,pivot</field>
-        </record>
-    </data>
-</odoo>
