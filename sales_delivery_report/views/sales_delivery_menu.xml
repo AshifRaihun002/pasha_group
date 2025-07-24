@@ -8,11 +8,11 @@
                 <form string="Sales Delivery Report Wizard">
                     <group>
                         <group>
-                            <!--                        <field name="from_date" required="1"/>-->
-                            <!--                        <field name="to_date" required="1"/>-->
+                                                    <field name="from_date" required="1"/>
+                                                    <field name="to_date" required="1"/>
                             <field name="company_id" options="{'no_create': True}"/>
-                            <field name="year_ids" widget="many2many_tags" domain="[('company_id', '=', company_id)]"
-                                   options="{'no_create': True}"/>
+<!--                            <field name="year_ids" widget="many2many_tags" domain="[('company_id', '=', company_id)]"-->
+<!--                                   options="{'no_create': True}"/>-->
                         </group>
                         <group>
                             <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
