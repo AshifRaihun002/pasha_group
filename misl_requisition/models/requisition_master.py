@@ -351,6 +351,7 @@ class RequisitionMain(models.Model):
             'initiator_id': self.env.user.id,
             'employee_id': self.employee_id.id,
             'company_id': linked_store_req_prs[0].company_id.id,
+            'project_id': self.project_id.id,
             "requisition_type": 'purchase',
 
             'description': self.description,
