@@ -11,11 +11,6 @@
             <field name="category_id" ref="misl_rfq.module_category_rfq"/>
         </record>
 
-        <record id="cs_admin" model="res.groups">
-            <field name="name">CS Admin</field>
-            <field name="category_id" ref="misl_rfq.module_category_rfq"/>
-        </record>
-
         <record id="request_for_quotation_multi_company_rule" model="ir.rule">
             <field name="name">RFQ: multi-company</field>
             <field name="model_id" ref="misl_rfq.model_request_for_quotation"/>
