@@ -631,6 +631,8 @@ class InheritMasterRequisition(models.Model):
                 'context': {
                     'default_initiator_id': self.initiator_id,
                     'default_requisition_ids': self.ids,
+                    'default_project_id': self[0].project_id.id if self and all(
+                        req_id.project_id == self[0].project_id for req_id in self) else False,
                     'default_warehouse_id': self.warehouse_id,
                     'default_requesting_warehouse': self.requesting_warehouse,
                     'default_requisition_type': "money",
@@ -730,6 +732,13 @@ class InheritedHrEmployee(models.Model):
     employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account')
     employee_iou_journal_id = fields.Many2one('account.journal',
                                               string='Employee IOU Journal', domain=[('is_local_purchase', '=', True)])
+
+
+class InheritedHrEmployeePublic(models.Model):
+    _inherit = "hr.employee.public"
+
+    employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account', readonly=True)
+    employee_iou_journal_id = fields.Many2one('account.journal', string='Employee IOU Journal', readonly=True)
 
 
 class InheritedPurchaseOrder(models.Model):

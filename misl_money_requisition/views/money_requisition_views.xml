@@ -126,7 +126,7 @@
                                 <field name="designation"/>
                                 <field name="company_id"/>
                                 <field name="project_id" readonly="state !=  'draft'"
-                                       options="{'no_create_edit': True, 'no_create':True}"/>
+                                       options="{'no_create_edit': True, 'no_create':True}" required="True"/>
                                 <field name="submitted_user"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"
@@ -309,7 +309,7 @@
             <field name="model">hr.employee</field>
             <field name="inherit_id" ref="hr.view_employee_form"/>
             <field name="arch" type="xml">
-                <xpath expr="//page[@name='public']" position="inside">
+                <xpath expr="//page[@name='hr_settings']" position="inside">
                     <group name="employee_accounting" string="Employee IOU Accounting"
                            groups="misl_money_requisition.misl_money_requisitions">
                         <!--                        <group>-->
