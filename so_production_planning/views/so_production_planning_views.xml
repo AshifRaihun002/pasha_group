@@ -79,7 +79,7 @@
                                     <field name="product_id"/>
                                     <field name="quantity"/>
                                     <field name="uom_id"/>
-                                    <button name="action_manufacturing_plan_wizard" string="Manufacturing Plan" type="object" icon="fa-wrench" class="btn-primary"/>
+                                    <button name="action_manufacturing_plan_wizard" string="Make Plan" type="object" icon="fa-wrench" class="btn-primary"/>
                                 </list>
                             </field>
                         </page>

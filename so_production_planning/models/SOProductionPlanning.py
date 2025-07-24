@@ -140,7 +140,7 @@ class SOProductionPlanning(models.Model):
             lines = []
             product_lines = []
             for sol in self.sale_order_id.order_line.filtered(
-                    lambda l: l.product_id.type in ['consu',] and l.product_id.bom_id
+                    lambda l: l.product_id.type in ['consu',] and l.product_id.bom_ids
             ):
                 # lines.append((0, 0, {
                 #     'product_id': sol.product_id.id,
