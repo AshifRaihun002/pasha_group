@@ -9,6 +9,7 @@
                     <group>
                         <field name="budget_id" invisible="1"/>
                         <group>
+                            <field name="planning_period" widget="radio"/>
                             <field name="prepare_raw_material"/>
                             <field name="prepare_cost_plan"/>
                         </group>
@@ -22,12 +23,6 @@
         </field>
     </record>
 
-<!--    <act_window id="action_budget_consumption_plan_wizard"-->
-<!--                name="Prepare Consumption Plan"-->
-<!--                res_model="budget.consumption.plan.wizard"-->
-<!--                view_mode="form"-->
-<!--                target="new"-->
-<!--                context="{'default_budget_id': active_id}"/>-->
     <record id="action_budget_consumption_plan_wizard" model="ir.actions.act_window">
         <field name="name">Prepare Consumption Plan</field>
         <field name="res_model">budget.consumption.plan.wizard</field>
