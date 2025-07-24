@@ -27,3 +27,4 @@ access_plan_raw_material_consumption_wizard,plan.raw.material.consumption.wizard
 
 
 access_budgeted_report_wizard,budgeted.report.wizard,model_budgeted_report_wizard,base.group_user,1,1,1,1
+access_budget_consumption_plan_wizard,budget.consumption.plan.wizard.access,model_budget_consumption_plan_wizard,base.group_user,1,1,1,1

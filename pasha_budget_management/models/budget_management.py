@@ -1516,15 +1516,15 @@ class BudgetRawMaterialLine(models.Model):
                         #     })
                         total_finish_price = 0
 
-                        for finish in child_budget.merged_from_budget_id.finish_product_line_ids:
-                            if finish.product_id == child_budget.product_id:
-                                is_finish_in = True
-                                for raw in child_budget.raw_material_line_ids:
-                                    total_finish_price += raw.subtotal
-                                finish.write({'unit_price': total_finish_price, 'sale_price': total_finish_price + (
-                                            (total_finish_price * finish.margin_percent) / 100),
-                                              'margin_price': (total_finish_price * finish.margin_percent) / 100})
-                                total_finish_price = 0
+                        # for finish in child_budget.merged_from_budget_id.finish_product_line_ids:
+                        #     if finish.product_id == child_budget.product_id:
+                        #         is_finish_in = True
+                        #         for raw in child_budget.raw_material_line_ids:
+                        #             total_finish_price += raw.subtotal
+                        #         finish.write({'unit_price': total_finish_price, 'sale_price': total_finish_price + (
+                        #                     (total_finish_price * finish.margin_percent) / 100),
+                        #                       'margin_price': (total_finish_price * finish.margin_percent) / 100})
+                        #         total_finish_price = 0
                     #
                     # finish_qty = sum(finish.quantity for finish in child_budget.merged_from_budget_id.finish_product_line_ids)
                     # #
@@ -1723,7 +1723,7 @@ class BudgetOtherProductLine(models.Model):
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product')
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True)
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', digits='Product Price')
 
@@ -1899,7 +1899,7 @@ class BudgetOtherCostLine(models.Model):
         domain="[('account_type', 'in', ('expense', 'expense_depreciation', 'expense_direct_cost'))]",
         help="Accounting entry for this cost"
     )
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True)
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', digits='Product Price')
 
