@@ -73,6 +73,6 @@
         </record>
 
         <menuitem name="UpComing Tender" id="upcoming_tenders_menu" parent="pasha_tender.tender_list_root"
-                  action="upcoming_tender_action" sequence="1"/>
+                  action="upcoming_tender_action" sequence="2"/>
     </data>
 </odoo>
