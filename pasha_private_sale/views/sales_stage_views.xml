@@ -72,7 +72,8 @@
         <field name="name">Private Sale</field>
         <field name="res_model">sale.order</field>
         <field name="view_mode">list,form</field>
-        <field name="domain">[('is_private_sale', '=', True)]</field>
+        <field name="context">{"default_is_private_sale": True}</field>
+        <field name="domain">[("is_private_sale", "=", True)]</field>
     </record>
 
     <!-- Add menuitem for Stages -->
@@ -84,7 +85,7 @@
 
     <!--    private sales -->
     <menuitem id="menu_private_sale"
-              name="Private Sales"
+              name="Private Sales" groups="sales_team.group_sale_salesman"
               parent="sale.sale_order_menu"
               action="private_sales_action"
               sequence="100"/>
