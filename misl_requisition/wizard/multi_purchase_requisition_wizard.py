@@ -286,3 +286,12 @@ class ProdServWizardLine(models.TransientModel):
     product_qty = fields.Float('Requesting Quantity', digits='Product Unit of Measure', default=1, required=True)
     product_uom_id = fields.Many2one('uom.uom', string='UoM', required=True)
     reason = fields.Char(string="Reason")
+
+    # def unlink(self):
+    #     requisitions_to_update = self.mapped('requisition_id')
+    #     res = super(ProdServWizardLine, self).unlink()
+    #
+    #     for req in requisitions_to_update:
+    #         existing_products = req.products_service_line_ids.mapped('product_id')
+    #         req.master_requisition_ids = [(6, 0, [p.id for p in existing_products])]
+    #     return res

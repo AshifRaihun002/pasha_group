@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 from odoo.exceptions import ValidationError
+from datetime import timedelta
 
 class SOProductionPlanning(models.Model):
     _name = 'so.production.planning'
@@ -139,22 +140,22 @@ class SOProductionPlanning(models.Model):
             lines = []
             product_lines = []
             for sol in self.sale_order_id.order_line.filtered(
-                    lambda l: l.product_id.type in ['consu',]
+                    lambda l: l.product_id.type in ['consu',] and l.product_id.bom_ids
             ):
-                lines.append((0, 0, {
-                    'product_id': sol.product_id.id,
-                    'target_quantity': sol.product_uom_qty,
-                    'initial_quantity': sol.product_uom_qty,
-                    'from_date': self.date,
-                    'to_date': self.date,
-                    'remarks': sol.name,
-                }))
+                # lines.append((0, 0, {
+                #     'product_id': sol.product_id.id,
+                #     'target_quantity': sol.product_uom_qty,
+                #     'initial_quantity': sol.product_uom_qty,
+                #     'from_date': self.date,
+                #     'to_date': self.date,
+                #     'remarks': sol.name,
+                # }))
                 product_lines.append((0, 0, {
                     'product_id': sol.product_id.id,
                     'quantity': sol.product_uom_qty,
                     'uom_id': sol.product_uom.id,
                 }))
-            self.planning_line_ids = lines
+            # self.planning_line_ids = lines
             self.planned_product_ids = product_lines
 
 
@@ -166,6 +167,36 @@ class ProductionPlanningProduct(models.Model):
     product_id = fields.Many2one('product.product', string='Product', required=True)
     quantity = fields.Float(string='Quantity', required=True, default=1.0)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', required=True)
+
+    def action_manufacturing_plan_wizard(self):
+        self.ensure_one()
+        spp_line = self.env['so.production.planning.line'].search(
+            [
+                ('planning_id', '=', self.so_planning_id.id),
+                ('product_id', '=', self.product_id.id)
+            ], order="id desc")
+        date_from = self.so_planning_id.date
+        remaining_qty = self.quantity
+        if spp_line:
+            date_from = spp_line[0].to_date + timedelta(days=1)
+            sum_line_qty = sum(spp_line.mapped('target_quantity'))
+            remaining_qty = max(self.quantity - sum_line_qty, 0.0)
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Manufacturing Plan Consumption',
+            'res_model': 'so.production.planning.product.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_so_planning_id': self.so_planning_id.id,
+                'default_so_planning_line_id': self.id,
+                'default_product_id': self.product_id.id,
+                'default_quantity': remaining_qty,
+                'default_uom_id': self.uom_id.id,
+                'default_date_from': date_from,
+            }
+        }
 
 
 class SOProductionPlanningLine(models.Model):

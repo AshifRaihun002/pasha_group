@@ -1,6 +1,6 @@
 {
     'name': 'SO Production Planning',
-    'version': '18.0.0.0.4',
+    'version': '18.0.1.0.7',
     'summary': 'Single Sales Order Production Planning',
     'description': """
         Create production plans from individual sales orders with detailed planning lines
@@ -17,6 +17,8 @@
         'views/so_production_planning_views.xml',
         'views/mrp_production_views.xml',
         'wizards/mo_selection_wizard.xml',
+        'wizards/manufacturing_monthly_plan_wizard_view.xml',
+        'wizards/so_production_planning_product_wizard_view.xml',
         'views/menu_views.xml',
 
     ],

@@ -100,13 +100,14 @@ class RequisitionMain(models.Model):
             [("user_id", "=", self.env.user.id), ('company_id', '=', self.env.company.id)], limit=1
         )
 
-    # def _get_default_warehouse(self):
+    # @api.depends('create_uid')
+    # def compute_get_default_warehouse(self):
     #     for record in self:
     #         employee = self.env["hr.employee"].search([("user_id", "=", record.create_uid.id)], limit=1)
     #
     #         if employee:
     #             warehouse = self.env["stock.warehouse"].search(
-    #                 [], limit=1
+    #                 [], order='id asc', limit=1
     #             )
     #             record.requesting_warehouse = warehouse.id if warehouse else False
     #
@@ -197,9 +198,12 @@ class RequisitionMain(models.Model):
     requesting_warehouse = fields.Many2one(
         "stock.warehouse",
         string="Destination Warehouse",
-        tracking=True
+        tracking=True,
+        compute="_compute_requesting_warehouse",
+        store=True,
     )
-    # compute = lambda self: self._get_default_warehouse(),
+
+    # compute__ = lambda self: self._get_default_warehouse(),
 
     location_id = fields.Many2one("stock.location", string="Destination Location",
                                   domain="[('id', 'in', allowed_location_ids), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"
@@ -210,6 +214,13 @@ class RequisitionMain(models.Model):
         compute="_compute_allowed_locations",
         store=False,
     )
+
+    @api.onchange('company_id')
+    def _compute_requesting_warehouse(self):
+        for rec in self:
+            if not rec.requesting_warehouse:
+                warehouse = self.env["stock.warehouse"].search([], order='id asc', limit=1)
+                rec.requesting_warehouse = warehouse.id
 
     @api.depends('warehouse_id')
     def _compute_allowed_source_location_ids(self):
@@ -243,6 +254,9 @@ class RequisitionMain(models.Model):
     def _onchange_requesting_warehouse(self):
         for rec in self:
             if rec.requesting_warehouse:
+                # rec.location_id = False
+                rec.location_id =  rec.requesting_warehouse.lot_stock_id
+            else:
                 rec.location_id = False
 
     requester_department_id = fields.Many2one('hr.department', string='Requesting Department',
@@ -746,7 +760,7 @@ class RequisitionMain(models.Model):
     @api.onchange("master_requisition_linked_ids")
     def onchange_master_requisition_linked_ids(self):
         for rec in self:
-            if rec.master_requisition_linked_ids:
+            if rec.master_requisition_linked_ids and  rec.requisition_type != 'use':
                 if len(rec.master_requisition_linked_ids) == 1:
                     rec.requesting_warehouse = rec.master_requisition_linked_ids.requesting_warehouse.id
                     rec.location_id = rec.master_requisition_linked_ids.location_id.id
@@ -761,7 +775,7 @@ class RequisitionMain(models.Model):
                 rec.product_service_req_id = [(0, 0, item) for item in line_dict_list]
             else:
                 rec.product_service_req_id = [(5, 0, 0)]
-                rec.requesting_warehouse = False
+                rec._compute_requesting_warehouse()
                 rec.location_id = False
                 rec.description = False
 

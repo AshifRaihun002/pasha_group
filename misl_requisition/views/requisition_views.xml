@@ -217,7 +217,8 @@
                                 <field name="project_id" readonly="state !=  'draft'"
                                        domain="[('company_id', '=', company_id)]"
                                        options="{'no_create_edit': True, 'no_create':True}"
-                                       required="requisition_type == 'use'"/>
+                                       required="1"/>
+<!--                                       required="requisition_type == 'use'"/>-->
                                 <field name="budget_id"
                                        options="{'no_create_edit': True, 'no_create':True}"
                                        invisible="requisition_type not in ['use']" force_save="1"/>
