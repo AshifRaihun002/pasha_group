@@ -161,6 +161,13 @@ class RequisitionMasterExt(models.Model):
 
         po_line = []
         for req in self:
+            currency_id = None
+            if req.product_service_req_id:
+                currency_list = req.product_service_req_id.mapped('purchase_currency_type')
+                currency_list_type = all(currency == 'local_purchase' for currency in currency_list)
+                currency_id = self.env.company.currency_id.id if currency_list_type else None
+
+
             po_line.extend([(0, 0, {
                 'requisition_id': req.id,
                 'requisition_line_id': line.id,
@@ -182,6 +189,7 @@ class RequisitionMasterExt(models.Model):
             'view_mode': 'form',
             'context': {
                 'default_purchase_requisition_ids': self.ids,
+                "default_currency_id": currency_id,
                 "default_po_wizard_line_ids": po_line,
             }
         }
