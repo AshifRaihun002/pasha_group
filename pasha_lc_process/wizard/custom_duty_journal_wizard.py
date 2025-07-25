@@ -19,13 +19,17 @@ class LcCustomDutyWizard(models.TransientModel):
         if lc_id:
             lc = self.env['letter.credit'].browse(lc_id)
             lines = []
-            for line in lc.lc_cost_line_ids.filtered(lambda l: l.amount > 0 and l.landed_cost_type == 'custom_duty'):
+            for line in lc.lc_cost_line_ids.filtered(
+                    # this line for filter the code as if the line is already paid or not that's why we make is as it is
+                    # lambda l: l.amount > 0 and l.landed_cost_type == 'custom_duty' and not l.is_payed):
+                    lambda l: l.amount > 0 and l.landed_cost_type == 'custom_duty'):
                 lines.append((0, 0, {
                     'product_id': line.product_id.id,
                     'landed_cost_type': line.landed_cost_type,
                     'account_id': line.account_id.id,
                     'amount': line.amount,
                     'currency_id': line.currency_id.id,
+                    'original_cost_line_id': line.id,  # Add reference to source line
                 }))
             res['wizard_line_ids'] = lines
         return res
@@ -68,10 +72,17 @@ class LcCustomDutyWizard(models.TransientModel):
             'debit': 0.0,
             'credit': total_debit,
             'currency_id': self.wizard_line_ids[0].currency_id.id if self.wizard_line_ids else False,
+
         }))
 
         move = self.env['account.move'].create(move_vals)
         move.action_post()
+        # this code is for payment is_payed infor so on demand if needed we need to open it
+
+        # for wizard_line in self.wizard_line_ids:
+        #     if wizard_line.original_cost_line_id.is_payed is False:
+        #         print("asdsadlksald",wizard_line.original_cost_line_id)
+        #         wizard_line.original_cost_line_id.write({'is_payed': True})
 
         lc.custom_duty_journals = [(4, move.id)]
         lc.message_post(
@@ -102,3 +113,4 @@ class LcCustomDutyWizardLine(models.TransientModel):
     account_id = fields.Many2one('account.account', string="Account")
     amount = fields.Float(string="Amount")
     currency_id = fields.Many2one('res.currency', string="Currency")
+    original_cost_line_id = fields.Many2one('letter.credit.cost.line', string="Source LC Cost Line")

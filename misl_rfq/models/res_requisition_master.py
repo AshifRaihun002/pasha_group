@@ -228,6 +228,15 @@ class RequisitionLineExt(models.Model):
         else:
             self.qo_partner_id = None
 
+    @api.onchange('product_id')
+    def _onchange_product_id_set_currency_type(self):
+        for rec in self:
+            if rec.product_id and hasattr(rec.product_id, 'item_origin'):
+                if rec.product_id.item_origin == 'foreign':
+                    rec.purchase_currency_type = 'foreign_purchase'
+                elif rec.product_id.item_origin == 'local':
+                    rec.purchase_currency_type = 'local_purchase'
+
     def write(self, vals):
         tracking_notes = []
         if vals.get('unit_price'):

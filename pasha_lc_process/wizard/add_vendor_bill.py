@@ -8,8 +8,13 @@ class LCVendorBillWizard(models.TransientModel):
     _description = "LC Vendor Bill Wizard"
 
     lc_id = fields.Many2one('letter.credit', string="Letter of Credit", required=True)
-    vendor_id = fields.Many2one('res.partner', string="Vendor", domain="[('supplier_rank', '>', 0)]", required=True)
-    currency_id = fields.Many2one('res.currency', string="Currency", required=True)
+    vendor_id = fields.Many2one('res.partner', string="Vendor", domain="[('supplier_rank', '>', 0),('is_vendor', '=', True)]", required=True)
+    currency_id = fields.Many2one(
+        'res.currency',
+        string="Currency",
+        required=True,
+        default=lambda self: self.env.company.currency_id.id
+    )
     bill_line_ids = fields.One2many('lc.vendor.bill.wizard.line', 'wizard_id', string="Charge Lines")
 
     @api.model
@@ -27,7 +32,7 @@ class LCVendorBillWizard(models.TransientModel):
             }))
         res.update({
             'lc_id': lc.id,
-            'currency_id': lc.currency_id.id,
+            'currency_id': lc.company_id.currency_id.id,
             'bill_line_ids': lines,
         })
         return res

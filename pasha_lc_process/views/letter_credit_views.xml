@@ -65,7 +65,7 @@
                             type="object"
                             string="Create LC Payment Entry"
                             class="btn-primary"
-                            invisible="state != 'done'"
+                            invisible="state in ('draft', 'done','lc_document','cancel',)"
                             groups="pasha_lc_process.group_lc_manager"/>
 
                     <button name="action_draft"
@@ -110,9 +110,9 @@
                             type="object"
                             string="Create Custom Duty payment"
                             class="btn-primary"
-                            invisible="state in ('draft','confirm','done','done')"/>
+                            invisible="state in ('draft','confirm','done','cancel','lc_open')"/>
 
-                    <button name="get_lc_cost_line_values" string="Preload" type="object" class="btn-info"
+                    <button name="get_lc_cost_line_values" string="Populated Cost Line" type="object" class="btn-info"
                             invisible="state in ('draft', 'done','lc_document', 'cancel')"/>
                 </header>
                 <sheet>
@@ -201,7 +201,7 @@
                                     class="oe_stat_button"
                                     icon="fa-file-text-o"
                                     invisible="custom_duty_journal_count == 0">
-                                <field name="custom_duty_journal_count" widget="statinfo" string="Custom Journals"/>
+                                <field name="custom_duty_journal_count" widget="statinfo" string="Custom Duty Entry"/>
                             </button>
                         </div>
 
@@ -256,7 +256,7 @@
                                     <field name="company_id" column_invisible="1"/>
                                     <field name="product_uom_category_id" column_invisible="1"/>
                                     <field name="requisition_line_id" column_invisible="1"/>
-                                    <field name="product_id"/>
+                                    <field name="product_id" options="{'no_create': True}"/>
                                     <field name="requisition_id" readonly="1" force_save="1"/>
                                     <field name="product_qty" string="Quantity"/>
                                     <field name="price_unit" readonly="1" force_save="1"/>
@@ -282,20 +282,26 @@
                                 <field name="add_journal_id" readonly="state=='done'" invisible="1"/>
                                 <field name="add_partner_id" invisible="1"/>
                                 <field name="payment_id" readonly="1" force_save="1" invisible="1"/>
-                                <field name="add_charge_vendor_bill" readonly="1" force_save="1" widget="many2many_tags"/>
+                                <field name="add_charge_vendor_bill" readonly="1" force_save="1"
+                                       widget="many2many_tags"/>
                                 <field name="custom_duty_journals" readonly="1" force_save="1" widget="many2many_tags"/>
                             </group>
                             <field name="lc_cost_line_ids">
                                 <list editable="bottom" create="True">
-                                    <field name="lc_product_id"/>
-                                    <field name="product_id"/>
+                                    <field name="lc_product_id" options="{'no_create': True}"/>
+                                    <field name="product_id" options="{'no_create': True}"/>
                                     <field name="landed_cost_type"/>
                                     <field name="split_method"/>
+                                    <field name="currency_id"/>
                                     <field name="account_id"/>
                                     <field name="amount"/>
+                                    <field name="is_payed" readonly="1" force_save="1" optional="show" invisible="1"/>
                                 </list>
-
                             </field>
+                            <div style="margin-left: 1200px; margin-top: 5px; font-weight: bold;">
+                                Total:
+                                <field name="total_landed_cost" readonly="1" widget="monetary"/>
+                            </div>
                         </page>
                         <page string="Internal Notes">
                             <field name="internal_notes" placeholder="Add Internal Notes"/>
@@ -309,7 +315,7 @@
                                     <field name="lc_margin"
                                            string="LC Margin (%)"
                                            widget="percent"
-                                           readonly="state in ('confirm','lc_document','done')"
+                                           readonly="state in ('lc_document','done')"
                                            class="oe_inline"/>
                                 </group>
                                 <group>
@@ -333,7 +339,7 @@
                                 <group>
                                     <field name="lc_margin_acc"
                                            string="LC Margin Acc"
-                                           readonly="state in ('done','cancel')"
+                                           readonly="state in ('done','cancel','lc_document')"
                                            force_save="1"/>
                                 </group>
                                 <group>

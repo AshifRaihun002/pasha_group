@@ -67,6 +67,13 @@ class LandedCostTemplate(models.Model):
         default=lambda self: self.env.company,
     )
 
+    currency_id = fields.Many2one(
+        'res.currency',
+        string="Currency",
+        required=True,
+        default=lambda self: self.env.company.currency_id.id
+    )
+
     display_name = fields.Char(
         compute="_compute_display_name",
         store=True,
@@ -160,7 +167,7 @@ class LandedCostTemplateLine(models.Model):
     )
     landed_cost_type = fields.Selection([
         ('custom_duty', 'Custom Duty'),
-        ('cnf_charge', 'CNF Charge')
+        ('cnf_charge', ' Additional Charge')
     ], string="Cost Type", default='custom_duty', required=True)
     split_method = fields.Selection(
         SPLIT_METHOD,
