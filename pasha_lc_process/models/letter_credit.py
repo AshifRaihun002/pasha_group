@@ -86,7 +86,7 @@ class LetterOfCredit(models.Model):
             ("confirm", "Confirmed"),
             ("approve", "Rate Approved"),
             ("lc_open", "LC Opening"),
-            ("lc_document", "LC Document"),
+            ("lc_document", "LC Paid"),
             ("done", "Done"),
             ("cancel", "Cancelled"),
         ],
@@ -141,7 +141,8 @@ class LetterOfCredit(models.Model):
     add_payment_entry = fields.Many2one('account.move', string="Additional Duty Payment", readonly=True)
     lc_margin_acc = fields.Many2one(
         'account.account',
-        string="LC Margin Acc"
+        string="LC Margin Acc",
+        domain="[('account_type', '=', 'asset_current')]"
     )
     lc_margin_journal = fields.Many2one(
         'account.journal',
@@ -213,6 +214,12 @@ class LetterOfCredit(models.Model):
 
     notes = fields.Text(string='Terms and Conditions')
 
+    total_landed_cost = fields.Monetary(
+        string="Total Landed Cost",
+        compute="_compute_total_landed_cost",
+        store=True,
+        currency_field='company_currency_id'
+    )
     lc_margin = fields.Float(
         string="LC Margin (%)",
         help="Percentage margin on total amount",
@@ -293,6 +300,11 @@ class LetterOfCredit(models.Model):
         string="Custom Duty Journal Count",
         compute="_compute_custom_duty_journal_count",
     )
+
+    @api.depends('lc_cost_line_ids.amount')
+    def _compute_total_landed_cost(self):
+        for record in self:
+            record.total_landed_cost = sum(record.lc_cost_line_ids.mapped('amount'))
 
     @api.depends('custom_duty_journals')
     def _compute_custom_duty_journal_count(self):
@@ -476,7 +488,7 @@ class LetterOfCredit(models.Model):
 
     def action_cancel(self):
         """Prevent cancel if LC is in restricted states."""
-        restricted_states = ['done', 'lc_open', 'lc_document','confirm']  # Add more as needed
+        restricted_states = ['done', 'lc_open', 'lc_document', 'confirm']  # Add more as needed
 
         restricted_lcs = self.filtered(lambda lc: lc.state in restricted_states)
 
@@ -1238,7 +1250,7 @@ class LetterCreditLine(models.Model):
                                           compute_sudo=True)
     company_currency_id = fields.Many2one(
         'res.currency',
-        compute='_compute_company_currency',
+        # compute='_compute_company_currency',
         string='Currency',
         store=True
     )
@@ -1354,11 +1366,18 @@ class LetterCreditCostLine(models.Model):
 
     amount = fields.Monetary(string="Amount", required=True)
 
-    currency_id = fields.Many2one(related="lc_id.currency_id", readonly=True, store=True)
+    currency_id = fields.Many2one(
+        'res.currency',
+        string="Currency",
+        related='lc_id.company_id.currency_id',
+        readonly=True,
+        store=True
+    )
 
     lc_journal_id = fields.Many2one('account.journal', string="Duty Journal")
     payment_amount = fields.Float(string="Payed Amount")
     remaining_amount = fields.Float(string="Remaining Amount")
+    is_payed = fields.Boolean(string="Is Paid", default=False)
 
     @api.onchange('product_id')
     def _onchange_product_id(self):

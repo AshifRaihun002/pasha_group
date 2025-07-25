@@ -9,7 +9,8 @@ class LCVendorPaymentWizard(models.TransientModel):
     _description = 'Vendor Payment Wizard'
 
     lc_id = fields.Many2one('letter.credit', string='Letter of Credit', required=True)
-    partner_id = fields.Many2one('res.partner', string='Vendor', required=True, domain=[('supplier_rank', '>', 0)])
+    partner_id = fields.Many2one('res.partner', string='Vendor', required=True,
+                                 domain=[('supplier_rank', '>', 0), ('is_vendor', '=', True)])
     journal_id = fields.Many2one('account.journal', string='Payment Journal', required=True)
     amount = fields.Monetary(string='Amount', required=True)
     currency_id = fields.Many2one('res.currency', string='Currency', readonly=True)
@@ -38,6 +39,7 @@ class LCVendorPaymentWizard(models.TransientModel):
             'payment_type': 'outbound',
             'journal_id': self.journal_id.id,
             'amount': self.amount,
+            'custom_currency_rate':1,
             'currency_id': self.currency_id.id,
             'company_id': self.company_id.id,  # <--- Add this
             'date': fields.Date.context_today(self),
@@ -45,6 +47,9 @@ class LCVendorPaymentWizard(models.TransientModel):
         }
 
         payment = self.env['account.payment'].create(payment_vals)
+        if payment.move_id:
+            payment.move_id.custom_conversion_rate = payment.custom_currency_rate
+
         payment.action_post()
 
         # Link to LC

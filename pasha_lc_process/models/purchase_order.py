@@ -318,38 +318,74 @@ class AccountPaymentInherit(models.Model):
 
     custom_currency_rate = fields.Float(string="Custom Conversion Rate", default=1.0)
 
+    # def _prepare_move_line_default_vals(self, write_off_line_vals=None, force_balance=None):
+    #     """
+    #     Override the method to apply custom logic after calling the super method.
+    #     """
+    #     self.ensure_one()
+    #
+    #     # Call the super method
+    #     line_vals_list = super(AccountPaymentInherit, self)._prepare_move_line_default_vals(write_off_line_vals,
+    #                                                                                         force_balance)
+    #     account_move_line_id = self.env.context.get('active_id', )
+    #     if not account_move_line_id:
+    #         return line_vals_list
+    #
+    #     account_move_obj = self.env['account.move'].browse(account_move_line_id)
+    #     # account_move = account_move_line_obj
+    #
+    #     for line_vals in line_vals_list:
+    #         if account_move_obj.move_type == 'in_invoice' and account_move_obj.line_ids.purchase_line_id.order_id.purchase_process == 'foreign_purchase':
+    #
+    #             if account_move_obj.custom_conversion_rate != 1.0 and self.currency_id != self.company_id.currency_id:
+    #                 if (abs(line_vals['amount_currency']) not in [0.0, line_vals['debit']] and abs(
+    #                         line_vals['amount_currency']) not in [0.0, line_vals['credit']]):
+    #                     if line_vals['debit'] > 0.0:
+    #                         line_vals['debit'] = abs(
+    #                             line_vals['amount_currency']) * account_move_obj.custom_conversion_rate
+    #                     if line_vals['credit'] > 0.0:
+    #                         line_vals['credit'] = abs(
+    #                             line_vals['amount_currency']) * account_move_obj.custom_conversion_rate
+    #                 else:
+    #                     line_vals[
+    #                         'debit'] *= account_move_obj.custom_conversion_rate  # line_vals['debit'] = line_vals['debit']*account_move_obj.custom_conversion_rate
+    #                     line_vals['credit'] *= account_move_obj.custom_conversion_rate
+    #
+    #     return line_vals_list
+
     def _prepare_move_line_default_vals(self, write_off_line_vals=None, force_balance=None):
         """
-        Override the method to apply custom logic after calling the super method.
+        Override to apply custom currency conversion on foreign purchases.
         """
         self.ensure_one()
 
-        # Call the super method
-        line_vals_list = super(AccountPaymentInherit, self)._prepare_move_line_default_vals(write_off_line_vals,
-                                                                                            force_balance)
-        account_move_line_id = self.env.context.get('active_id', )
-        if not account_move_line_id:
+        # Base move lines from super
+        line_vals_list = super()._prepare_move_line_default_vals(write_off_line_vals, force_balance)
+
+        account_move_obj = self.move_id
+        if not account_move_obj:
             return line_vals_list
 
-        account_move_obj = self.env['account.move'].browse(account_move_line_id)
-        # account_move = account_move_line_obj
+        conversion_rate = account_move_obj.custom_conversion_rate or 1.0
 
-        for line_vals in line_vals_list:
-            if account_move_obj.move_type == 'in_invoice' and account_move_obj.line_ids.purchase_line_id.order_id.purchase_process == 'foreign_purchase':
+        if account_move_obj.move_type == 'in_invoice' \
+                and any(
+            l.purchase_line_id.order_id.purchase_process == 'foreign_purchase' for l in account_move_obj.line_ids) \
+                and conversion_rate != 1.0 \
+                and self.currency_id != self.company_id.currency_id:
 
-                if account_move_obj.custom_conversion_rate != 1.0 and self.currency_id != self.company_id.currency_id:
-                    if (abs(line_vals['amount_currency']) not in [0.0, line_vals['debit']] and abs(
-                            line_vals['amount_currency']) not in [0.0, line_vals['credit']]):
-                        if line_vals['debit'] > 0.0:
-                            line_vals['debit'] = abs(
-                                line_vals['amount_currency']) * account_move_obj.custom_conversion_rate
-                        if line_vals['credit'] > 0.0:
-                            line_vals['credit'] = abs(
-                                line_vals['amount_currency']) * account_move_obj.custom_conversion_rate
-                    else:
-                        line_vals[
-                            'debit'] *= account_move_obj.custom_conversion_rate  # line_vals['debit'] = line_vals['debit']*account_move_obj.custom_conversion_rate
-                        line_vals['credit'] *= account_move_obj.custom_conversion_rate
+            for line_vals in line_vals_list:
+                # Modify debit/credit based on conversion rate
+                if abs(line_vals.get('amount_currency', 0.0)) not in [0.0, line_vals.get('debit', 0.0)] \
+                        and abs(line_vals.get('amount_currency', 0.0)) not in [0.0, line_vals.get('credit', 0.0)]:
+
+                    if line_vals.get('debit', 0.0) > 0.0:
+                        line_vals['debit'] = abs(line_vals['amount_currency']) * conversion_rate
+                    if line_vals.get('credit', 0.0) > 0.0:
+                        line_vals['credit'] = abs(line_vals['amount_currency']) * conversion_rate
+                else:
+                    line_vals['debit'] = line_vals.get('debit', 0.0) * conversion_rate
+                    line_vals['credit'] = line_vals.get('credit', 0.0) * conversion_rate
 
         return line_vals_list
 
