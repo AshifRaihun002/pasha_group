@@ -8,16 +8,16 @@
                 <form string="Sales Delivery Report Wizard">
                     <group>
                         <group>
-                            <!--                        <field name="from_date" required="1"/>-->
-                            <!--                        <field name="to_date" required="1"/>-->
+                                                    <field name="from_date" required="1"/>
+                                                    <field name="to_date" required="1"/>
                             <field name="company_id" options="{'no_create': True}"/>
-                            <field name="year_ids" widget="many2many_tags" domain="[('company_id', '=', company_id)]"
-                                   options="{'no_create': True}"/>
+<!--                            <field name="year_ids" widget="many2many_tags" domain="[('company_id', '=', company_id)]"-->
+<!--                                   options="{'no_create': True}"/>-->
                         </group>
                         <group>
                             <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
                             <field name="project_ids" options="{'no_create': True}"
-                                   domain="[('company_id', '=', company_id)]" widget="many2many_tags"/>
+                                   domain="[('company_id', '=', company_id)]" widget="many2many_tags" invisible="1"/>
                         </group>
                     </group>
                     <footer>
@@ -39,16 +39,16 @@
             <field name="target">new</field>
         </record>
 
-<!--        <menuitem name="Sales Delivery" id="sale_delivery_report_ico_menu" sequence="1"-->
-<!--                  web_icon="sales_delivery_report,static/description/icon.png"/>-->
+        <!--        <menuitem name="Sales Delivery" id="sale_delivery_report_ico_menu" sequence="1"-->
+        <!--                  web_icon="sales_delivery_report,static/description/icon.png"/>-->
 
-<!--        <menuitem name="Reporting" id="inherited_menu_reporting_sale_reporting"-->
-<!--                  parent="sales_delivery_report.sale_delivery_report_ico_menu"-->
-<!--                  action="action_sales_delivery_report_wizard"-->
-<!--                  sequence="10"/>-->
+        <!--        <menuitem name="Reporting" id="inherited_menu_reporting_sale_reporting"-->
+        <!--                  parent="sales_delivery_report.sale_delivery_report_ico_menu"-->
+        <!--                  action="action_sales_delivery_report_wizard"-->
+        <!--                  sequence="10"/>-->
         <menuitem name="Sale Delivery Report" id="inherited_menu_sale_reporting"
                   parent="sale.menu_sale_report"
-                  action="action_sales_delivery_report_wizard"
+                  action="sales_delivery_report.action_sales_delivery_report_wizard"
                   sequence="20"/>
     </data>
 </odoo>

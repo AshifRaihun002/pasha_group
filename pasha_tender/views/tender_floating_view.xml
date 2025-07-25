@@ -150,6 +150,7 @@
                                 <field name="estimated_total_cost_price" force_save="1"/>
                                 <field name="actual_est_total_price" force_save="1"/>
                                 <field name="total_quantity" force_save="1"/>
+                                <field name="upcoming_tender_id" readonly="1" force_save="1"/>
                             </group>
                         </group>
                         <group>

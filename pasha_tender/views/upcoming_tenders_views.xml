@@ -6,17 +6,32 @@
             <field name="model">upcoming.tender</field>
             <field name="arch" type="xml">
                 <form>
+                    <header>
+                        <button name="action_create_floating_tender"
+                                string="Create Tender Floating" type="object"
+                            class="oe_highlight"/>
+                    </header>
                     <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button" name="action_view_tender_floating" type="object"
+                                    icon="fa-handshake-o" invisible="not floating_tender_ids"> Tender Floating
+                            </button>
+                        </div>
                         <group>
                             <group>
                                 <field name="name"/>
+                                <field name="company_id"/>
+                                <field name="floating_tender_ids" widget="many2many_tags" invisible="1"/>
                                 <field name="bid_package_no"/>
                                 <field name="submission_datetime"/>
                                 <field name="description"/>
+                                <field name="product_id"/>
                                 <field name="quantity"/>
+                                <field name="bg_amount"/>
+                                <field name="uom_id"/>
                             </group>
                             <group>
-                                <field name="bg_amount"/>
+                                <field name="tender_list_id"/>
                                 <field name="source_of_fund"/>
                                 <field name="estimated_unit_price"/>
                                 <field name="estimated_total_price"/>

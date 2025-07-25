@@ -25,7 +25,9 @@ Long description of module's purpose
         'security/ir.model.access.csv',
         'views/sales_delivery_menu.xml',
         'views/delivery_report_year_views.xml',
+        'wizard/customer_ppl_delivery_wizard_views.xml',
         'report/custom_so_delivery_report.xml',
+        'report/customer_ppl_delivery_report.xml',
     ],
 
     'demo': [
