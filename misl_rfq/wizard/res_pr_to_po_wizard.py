@@ -20,14 +20,7 @@ class PRToPOWizard(models.TransientModel):
         index=True,
     )
     currency_id = fields.Many2one(
-        'res.currency', string='Currency', compute='_compute_total_price', readonly=False, store=True)
-
-    @api.depends('po_wizard_line_ids')
-    def _compute_total_price(self):
-        for rec in self:
-            currency_list = rec.po_wizard_line_ids.mapped('purchase_currency_type')
-            currency_list_type = all(currency=='local_purchase' for currency in currency_list)
-            rec.currency_id = self.env.company.currency_id.id if currency_list_type else None
+        'res.currency', string='Currency', readonly=False)
 
     def generate_po(self):
         """Generate purchase orders based on the selected requisitions."""

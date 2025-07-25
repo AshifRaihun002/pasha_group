@@ -42,7 +42,8 @@
         "wizard/apg_extension_history_view.xml",
         "wizard/bg_extension_view.xml",
         "wizard/performance_wizard_view.xml",
-        "wizard/noa_wizard_view.xml"
+        "wizard/noa_wizard_view.xml",
+        "wizard/tl_to_ut_tenders_wizard_view.xml",
     ],
     "license": "LGPL-3",
 }
