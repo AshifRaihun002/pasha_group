@@ -12,6 +12,7 @@
                 <field name="user_id" optional="show" widget='many2one_avatar_user'/>
                 <field name="template_date" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" readonly="1" optional="hide"/>
+                <field name="currency_id" optional="show" readonly="1" force_save="1"/>
             </list>
         </field>
     </record>
@@ -42,15 +43,16 @@
                     <notebook>
                         <page string="Additional Cost Lines" name="cost_lines">
                             <field name="cost_lines" context="{'default_company_id': company_id}">
-                                <list string="Cost Lines" editable="bottom">
+                                <list string="Cost Lines" editable="bottom" create="True">
                                     <field name="company_id" column_invisible="1"/>
                                     <field name="template_id" column_invisible="1"/>
-                                    <field name="product_id"/>
+                                    <field name="product_id" options="{'no_create': True}"/>
                                     <field name="account_id"/>
                                     <field name="landed_cost_type"/>
                                     <field name="split_method"/>
                                     <field name="price_unit"/>
                                     <field name="company_id" groups="base.group_multi_company" readonly="1" force_save="1" optional="hide"/>
+                                    <field name="company_currency_id" optional="show" readonly="1" force_save="1"/>
                                 </list>
                             </field>
                         </page>
