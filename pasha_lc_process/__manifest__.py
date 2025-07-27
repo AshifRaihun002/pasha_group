@@ -1,7 +1,7 @@
 {
     'name': 'LC Management',
 
-    'version': '18.0.5.3',
+    'version': '18.0.5.4',
 
     'category': 'Purchase',
     'sequence': 1,
@@ -10,7 +10,7 @@
     'author': 'Mir InfoSys',
     'depends': [
         'base', 'purchase', 'mail', 'stock', 'accountant', 'stock_landed_costs', 'stock_accountant',
-        'misl_requisition', 'pasha_loan_management'
+        'misl_requisition', 'pasha_loan_management','misl_partner'
     ],
     'data': [
         'security/lc_groups.xml',
