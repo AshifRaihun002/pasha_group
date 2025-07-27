@@ -15,3 +15,4 @@ from . import sale_order
 from . import all_tenders
 from . import tenders
 from . import upcoming_tenders
+from . import tender_opening_status
