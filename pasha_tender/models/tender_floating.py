@@ -218,6 +218,9 @@ class TenderFloating(models.Model):
         if not self.client_id:
             raise UserError(_("Please select a Client!"))
 
+        if not self.tender_delivery_schedule_ids:
+            raise UserError(_("Please add at least one Delivery Schedule!"))
+
         sale_order = self.env['sale.order'].sudo().create({
             'partner_id': self.client_id.id,
             'tender_id': self.id,
@@ -226,7 +229,12 @@ class TenderFloating(models.Model):
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.noa_qty,
                 'noa_line_id': line.id
-            }) for line in self.noa_line_ids]
+            }) for line in self.noa_line_ids],
+            'sale_delivery_schedule_line_ids': [(0, 0, {
+                'percentage': sched.percentage,
+                'weeks': sched.weeks,
+                'extension_weeks': sched.extension_weeks,
+            }) for sched in self.tender_delivery_schedule_ids]
         })
 
         self.sale_order_ids = [(4, sale_order.id)]

@@ -37,3 +37,5 @@ pasha_tender.access_upcoming_tender,access_upcoming_tender,pasha_tender.model_up
 
 pasha_tender.access_upcoming_tender_wizard,access_upcoming_tender_wizard,pasha_tender.model_upcoming_tender_wizard,base.group_user,1,1,1,1
 pasha_tender.access_upcoming_tender_line_wizard,access_upcoming_tender_line_wizard,pasha_tender.model_upcoming_tender_line_wizard,base.group_user,1,1,1,1
+
+pasha_tender.access_sale_delivery_schedule,access_sale_delivery_schedule,pasha_tender.model_sale_delivery_schedule,base.group_user,1,1,1,1
