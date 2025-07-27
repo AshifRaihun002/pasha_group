@@ -13,11 +13,43 @@ class TenderReportWizard(models.TransientModel):
     tender_ids = fields.Many2many('tender.opening.status', string='Select Tenders',
                                   help="Select the specific tender records you want to include in the report.")
 
+    # You could also add other filters if needed, e.g., by date range, specific item types etc.
+    # start_date = fields.Date(string='Start Date')
+    # end_date = fields.Date(string='End Date')
+
     def prepare_xls_data(self):
-        lines = self.env['tender.opening.status'].search([])
-        if not lines:
-            raise UserError("No planning lines found in the selected date range.")
-        return lines
+        our_company_partner = self.env.company.partner_id
+        if self.tender_ids.ids:
+            # Filter by the IDs passed from the wizard
+            all_tenders_to_consider = self.env['tender.opening.status'].search([('id', 'in', self.tender_ids.ids)])
+        else:
+            # Default search if not called from wizard
+            all_tenders_to_consider = self.env['tender.opening.status'].search([])
+
+        if not all_tenders_to_consider:
+            raise UserError(_("No tender records found for the selected criteria."))
+
+        filtered_tenders = self.env['tender.opening.status']
+
+        for tender in all_tenders_to_consider:
+            our_company_in_tender = False
+            # We need to iterate over tender lines to check for our company's presence
+            # and to trigger position computation if needed.
+            # Odoo's ORM will ensure position is computed if dependencies are met.
+            for line in tender.tender_opening_status_line_ids:
+                if line.bidder_id == our_company_partner:
+                    our_company_in_tender = True
+                    break
+
+            if our_company_in_tender:
+                filtered_tenders |= tender
+
+        if not filtered_tenders:
+            raise UserError(
+                _("No tender records meet the criteria: your company is not a bidder in any selected tenders."))
+
+        # Optionally sort the main tenders (e.g., by opening date)
+        return filtered_tenders.sorted(key=lambda t: t.opening_date, reverse=True)  # Example sorting
 
     def generate_xlsx_report(self):
         """
@@ -60,49 +92,29 @@ class TenderReportWizard(models.TransientModel):
         """
         sheet = workbook.add_worksheet('Participated Tenders')
 
-        # Define formats
+        # Define formats (as in previous responses)
         header_format = workbook.add_format({
-            'bold': True,
-            'align': 'center',
-            'valign': 'vcenter',
-            'border': 1,
-            'bg_color': '#D9D9D9'  # Light grey
+            'bold': True, 'align': 'center', 'valign': 'vcenter', 'border': 1, 'bg_color': '#D9D9D9'
         })
         sub_header_format = workbook.add_format({
-            'bold': True,
-            'align': 'center',
-            'valign': 'vcenter',
-            'border': 1,
-            'bg_color': '#806000',  # Dark brown
+            'bold': True, 'align': 'center', 'valign': 'vcenter', 'border': 1, 'bg_color': '#806000',
             'font_color': 'white'
         })
         data_format = workbook.add_format({
-            'align': 'left',
-            'valign': 'vcenter',
-            'border': 1,
-            'text_wrap': True
+            'align': 'left', 'valign': 'vcenter', 'border': 1, 'text_wrap': True
         })
         center_data_format = workbook.add_format({
-            'align': 'center',
-            'valign': 'vcenter',
-            'border': 1,
-            'text_wrap': True
+            'align': 'center', 'valign': 'vcenter', 'border': 1, 'text_wrap': True
         })
         number_format = workbook.add_format({
-            'align': 'right',
-            'valign': 'vcenter',
-            'border': 1,
-            'num_format': '#,##0.00'
+            'align': 'right', 'valign': 'vcenter', 'border': 1, 'num_format': '#,##0.00'
         })
         title_format = workbook.add_format({
-            'bold': True,
-            'font_size': 14,
-            'align': 'center',
-            'valign': 'vcenter',
+            'bold': True, 'font_size': 14, 'align': 'center', 'valign': 'vcenter',
         })
 
         # Set column widths
-        sheet.set_column('A:A', 5)   # S/N
+        sheet.set_column('A:A', 5)  # S/N
         sheet.set_column('B:B', 15)  # Package No
         sheet.set_column('C:C', 15)  # Item
         sheet.set_column('D:D', 12)  # Quantity
@@ -114,7 +126,7 @@ class TenderReportWizard(models.TransientModel):
 
         # Title
         sheet.merge_range('A1:I1', 'Table A: List of Participated Tenders', title_format)
-        sheet.write('A2', '', sub_header_format) # Empty cell for alignment
+        sheet.write('A2', '', sub_header_format)
 
         # Headers
         sheet.write('A3', 'S/N', header_format)
@@ -130,64 +142,69 @@ class TenderReportWizard(models.TransientModel):
         # Procurement Sub-header
         sheet.merge_range('A4:I4', 'Procurement', sub_header_format)
 
-        row_num = 4  # Start data from row 5 (index 4)
+        row_num = 4
 
         for i, tender in enumerate(datas):
             row_num += 1
-            # Assuming each `tender` record from `datas` represents a row in the image
-            # And `tender_opening_status_line_ids` contains the bidder specific details
-            # If a tender has multiple bidders, we need to handle them.
-            # For simplicity, let's assume one main tender record per row as in the image.
-
-            # S/N
             sheet.write(row_num, 0, i + 1, center_data_format)
-            # Package No
             sheet.write(row_num, 1, tender.name or '', data_format)
-            # Item
-            item_desc = f"{tender.capacity or ''} {tender.tender_opening_status_line_ids[0].product_id.name if tender.tender_opening_status_line_ids else ''}" if tender.capacity else (tender.tender_opening_status_line_ids[0].product_id.name if tender.tender_opening_status_line_ids else '')
+
+            item_desc = ""
+            if tender.capacity:
+                item_desc += tender.capacity
+            if tender.tender_opening_status_line_ids and tender.tender_opening_status_line_ids[0].product_id:
+                if item_desc:
+                    item_desc += " "
+                item_desc += tender.tender_opening_status_line_ids[0].product_id.name
             sheet.write(row_num, 2, item_desc, data_format)
-            # Quantity
+
             quantity_text = f"{int(tender.quantity)} Nos" if tender.quantity else ''
             sheet.write(row_num, 3, quantity_text, center_data_format)
-            # Opening Date
-            sheet.write(row_num, 4, tender.opening_date.strftime('%d.%m.%Y') if tender.opening_date else '', center_data_format)
-            # Estimate (assuming estimated_amount is on the main tender model or first line)
-            estimate = tender.tender_opening_status_line_ids[0].estimated_amount if tender.tender_opening_status_line_ids else 0.0
+            sheet.write(row_num, 4, tender.opening_date.strftime('%d.%m.%Y') if tender.opening_date else '',
+                        center_data_format)
+
+            estimate = tender.tender_opening_status_line_ids[
+                0].estimated_amount if tender.tender_opening_status_line_ids else 0.0
             sheet.write(row_num, 5, f"BDT {estimate:,.0f}" if estimate else '', number_format)
 
-            # Position, Status, TEC Committee (These seem to be based on the first line entry for a tender)
             if tender.tender_opening_status_line_ids:
-                first_line = tender.tender_opening_status_line_ids[0]
-                # Position
-                position_text = f"1. {first_line.bidder_id.name} ({first_line.difference:,.2f}% {'higher' if first_line.difference > 0 else 'lower'})" if first_line.bidder_id else ''
-                # If there are more positions, you'd iterate or concatenate
-                # For example, if there's a second position for the same package:
-                if len(tender.tender_opening_status_line_ids) > 1:
-                    second_line = tender.tender_opening_status_line_ids[1]
-                    position_text += f"\n2. {second_line.bidder_id.name} ({second_line.difference:,.2f}% {'higher' if second_line.difference > 0 else 'lower'})"
-                sheet.write(row_num, 6, position_text, data_format)
+                # IMPORTANT: Sort lines by the 'position' field here for displaying in order
+                sorted_lines = tender.tender_opening_status_line_ids.sorted(key=lambda l: l.position)
 
-                # Status
-                status_mapping = {
-                    'contract_sign_done': 'Contract Sign Done',
-                    'delivery_done': 'Delivery Done',
-                    'tec_done': 'TEC Done',
-                    'get_noa': 'Get NOA',
-                    'evaluation_on_going': 'Evaluation on going',
-                }
-                status_display = status_mapping.get(first_line.status_decision, '')
-                status_remarks = first_line.remarks if first_line.remarks else ''
-                sheet.write(row_num, 7, f"{status_display}. {status_remarks}", data_format)
+                position_text = ""
+                for line in sorted_lines:
+                    if line.bidder_id:
+                        # Use line.position here, which is the calculated rank
+                        position_text += f"{int(line.position)}. {line.bidder_id.name} ({line.difference:,.2f}% {'higher' if line.difference > 0 else 'lower'})\n"
 
-                # TEC Committee
-                tec_committee_text = ""
-                if first_line.convenor:
-                    tec_committee_text += f"Convenor: {first_line.convenor}"
-                if first_line.other_committee_member:
-                    if tec_committee_text:
-                        tec_committee_text += "\n"
-                    tec_committee_text += f"Mem. {first_line.other_committee_member}"
-                sheet.write(row_num, 8, tec_committee_text, data_format)
+                sheet.write(row_num, 6, position_text.strip(), data_format)
+
+                # Status and TEC Committee from the first sorted line (which is position 1)
+                first_line_for_status = sorted_lines[0] if sorted_lines else False
+
+                if first_line_for_status:
+                    status_mapping = {
+                        'contract_sign_done': 'Contract Sign Done',
+                        'delivery_done': 'Delivery Done',
+                        'tec_done': 'TEC Done',
+                        'get_noa': 'Get NOA',
+                        'evaluation_on_going': 'Evaluation on going',
+                    }
+                    status_display = status_mapping.get(first_line_for_status.status_decision, '')
+                    status_remarks = first_line_for_status.remarks if first_line_for_status.remarks else ''
+                    sheet.write(row_num, 7, f"{status_display}. {status_remarks}", data_format)
+
+                    tec_committee_text = ""
+                    if first_line_for_status.convenor:
+                        tec_committee_text += f"Convenor: {first_line_for_status.convenor}"
+                    if first_line_for_status.other_committee_member:
+                        if tec_committee_text:
+                            tec_committee_text += "\n"
+                        tec_committee_text += f"Mem. {first_line_for_status.other_committee_member}"
+                    sheet.write(row_num, 8, tec_committee_text, data_format)
+                else:
+                    sheet.write(row_num, 7, '', data_format)
+                    sheet.write(row_num, 8, '', data_format)
             else:
                 sheet.write(row_num, 6, '', data_format)
                 sheet.write(row_num, 7, '', data_format)
