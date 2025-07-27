@@ -291,7 +291,7 @@ class LetterOfCredit(models.Model):
         'lc_custom_duty_move_rel',
         'lc_id',
         'move_id',
-        string="Custom Duty Journal Entries",
+        string="Custom Duty Payment Entries",
         copy=False,
         readonly=True,
     )
