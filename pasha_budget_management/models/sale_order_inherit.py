@@ -62,17 +62,18 @@ class SaleOrder(models.Model):
     def action_create_budget(self):
         self.ensure_one()
 
-        for rec in self:
-            current_stage = rec.sales_stage_id
-            next_stage = rec.env['sales.stage'].search([
-                ('is_costing', '=', True),
-            ], order='sequence', limit=1)
-
-            if next_stage and rec.env.user in current_stage.user_ids:
-                rec.sales_stage_id = next_stage.id
-                rec.is_initial_stage = False
-            elif next_stage and rec.env.user not in current_stage.user_ids:
-                raise UserError("You are not allowed to approve this stage!")
+        # need to check why there is a approval for creating budget
+        # for rec in self:
+        #     current_stage = rec.sales_stage_id
+        #     next_stage = rec.env['sales.stage'].search([
+        #         ('is_costing', '=', True),
+        #     ], order='sequence', limit=1)
+        #
+        #     if next_stage and rec.env.user in current_stage.user_ids:
+        #         rec.sales_stage_id = next_stage.id
+        #         rec.is_initial_stage = False
+        #     elif next_stage and rec.env.user not in current_stage.user_ids:
+        #         raise UserError("You are not allowed to approve this stage!")
 
         budget_vals = {
             'sale_order_id': self.id,
