@@ -8,9 +8,9 @@
     "website": "https://www.misl.com",
     # for the full list
     "category": "invoice",
-    "version": "18.0.1.0.4",
+    "version": "18.0.1.0.5",
     # any module necessary for this one to work correctly
-    "depends": ["base", "pasha_qc", "account", "accountant"],
+    "depends": ['base', 'purchase', 'nm_approval', 'stock', 'account', 'accountant'],
     # always loaded
     "data": [
         "security/ir.model.access.csv",
