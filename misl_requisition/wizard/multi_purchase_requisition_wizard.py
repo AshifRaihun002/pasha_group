@@ -187,7 +187,7 @@ class RequisitionWizard(models.TransientModel):
             'view_id': self.env.ref('misl_requisition.requisition_master_form').id,
             'domain': [('id', '=', purchase_requisition.id), ('requisition_type', '=', 'purchase')],
             'target': 'main',
-            'tag': 'reload'
+            # 'tag': 'reload'
         }
 
     # inventory requisition creation passed from Store Requisitions:
@@ -271,7 +271,7 @@ class RequisitionWizard(models.TransientModel):
             'view_id': self.env.ref('misl_requisition.requisition_master_form').id,
             'domain': [('id', '=', inventory_requisition.id), ('requisition_type', '=', 'inventory')],
             'target': 'main',
-            'tag': 'reload'
+            # 'tag': 'reload'
         }
 
 
