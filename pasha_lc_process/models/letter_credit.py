@@ -264,7 +264,7 @@ class LetterOfCredit(models.Model):
         store=True,
         tracking=True,
     )
-    payment_id = fields.Many2one('account.payment', string="Vendor Payment")
+    payment_id = fields.Many2one('account.payment', string="Vendor Payment Info")
     add_partner_id = fields.Many2one('res.partner', string='Vendor for Additional Charge')
 
     loan_id = fields.Many2one('loan.management', string="Related Loan", readonly=True, copy=False)
@@ -1244,7 +1244,7 @@ class LetterCreditLine(models.Model):
         related="lc_id.company_id", store=True, index=True, readonly=True
     )
     price_unit = fields.Float(
-        string='Unit Price', required=True, digits='Product Price', readonly=False, )
+        string='Unit Price', required=True, digits='Product Price', readonly=False, default=0.0)
     foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0)
     foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0, compute='compute_foreign_currency',
                                           compute_sudo=True)
