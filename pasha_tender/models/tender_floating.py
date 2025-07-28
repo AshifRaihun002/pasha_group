@@ -530,11 +530,11 @@ class TenderFloating(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            # 'name': _('Money Requisition'),
+            'name': _('Money Requisition'),
             'res_model': 'money.requisition',
             'view_mode': 'list,form',
             'domain': [('tender_ids', 'in', self.ids)],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'delete': False}
         }
 
     def generate_money_requisition(self):
@@ -550,10 +550,14 @@ class TenderFloating(models.Model):
             if not rec.tender_price:
                 raise ValidationError(_("Please set the tender price!"))
 
+            if rec.money_requisition_id:
+                raise ValidationError(_("Money Requisition is already generated for the tender: %s" % rec.name))
+
         money_requisition_model = self.env['money.requisition']
 
         money_requisition = money_requisition_model.create([{
             'tender_ids': self.ids,
+            'employee_id': self.env.user.employee_id.id if self.env.user.employee_id else False,
             'product_service_money_req_ids': [(0, 0, {
                 'tender_ids': self.ids,
                 'product_id': tender_product_id.product_variant_id.id,
@@ -568,14 +572,12 @@ class TenderFloating(models.Model):
 
         return {
             'type': 'ir.actions.act_window',
-            # 'name': 'Money Requisition',
             'res_model': 'money.requisition',
             'view_mode': 'form',
             'res_id': money_requisition.id,
             'view_id': self.env.ref('misl_money_requisition.money_requisition_master_form').id,
             'domain': [('id', '=', money_requisition.id)],
             'target': 'main',
-            'tag': 'reload'
         }
 
     @api.model_create_multi
