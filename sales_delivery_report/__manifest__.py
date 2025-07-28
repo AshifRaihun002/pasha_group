@@ -26,7 +26,9 @@ Long description of module's purpose
         'views/sales_delivery_menu.xml',
         'views/delivery_report_year_views.xml',
         'wizard/customer_ppl_delivery_wizard_views.xml',
+        'wizard/ld_calculation_wizard_views.xml',
         'report/custom_so_delivery_report.xml',
+        'report/ld_project_xlsx_view_report.xml',
         'report/customer_ppl_delivery_report.xml',
     ],
 
