@@ -5,7 +5,7 @@ class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
     advance_ids = fields.One2many('pasha.advance.management', 'sale_order_id', string='Advance Payments')
-    advance_count = fields.Integer(compute='_compute_advance_count', string='Advance Payments', store=True)
+    advance_count = fields.Integer(compute='_compute_advance_count', string='Advance Payments (Total)', store=True)
     total_advance = fields.Float(compute='_compute_total_advance', string='Total Advance', store=True)
 
     def _prepare_invoice(self):
