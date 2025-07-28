@@ -29,6 +29,8 @@ class TenderOpening(models.Model):
 class TenderOpeningLine(models.Model):
     _name = 'tender.opening.status.line'
     _description = 'Tender Opening Status Line'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _order = 'id desc'
 
     tender_opening_status_id = fields.Many2one('tender.opening.status', string='Tender Opening Status')
     bidder_id = fields.Many2one('res.partner', string='Bidder')
