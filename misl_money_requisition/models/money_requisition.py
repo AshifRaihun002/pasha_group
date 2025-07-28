@@ -145,7 +145,7 @@ class MislMoneyRequisition(models.Model):
                     (0, 0, {
                         # 'account_id': iou.iou_account_id.id,
                         'account_id': iou.iou_journal_id.default_account_id.id,
-                        'name': "{}-{}-{}".format(iou.name, iou.employee_id.name, iou.reason_of_iou),
+                        'name': "{}-{}{}".format(iou.name, iou.employee_id.name, f'-{iou.reason_of_iou}' if iou.reason_of_iou else ''),
                         'debit': iou.iou_total_money_amount,
                         'credit': 0.0,
                     }),
@@ -153,7 +153,7 @@ class MislMoneyRequisition(models.Model):
                     # Credit entry for the Payment Journal
                     (0, 0, {
                         'account_id': iou.payment_journal_id.default_account_id.id,
-                        'name': "{}-{}-{}".format(iou.name, iou.employee_id.name, iou.reason_of_iou, ''),
+                        'name': "{}-{}{}".format(iou.name, iou.employee_id.name, f'-{iou.reason_of_iou}' if iou.reason_of_iou else '', ''),
                         'credit': iou.iou_total_money_amount,  # Credit pay(bank/cash)
                         'debit': 0.0,
                     }

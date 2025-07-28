@@ -373,7 +373,7 @@ class RequisitionMain(models.Model):
                 'default_requisition_type': 'purchase'
             },
             'target': 'main',
-            'tag': 'reload'
+            # 'tag': 'reload'
         }
 
     def action_open_requisition_wizard(self):
