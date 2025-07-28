@@ -14,7 +14,7 @@ class LDReportXlsx(models.AbstractModel):
         right = workbook.add_format({'align': 'right', 'border': 1})
         money = workbook.add_format({'num_format': '$#,##0.00', 'border': 1, 'align': 'right'})
         date_format = workbook.add_format({'num_format': 'dd-mmm-yy', 'align': 'center', 'border': 1})
-        header = workbook.add_format({'bold': True, 'bg_color': '#D9E1F2', 'border': 1, 'align': 'center'})
+        header = workbook.add_format({'bold': True, 'bg_color': 'cyan', 'border': 1, 'align': 'center'})
 
         product = wizard.product_id
         project = wizard.project_id
@@ -22,7 +22,7 @@ class LDReportXlsx(models.AbstractModel):
         unit_price = product.lst_price
 
         row = 0
-        worksheet.merge_range(row, 0, row, 9, f"Product Template / LD Calculation of {product.name}", bold)
+        worksheet.merge_range(row, 0, row, 9, f"LD Calculation of {product.name}", bold)
         row += 1
         worksheet.write(row, 0, "Project ID or Package No:", bold)
         worksheet.write(row, 1, project.name)
@@ -32,18 +32,21 @@ class LDReportXlsx(models.AbstractModel):
 
         headers = [
             "Delivery Schedule",
-            "Demand / Contractual Qty",
-            "Product Variant / Item",
+            "Contractual Qty",
+            "Item",
             "Unit Price (USD)",
             "Delivery Date",
             "Warehouse Arrival Date",
             "Delay Days",
             "Delivered Qty",
-            "Total LD Amount in USD\n(0.075%*1*delay_days*unit_price*qty_done)",
+            "Total LD Amount in USD",
             "Warehouse Name"
         ]
         for col, h in enumerate(headers):
             worksheet.write(row, col, h, header)
+            worksheet.set_column(row, col, 18)
+        worksheet.set_row(row, 25)
+
         row += 1
 
         pickings = self.env['stock.picking'].search([
@@ -71,6 +74,8 @@ class LDReportXlsx(models.AbstractModel):
             worksheet.write_number(row, 7, qty, right)
             worksheet.write_number(row, 8, ld_amount if delay_days > 0 else 0, money)
             worksheet.write(row, 9, picking.picking_type_id.warehouse_id.name or '', center)
+
+            worksheet.set_row(row, 22)
 
             total_qty += qty
             total_ld += ld_amount
