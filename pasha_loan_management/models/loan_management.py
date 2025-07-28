@@ -53,10 +53,26 @@ class LoanManagement(models.Model):
 
     #---- The following fields will be used in installment payment types ----#
     installment_line_ids = fields.One2many('installment.line', 'loan_id', string='Installment Lines')
-    installment_amount = fields.Float(string='Installment Amount')
+    # installment_amount = fields.Float(string='Installment Amount')
     installment_move_ids = fields.One2many('account.move', 'loan_installment_id', string='Installment Journal Entries')
     installment_move_count = fields.Integer(compute='_compute_installment_move_count', store=True,
                                             string='Installment Journal Entries Count')
+    installment_amount = fields.Float(string="Installment Amount", compute="_compute_installment_amount", store=True)
+
+    @api.depends('principle_amount', 'interest_rate', 'no_of_months')
+    def _compute_installment_amount(self):
+        for loan in self:
+            if loan.principle_amount > 0 and loan.interest_rate > 0 and loan.no_of_months > 0:
+                r = loan.interest_rate / 12 / 100
+                n = loan.no_of_months
+                P = loan.principle_amount
+
+                if r == 0:
+                    loan.installment_amount = round(P / n, 2)
+                else:
+                    loan.installment_amount = round(P * r * (1 + r) ** n / ((1 + r) ** n - 1), 2)
+            else:
+                loan.installment_amount = 0
 
     @api.constrains('installment_amount')
     def _check_installment_amount(self):
@@ -400,41 +416,47 @@ class LoanManagement(models.Model):
     def button_generate_installment_schedule(self):
         self.ensure_one()
 
-        if self.installment_amount <= 0:
-            raise UserError(_("Installment Amount must be greater than 0."))
-
         if not self.loan_received_date:
             raise UserError(_("Loan Received Date is required."))
 
-        if not self.principle_amount:
-            raise UserError(_("Principal Amount must be provided."))
+        if not self.principle_amount or self.principle_amount <= 0:
+            raise UserError(_("Principal Amount must be provided and greater than 0."))
 
         if not self.no_of_months or self.no_of_months <= 0:
             raise UserError(_("Number of Months must be provided and > 0."))
 
-        if not self.interest_rate:
-            raise UserError(_("Interest Rate must be provided."))
+        if not self.interest_rate or self.interest_rate <= 0:
+            raise UserError(_("Interest Rate must be greater than 0."))
 
         self.installment_line_ids.unlink()
 
-        opening_principal = self.principle_amount
+        P = self.principle_amount
+        r = self.interest_rate / 12 / 100
+        n = self.no_of_months
+
+        if r == 0:
+            emi = round(P / n, 2)
+        else:
+            emi = round(P * r * (1 + r) ** n / ((1 + r) ** n - 1), 2)
+
+        opening_principal = P
         current_date = self.loan_received_date
         lines = []
 
-        while not float_is_zero(opening_principal, precision_digits=2):
+        for i in range(n):
             year = current_date.year
             month = current_date.month
             days_in_month = monthrange(year, month)[1]
             due_date = current_date + relativedelta(days=days_in_month)
 
-            interest = round(opening_principal * (self.interest_rate / 100.0) / self.no_of_months, 2)
-            principal_part = round(self.installment_amount - interest, 2)
+            interest = round(opening_principal * r, 2)
+            principal_part = round(emi - interest, 2)
 
             if principal_part > opening_principal:
                 principal_part = opening_principal
                 installment = round(principal_part + interest, 2)
             else:
-                installment = self.installment_amount
+                installment = emi
 
             closing_principal = round(opening_principal - principal_part, 2)
 
