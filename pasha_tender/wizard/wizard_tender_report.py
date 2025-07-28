@@ -12,16 +12,14 @@ class TenderReportWizard(models.TransientModel):
     # Field to select multiple Tender Opening Status records
     tender_ids = fields.Many2many('tender.opening.status', string='Select Tenders',
                                   help="Select the specific tender records you want to include in the report.")
-
-    # You could also add other filters if needed, e.g., by date range, specific item types etc.
-    # start_date = fields.Date(string='Start Date')
-    # end_date = fields.Date(string='End Date')
+    date = fields.Date(string='Start Date')
 
     def prepare_xls_data(self):
         our_company_partner = self.env.company.partner_id
         if self.tender_ids.ids:
             # Filter by the IDs passed from the wizard
-            all_tenders_to_consider = self.env['tender.opening.status'].search([('id', 'in', self.tender_ids.ids)])
+            all_tenders_to_consider = self.env['tender.opening.status'].search([
+                ('id', 'in', self.tender_ids.ids), ('opening_date', '>=', self.date)])
         else:
             # Default search if not called from wizard
             all_tenders_to_consider = self.env['tender.opening.status'].search([])
