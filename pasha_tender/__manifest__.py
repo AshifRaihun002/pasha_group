@@ -38,12 +38,14 @@
         "views/all_tenders_views.xml",
         "views/tenders_list_views.xml",
         "views/upcoming_tenders_views.xml",
+        "views/tender_opening_status_view.xml",
 
         "wizard/apg_extension_history_view.xml",
         "wizard/bg_extension_view.xml",
         "wizard/performance_wizard_view.xml",
         "wizard/noa_wizard_view.xml",
         "wizard/tl_to_ut_tenders_wizard_view.xml",
+        "wizard/wizard_tender_report_view.xml",
     ],
     "license": "LGPL-3",
 }
