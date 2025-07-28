@@ -62,7 +62,7 @@ class TenderOpeningLine(models.Model):
             for idx, line in enumerate(sorted_lines, start=1):
                 line.position = idx
 
-    @api.onchange('quoted_price', 'estimated_amount', 'tender_opening_id.quantity')
+    @api.onchange('quoted_price', 'estimated_amount', 'tender_opening_status_id.quantity')
     def _onchange_quoted_price(self):
         try:
             for rec in self:
