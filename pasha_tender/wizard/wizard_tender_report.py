@@ -15,39 +15,35 @@ class TenderReportWizard(models.TransientModel):
     date = fields.Date(string='Start Date')
 
     def prepare_xls_data(self):
-        our_company_partner = self.env.company.partner_id
-        if self.tender_ids.ids:
-            # Filter by the IDs passed from the wizard
-            all_tenders_to_consider = self.env['tender.opening.status'].search([
-                ('id', 'in', self.tender_ids.ids), ('opening_date', '>=', self.date)])
-        else:
-            # Default search if not called from wizard
-            all_tenders_to_consider = self.env['tender.opening.status'].search([])
+        # Filter by the IDs passed from the wizard
+        all_tenders_to_consider = self.env['tender.opening.status'].search([
+            ('id', 'in', self.tender_ids.ids),
+            ('opening_date', '<=', self.date)
+        ])
 
         if not all_tenders_to_consider:
             raise UserError(_("No tender records found for the selected criteria."))
 
         filtered_tenders = self.env['tender.opening.status']
+        current_company = self.env.company
 
         for tender in all_tenders_to_consider:
-            our_company_in_tender = False
-            # We need to iterate over tender lines to check for our company's presence
-            # and to trigger position computation if needed.
-            # Odoo's ORM will ensure position is computed if dependencies are met.
-            for line in tender.tender_opening_status_line_ids:
-                if line.bidder_id == our_company_partner:
-                    our_company_in_tender = True
-                    break
+            # Sort lines by 'position' ascending
+            sorted_lines = tender.tender_opening_status_line_ids.sorted(lambda l: l.position or 9999)
 
-            if our_company_in_tender:
+            # Get top 2 lines
+            top_two_lines = sorted_lines[:2]
+
+            # Check if current company is in top 2
+            if any(line.bidder_id.company_id == current_company for line in top_two_lines):
                 filtered_tenders |= tender
 
         if not filtered_tenders:
             raise UserError(
-                _("No tender records meet the criteria: your company is not a bidder in any selected tenders."))
+                _("No tender records meet the criteria: your company is not a bidder in any selected tenders.")
+            )
 
-        # Optionally sort the main tenders (e.g., by opening date)
-        return filtered_tenders.sorted(key=lambda t: t.opening_date, reverse=True)  # Example sorting
+        return filtered_tenders
 
     def generate_xlsx_report(self):
         """
@@ -170,8 +166,12 @@ class TenderReportWizard(models.TransientModel):
                 sorted_lines = tender.tender_opening_status_line_ids.sorted(key=lambda l: l.position)
 
                 position_text = ""
-                for line in sorted_lines:
-                    if line.bidder_id:
+                for line in sorted_lines[:2]:
+                    if line.bidder_id and line[0].bidder_id.company_id == tender.company_id:
+                        # Use line.position here, which is the calculated rank
+                        position_text += f"{int(line.position)}. {line.bidder_id.name} ({line.difference:,.2f}% {'higher' if line.difference > 0 else 'lower'})\n"
+                        break
+                    elif line.bidder_id:
                         # Use line.position here, which is the calculated rank
                         position_text += f"{int(line.position)}. {line.bidder_id.name} ({line.difference:,.2f}% {'higher' if line.difference > 0 else 'lower'})\n"
 
@@ -188,17 +188,17 @@ class TenderReportWizard(models.TransientModel):
                         'get_noa': 'Get NOA',
                         'evaluation_on_going': 'Evaluation on going',
                     }
-                    status_display = status_mapping.get(first_line_for_status.status_decision, '')
-                    status_remarks = first_line_for_status.remarks if first_line_for_status.remarks else ''
+                    status_display = status_mapping.get(tender.status_decision, '')
+                    status_remarks = tender.remarks if tender.remarks else ''
                     sheet.write(row_num, 7, f"{status_display}. {status_remarks}", data_format)
 
                     tec_committee_text = ""
-                    if first_line_for_status.convenor:
-                        tec_committee_text += f"Convenor: {first_line_for_status.convenor}"
-                    if first_line_for_status.other_committee_member:
+                    if tender.convenor:
+                        tec_committee_text += f"Convenor: {tender.convenor}"
+                    if tender.other_committee_member:
                         if tec_committee_text:
                             tec_committee_text += "\n"
-                        tec_committee_text += f"Mem. {first_line_for_status.other_committee_member}"
+                        tec_committee_text += f"Mem. {tender.other_committee_member}"
                     sheet.write(row_num, 8, tec_committee_text, data_format)
                 else:
                     sheet.write(row_num, 7, '', data_format)
