@@ -176,45 +176,45 @@ class LoanManagement(models.Model):
                 vals['name'] = self.env['ir.sequence'].next_by_code('loan.management') or _('New')
         return super(LoanManagement, self).create(vals_list)
 
-    def button_generate_interest(self):
-        for rec in self:
-            rec.loan_line_ids.unlink()
-
-            if not rec.date or not rec.loan_period or not rec.loan_amount:
-                raise UserError("Loan date, period, and amount are required.")
-
-            monthly_rate = rec.interest_rate / 100.0
-            outstanding = rec.loan_amount
-            lines = []
-
-            start_date = rec.date
-            current_date = start_date
-
-            for i in range(1, rec.loan_period + 1):
-                year = current_date.year
-                month = current_date.month
-                days_in_month = monthrange(year, month)[1]
-                end_of_month = current_date.replace(day=days_in_month)
-
-                if i == 1:
-                    remaining_days = (end_of_month - current_date).days + 1
-                    interest = round(outstanding * monthly_rate * (remaining_days / days_in_month), 2)
-                else:
-                    interest = round(outstanding * monthly_rate, 2)
-
-                outstanding += interest
-                total_outstanding = round(outstanding, 2)
-
-                lines.append((0, 0, {
-                    'date': end_of_month,
-                    'amount': rec.loan_amount,
-                    'interest': interest,
-                    'rounding_total': total_outstanding,
-                }))
-
-                current_date = end_of_month + relativedelta(days=1)
-
-            rec.loan_line_ids = lines
+    # def button_generate_interest(self):
+    #     for rec in self:
+    #         rec.loan_line_ids.unlink()
+    #
+    #         if not rec.date or not rec.loan_period or not rec.loan_amount:
+    #             raise UserError("Loan date, period, and amount are required.")
+    #
+    #         monthly_rate = rec.interest_rate / 100.0
+    #         outstanding = rec.loan_amount
+    #         lines = []
+    #
+    #         start_date = rec.date
+    #         current_date = start_date
+    #
+    #         for i in range(1, rec.loan_period + 1):
+    #             year = current_date.year
+    #             month = current_date.month
+    #             days_in_month = monthrange(year, month)[1]
+    #             end_of_month = current_date.replace(day=days_in_month)
+    #
+    #             if i == 1:
+    #                 remaining_days = (end_of_month - current_date).days + 1
+    #                 interest = round(outstanding * monthly_rate * (remaining_days / days_in_month), 2)
+    #             else:
+    #                 interest = round(outstanding * monthly_rate, 2)
+    #
+    #             outstanding += interest
+    #             total_outstanding = round(outstanding, 2)
+    #
+    #             lines.append((0, 0, {
+    #                 'date': end_of_month,
+    #                 'amount': rec.loan_amount,
+    #                 'interest': interest,
+    #                 'rounding_total': total_outstanding,
+    #             }))
+    #
+    #             current_date = end_of_month + relativedelta(days=1)
+    #
+    #         rec.loan_line_ids = lines
 
     def button_receive_loan(self):
         self.ensure_one()
@@ -226,6 +226,9 @@ class LoanManagement(models.Model):
 
         if self.period_type == 'days' and self.no_of_days <= 0:
             raise UserError("Number of days must be greater than 0.")
+
+        if not self.loan_received_date:
+            raise UserError("Loan Received Date is required.")
 
         move = self.env['account.move'].sudo().create({
             'journal_id': self.receiving_bank_journal_id.id,
@@ -248,7 +251,7 @@ class LoanManagement(models.Model):
 
         move.action_post()
         self.loan_receiving_move_id = move.id
-        self.loan_received_date = fields.Date.context_today(self)
+        # self.loan_received_date = fields.Date.context_today(self)
         self.state = 'received'
         self.message_post(body=_(f"Loan has been received successfully by {self.env.user.name}."))
 
