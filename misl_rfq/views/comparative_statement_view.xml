@@ -51,11 +51,11 @@
                     <notebook>
                         <page string="Comparative Statement Lines" name="comparative_statement">
                             <field name="cs_line_ids" mode="list" readonly="True">
-                                <list edit="false" delete="false" create="false">
+                                <list edit="button" delete="false" create="false" no_open="true">
                                     <field name="rfq_id"/>
                                     <field name="requisition_master_ids" string="Purchase Requisition" widget="many2many_tags"/>
                                     <field name="quotation_order_id"/>
-                                    <field name="partner_id"/>
+                                    <field name="partner_id" domain="[('is_vendor', '=', True)]"/>
                                     <field name="total_price"/>
                                 </list>
                             </field>
@@ -73,7 +73,7 @@
                                     <field name="price_subtotal"/>
                                     <field name="selected_partner_id"/>
                                     <field name="lowest_bidding_price"/>
-                                    <field name="lowest_bidder_id"/>
+                                    <field name="lowest_bidder_id" domain="[('is_vendor', '=', True)]"/>
                                     <field name="status"/>
                                 </list>
                             </field>

@@ -50,11 +50,11 @@
                 </xpath>
                 <xpath expr="//notebook/page[1]/field[@name='product_service_req_id']/list/field[@name='reason']"
                        position="before">
-                    <field name="last_vendor_id" width="120px"
+                    <field name="last_vendor_id" domain="[('is_vendor', '=', True)]" width="120px"
                            column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
                     <field name="po_unit_price" width="50px"
                            column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
-                    <field name="qo_partner_id" width="50px" optional="show" readonly="payment_type=='local_purchase'"
+                    <field name="qo_partner_id" domain="[('is_vendor', '=', True)]" width="50px" optional="show" readonly="payment_type=='local_purchase'"
                            force_save="1" column_invisible="parent.requisition_type not in ('purchase')"/>
                     <field name="last_po_id" column_invisible="parent.requisition_type not in ('purchase')"
                            optional="hide" readonly="1" force_save="1" width="50px"/>
