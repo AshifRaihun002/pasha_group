@@ -8,10 +8,9 @@ class AccountInvoiceCustom(models.Model):
 
     invoice_approval_history_ids = fields.One2many(
         comodel_name='invoice.approval.history',
-        inverse_name='invoice_id',
-        string="Approval History")
+        inverse_name='invoice_id')
     approval_config_id = fields.Many2one(
-        'approval.config', string='Approval Type', compute='_compute_approval_config_id', store=True
+        'approval.config', compute='_compute_approval_config_id', store=True
     )
 
     def _get_default_approval_stage(self):
@@ -21,7 +20,7 @@ class AccountInvoiceCustom(models.Model):
         ).id
 
     stage_id = fields.Many2one(
-        "approval.line", "Approval Stage",
+        "approval.line",
         domain="[('config_id', '=', approval_config_id), ('company_id', '=', company_id), ('config_id', '!=', False)]",
         default=_get_default_approval_stage,
         copy=False, tracking=True,
