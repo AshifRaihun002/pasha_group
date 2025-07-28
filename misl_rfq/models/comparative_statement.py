@@ -6,6 +6,7 @@ class ComparativeStatement(models.Model):
     _name = "comparative.statement"
     _inherit = ["mail.thread", "mail.activity.mixin", "image.mixin"]
     _description = "Comparative Statement"
+    _order = "id desc"
 
     name = fields.Char(string="Name", readonly=True, default="New", copy=False)
     date = fields.Date(string="Date", default=fields.Date.context_today, tracking=True)
@@ -318,6 +319,8 @@ class ComparativeStatement(models.Model):
 class ComparativeStatementLine(models.Model):
     _name = "comparative.statement.line"
     _description = "Comparative Statement Line"
+    _inherit = ["mail.thread", "mail.activity.mixin", "image.mixin"]
+    _order = "id desc"
 
     rfq_id = fields.Many2one("request.for.quotation", string="RFQ")
     quotation_order_id = fields.Many2one("quotation.order", string="Quotation Order")

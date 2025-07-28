@@ -6,6 +6,7 @@ class QuotationOrder(models.Model):
     _name = 'quotation.order'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Quotation Order'
+    _order = 'id desc'
 
     name = fields.Char(string="Quotation No.", readonly=True, default='New', required=True, copy=False)
     quotation_date = fields.Date(string="Quotation Date", default=fields.Date.context_today, required=True)
@@ -72,6 +73,8 @@ class QuotationOrder(models.Model):
 class QuotationOrderLine(models.Model):
     _name = 'quotation.order.line'
     _description = 'Quotation Order Line'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
+    _order = 'id desc'
 
     quotation_id = fields.Many2one('quotation.order', string="Quotation Order")
     product_id = fields.Many2one('product.product', string="Product", required=True)
