@@ -6,7 +6,8 @@ class LDReportWizard(models.TransientModel):
     _description = 'LD Calculation Wizard'
 
     project_id = fields.Many2one('project.project', required=True)
-    product_id = fields.Many2one('product.product', required=True)
+    # product_id = fields.Many2one('product.product', required=True)
+    product_id = fields.Many2one('product.template', required=True)
     # delivery_date = fields.Date(string="Contractual Delivery Date", required=True)
 
     date_from = fields.Date(string="Delivery Schedule From", required=True)
