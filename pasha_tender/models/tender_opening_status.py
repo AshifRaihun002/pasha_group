@@ -13,6 +13,16 @@ class TenderOpening(models.Model):
     quantity = fields.Float(string='Quantity', tracking=True)
     opening_date = fields.Date(string='Opening Date')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
+    status_decision = fields.Selection([
+        ('contract_sign_done', 'Contract Sign Done'),
+        ('delivery_done', 'Delivery Done'),
+        ('tec_done', 'TEC Done'),
+        ('get_noa', 'Get NOA'),
+        ('evaluation_on_going', 'Evaluation on going'),
+    ], default='evaluation_on_going', string='Status Decision')
+    remarks = fields.Text(string='Remarks')
+    convenor = fields.Char( string='Convenor')
+    other_committee_member = fields.Text( string='Other Committee Member')
     tender_opening_status_line_ids = fields.One2many('tender.opening.status.line', 'tender_opening_status_id', string='Tender Opening Lines')
 
 
@@ -29,16 +39,10 @@ class TenderOpeningLine(models.Model):
     total_evaluated_loss_capital_price = fields.Float(string='Total Evaluated Loss Capital Price', default=0.0)
     estimated_amount = fields.Float(string='Estimated Amount')
     difference = fields.Float(string='Difference in %(+/-)')
-    status_decision = fields.Selection([
-        ('contract_sign_done', 'Contract Sign Done'),
-        ('delivery_done', 'Delivery Done'),
-        ('tec_done', 'TEC Done'),
-        ('get_noa', 'Get NOA'),
-        ('evaluation_on_going', 'Evaluation on going'),
-    ], default='evaluation_on_going', string='Status Decision')
-    remarks = fields.Text(string='Remarks')
-    convenor = fields.Char( string='Convenor')
-    other_committee_member = fields.Text( string='Other Committee Member')
+    selection_state = fields.Selection([
+        ('selected', 'Selected'),
+        ('not_selected', 'Not Selected'),
+    ], string='Selection Status', tracking=True)
 
     @api.depends('tender_opening_status_id', 'total_evaluated_loss_capital_price')
     def _compute_position(self):
