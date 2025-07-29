@@ -77,9 +77,10 @@ class SaleOrder(models.Model):
         budget_vals = {
             'sale_order_id': self.id,
             'budget_type': 'project',
-            'date_from': fields.Date.today(),
-            'date_to': self.validity_date or fields.Date.add(fields.Date.today(), months=1),
             'project_id': self.project_id.id,
+            'analytic_account_id': self.project_id.account_id.id,
+            'date_from': self.project_id.date_start,
+            'date_to': self.project_id.date
         }
 
         budget = self.env['budget.management'].create(budget_vals)
@@ -94,9 +95,10 @@ class SaleOrder(models.Model):
             product_budget_vals = {
                 'sale_order_id': self.id,
                 'budget_type': 'product',
-                'date_from': fields.Date.today(),
-                'date_to': self.validity_date or fields.Date.add(fields.Date.today(), months=1),
+                'date_from':  self.project_id.date_start,
+                'date_to': self.project_id.date,
                 'project_id': self.project_id.id,
+                'analytic_account_id': self.project_id.account_id.id,
                 'product_id': line.product_id.id,
                 'merged_from_budget_id': main_budget.id,
             }
