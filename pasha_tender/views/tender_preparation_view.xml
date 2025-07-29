@@ -13,7 +13,7 @@
                         <!--                        <button name="action_complete_technical" string="Complete Technical" type="object"-->
                         <!--                                class="oe_highlight"/>-->
                         <button name="action_complete" string="Confirm" type="object" class="oe_highlight"
-                                invisible="state != 'draft'"/>
+                                invisible="state != 'draft'" confirm="Are you sure want to confirm this Tender Preparation?"/>
 
                         <field name="state" widget="statusbar"/>
                     </header>
