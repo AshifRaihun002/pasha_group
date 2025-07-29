@@ -1,13 +1,11 @@
 from openpyxl.styles.builtins import total
-
-from odoo import models, fields, api, _
-from odoo.exceptions import UserError, ValidationError
-
-from odoo.tools import date_utils
 import io
 import json
 import base64
 from datetime import date
+from odoo import models, fields, api, _
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools import date_utils
 try:
     from odoo.tools.misc import xlsxwriter
 except ImportError:
@@ -51,7 +49,7 @@ class BudgetManagement(models.Model):
 
     total_other_cost_consumption = fields.Float(string='Total Other Cost Consumption',compute='_compute_totals', store=True)
 
-
+    total_product_unit_cost = fields.Float(string='Total Product Unit Cost',compute='_compute_totals', store=True)
 
     total_budget = fields.Float(string='Total Budget', compute='_compute_totals', store=True)
 
@@ -124,6 +122,8 @@ class BudgetManagement(models.Model):
     @api.onchange('project_id')
     def _onchange_project_id(self):
         if self.budget_type == 'project':
+            self.date_from = self.project_id.date_start
+            self.date_to = self.project_id.date
             return {
                 'domain': {
                     'sale_order_id': [('project_id', '=', self.project_id.id)]
@@ -141,7 +141,9 @@ class BudgetManagement(models.Model):
             budget.total_other_cost_consumption = sum(line.subtotal for line in budget.other_cost_budgeted_line_ids)
             budget.total_material_consumption = sum(line.subtotal for line in budget.material_consumption_line_ids)
 
-            budget.total_budget = budget.total_finish_product_cost + budget.total_other_product_cost + budget.total_other_cost
+            budget.total_product_unit_cost = budget.total_other_product_cost + budget.total_other_cost + budget.total_raw_material_cost
+
+            budget.total_budget =  budget.total_other_product_cost + budget.total_other_cost + budget.total_raw_material_cost
 
 
     @api.onchange('project_id')
@@ -149,6 +151,8 @@ class BudgetManagement(models.Model):
         """Set the analytic account from the linked project when project is selected"""
         if self.project_id:
             self.analytic_account_id = self.project_id.account_id
+            self.date_from = self.project_id.date_start
+            self.date_to = self.project_id.date
 
     @api.onchange('sale_order_id')
     def _onchange_sale_order(self):
@@ -409,14 +413,21 @@ class BudgetManagement(models.Model):
                     _("Budget can only be set to draft from cancel stage")
                 )
 
-
     @api.model_create_multi
     def create(self, vals_list):
-        # Generate sequence numbers for all records that need one
-        for vals in vals_list:
-            if not vals.get('name') or vals['name'] == _('New'):
-                vals['name'] = self.env['ir.sequence'].next_by_code('budget.management') or _('New')
-        return super().create(vals_list)
+        # First create all records
+        records = super().create(vals_list)
+
+        # Then update names based on actual budget_type values
+        for record in records:
+            if not record.name or record.name == _('New'):
+                if record.budget_type == 'product':
+                    sequence_code = 'cost.management'
+                else:  # Default to project budget type
+                    sequence_code = 'budget.management'
+                record.write({'name': self.env['ir.sequence'].next_by_code(sequence_code) or _('New')})
+
+        return records
 
     def action_merge_budgets(self):
         if len(self) < 2:
@@ -560,7 +571,7 @@ class BudgetManagement(models.Model):
         })
 
         return {
-            'name': _('Merged Budget'),
+            'name': _('Costings'),
             'type': 'ir.actions.act_window',
             'res_model': 'budget.management',
             'res_id': new_budget.id,
@@ -576,7 +587,7 @@ class BudgetManagement(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Merged Budgets'),
+            'name': _('Costings'),
             'res_model': 'budget.management',
             'domain': [('id', 'in', self.merged_budget_ids.ids)],
             'view_mode': 'list,form',
@@ -1671,6 +1682,32 @@ class BudgetFinishProductLine(models.Model):
                 for finish_parent in budget.merged_from_budget_id.finish_product_line_ids:
                     if finish_parent.product_id.id == budget.product_id.id:
                         finish_parent.unit_price = total_cost
+            else:
+                if self.budget_id.merged_budget_ids:
+                    cost_item = self.budget_id.merged_budget_ids.filtered(
+                        lambda b: b.product_id == line.product_id
+                    )
+
+                    total_cost = sum(cost_item.raw_material_line_ids.mapped('subtotal')) + \
+                                 sum(cost_item.other_product_line_ids.mapped('subtotal')) + \
+                                 sum(cost_item.other_cost_line_ids.mapped('subtotal'))
+
+                    line.unit_price = total_cost
+                else:
+                    finish_product_cost = 0
+
+                    if line.product_id.bom_ids:
+                        # Get the BOM
+                        bom = self.env['mrp.bom'].search([
+                            ('product_tmpl_id', '=', line.product_id.product_tmpl_id.id),
+                            ('type', '=', 'normal')
+                        ], limit=1)
+
+                        if bom:
+                            for bom_line in bom.bom_line_ids:
+                                component_cost = bom_line.product_qty * bom_line.product_id.standard_price
+                                finish_product_cost += component_cost
+                    line.unit_price = finish_product_cost
 
     @api.depends('unit_price', 'margin_price', 'margin_percent', 'quantity')
     def _compute_prices(self):
@@ -1928,9 +1965,7 @@ class BudgetOtherCostLine(models.Model):
 
             if parent:
                 for cost_line in parent.other_cost_line_ids:
-                    if (cost_line.product_id.id == cost_info['product_id'] and
-                            cost_line.name == cost_info['cost_type'] and
-                            cost_line.account_id.id == cost_info['account_id']):
+                    if (cost_line.product_id.id == cost_info['product_id']):
                         current_qty = cost_line.quantity - line.quantity
                         if current_qty == 0:
                             cost_line.unlink()
@@ -1952,9 +1987,7 @@ class BudgetOtherCostLine(models.Model):
 
             # Check if this cost line already exists in parent
             existing_line = parent.other_cost_line_ids.filtered(
-                lambda l: (l.product_id.id == vals.get('product_id') and
-                           l.cost_type == vals.get('cost_type') and
-                           l.account_id.id == vals.get('account_id'))
+                lambda l: (l.product_id.id == vals.get('product_id'))
             )
 
             if not existing_line:
@@ -1984,22 +2017,42 @@ class BudgetOtherCostLine(models.Model):
             if line.budget_id.merged_budget_ids:
                 sum_qty = 0
                 sum_price = 0
-                count = 0
+                first_cost_type = None
+                first_account_id = None
+                cost_type_conflict = False
+                account_id_conflict = False
 
                 for child_budget in line.budget_id.merged_budget_ids:
                     child_lines = child_budget.other_cost_line_ids.filtered(
-                        lambda l: (l.product_id.id == line.product_id.id and
-                                   l.cost_type.id == line.cost_type.id and
-                                   l.account_id.id == line.account_id.id)
+                        lambda l: (l.product_id.id == line.product_id.id)
                     )
                     for child_line in child_lines:
                         sum_qty += child_line.quantity
                         sum_price += child_line.unit_price * child_line.quantity
-                        count += 1
+
+                        # Check cost_type consistency
+                        if child_line.cost_type:
+                            if first_cost_type is None:
+                                first_cost_type = child_line.cost_type
+                            elif child_line.cost_type != first_cost_type:
+                                cost_type_conflict = True
+
+                        # Check account_id consistency
+                        if child_line.account_id:
+                            if first_account_id is None:
+                                first_account_id = child_line.account_id
+                            elif child_line.account_id != first_account_id:
+                                account_id_conflict = True
 
                 if sum_qty > 0:
                     line.quantity = sum_qty
                     line.unit_price = sum_price / sum_qty if sum_qty else 0
+
+                    # Set cost_type - only if all children have same value
+                    line.cost_type = first_cost_type if not cost_type_conflict else False
+
+                    # Set account_id - only if all children have same value
+                    line.account_id = first_account_id if not account_id_conflict else False
 
 
     @api.depends('quantity', 'unit_price')

@@ -109,6 +109,9 @@ class BudgetPlanOtherCostWizard(models.TransientModel):
 
     def action_confirm_plan(self):
         self.ensure_one()
+        # Check date_from is not greater than date_to
+        if self.date_from > self.date_to:
+            raise UserError("'From Date' cannot be greater than 'To Date'.")
         if self.unit_price <= 0:
             raise UserError("Cost price must be greater than 0.")
 
