@@ -140,6 +140,17 @@ class TenderFloating(models.Model):
     all_tenders_id = fields.Many2one('all.tenders', string='All Tender')
     upcoming_tender_id = fields.Many2one('upcoming.tender', string='Upcoming Tender')
 
+    def create_tender_preparation(self):
+        return {
+            'name': 'Tender Preparation',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'res_model': 'tender.preparation',
+            'type': 'ir.actions.act_window',
+            'target': 'current',
+            'context': {'default_tender_id': self.id},
+        }
+
     @api.depends('last_delivery_date', 'warranty_period')
     def _compute_warranty_expire_date(self):
         for rec in self:

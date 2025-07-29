@@ -9,7 +9,7 @@
                 <form>
                     <header>
                         <button name="action_done" string="Confirm" type="object" class="btn-primary"
-                                invisible="state != 'draft'"/>
+                                invisible="state != 'draft'" confirm="Are you sure want to confirm this Bank Guarantee?"/>
 
                         <button name="action_account_move" string="Post Journal Entry" type="object" class="btn-success"
                                 invisible="state != 'confirm'"/>
@@ -22,7 +22,8 @@
                                 invisible="state not in ('submitted', 'extended')"/>
 
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
-                                invisible="state in ('submitted', 'extended')"/>
+                                invisible="state in ('submitted', 'extended')"
+                                confirm="Are you sure want to cancel this Bank Guarantee?"/>
 
                         <field name="state" widget="statusbar" statusbar_visible="draft,confirm,submitted,released"/>
                     </header>

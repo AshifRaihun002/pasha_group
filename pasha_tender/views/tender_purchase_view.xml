@@ -15,7 +15,7 @@
                         <button name="action_mark_paid" string="Paid" type="object" class="btn-primary"
                                 invisible="state in ('paid','cancel')"/>
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
-                                invisible="state in ('paid','cancel')"/>
+                                invisible="state in ('paid','cancel')" confirm="Are you sure you want to cancel this Tender Purchase?"/>
                         <field name="state" widget="statusbar" statusbar_visible="draft,paid"/>
                     </header>
                     <sheet>
