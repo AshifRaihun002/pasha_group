@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '18.0.1.0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'sale', 'report_xlsx'],
+    'depends': ['base', 'project', 'pasha_qc_repair', 'report_xlsx'],
 
     # always loaded
     'data': [
