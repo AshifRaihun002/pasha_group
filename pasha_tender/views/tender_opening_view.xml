@@ -9,10 +9,10 @@
                 <form string="">
                     <header>
                         <button name="action_confirmed" string="Confirm" class="btn btn-info" type="object"
-                                invisible="state in ['confirmed']"/>
+                                invisible="state in ['confirmed']" confirm="Are you sure want to confirm this Tender Opening?"/>
 
                         <button name="action_close" string="Close" class="btn btn-danger" type="object"
-                                invisible="state in ['closed']"/>
+                                invisible="state in ['closed']" confirm="Are you sure want to close this Tender Opening?"/>
 
                         <field name="state" widget="statusbar"/>
                     </header>

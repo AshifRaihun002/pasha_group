@@ -8,14 +8,15 @@
                 <form>
                     <header>
                         <button name="action_confirm" string="Confirm" type="object" class="btn-success" icon="fa-check"
-                                invisible="state in ('confirmed','cancel', 'close')"/>
+                                invisible="state in ('confirmed','cancel', 'close')" confirm="Are you sure want to confirm this Tender?"/>
                         <button name="action_close" string="Close" type="object" class="btn-danger" icon="fa-close"
-                                invisible="state in ('cancel', 'close')"/>
+                                invisible="state in ('cancel', 'close')" confirm="Are you sure want to close this Tender?"/>
                         <button name="create_tender_floating" string="Create Tender Floating" type="object"
                                 class="btn-info"
                                 invisible="state in ('draft','cancel', 'close') or tender_floating_ids"/>
                         <button name="action_cancel" string="Cancel" type="object" class="btn-warning"
-                                icon="fa-minus-square" invisible="state in ('confirmed','cancel', 'close')"/>
+                                icon="fa-minus-square" invisible="state in ('confirmed','cancel', 'close')"
+                                confirm="Are you sure want to cancel this Tender?"/>
                         <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
                     </header>
                     <sheet>

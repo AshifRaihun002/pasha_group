@@ -11,7 +11,8 @@
                                 invisible="state in ('confirmed','cancel')"/>
 
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger" icon="fa-close"
-                                invisible="state in ('confirmed','cancel')"/>
+                                invisible="state in ('confirmed','cancel')"
+                                confirm="Are you sure you want to cancel this Joint Venture?"/>
 
                         <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,cancel"/>
                     </header>
