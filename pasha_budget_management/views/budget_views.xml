@@ -150,7 +150,7 @@
                                     <field name="unit_price"/>
 
                                     <field name="subtotal" readonly="1"/>
-                                    <button invisible="parent.budget_type == 'product'" name="action_open_plan_wizard" string="Consume Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
+                                    <button invisible="parent.budget_type == 'product'" name="action_open_plan_wizard" string="Consumption Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
 
                                 </list>
                             </field>
@@ -191,7 +191,7 @@
                                     <field name="unit_price" />
 <!--                                    <field name="sale_price" invisible="is_section"/>-->
                                     <field name="subtotal" />
-                                    <button invisible="parent.budget_type == 'product'" name="action_open_plan_consumption_wizard" string="Consume Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
+                                    <button invisible="parent.budget_type == 'product'" name="action_open_plan_consumption_wizard" string="Consumption Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
 
                                 </list>
                             </field>
@@ -223,6 +223,7 @@
                                     <field name="total_raw_material_cost" readonly="1"/>
                                     <field name="total_other_product_cost" readonly="1" />
                                     <field name="total_other_cost" readonly="1" />
+                                    <field name="total_product_unit_cost" readonly="1" invisible="budget_type == 'project'"/>
                                     <field name="total_budget" readonly="1" class="oe_subtotal_footer oe_right" invisible="budget_type == 'product'" />
                                 </group>
                                  <group>
@@ -240,34 +241,65 @@
         </field>
     </record>
 
-<record id="view_budget_management_list" model="ir.ui.view">
-    <field name="name">budget.management.list</field>
-    <field name="model">budget.management</field>
-    <field name="arch" type="xml">
-        <list default_order="create_date desc">
-            <header>
-                <button name="action_merge_budgets"
-                        string="Merge Budgets"
-                        type="object"
-                        class="btn-primary"
-                        icon="fa-object-group"
-                        confirm="Are you sure you want to merge selected budgets?"
-                        groups="project.group_project_manager"/>
-            </header>
-            <field name="name"/>
-            <field name="budget_type"/>
-            <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"/>
-            <field name="sale_order_id"/>
-            <field name="total_budget"/>
-            <field name="state" widget="badge"
-                   decoration-danger="state == 'cancel'"
-                   decoration-success="state == 'approved'"
-                   decoration-info="state == 'Approval_pending'"
-                   decoration-warning="state == 'confirmed'"
-                   decoration-muted="state == 'draft'"/>
-        </list>
-    </field>
-</record>
+    <record id="view_budget_management_list" model="ir.ui.view">
+        <field name="name">budget.management.list</field>
+        <field name="model">budget.management</field>
+        <field name="arch" type="xml">
+            <list default_order="create_date desc">
+<!--                <header>-->
+<!--                    <button name="action_merge_budgets"-->
+<!--                            string="Merge Costings"-->
+<!--                            type="object"-->
+<!--                            class="btn-primary"-->
+<!--                            icon="fa-object-group"-->
+<!--                            confirm="Are you sure you want to merge selected budgets?"-->
+<!--                            groups="project.group_project_manager"/>-->
+<!--                </header>-->
+                <field name="name"/>
+                <field name="budget_type"/>
+                <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                <field name="sale_order_id"/>
+                <field name="total_budget"/>
+
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'cancel'"
+                       decoration-success="state == 'approved'"
+                       decoration-info="state == 'Approval_pending'"
+                       decoration-warning="state == 'confirmed'"
+                       decoration-muted="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_costing_management_list" model="ir.ui.view">
+        <field name="name">costing.management.list</field>
+        <field name="model">budget.management</field>
+        <field name="arch" type="xml">
+            <list default_order="create_date desc">
+                <header>
+                    <button name="action_merge_budgets"
+                            string="Merge Costings"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-object-group"
+                            confirm="Are you sure you want to merge selected budgets?"
+                            groups="project.group_project_manager"/>
+                </header>
+                <field name="name"/>
+                <field name="budget_type"/>
+                <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                <field name="sale_order_id"/>
+                <field name="total_product_unit_cost" string="Product Cost"/>
+
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'cancel'"
+                       decoration-success="state == 'approved'"
+                       decoration-info="state == 'Approval_pending'"
+                       decoration-warning="state == 'confirmed'"
+                       decoration-muted="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
 
      <!-- Example of corrected syntax -->
     <record id="view_budget_management_search" model="ir.ui.view">
