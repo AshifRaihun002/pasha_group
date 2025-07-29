@@ -14,7 +14,7 @@
 
                     <field name="remaining_money_amount" invisible="move_type != 'in_invoice'"/>
                     <field name="iou_journal_id" invisible="1"/>
-                    <field name="purchase_requisition_type" invisible="1"/>
+                    <field name="purchase_requisition_type" invisible="1" required="move_type == 'in_invoioce'"/>
                     <field name="move_type" />
                     <field name="has_money_requisition" invisible="1"/>
 <!--                    invisible="1"-->
