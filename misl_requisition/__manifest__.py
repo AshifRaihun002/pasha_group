@@ -7,9 +7,9 @@
         This module contains requisition related customization with specific workflow.
     """,
     "author": "MISL",
-    "website": "",
+    "website": "https://mirinfosys.com/",
     "category": "Purchase",
-    "version": "18.0.1.1.2",
+    "version": "18.0.1.1.3",
     "application": True,
     # any module necessary for this one to work correctly
     "depends": [
