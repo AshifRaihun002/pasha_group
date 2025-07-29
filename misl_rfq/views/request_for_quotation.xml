@@ -99,13 +99,13 @@
                                     <list editable="bottom" create="false" edit="true" delete="false">
                                         <field name="rfq_id" column_invisible="1"/>
                                         <field name="product_id" readonly="parent.state in ('done','close','cancel')"
-                                               force_save="1"/>
+                                               force_save="1" options="{'no_create':True}"/>
                                         <field name="specification" readonly="parent.state in ('done','close','cancel')"
                                                force_save="1"/>
                                         <field name="product_uom_qty"
                                                readonly="parent.state in ('done','close','cancel')" force_save="1"/>
                                         <field name="uom_id" readonly="parent.state in ('done','close','cancel')"
-                                               force_save="1"/>
+                                               force_save="1" options="{'no_create':True}"/>
                                         <field name="unit_price" optional="show"
                                                readonly="parent.state in ('done','close','cancel')" force_save="1"/>
                                         <field name="price_subtotal" optional="hide" readonly="1" force_save="1"/>
@@ -118,7 +118,7 @@
                             </page>
 
                             <page string="Approval History">
-                                <field name="rfq_approval_history_ids" readonly="1">
+                                <field name="rfq_approval_history_ids" readonly="1" force_save="1">
                                     <list create="false" edit="true" delete="false">
                                         <field name="date"/>
                                         <field name="stage_id"/>

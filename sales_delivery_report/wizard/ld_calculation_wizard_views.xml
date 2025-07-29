@@ -6,9 +6,12 @@
         <field name="arch" type="xml">
             <form string="LD Calculation Report Wizard">
                 <group>
-                    <field name="project_id"/>
-                    <field name="product_id"/>
-                    <field name="delivery_date"/>
+                    <field name="project_id" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1}"/>
+                    <field name="product_id" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1}"/>
+<!--                    <field name="product_tmpl_id" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1}"/>-->
+
+                    <field name="date_from" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
+                    <field name="date_to" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
                 </group>
                 <footer>
                     <button name="download_ld_xlsx_report"

@@ -14,6 +14,10 @@
                             <field name="capacity"/>
                             <field name="quantity"/>
                             <field name="opening_date"/>
+                            <field name="status_decision"/>
+                            <field name="remarks"/>
+                            <field name="convenor"/>
+                            <field name="other_committee_member"/>
                         </group>
                         <notebook>
                             <page string="Opening Details">
@@ -27,11 +31,8 @@
                                         <field name="total_evaluated_loss_capital_price"/>
                                         <field name="estimated_amount"/>
                                         <field name="difference"/>
+                                        <field name="selection_state"/>
                                         <field name="position"/>
-                                        <field name="status_decision"/>
-                                        <field name="remarks"/>
-                                        <field name="convenor"/>
-                                        <field name="other_committee_member"/>
                                     </list>
                                 </field>
                             </page>

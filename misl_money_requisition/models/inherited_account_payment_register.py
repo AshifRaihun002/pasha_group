@@ -30,7 +30,7 @@ class InheritedAccountPayRegister(models.TransientModel):
     purchase_requisition_type = fields.Selection(
         [('cash_purchase', 'Cash Purchase'), ('credit_purchase', 'Credit Purchase'),
          ('local_purchase', 'Local Purchase')], string="Purchase Type",
-        default="local_purchase", required=True)
+        default="local_purchase")
 
     move_type = fields.Selection(
         selection=[
