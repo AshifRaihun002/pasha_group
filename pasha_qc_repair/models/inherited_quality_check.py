@@ -148,7 +148,7 @@ class StockScrap(models.Model):
     _inherit = 'stock.scrap'
 
     quality_check_id = fields.Many2one('quality.check', string="Quality Check")
-    store_picking_id = fields.Many2one('stock.picking', string="Picking")
+    store_picking_id = fields.Many2one('stock.picking', string="StorePicking")
 
     def action_validate(self):
         res = super(StockScrap, self).action_validate()

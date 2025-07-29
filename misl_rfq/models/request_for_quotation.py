@@ -95,7 +95,7 @@ class RequestForQuotation(models.Model):
             'target': 'current',
             'view_mode': 'list,form',
             'domain': [('rfq_id', '=', self.id)],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'delete': False}
         }
 
     def prepare_cs_product_lines(self, rfq):
@@ -186,7 +186,7 @@ class RequestForQuotation(models.Model):
                 'view_mode': 'list,form',
                 'domain': [('id', '=', cs_id)],
                 'target': 'current',
-                'context': {'create': False, 'edit': False, 'delete': False}
+                'context': {'create': False, 'delete': False}
             }
 
     @api.model_create_multi
