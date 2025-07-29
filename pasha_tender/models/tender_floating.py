@@ -288,7 +288,7 @@ class TenderFloating(models.Model):
             'view_mode': 'list,form',
             'res_model': 'tender.preparation',
             'domain': [('tender_id', '=', self.id)],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'delete': False}
         }
 
     @api.depends('tender_preparation_ids')
@@ -367,7 +367,7 @@ class TenderFloating(models.Model):
             'view_mode': 'list,form',
             'res_model': 'advance.performance.guarantee',
             'domain': [('tender_id', '=', self.id)],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'delete': False}
         }
 
     @api.depends('performance_guarantee_ids')
@@ -383,7 +383,7 @@ class TenderFloating(models.Model):
             'view_mode': 'list,form',
             'res_model': 'performance.guarantee',
             'domain': [('tender_id', '=', self.id)],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'delete': False}
         }
 
     @api.depends('bank_guarantee_ids')
@@ -399,7 +399,7 @@ class TenderFloating(models.Model):
             'view_mode': 'list,form',
             'res_model': 'bank.guarantee',
             'domain': [('tender_id', '=', self.id)],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'delete': False}
         }
 
     def action_view_tender_opening(self):
@@ -534,7 +534,7 @@ class TenderFloating(models.Model):
             'res_model': 'purchase.order',
             'view_mode': 'list,form',
             'domain': [('tender_ids', 'in', self.ids)],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'delete': False}
         }
 
     def action_view_money_requisition(self):
