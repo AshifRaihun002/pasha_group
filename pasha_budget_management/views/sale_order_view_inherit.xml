@@ -39,7 +39,7 @@
                         name="action_create_budget"
                         string="Create Budget"
                         type="object"
-                        invisible="not is_initial_stage"
+                        invisible="not is_initial_stage or not project_id"
                         class="btn-primary"/>
                 </xpath>
 

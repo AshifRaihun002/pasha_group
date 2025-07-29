@@ -4,6 +4,7 @@
         <field name="name">Budget</field>
         <field name="res_model">budget.management</field>
         <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_budget_management_list"/> <!-- Forces this list view -->
         <field name="domain">[('budget_type','=','project')]</field>
         <field name="context">{'default_budget_type': 'project'}</field>
     </record>
@@ -12,6 +13,7 @@
         <field name="name">Costing</field>
         <field name="res_model">budget.management</field>
         <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_costing_management_list"/> <!-- Forces this list view -->
         <field name="domain">[('budget_type','=','product')]</field>
         <field name="context">{'default_budget_type': 'product'}</field>
     </record>

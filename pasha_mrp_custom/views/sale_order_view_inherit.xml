@@ -28,6 +28,12 @@
                 <!-- Optional: Add a "Create planning" button in the header -->
                 <xpath expr="//header/button[@name='action_confirm']" position="before">
                     <button
+                            name="%(pasha_mrp_custom.action_sale_order_create_project_wizard)d"
+                            string="Create Project"
+                            type="action"
+                            class="btn-primary"
+                            invisible="is_project_created or state in ['sale', 'cancel']"/>
+                    <button
                             name="action_create_planning"
                             string="Create Production Planning"
                             type="object"
@@ -39,12 +45,7 @@
                             type="object"
                             invisible="state != 'sale' or is_project_closed or not project_id"
                             class="btn-primary"/>
-                    <button
-                            name="%(pasha_mrp_custom.action_sale_order_create_project_wizard)d"
-                            string="Create Project"
-                            type="action"
-                            class="btn-primary"
-                            invisible="is_project_created or state in ['sale', 'cancel']"/>
+
                 </xpath>
             </field>
         </record>
