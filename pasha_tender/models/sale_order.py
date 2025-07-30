@@ -9,7 +9,8 @@ class SaleOrder(models.Model):
 
     tender_id = fields.Many2one('tender.floating', string='Tender')
     is_tender_sale = fields.Boolean(string='Is Tender Sale?')
-    sale_delivery_schedule_line_ids = fields.One2many('sale.delivery.schedule', 'sale_order_id', string='Delivery Schedule')
+    sale_delivery_schedule_line_ids = fields.One2many('sale.delivery.schedule', 'sale_order_id',
+                                                      string='Delivery Schedule')
 
     def action_confirm(self):
         res = super().action_confirm()
@@ -84,3 +85,12 @@ class SaleDeliverySchedule(models.Model):
             if rec.percentage > 100:
                 raise ValidationError(_("Percentage cannot be greater than 100!"))
 
+            total_percentage = sum(self.env['sale.delivery.schedule'].search([
+                ('sale_order_id', '=', rec.sale_order_id.id),
+                ('id', '!=', rec.id)  # Exclude current record to avoid double-count
+            ]).mapped('percentage')) + rec.percentage
+
+            if total_percentage > 100:
+                raise ValidationError(
+                    _("The total delivery schedule percentage for this sale order exceeds 100%!")
+                )
