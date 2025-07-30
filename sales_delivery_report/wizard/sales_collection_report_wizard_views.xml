@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Sales Collection Report Wizard Form View -->
+        <record id="view_sales_collection_report_wizard_form" model="ir.ui.view">
+            <field name="name">sales.collection.report.wizard.form</field>
+            <field name="model">sales.collection.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Sales Collection Report">
+                    <sheet>
+                        <group>
+                            <group string="Date Range">
+                                <field name="date_from" required="1"/>
+                                <field name="date_to" required="1"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group string="Filters">
+                                <field name="customer_ids" widget="many2many_tags"
+                                       placeholder="Leave empty for all customers"/>
+                                <field name="salesperson_ids" widget="many2many_tags"
+                                       placeholder="Leave empty for all salespersons"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="action_print_excel_report"
+                                string="Generate Excel Report"
+                                type="object"
+                                class="btn-primary"
+                                icon="fa-file-excel-o"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- Sales Collection Report Wizard Action -->
+        <record id="action_sales_collection_report_wizard" model="ir.actions.act_window">
+            <field name="name">Sales Collection Report</field>
+            <field name="res_model">sales.collection.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="view_id" ref="view_sales_collection_report_wizard_form"/>
+        </record>
+
+        <!-- Menu Item -->
+        <menuitem id="menu_sales_collection_report"
+                  name="Sales Collection Report"
+                  parent="sale.menu_sale_report"
+                  action="action_sales_collection_report_wizard"
+                  sequence="15"/>
+
+    </data>
+</odoo>

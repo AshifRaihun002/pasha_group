@@ -9,34 +9,38 @@
                 <form>
                     <header>
                         <button name="action_confirmed" string="Confirm" type="object" class="btn-primary"
-                                invisible="state in ('confirmed','purchased','cancel','is_won', 'submitted')"/>
+                                invisible="state in ('confirmed','purchased','cancel','is_won', 'submitted')"
+                                confirm="Are you sure you want to confirm this Tender?"/>
 
                         <button name="generate_po" string="Purchase Tender" type="object" class="btn-primary"
-                                invisible="state in ('draft','purchased','cancel','is_won', 'submitted') or money_requisition_id == False"
+                                invisible="state in ('purchased','cancel','is_won', 'submitted')"
                                 confirm="Are you sure you want to Purchase this Tender?"/>
+
+                        <button name="create_tender_preparation" string="Create Tender Preparation" type="object"
+                                class="btn-primary"
+                                invisible="state in ('draft','confirmed','cancel','is_won', 'submitted') or tender_preparation_ids"/>
 
                         <button name="generate_money_requisition" string="Create Money Requisition" type="object"
                                 class="btn-info"
                                 invisible="state in ('draft','purchased','cancel','is_won', 'submitted') or money_requisition_id"/>
 
                         <button name="action_tender_submit" string="Submit Tender" type="object" class="btn-primary"
-                                invisible="state in ('draft', 'confirmed', 'cancel', 'is_won', 'completed', 'submitted') or selection_state != 'selected'"/>
+                                invisible="state in ('draft', 'confirmed', 'cancel', 'is_won', 'completed', 'submitted') or not tender_preparation_ids or selection_state != 'selected'"/>
 
                         <button name="create_tender_opening" string="Open Tender" type="object" class="btn-outline-info"
-                                invisible="state != 'submitted' or tender_opening_count &gt; 0"/>
+                                invisible="state in ('is_won','cancel') or tender_opening_count &gt; 0"/>
 
                         <button name="action_selected" string="Participate" type="object" class="btn-success"
                                 invisible="state not in ('purchased', 'submitted') or selection_state in ('selected','not_selected')"
                                 icon="fa-check" confirm="Are you sure you want to participate in this tender?"/>
 
                         <button name="action_not_selected" string="Do not Participate" type="object" class="btn-warning"
-                                icon="fa-close"
+                                icon="fa-close" confirm="Are you sure you want to not participate in this tender?"
                                 invisible="state not in ('purchased', 'submitted') or selection_state in ('selected','not_selected')"/>
 
                         <button name="button_receive_noa" string="Receive NOA" type="object" class="btn-success"
                                 icon="fa-check"
-                                invisible="selection_state != 'selected' or state != 'submitted'"
-                                confirm="Are you sure you want to receive NOA for this tender?"/>
+                                invisible="selection_state != 'selected' or state != 'submitted'"/>
 
                         <button name="create_sale_order" string="Create Sale Order" type="object" class="btn-success"
                                 icon="fa-rocket"
@@ -58,8 +62,11 @@
                             </button>
 
                             <button class="oe_stat_button" name="action_view_purchase_order" type="object"
-                                    icon="fa-shopping-basket" invisible="purchase_order_id == False">
-                                Purchase Order
+                                    icon="fa-shopping-basket" invisible="purchase_order_count == 0">
+                                <div class="o_stat_info">
+                                    <field name="purchase_order_count" class="o_stat_value"/>
+                                    <span class="o_stat_text">Purchase Order</span>
+                                </div>
                             </button>
 
                             <button class="oe_stat_button" type="object" name="action_view_calendar_event"
@@ -112,8 +119,9 @@
                         </div>
                         <group>
                             <group>
+                                <field name="purchase_order_count" invisible="1"/>
                                 <field name="tender_opening_ids" invisible="1"/>
-                                <field name="tender_name" readonly="state not in ('draft','confirmed')" force_save="1"/>
+                                <field name="tender_name" required="1" readonly="state not in ('draft','confirmed')" force_save="1"/>
                                 <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1"/>
                                 <field name="bg_amount"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
@@ -131,7 +139,7 @@
                                        force_save="1"/>
                             </group>
                             <group>
-                                <field name="client_id" readonly="state in ('purchased','cancel')" force_save="1"
+                                <field name="client_id" required="1" readonly="state in ('purchased','cancel')" force_save="1"
                                        options="{'no_create_edit': True, 'no_create': True}"/>
                                 <field name="source_of_fund" readonly="state in ('purchased','cancel')"
                                        force_save="1"/>
@@ -181,28 +189,22 @@
                                                force_save="1"/>
                                         <field name="quantity" readonly="parent.state in ('purchased','cancel')"
                                                force_save="1"/>
-                                        <field name="uom_id" readonly="parent.state in ('purchased','cancel')"
-                                               force_save="1" optional="show"/>
+                                        <field name="uom_id" readonly="1" force_save="1" optional="show"/>
                                         <field name="currency_id" readonly="parent.state in ('purchased','cancel')"
                                                force_save="1" optional="hide"/>
-                                        <field name="estimated_unit_cost"
-                                               readonly="parent.state in ('purchased','cancel')" force_save="1"
-                                               optional="show"/>
-                                        <field name="estimated_total_cost"
-                                               readonly="parent.state in ('purchased','cancel')" force_save="1"
-                                               optional="show"/>
+                                        <field name="estimated_unit_cost" column_invisible="1"/>
+                                        <field name="estimated_total_cost" column_invisible="1"/>
                                         <field name="actual_est_unit_price"
                                                readonly="parent.state in ('purchased','cancel')" force_save="1"
                                                optional="show"/>
-                                        <field name="actual_est_total_price"
-                                               readonly="parent.state in ('purchased','cancel')" force_save="1"
+                                        <field name="actual_est_total_price" readonly="1" force_save="1"
                                                optional="show"/>
                                     </list>
                                 </field>
                             </page>
 
                             <page string="Awarded Lines" invisible="state != 'is_won'">
-                                <field name="noa_line_ids">
+                                <field name="noa_line_ids" readonly="state == 'is_won'" force_save="1">
                                     <list editable="bottom" create="false" edit="false">
                                         <field name="tender_id" column_invisible="1"/>
                                         <field name="product_id"/>
@@ -305,7 +307,8 @@
                            decoration-info="opening_status == 'not_opened'" optional="hide"/>
                     <field name="selection_state" widget="badge" decoration-success="selection_state == 'selected'"
                            decoration-danger="selection_state == 'not_selected'"/>
-                    <field name="preparation_status" widget="badge" decoration-success="preparation_status == 'prepared'"
+                    <field name="preparation_status" widget="badge"
+                           decoration-success="preparation_status == 'prepared'"
                            decoration-info="preparation_status == 'not_prepared'" optional="show"/>
                     <field name="state" widget="badge" decoration-info="state == 'purchased'"
                            decoration-success="selection_state == 'selected'"
@@ -357,7 +360,8 @@
                             domain="[('sold_status', '=', 'partially_sold')]"/>
 
                     <separator/>
-                    <filter name="fully_delivered" string="Fully Delivered" domain="[('delivery_status', '=', 'fully_delivered')]"/>
+                    <filter name="fully_delivered" string="Fully Delivered"
+                            domain="[('delivery_status', '=', 'fully_delivered')]"/>
                     <filter name="partially_delivered" string="Partially Delivered"
                             domain="[('delivery_status', '=', 'partially_delivered')]"/>
                 </search>

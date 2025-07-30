@@ -24,7 +24,7 @@ class InheritPurchaseOrder(models.Model):
             'res_model': 'tender.floating',
             'view_mode': 'list,form',
             'domain': [('id', 'in', self.tender_ids.ids)],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'delete': False}
         }
 
     @api.depends('requisition_master_ids', 'tender_ids')

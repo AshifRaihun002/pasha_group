@@ -85,7 +85,7 @@ class QualityCheck(models.Model):
                 # 'origin': f"Quality Check #{self.name or self.id}",
                 # 'quality_check_todo': True,
                 'product_location_src_id': self.picking_id.location_id.id,
-                'product_location_dest_id': self.picking_id.location_dest_id.id,
+                'product_location_dest_id': self.picking_id.location_id.id,
                 'company_id': self.company_id.id,
             })
 
@@ -148,7 +148,7 @@ class StockScrap(models.Model):
     _inherit = 'stock.scrap'
 
     quality_check_id = fields.Many2one('quality.check', string="Quality Check")
-    store_picking_id = fields.Many2one('stock.picking', string="Picking")
+    store_picking_id = fields.Many2one('stock.picking', string="StorePicking")
 
     def action_validate(self):
         res = super(StockScrap, self).action_validate()

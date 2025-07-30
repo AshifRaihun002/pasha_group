@@ -11,7 +11,7 @@
                     <button name="button_sent_back" type="object" string="Sent Back" class="btn-info"
                             invisible="state in ('cancel', 'approved')"/>
                     <button name="button_cancel" type="object" string="Cancel" class="btn-danger"
-                            invisible="state in ('cancel', 'approved')"/>
+                            invisible="state in ('cancel', 'approved')" confirm="Are you sure you want to cancel this Comparative Statement?"/>
                     <button name="action_compare_quotation_lines" type="object" string="Compare &amp; Choose Vendor"
                             class="btn-info"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,approval_pending,approved"/>
