@@ -9,9 +9,13 @@
                     <group>
                         <field name="budget_id" invisible="1"/>
                         <group>
-                            <field name="planning_period" widget="radio"/>
-                            <field name="prepare_raw_material"/>
-                            <field name="prepare_cost_plan"/>
+                             <group>
+                                <field name="planning_period" widget="radio"/>
+                            </group>
+                            <group>
+                                <field name="prepare_raw_material"/>
+                                <field name="prepare_cost_plan"/>
+                            </group>
                         </group>
                     </group>
                 </sheet>
