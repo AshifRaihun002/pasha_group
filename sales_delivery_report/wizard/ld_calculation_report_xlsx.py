@@ -71,12 +71,9 @@ class LDReportXlsx(models.AbstractModel):
         worksheet.set_column(0, 0, 25)
         worksheet.set_column(2, 2, 28)
         worksheet.set_column(9, 9, 25)
-
         worksheet.set_row(row, 27)
         row += 1
 
-        # Data accumulation
-        delivery_rows = []
         total_qty = 0
         total_ld = 0.0
 
@@ -90,82 +87,84 @@ class LDReportXlsx(models.AbstractModel):
 
             for line in so_lines:
                 sched_lines = line.order_id.sale_delivery_schedule_line_ids.sorted('delivery_date')
+                full_delivered_qty = 0
+
+                pickings = self.env['stock.picking'].search([
+                    ('origin', '=', line.order_id.name),
+                    ('state', '=', 'done'),
+                    ('move_ids_without_package.product_id', '=', product.id)
+                ], order='date_done')
+
+                picking_moves = []
+                for picking in pickings:
+                    for move_line in picking.move_ids_without_package.filtered(lambda l: l.product_id == product):
+                        picking_moves.append({
+                            'date_done': picking.date_done.date(),
+                            'qty': move_line.quantity,
+                            'warehouse': picking.picking_type_id.warehouse_id.name or ''
+                        })
+
+                sched_data = []
                 for sched in sched_lines:
                     split_qty = line.product_uom_qty * (sched.percentage / 100)
                     fractional, _ = math.modf(split_qty)
                     sched_qty = math.ceil(split_qty) if fractional > 0.5 else round(split_qty)
+                    sched_data.append({
+                        'schedule_str': f"{sched.percentage or 0:.0f}%-{sched.weeks or 0}W - ({sched.delivery_date.strftime('%d-%b-%y')})",
+                        'contractual_qty': sched_qty,
+                        'delivery_date': sched.delivery_date,
+                        'item': product.display_name,
+                        'unit_price': line.price_unit
+                    })
 
-                    delivery_date = sched.delivery_date
-                    origin = line.order_id.name
-                    price_unit = line.price_unit
+                for sched in sched_data:
+                    delivered_block_qty = 0
+                    ld_block_rows = []
+                    remaining_qty = sched['contractual_qty']
 
-                    pickings = self.env['stock.picking'].search([
-                        ('origin', '=', origin),
-                        ('state', '=', 'done'),
-                        ('move_ids_without_package.product_id', '=', product.id)
-                    ], order='date_done')
+                    while picking_moves and remaining_qty > 0:
+                        move = picking_moves[0]
+                        used_qty = min(move['qty'], remaining_qty)
+                        delay_days = max(0, (move['date_done'] - sched['delivery_date']).days)
+                        ld_amount = round(0.00075 * delay_days * sched['unit_price'] * used_qty, 2)
 
-                    for picking in pickings:
-                        date_done = picking.date_done.date()
-                        delay_days = max(0, (date_done - delivery_date).days)
-                        qty = sum(move_line.quantity for move_line in picking.move_ids_without_package.filtered(
-                            lambda l: l.product_id == product
-                        ))
-                        ld_amount = round(0.00075 * delay_days * price_unit * qty, 2)
-
-                        schedule_str = f"{sched.percentage or 0:.0f}%-{sched.weeks or 0}W - ({delivery_date.strftime('%d-%b-%y')})"
-
-                        delivery_rows.append({
-                            'schedule_str': schedule_str,
-                            'contractual_qty': sched_qty,
-                            'item': product.display_name,
-                            'unit_price': price_unit,
-                            'delivery_date': delivery_date,
-                            'arrival_date': date_done,
+                        ld_block_rows.append({
+                            'arrival_date': move['date_done'],
                             'delay_days': delay_days,
-                            'delivered_qty': qty,
+                            'delivered_qty': used_qty,
                             'ld_amount': ld_amount,
-                            'warehouse': picking.picking_type_id.warehouse_id.name or ''
+                            'warehouse': move['warehouse']
                         })
 
-                        total_qty += qty
-                        total_ld += ld_amount
+                        delivered_block_qty += used_qty
+                        remaining_qty -= used_qty
+                        move['qty'] -= used_qty
 
-        # Writing rows with merging on Delivery Schedule and Contractual Qty
-        start_row = row
-        idx = 0
-        while idx < len(delivery_rows):
-            current_label = delivery_rows[idx]['schedule_str']
-            current_qty = delivery_rows[idx]['contractual_qty']
-            row_start = row
-            count = 0
+                        if move['qty'] == 0:
+                            picking_moves.pop(0)
 
-            # Count consecutive matching rows
-            while idx + count < len(delivery_rows) and delivery_rows[idx + count]['schedule_str'] == current_label:
-                count += 1
+                    start_row = row
+                    for d in ld_block_rows:
+                        worksheet.write(row, 2, sched['item'], center)
+                        worksheet.write_number(row, 3, sched['unit_price'], money)
+                        worksheet.write_datetime(row, 4, sched['delivery_date'], date_format)
+                        worksheet.write_datetime(row, 5, d['arrival_date'], arrival_date_format)
+                        worksheet.write_number(row, 6, d['delay_days'], center)
+                        worksheet.write_number(row, 7, d['delivered_qty'], right)
+                        worksheet.write_number(row, 8, d['ld_amount'], money)
+                        worksheet.write(row, 9, d['warehouse'], center)
 
-            # Write the block
-            for i in range(count):
-                data = delivery_rows[idx + i]
-                worksheet.write(row, 2, data['item'], center)
-                worksheet.write_number(row, 3, data['unit_price'], money)
-                worksheet.write_datetime(row, 4, data['delivery_date'], date_format)
-                worksheet.write_datetime(row, 5, data['arrival_date'], arrival_date_format)
-                worksheet.write_number(row, 6, data['delay_days'], center)
-                worksheet.write_number(row, 7, data['delivered_qty'], right)
-                worksheet.write_number(row, 8, data['ld_amount'], money)
-                worksheet.write(row, 9, data['warehouse'], center)
-                row += 1
+                        total_qty += d['delivered_qty']
+                        total_ld += d['ld_amount']
+                        row += 1
 
-            # Merge schedule column
-            if count > 1:
-                worksheet.merge_range(row_start, 0, row - 1, 0, current_label, center)
-                worksheet.merge_range(row_start, 1, row - 1, 1, current_qty, right)
-            else:
-                worksheet.write(row_start, 0, current_label, center)
-                worksheet.write_number(row_start, 1, current_qty, right)
-
-            idx += count
+                    if ld_block_rows:
+                        if len(ld_block_rows) > 1:
+                            worksheet.merge_range(start_row, 0, row - 1, 0, sched['schedule_str'], center)
+                            worksheet.merge_range(start_row, 1, row - 1, 1, sched['contractual_qty'], right)
+                        else:
+                            worksheet.write(start_row, 0, sched['schedule_str'], center)
+                            worksheet.write_number(start_row, 1, sched['contractual_qty'], right)
 
         # Subtotal row
         worksheet.write(row, 6, "Sub-Total", bold)
