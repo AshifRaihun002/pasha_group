@@ -11,6 +11,8 @@ class LDReportXlsx(models.AbstractModel):
     def generate_xlsx_report(self, workbook, data, wizard):
         worksheet = workbook.add_worksheet("LD Report")
 
+        company_id = wizard.company_id
+
         # Formats
         bold = workbook.add_format({'bold': True})
         center = workbook.add_format({'align': 'center', 'border': 1, 'text_wrap': True})
@@ -83,6 +85,7 @@ class LDReportXlsx(models.AbstractModel):
                 ('order_id.project_id', '=', wizard.project_id.id),
                 ('product_id', '=', product.id),
                 ('order_id.state', 'in', ['sale', 'done']),
+                ('order_id.company_id', '=', company_id.id),
             ])
 
             for line in so_lines:
