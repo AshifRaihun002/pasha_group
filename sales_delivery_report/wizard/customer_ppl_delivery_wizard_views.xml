@@ -12,6 +12,7 @@
                         <field name="company_id" options="{'no_create': True}"/>
                     </group>
                     <group>
+                        <field name="product_id" options="{'no_create': True}"/>
                         <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
                     </group>
                 </group>
