@@ -8,7 +8,7 @@
                 <sheet>
                     <group>
                         <group string="Tender &amp; BG Details">
-                            <field name="bank_guarantee_id"/>
+                            <field name="bank_guarantee_id" readonly="1" force_save="1"/>
                             <field name="tender_id"/>
                             <field name="actual_tender_amount"/>
                             <field name="extension_date"/>
@@ -19,7 +19,7 @@
                             <field name="margin_amount"/>
                             <field name="commission_percentage"/>
                             <field name="commission_amount"/>
-                            <field name="bangladesh_bank_vat_percentage"/>
+                            <field name="bangladesh_bank_vat_percentage" readonly="1" force_save="1"/>
                             <field name="vat_percentage"/>
                             <field name="vat_amount"/>
                             <field name="total_extension_amount"/>
