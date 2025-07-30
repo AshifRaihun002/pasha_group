@@ -591,6 +591,10 @@ class BudgetManagement(models.Model):
             'res_model': 'budget.management',
             'domain': [('id', 'in', self.merged_budget_ids.ids)],
             'view_mode': 'list,form',
+            'views': [
+                (self.env.ref('pasha_budget_management.view_costing_management_list').id, 'list'),
+                (False, 'form')
+            ],
             'target': 'current',
         }
 
