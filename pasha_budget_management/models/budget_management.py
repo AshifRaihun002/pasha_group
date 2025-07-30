@@ -1774,6 +1774,7 @@ class BudgetOtherProductLine(models.Model):
         string='Margin (%)',
         digits='Discount',
         help="Enter margin as percentage",
+        compute=''
     )
     # Computed fields
     sale_price = fields.Float(
@@ -1865,7 +1866,7 @@ class BudgetOtherProductLine(models.Model):
                 if sum_qty > 0:
                     line.quantity = sum_qty
                     line.unit_price = sum_price / sum_qty if sum_qty else 0
-                    line.margin_percent = sum_margin_price / count
+                    # line.margin_percent = sum_margin_price / count
 
 
 
