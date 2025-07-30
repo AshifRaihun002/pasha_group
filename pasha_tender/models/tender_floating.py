@@ -47,6 +47,7 @@ class TenderFloating(models.Model):
     tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', string='Tender Lines')
     tender_price = fields.Float(string='Tender Purchase Price', tracking=True)
     purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order', tracking=True)
+    purchase_order_count = fields.Integer(compute='_compute_purchase_order_count', string='Purchase Order Count')
     money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', tracking=True)
     event_ids = fields.One2many('calendar.event', 'tender_id', string='Events')
     event_count = fields.Integer(compute='_compute_event_count', string='Event Count')
@@ -139,6 +140,11 @@ class TenderFloating(models.Model):
     completion_certificate = fields.Binary(string='Completion Certificate', tracking=True)
     all_tenders_id = fields.Many2one('all.tenders', string='All Tender')
     upcoming_tender_id = fields.Many2one('upcoming.tender', string='Upcoming Tender')
+
+    def _compute_purchase_order_count(self):
+        for rec in self:
+            po_count = self.env['purchase.order'].search_count([('tender_ids', 'in', rec.ids)])
+            rec.purchase_order_count = po_count
 
     def create_tender_preparation(self):
         return {
@@ -309,6 +315,7 @@ class TenderFloating(models.Model):
 
     def button_receive_noa(self):
         return {
+            'name': 'NOA',
             'type': 'ir.actions.act_window',
             'view_mode': 'form',
             'res_model': 'noa.wizard',
@@ -399,7 +406,7 @@ class TenderFloating(models.Model):
             'view_mode': 'list,form',
             'res_model': 'bank.guarantee',
             'domain': [('tender_id', '=', self.id)],
-            'context': {'create': False, 'delete': False}
+            'context': {'create': False, 'edit': False, 'delete': False}
         }
 
     def action_view_tender_opening(self):
@@ -648,6 +655,11 @@ class TenderFloatingLine(models.Model):
 
     actual_est_unit_price = fields.Float(string='Actual Unit Price', tracking=True)
     actual_est_total_price = fields.Float(string='Actual Total Price', tracking=True)
+
+    @api.onchange('product_id')
+    def change_uom(self):
+        for rec in self:
+            rec.uom_id = rec.product_id.uom_id.id
 
     @api.onchange('quantity', 'estimated_unit_cost')
     def _onchange_estimated_total_cost(self):
