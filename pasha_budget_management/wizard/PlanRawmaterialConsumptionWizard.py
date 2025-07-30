@@ -102,7 +102,7 @@ class PlanRawMaterialConsumptionWizard(models.TransientModel):
     def action_confirm_consumption_plan(self):
         self.ensure_one()
         # Check date_from is not greater than date_to
-        if self.date_from > self.date_to:
+        if self.from_date > self.to_date:
             raise UserError("'From Date' cannot be greater than 'To Date'.")
 
         if not self.budget_id:
