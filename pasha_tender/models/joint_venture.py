@@ -7,10 +7,12 @@ class JointVenture(models.Model):
     _name = 'joint.venture'
     _description = 'Joint Venture/Partner Information'
     _inherit = ['mail.thread', 'mail.activity.mixin']
+    _order = 'id desc'
 
     name = fields.Char(string='Reference', default="New", required=True)
-    tender_id = fields.Many2one('tender.floating', string='Tender Reference', required=True,
-                                domain="['|', ('selection_state', '!=', 'not_selected'), ('state', '!=', 'cancel')]")
+    tender_id = fields.Many2one(
+        'tender.floating', string='Tender Reference',
+        domain="['|', ('selection_state', '!=', 'not_selected'), ('state', 'not in', ['draft', 'purchased', 'submitted', 'is_won', 'cancel'])]")
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     user_id = fields.Many2one('res.users', string='Created By', default=lambda self: self.env.user,
                               tracking=True)
@@ -32,6 +34,18 @@ class JointVenture(models.Model):
     )
     jv_venture_line_ids = fields.One2many(
         'joint.venture.line', 'joint_venture_id', string='Joint Venture Lines')
+
+    @api.onchange('work_sharing')
+    def _onchange_work_sharing(self):
+        for rec in self:
+            if rec.work_sharing > 100:
+                raise UserError(_("Work sharing percentage must be less than or equal to 100."))
+
+    @api.onchange('profit_sharing')
+    def _onchange_profit_sharing(self):
+        for rec in self:
+            if rec.profit_sharing > 100:
+                raise UserError(_("Profit sharing percentage must be less than or equal to 100."))
 
     @api.onchange('jv_company_id')
     def _onchange_address_and_contact_info(self):
