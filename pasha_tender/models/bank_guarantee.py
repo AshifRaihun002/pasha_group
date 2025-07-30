@@ -9,8 +9,8 @@ class BankGuarantee(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'id desc'
 
-    name = fields.Char('Name', default="New")
-    date = fields.Date(string='Date', tracking=True)
+    name = fields.Char('Name', default="New", copy=False)
+    date = fields.Date(string='Date', default=datetime.now(), tracking=True)
     company_id = fields.Many2one(
         'res.company', string='Company', default=lambda self: self.env.company, tracking=True)
     user_id = fields.Many2one(
@@ -71,6 +71,17 @@ class BankGuarantee(models.Model):
     total_margin_amount = fields.Float(string='Total Margin Amount', compute='_compute_total_margin_amount')
     requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today)
     bg_issue_date = fields.Date(string='BG Issue Date', default=fields.Date.context_today)
+
+    def _validate_percentage(self, field_name, value):
+        if value < 0 or value > 100:
+            raise ValidationError(_('%s must be between 0 and 100!') % self._fields[field_name].string)
+
+    @api.onchange('margin_percentage', 'commission_percentage', 'vat_percentage')
+    def _onchange_percentage_fields(self):
+        for record in self:
+            record._validate_percentage('margin_percentage', record.margin_percentage)
+            record._validate_percentage('commission_percentage', record.commission_percentage)
+            record._validate_percentage('vat_percentage', record.vat_percentage)
 
     @api.constrains('margin_percentage', 'commission_percentage', 'vat_percentage')
     def _check_percentage(self):
@@ -239,7 +250,7 @@ class BankGuarantee(models.Model):
     def action_open_extension_wizard(self):
         self.ensure_one()
         return {
-            'name': _('Extend BG'),
+            'name': _('Extend'),
             'type': 'ir.actions.act_window',
             'res_model': 'bg.extension.wizard',
             'view_mode': 'form',
@@ -260,16 +271,16 @@ class ExtensionHistory(models.Model):
     tender_id = fields.Many2one('tender.floating', string='Tender', related='bank_guarantee_id.tender_id', store=True)
     actual_tender_amount = fields.Float(string='Actual BG Amount', related='tender_id.bg_amount',
                                         store=True)
-    extension_date = fields.Date(string='Extension Date', required=True)
-    extension_amount = fields.Float(string='Extension Amount', required=True)
+    extension_date = fields.Date(string='Date', required=True)
+    extension_amount = fields.Float(string='Amount', required=True)
     no_of_quarters = fields.Integer(string='No of Quarters', required=True, default=1)
-    extension_reason = fields.Text(string='Extension Reason')
-    extension_margin = fields.Float(string='Extension Margin (%)')
-    extension_commission = fields.Float(string='Extension Commission (%)')
-    extension_vat = fields.Float(string='Extension VAT (%)')
-    extension_margin_amount = fields.Float(string='Extension Margin Amount')
-    extension_commission_amount = fields.Float(string='Extension Commission Amount')
-    extension_vat_amount = fields.Float(string='Extension VAT Amount')
+    extension_reason = fields.Text(string='Reason')
+    extension_margin = fields.Float(string='Margin (%)')
+    extension_commission = fields.Float(string='Commission (%)')
+    extension_vat = fields.Float(string='VAT (%)')
+    extension_margin_amount = fields.Float(string='Margin Amount')
+    extension_commission_amount = fields.Float(string='Commission Amount')
+    extension_vat_amount = fields.Float(string='VAT Amount')
 
     @api.constrains('no_of_quarters')
     def _check_no_of_quarters(self):
