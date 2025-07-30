@@ -192,11 +192,6 @@ class RepairOrder(models.Model):
     parts_location_id = fields.Many2one(required=False)
     recycle_location_id = fields.Many2one(required=False)
 
-    @api.depends('picking_type_id')
-    def _compute_product_location_dest_id(self):
-        for record in self:
-            record.product_location_dest_id = record.picking_type_id.default_product_location_src_id
-
 
 class StockPikingInherit(models.Model):
     _inherit = 'stock.picking'
