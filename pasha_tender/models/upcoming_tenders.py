@@ -43,8 +43,8 @@ class ComingTenders(models.Model):
             'description': self.description,
             'quantity': self.quantity,
             'uom_id': self.uom_id.id,
-            'estimated_unit_cost': self.estimated_unit_price,
-            'estimated_total_cost': self.estimated_total_price,
+            'actual_est_unit_price': self.estimated_unit_price,
+            'actual_est_total_price': self.estimated_total_price,
         })]
         return {
             'type': 'ir.actions.act_window',
