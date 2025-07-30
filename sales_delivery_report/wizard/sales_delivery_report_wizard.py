@@ -25,8 +25,9 @@ class SalesReportWizard(models.TransientModel):
     # year_ids = fields.Many2many('delivery.report.year', string='Years', required=True)
     product_ids = fields.Many2many('product.product', string='Products', required=True)
     project_ids = fields.Many2many('project.project', string='Projects')
-    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company,
-                                 readonly=True)
+    # company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company,readonly=True)
+    company_id = fields.Many2one('res.company', string='Company',
+                                 default=lambda self: self._context.get('allowed_company_ids', []), required=True)
 
     @api.onchange('product_ids')
     def _onchange_product_ids(self):
