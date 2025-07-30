@@ -10,6 +10,8 @@ class LDReportWizard(models.TransientModel):
                                    domain="[('id', 'in', product_domain_ids)]")
     # date_from = fields.Date(string="Delivery Schedule From", required=True)
     # date_to = fields.Date(string="Delivery Schedule To", required=True)
+    # company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, required=True)
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self._context.get('allowed_company_ids', []), required=True)
 
     product_domain_ids = fields.Many2many('product.product', compute="_compute_product_domain_ids", store=False)
 
