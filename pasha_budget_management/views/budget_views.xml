@@ -36,6 +36,7 @@
                             type="action"
                             class="btn-primary" invisible="budget_type == 'product'"/>
 
+                    <field name="approval_stage_id" widget="statusbar"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed"/>
                 </header>
                 <sheet>
