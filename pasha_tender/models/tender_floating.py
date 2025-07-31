@@ -708,6 +708,9 @@ class TenderDeliverySchedule(models.Model):
     @api.depends('weeks', 'tender_id.contract_date')
     def _compute_delivery_date(self):
         for rec in self:
+            if not rec.tender_id.contract_date:
+                raise ValidationError(_("Contract date is required to calculate delivery date."))
+
             if rec.tender_id.contract_date and rec.weeks:
                 rec.delivery_date = rec.tender_id.contract_date + timedelta(weeks=rec.weeks)
             else:
