@@ -8,7 +8,7 @@
             <xpath expr="//page[last()]" position="after">
                 <page string="Inspection Summary">
                     <field name="inspection_line_ids">
-                        <list editable="bottom">
+                        <list editable="bottom" delete="0">
                             <field name="product_id"
                                    options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                    readonly="1" width="20"/>
