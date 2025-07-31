@@ -46,6 +46,51 @@
                 <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
             </xpath>
 
+            <!-- Target the second user_id field in the lead group -->
+            <xpath expr="//group[contains(@invisible, 'opportunity')]//field[@name='user_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to title field -->
+            <xpath expr="//field[@name='title']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to tag_ids field -->
+            <xpath expr="//field[@name='tag_ids']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to tag_ids field in lead_priority group specifically -->
+            <xpath expr="//group[@name='lead_priority']//field[@name='tag_ids']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to state_id field -->
+            <xpath expr="//field[@name='state_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to campaign_id field -->
+            <xpath expr="//field[@name='campaign_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to medium_id field -->
+            <xpath expr="//field[@name='medium_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to source_id field -->
+            <xpath expr="//field[@name='source_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Make company_id field in Marketing group readonly -->
+            <xpath expr="//group[@name='categorization']//field[@name='company_id']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+
 <!--            <xpath expr="//field[@name='user_id'][last()]" position="attributes">-->
 <!--                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>-->
 <!--            </xpath>-->
