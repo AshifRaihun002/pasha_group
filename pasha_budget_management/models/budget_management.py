@@ -318,7 +318,8 @@ class BudgetManagement(models.Model):
             current_stage = rec.approval_stage_id
             next_stage = rec.env['approval.line'].search([
                 ('config_id.approval_type', '=', 'budget'),
-                ('sequence', '>', current_stage.sequence)
+                ('company_id', '=', rec.company_id.id),
+                ('sequence', '>', current_stage.sequence),
             ], order='sequence', limit=1)
 
             if next_stage and rec.env.user in current_stage.user_ids:
@@ -591,6 +592,10 @@ class BudgetManagement(models.Model):
             'res_model': 'budget.management',
             'domain': [('id', 'in', self.merged_budget_ids.ids)],
             'view_mode': 'list,form',
+            'views': [
+                (self.env.ref('pasha_budget_management.view_costing_management_list').id, 'list'),
+                (False, 'form')
+            ],
             'target': 'current',
         }
 
@@ -2023,9 +2028,13 @@ class BudgetOtherCostLine(models.Model):
                     child_lines = child_budget.other_cost_line_ids.filtered(
                         lambda l: (l.product_id.id == line.product_id.id)
                     )
+                    fq = 0
+                    for fp in child_budget.finish_product_line_ids:
+                        fq += fp.quantity
+                    sum_cost = 0
                     for child_line in child_lines:
-                        sum_qty += child_line.quantity
-                        sum_price += child_line.unit_price * child_line.quantity
+                        # sum_qty += child_line.quantity
+                        sum_cost += child_line.unit_price
 
                         # Check cost_type consistency
                         if child_line.cost_type:
@@ -2040,16 +2049,14 @@ class BudgetOtherCostLine(models.Model):
                                 first_account_id = child_line.account_id
                             elif child_line.account_id != first_account_id:
                                 account_id_conflict = True
+                    sum_price += (sum_cost*fq)
+                # line.quantity = sum_qty
+                line.unit_price = sum_price
 
-                if sum_qty > 0:
-                    line.quantity = sum_qty
-                    line.unit_price = sum_price / sum_qty if sum_qty else 0
-
-                    # Set cost_type - only if all children have same value
-                    line.cost_type = first_cost_type if not cost_type_conflict else False
-
-                    # Set account_id - only if all children have same value
-                    line.account_id = first_account_id if not account_id_conflict else False
+                # Set cost_type - only if all children have same value
+                line.cost_type = first_cost_type if not cost_type_conflict else False
+                # Set account_id - only if all children have same value
+                line.account_id = first_account_id if not account_id_conflict else False
 
 
     @api.depends('quantity', 'unit_price')
