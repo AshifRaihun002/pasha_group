@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_order_form_inherit_serial_lot_domain" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.serial.lot.domain</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Modify the lot_ids field inside move_ids_without_package -->
+            <xpath expr="//notebook//field[@name='move_ids_without_package']/list/field[@name='product_id']"
+                   position="after">
+                <field name="lot_domain_ids" column_invisible="1"/>
+            </xpath>
+            <xpath expr="//notebook//field[@name='move_ids_without_package']//field[@name='lot_ids']"
+                   position="attributes">
+                <attribute name="domain">
+                    [('id', 'in', lot_domain_ids)]
+                </attribute>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

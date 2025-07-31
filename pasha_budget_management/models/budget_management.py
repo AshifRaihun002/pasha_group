@@ -318,7 +318,8 @@ class BudgetManagement(models.Model):
             current_stage = rec.approval_stage_id
             next_stage = rec.env['approval.line'].search([
                 ('config_id.approval_type', '=', 'budget'),
-                ('sequence', '>', current_stage.sequence)
+                ('company_id', '=', rec.company_id.id),
+                ('sequence', '>', current_stage.sequence),
             ], order='sequence', limit=1)
 
             if next_stage and rec.env.user in current_stage.user_ids:
@@ -591,6 +592,10 @@ class BudgetManagement(models.Model):
             'res_model': 'budget.management',
             'domain': [('id', 'in', self.merged_budget_ids.ids)],
             'view_mode': 'list,form',
+            'views': [
+                (self.env.ref('pasha_budget_management.view_costing_management_list').id, 'list'),
+                (False, 'form')
+            ],
             'target': 'current',
         }
 

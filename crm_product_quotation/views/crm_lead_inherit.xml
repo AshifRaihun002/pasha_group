@@ -1,19 +1,117 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--            make invisible of action_generate_leads button from list and kanban, leads form view(below)-->
 <odoo>
+    <record id="view_crm_lead_kanban_inherited" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.inherit.iap.mine.inherited</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_generate_leads']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+
+    </record>
+    <record id="view_crm_lead_list_inherited" model="ir.ui.view">
+        <field name="name">crm.lead.list.inherit.iap.mine.inherited</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_generate_leads']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+
+    </record>
+
+    <record id="crm_lead_view_tree_lead_inherited" model="ir.ui.view">
+        <field name="name">crm.lead.view.list.lead.inherit.iap.mine.inherit</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_generate_leads']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+            <!--            make invisible of action_generate_leads button from list and kanban, leads form view(below)-->
+
+
     <record id="crm_lead_view_form_view_inherit" model="ir.ui.view">
         <field name="name">crm.lead.form</field>
         <field name="model">crm.lead</field>
         <field name="inherit_id" ref="crm.crm_lead_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Target the second user_id field in the lead group -->
+            <xpath expr="//group[contains(@invisible, 'opportunity')]//field[@name='user_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to title field -->
+            <xpath expr="//field[@name='title']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to tag_ids field -->
+            <xpath expr="//field[@name='tag_ids']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to tag_ids field in lead_priority group specifically -->
+            <xpath expr="//group[@name='lead_priority']//field[@name='tag_ids']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to state_id field -->
+            <xpath expr="//field[@name='state_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to campaign_id field -->
+            <xpath expr="//field[@name='campaign_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to medium_id field -->
+            <xpath expr="//field[@name='medium_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Apply no_create, no_edit, no_create_edit to source_id field -->
+            <xpath expr="//field[@name='source_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Make company_id field in Marketing group readonly -->
+            <xpath expr="//group[@name='categorization']//field[@name='company_id']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+
+<!--            <xpath expr="//field[@name='user_id'][last()]" position="attributes">-->
+<!--                <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>-->
+<!--            </xpath>-->
+
+            <xpath expr="//notebook/page[@name='lead']//group[@name='Misc']/field[@name='company_id']"
+                   position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
             <xpath expr="//field[@name='company_id']" position="after">
                 <field name="is_crm_quotation" invisible='1'/>
             </xpath>
             <xpath expr="//button[@name='iap_enrich']" position="after">
-                <button string="New Quotation" name="action_quotations_view" type="object" class="oe_highlight" invisible="type == 'lead' or probability == 0 or not active or is_crm_quotation"/>
+                <button string="New Quotation" name="action_quotations_view" type="object" class="oe_highlight"
+                        invisible="type == 'lead' or probability == 0 or not active or is_crm_quotation"/>
             </xpath>
             <xpath expr="//button[@name='action_schedule_meeting']" position="before">
-                <button class="oe_stat_button" type="object" name="open_quotation_from_view_action" icon="fa-pencil-square-o" invisible="type == 'lead' and probability == 0 or not active or is_crm_quotation">
-                    <field name="crm_count" string="Quotations" widget="statinfo" invisible="type == 'lead' and probability == 0 or not active or is_crm_quotation"/>
+                <button class="oe_stat_button" type="object" name="open_quotation_from_view_action"
+                        icon="fa-pencil-square-o"
+                        invisible="type == 'lead' and probability == 0 or not active or is_crm_quotation">
+                    <field name="crm_count" string="Quotations" widget="statinfo"
+                           invisible="type == 'lead' and probability == 0 or not active or is_crm_quotation"/>
                 </button>
             </xpath>
 
@@ -31,17 +129,17 @@
             </xpath>
 
 
-            <xpath expr="//notebook" position="inside">
-                <page string = "Products">
+            <xpath expr="//notebook/page[@name='internal_notes']" position="before">
+                <page string="Products">
                     <field name="lead_product_ids" nolabel="1">
                         <list editable="bottom" string="Products">
-                            <field name="product_id"/>
+                            <field name="product_id" options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1}"/>
                             <field name="name"/>
                             <field name="product_uom_quantity"/>
                             <field name="product_uom"/>
                             <field name="price_unit"/>
                             <field name="tax_id" widget="many2many_tags"/>
-                            <field name="product_uom_category_id" invisible="1"/>
+                            <field name="product_uom_category_id" column_invisible="1"/>
                         </list>
                     </field>
                 </page>
@@ -55,10 +153,11 @@
         <field name="view_mode">kanban,list,graph,pivot,form,calendar,activity</field>
         <field name="domain">[('type','=','opportunity'), ('is_crm_quotation','=',True)]</field>
         <field name="context">{
-                    'default_type': 'opportunity',
-                    'search_default_assigned_to_me': 1,
-                    'default_is_crm_quotation': True
-        }</field>
+            'default_type': 'opportunity',
+            'search_default_assigned_to_me': 1,
+            'default_is_crm_quotation': True
+            }
+        </field>
         <field name="search_view_id" ref="crm.view_crm_case_opportunities_filter"/>
     </record>
 </odoo>
