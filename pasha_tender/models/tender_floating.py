@@ -11,7 +11,7 @@ class TenderFloating(models.Model):
     _order = 'id desc'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    name = fields.Char(string='Reference', default="New", tracking=True)
+    name = fields.Char(string='Reference', default="New", copy=False, tracking=True)
     company_id = fields.Many2one(
         'res.company', string='Company', default=lambda self: self.env.company, tracking=True)
     requested_by = fields.Many2one(
@@ -44,11 +44,11 @@ class TenderFloating(models.Model):
         ('not_selected', 'Not Selected'),
     ], string='Selection Status', tracking=True)
     # purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
-    tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', string='Tender Lines')
+    tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', copy=True, string='Tender Lines')
     tender_price = fields.Float(string='Tender Purchase Price', tracking=True)
     purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order', tracking=True)
     purchase_order_count = fields.Integer(compute='_compute_purchase_order_count', string='Purchase Order Count')
-    money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', tracking=True)
+    money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', copy=False, tracking=True)
     event_ids = fields.One2many('calendar.event', 'tender_id', string='Events')
     event_count = fields.Integer(compute='_compute_event_count', string='Event Count')
     joint_venture_ids = fields.One2many('joint.venture', 'tender_id', string='Joint Ventures')
@@ -496,6 +496,13 @@ class TenderFloating(models.Model):
 
     def generate_po(self):
         """Generate PO Wizard action"""
+        self.ensure_one()
+
+        if self.money_requisition_id and self.money_requisition_id.state not in ('approved', 'disbursed'):
+            raise ValidationError(
+                _("Money Requisition must be Approved or Disbursed to generate PO for the tender: %s" % self.name)
+            )
+
         tender_product_id = self.env.company.tender_product_id
         if not tender_product_id:
             raise ValidationError(_("Please select the tender product in the company settings."))
