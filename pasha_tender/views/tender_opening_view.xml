@@ -41,7 +41,7 @@
                             </group>
                             <group string="Opening Information">
                                 <field name="opening_date"/>
-                                <field name="company_id"/>
+                                <field name="company_id" readonly="1" force_save="1"/>
                                 <field name="create_by"/>
                             </group>
                         </group>
