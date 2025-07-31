@@ -9,7 +9,7 @@ class AdvancePerformanceGuarantee(models.Model):
     _description = 'Advance Performance Guarantee'
     _order = 'id desc'
 
-    name = fields.Char('Name', default="New", required=True)
+    name = fields.Char('Name', copy=False, default="New", required=True)
     date = fields.Date(string='Date', tracking=True)
     company_id = fields.Many2one(
         'res.company', string='Company', default=lambda self: self.env.company, tracking=True)

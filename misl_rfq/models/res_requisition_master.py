@@ -229,7 +229,7 @@ class RequisitionLineExt(models.Model):
 
     @api.onchange('payment_type')
     def _onchange_payment_type(self):
-        if self.payment_type == 'local_purchase':
+        if self.payment_type == 'local_purchase' and self.requisition_id.requisition_type == 'purchase':
             if not self.env.company.po_vendor_id.id:
                 raise ValidationError(_("Please set default vendor for local purchase."))
             self.qo_partner_id = self.env.company.po_vendor_id.id

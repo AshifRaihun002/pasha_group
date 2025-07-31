@@ -9,7 +9,7 @@ class JointVenture(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'id desc'
 
-    name = fields.Char(string='Reference', default="New", required=True)
+    name = fields.Char(string='Reference', copy=False, default="New", required=True)
     tender_id = fields.Many2one(
         'tender.floating', string='Tender Reference',
         domain="['|', ('selection_state', '!=', 'not_selected'), ('state', 'not in', ['draft', 'purchased', 'submitted', 'is_won', 'cancel'])]")

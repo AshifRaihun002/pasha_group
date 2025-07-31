@@ -9,7 +9,7 @@ class TenderPreparation(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
     # Basic Information
-    name = fields.Char(string='Reference', default='New')
+    name = fields.Char(string='Reference', copy=False, default='New')
     tender_id = fields.Many2one('tender.floating', string='Tender', required=True)
     package_no = fields.Char(string='Package No.', related='tender_id.bid_package_no', store=True)
     pe_name = fields.Char(string='PE Name', related='tender_id.pe_name', store=True)
@@ -40,7 +40,7 @@ class TenderPreparation(models.Model):
 
     # Technical Document Fields (All in one model)
     trade_license = fields.Binary(string='Trade License')
-    trade_license_filename = fields.Char()
+    trade_license_filename = fields.Char('Trade License Filename')
     trade_license_expiry = fields.Date(string='Trade License Expiry Date')
 
     cv_document = fields.Binary(string='CV')

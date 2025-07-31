@@ -8,11 +8,11 @@ class TenderOpening(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'id desc'
 
-    name = fields.Char(string='Name', default='New')
+    name = fields.Char(string='Name', copy=False, default='New')
     tender_id = fields.Many2one('tender.floating', string='Tender')
     pe_name = fields.Char(related='tender_id.pe_name', store=True)
     opening_date = fields.Date(string='Opening Date')
-    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
+    company_id = fields.Many2one('res.company', domain="[('id', '=', company_id)]", string='Company', default=lambda self: self.env.company)
     create_by = fields.Many2one('res.users', string='Created By', default=lambda self: self.env.user)
     tender_opening_line_ids = fields.One2many('tender.opening.line', 'tender_opening_id', string='Tender Opening Lines')
     state = fields.Selection([
