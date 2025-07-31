@@ -5,8 +5,7 @@
         <field name="arch" type="xml">
             <form string="Budget Management">
                 <header>
-                    <button name="action_cancel" string="Cancel" type="object"
-                            invisible="state not in ['confirmed', 'approved', 'closed']"/>
+
                     <button name="action_confirm" string="Confirm" type="object" class="btn-primary"
                             invisible="state != 'draft'"/>
                     <button name="action_update_prices" string="Update Prices" type="object" class="btn-secondary"
@@ -18,29 +17,32 @@
                         invisible="sale_order_id == 'False' or   budget_type == 'product'"
                         confirm="This will replace all products in the sales order. Continue?"/>
 
-                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
-                            invisible="state != 'confirmed'"/>
-                    <button name="action_close" string="Close" type="object"
-                            invisible="state != 'approved'"/>
-
                      <button
                         name="action_create_budget"
                         string="Create Product Wise Costing"
                         type="object"
-                        invisible="budget_type == 'product'"
-                        class="btn-primary"/>
+                        invisible="budget_type == 'product' or merged_confirmed_costing_count >= finish_product_line_count"
+                        class="btn-primary"
+                     />
 
                     <!-- Add this button to your budget.management form view -->
                     <button name="%(action_budget_consumption_plan_wizard)d"
                             string="Prepare Consumption Plan"
                             type="action"
-                            class="btn-primary" invisible="budget_type == 'product'"/>
+                            class="btn-primary" invisible="budget_type == 'product' or state != 'draft'"/>
+
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_close" string="Close" type="object"
+                            invisible="state != 'approved'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state not in ['confirmed', 'approved', 'closed']"/>
 
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                         <!-- Add this inside the <header> tag of your form view -->
+                         <!-- Costing Report Sheet -->
                         <button name="print_costing_excel_report"
                                 string="Costing Sheet"
                                 type="object"
@@ -54,6 +56,20 @@
                                 class="btn-primary" invisible="budget_type == 'project'"/>
 
 
+                        <!-- Budget Report Sheet-->
+                        <button name="print_budget_excel_report"
+                                string="Budget Sheet"
+                                type="object"
+                                icon="fa-file-excel-o"
+                                invisible="budget_type == 'product'"
+                                class="btn-primary"/>
+                        <button name="print_budget_vs_actual_excel_report"
+                                string="Budget Vs Actual Sheet"
+                                type="object"
+                                icon="fa-file-excel-o"
+                                class="btn-primary" invisible="budget_type == 'product'"/>
+
+                        <!-- Budgetary Costing Report Sheet-->
                         <button name="print_budget_report"
                             string="Budgetary Costing Report"
                             type="object"
@@ -74,7 +90,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="budget_type" readonly="1"/>
+                            <field name="budget_type" readonly="1" invisible="1"/>
                             <field name="project_id" required="budget_type == 'project'" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="sale_order_id" required="budget_type == 'project'"/>
                             <field name="product_id" required="budget_type == 'product'" invisible="budget_type == 'project'" />
@@ -96,7 +112,7 @@
                                     <field name="uom_id"/>
                                     <field name="unit_price"/>
                                      <!-- Calculated Fields -->
-                                    <field name="sale_price" readonly="1"/>
+                                    <field name="sale_price" readonly="1" column_invisible="parent.budget_type == 'product'"/>
 
                                     <!-- Margin Input Fields -->
                                     <field name="margin_price"
@@ -106,7 +122,8 @@
                                            column_invisible="parent.budget_type == 'product'"
                                            options="{'always_reload': True}"/>
 
-                                    <field name="subtotal" readonly="1"/>
+                                    <field name="subtotal" readonly="1" string="Cost Subtotal"/>
+                                    <field name="sales_price_subtotal" readonly="1" string="Sales Subtotal"/>
 
                                 </list>
                             </field>
@@ -131,7 +148,8 @@
                                     <field name="margin_percent"
                                            column_invisible="parent.budget_type == 'product'"
                                            options="{'always_reload': True}"/>
-                                    <field name="subtotal" readonly="1"/>
+                                     <field name="subtotal" readonly="1" string="Cost Subtotal"/>
+                                    <field name="sales_price_subtotal" readonly="1" string="Sales Subtotal"/>
                                 </list>
                             </field>
                             <group class="oe_subtotal_footer oe_right">
@@ -149,7 +167,7 @@
 <!--                                    <field name="uom_id"/>-->
                                     <field name="unit_price"/>
 
-                                    <field name="subtotal" readonly="1"/>
+                                    <field name="subtotal" readonly="1" column_invisible="parent.budget_type == 'product'"/>
                                     <button invisible="parent.budget_type == 'product'" name="action_open_plan_wizard" string="Consumption Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
 
                                 </list>
@@ -220,20 +238,21 @@
                         <page string="Summary">
                             <group>
                                 <group>
-                                    <field name="total_raw_material_cost" readonly="1"/>
-                                    <field name="total_other_product_cost" readonly="1" invisible="budget_type == 'product'"/>
-                                    <field name="total_other_cost" readonly="1" />
-                                    <field name="total_product_unit_cost" readonly="1" invisible="budget_type == 'project'"/>
+                                    <field name="total_raw_material_cost" string="Raw Material Cost" readonly="1"/>
+                                    <field name="total_other_product_cost" readonly="1" invisible="budget_type == 'product'" string="Other Product Cost"/>
+                                    <field name="total_other_cost" readonly="1" string="Other Cost"/>
+                                    <hr/>
+                                    <field name="total_product_unit_cost" readonly="1" invisible="budget_type == 'project'" string="Unit Production Cost"/>
                                     <field name="total_budget" readonly="1" class="oe_subtotal_footer oe_right" invisible="budget_type == 'product'" />
                                 </group>
                                  <group>
-                                     <field name="total_finish_product_cost" readonly="1"/>
+                                     <field name="total_finish_product_cost" readonly="1" string="Total Production Cost"/>
 
                                 </group>
                             </group>
                         </page>
                         <page string="Notes">
-                            <field name="notes" string="Describe your important notes."/>
+                            <field name="notes" placeholder="Describe your important notes." />
                         </page>
                     </notebook>
                 </sheet>
