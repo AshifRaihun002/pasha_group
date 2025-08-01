@@ -6,10 +6,11 @@
             <form string="Budget Management">
                 <header>
 
-                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary"
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-success"
                             invisible="state != 'draft'"/>
                     <button name="action_update_prices" string="Update Prices" type="object" class="btn-secondary"
-                            invisible="state not in ['draft', 'confirmed']"/>
+                            invisible="state not in ['draft', 'confirmed'] or budget_type == 'project'"/>
+
                     <button name="action_update_sales_order"
                         string="Update Sales Order"
                         type="object"
@@ -21,7 +22,7 @@
                         name="action_create_budget"
                         string="Create Product Wise Costing"
                         type="object"
-                        invisible="budget_type == 'product' or merged_confirmed_costing_count >= finish_product_line_count"
+                        invisible="budget_type == 'product' or merged_budget_count >= finish_product_line_count"
                         class="btn-primary"
                      />
 
@@ -35,8 +36,10 @@
                             invisible="state != 'confirmed'"/>
                     <button name="action_close" string="Close" type="object"
                             invisible="state != 'approved'"/>
-                    <button name="action_cancel" string="Cancel" type="object"
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
                             invisible="state not in ['confirmed', 'approved', 'closed']"/>
+                    <button name="reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary"
+                            invisible="state in ['draft', 'confirmed', 'closed']"/>
 
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed"/>
                 </header>

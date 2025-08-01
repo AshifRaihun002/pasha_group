@@ -98,11 +98,6 @@ class BudgetManagement(models.Model):
         string="Merged Budgets Count",
         compute='_compute_merged_budget_count'
     )
-    merged_confirmed_costing_count = fields.Integer(
-        string="Merged Budgets Count",
-        compute='_compute_confirmed_costing_count'
-    )
-
 
     finish_product_line_count = fields.Integer(
         compute="_compute_finish_product_line_count",
@@ -117,11 +112,6 @@ class BudgetManagement(models.Model):
         for record in self:
             record.merged_budget_count = len(record.merged_budget_ids)
 
-    def _compute_confirmed_costing_count(self):
-        for record in self:
-            # Filter merged_budget_ids where state == 'confirmed' and count them
-            confirmed_budgets = record.merged_budget_ids.filtered(lambda b: b.state == 'confirmed')
-            record.merged_confirmed_costing_count = len(confirmed_budgets)
 
     allowed_product_ids = fields.Many2many(
         'product.product',
@@ -129,6 +119,10 @@ class BudgetManagement(models.Model):
         compute='_compute_allowed_products',
         store=False
     )
+
+    def reset_to_draft(self):
+        for rec in self:
+            rec.state = 'draft'
 
     @api.depends('sale_order_id')
     def _compute_allowed_products(self):
