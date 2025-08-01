@@ -44,6 +44,18 @@ class BudgetCreationWizard(models.TransientModel):
 
     def action_create_budget(self):
         self.ensure_one()
+
+        # Check if parent budget has confirmed budgets with the same product_id
+        if self.budget_type == 'product' and self.parent_budget_id:
+            existing_confirmed_budgets = self.parent_budget_id.merged_budget_ids.filtered(
+                lambda b: b.product_id == self.product_id
+            )
+            if existing_confirmed_budgets:
+                raise UserError(_(
+                    "A costing already exists for product '%s'. "
+                    "You cannot create another costing for the same product."
+                ) % self.product_id.display_name)
+
         budget_vals = {
             'sale_order_id': self.sale_order_id.id,
             'budget_type': self.budget_type,
