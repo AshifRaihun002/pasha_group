@@ -229,6 +229,10 @@ class TenderFloating(models.Model):
 
     def create_sale_order(self):
         self.ensure_one()
+        sale_order = all( sale_order.state == 'sale' for sale_order in self.sale_order_ids)
+        if not sale_order:
+            raise UserError(_("Please check the existing sale orders before creating a new one."))
+
         if not self.noa_line_ids:
             raise UserError(_("No Award Line found for creating Sale Order!"))
 
