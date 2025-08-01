@@ -99,9 +99,19 @@ class BudgetManagement(models.Model):
         compute='_compute_merged_budget_count'
     )
 
+    finish_product_line_count = fields.Integer(
+        compute="_compute_finish_product_line_count",
+        store=False,
+    )
+
+    def _compute_finish_product_line_count(self):
+        for record in self:
+            record.finish_product_line_count = len(record.finish_product_line_ids)
+
     def _compute_merged_budget_count(self):
         for record in self:
             record.merged_budget_count = len(record.merged_budget_ids)
+
 
     allowed_product_ids = fields.Many2many(
         'product.product',
@@ -109,6 +119,10 @@ class BudgetManagement(models.Model):
         compute='_compute_allowed_products',
         store=False
     )
+
+    def reset_to_draft(self):
+        for rec in self:
+            rec.state = 'draft'
 
     @api.depends('sale_order_id')
     def _compute_allowed_products(self):
@@ -528,24 +542,20 @@ class BudgetManagement(models.Model):
                     }
 
             # Merge other cost lines
+            # Merge other cost lines
             for line in budget.other_cost_line_ids:
                 key = (line.product_id.id, line.cost_type.id, line.account_id.id)
                 if key in other_costs:
-                    other_costs[key]['quantity'] += line.quantity
-                    other_costs[key]['unit_price'] = (
-                            (other_costs[key]['unit_price'] * other_costs[key]['quantity'] +
-                             line.unit_price * line.quantity) /
-                            (other_costs[key]['quantity'] + line.quantity)
-                    )
-
+                    # Sum the unit_price (DO NOT sum quantity)
+                    other_costs[key]['unit_price'] += line.unit_price
                 else:
                     other_costs[key] = {
                         'product_id': line.product_id.id,
                         'cost_type': line.cost_type.id,
                         'account_id': line.account_id.id,
-                        'quantity': line.quantity,
+                        'quantity': line.quantity,  # Keep the original quantity (first occurrence)
                         'uom_id': line.uom_id.id,
-                        'unit_price': line.unit_price,
+                        'unit_price': line.unit_price,  # Initialize with first unit_price
                     }
 
         # Create merged lines in new budget
@@ -621,7 +631,7 @@ class BudgetManagement(models.Model):
                 order_lines.append((0, 0, {
                     'product_id': line.product_id.id,
                     'product_uom_qty': line.quantity,
-                    'price_unit': line.subtotal,
+                    'price_unit': line.sale_price,
                     'product_uom': line.uom_id.id,
                 }))
 
@@ -632,24 +642,35 @@ class BudgetManagement(models.Model):
                 order_lines.append((0, 0, {
                     'product_id': line.product_id.id,
                     'product_uom_qty': line.quantity,
-                    'price_unit': line.subtotal,
+                    'price_unit': line.sale_price,
                     'product_uom': line.uom_id.id,
                 }))
-            # for line in self.other_cost_line_ids:
-            #     if not line.product_id:
-            #         continue
-            #     order_lines.append((0, 0, {
-            #         'product_id': line.product_id.id,
-            #         'product_uom_qty': line.quantity,
-            #         'price_unit': line.subtotal,
-            #         'product_uom': line.uom_id.id,
-            #     }))
 
-            # First remove all existing lines
-            self.sale_order_id.write({'order_line': [(5, 0, 0)]})
+            # Prepare the update commands
+            update_commands = []
+            existing_product_ids = set()
 
-            # Then add the new lines
-            self.sale_order_id.write({'order_line': order_lines})
+            # First, find existing lines to update
+            for line in self.sale_order_id.order_line:
+                matching_line = next((l for l in order_lines if l[2]['product_id'] == line.product_id.id), None)
+                if matching_line:
+                    update_commands.append((1, line.id, {
+                        'price_unit': matching_line[2]['price_unit'],
+                        # 'product_uom_qty': matching_line[2]['product_uom_qty']
+                    }))
+                    existing_product_ids.add(line.product_id.id)
+                else:
+                    # Keep lines that don't match any new products
+                    update_commands.append((4, line.id, 0))
+
+            # Then add new lines for products that didn't exist before
+            for line in order_lines:
+                if line[2]['product_id'] not in existing_product_ids:
+                    update_commands.append((0, 0, line[2]))
+
+            # Update the order lines
+            self.sale_order_id.write({'order_line': update_commands})
+
             current_stage = self.sale_order_id.sales_stage_id
             sales_order_next_stage = self.env['sales.stage'].search([
                 ('is_offering', '!=', True), ('is_costing', '!=', True), ('is_negotiation', '!=', True),
@@ -684,7 +705,7 @@ class BudgetManagement(models.Model):
     def action_create_budget(self):
         self.ensure_one()
         return {
-            'name': _('Create Budget'),
+            'name': _('Create Costing'),
             'type': 'ir.actions.act_window',
             'res_model': 'budget.creation.wizard',
             'view_mode': 'form',
@@ -1470,6 +1491,32 @@ class BudgetManagement(models.Model):
             'target': 'self',
         }
 
+    def print_budget_excel_report(self):
+        self.ensure_one()
+        # Create wizard record with required data
+        wizard = self.env['budgeted.report.wizard'].create({
+            'budget_id': self.id,
+            'project_id': self.project_id.id,
+            'company_id': self.company_id.id,
+        })
+        # Call the wizard's report generation function
+        return wizard.action_generate_excel_report()
+
+    def print_budget_vs_actual_excel_report(self):
+        self.ensure_one()
+        if not self.project_id:
+            raise UserError("Project is required to generate Budget vs Actual report")
+
+        # Create wizard record with required data
+        wizard = self.env['budgeted.report.wizard'].create({
+            'budget_id': self.id,
+            'project_id': self.project_id.id,
+            'company_id': self.company_id.id,
+        })
+        # Call the wizard's comparison report function
+        return wizard.action_generate_budget_actual_report()
+
+
 
 class BudgetRawMaterialLine(models.Model):
     _name = 'budget.raw.material.line'
@@ -1667,6 +1714,12 @@ class BudgetFinishProductLine(models.Model):
         store=True,
         digits='Product Price'
     )
+    sales_price_subtotal = fields.Float(
+        string='Sales Price Subtotal',
+        compute='_compute_prices',
+        store=True,
+        digits='Sales Price'
+    )
 
     @api.depends(
         'budget_id.raw_material_line_ids.subtotal',
@@ -1732,7 +1785,8 @@ class BudgetFinishProductLine(models.Model):
                 line.margin_percent = 0
 
             # Calculate subtotal
-            line.subtotal = line.quantity * line.sale_price
+            line.subtotal = line.quantity * line.unit_price
+            line.sales_price_subtotal = line.quantity * line.sale_price
 
     @api.onchange('margin_price')
     def _onchange_margin_price(self):
@@ -1786,6 +1840,12 @@ class BudgetOtherProductLine(models.Model):
         digits='Product Price',
         compute='_compute_prices',
         store=True
+    )
+    sales_price_subtotal = fields.Float(
+        string='Sales Price Subtotal',
+        compute='_compute_prices',
+        store=True,
+        digits='Sales Price'
     )
     subtotal = fields.Float(
         string='Subtotal',
@@ -1889,7 +1949,8 @@ class BudgetOtherProductLine(models.Model):
                 line.margin_percent = 0
 
             # Calculate subtotal
-            line.subtotal = line.quantity * line.sale_price
+            line.subtotal = line.quantity * line.unit_price
+            line.sales_price_subtotal = line.quantity * line.sale_price
 
     @api.onchange('margin_price')
     def _onchange_margin_price(self):
