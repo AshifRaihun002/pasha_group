@@ -21,7 +21,7 @@ class BudgetedReportWizard(models.TransientModel):
     )
     budget_id = fields.Many2one(
         'budget.management',
-        domain="[('company_id', '=', company_id)]",
+        domain="[('company_id', '=', company_id), ('project_id', '=', project_id)]",
         required=True
     )
 

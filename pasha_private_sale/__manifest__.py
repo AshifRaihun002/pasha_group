@@ -1,6 +1,6 @@
 {
     'name': 'Pasha Private Sale',
-    'version': '18.0.1.1.0',
+    'version': '18.0.1.1.1',
     'summary': 'Manage private sales for Pasha Group.',
     'description': 'This module allows the Pasha Group to manage private sales, including customer-specific offers and discounts.',
     'category': 'Sales',
@@ -8,7 +8,7 @@
     'website': 'https://mirinfosys.com/',
     'license': 'LGPL-3',
     'depends': [
-        'sale',
+        'sale_project',
         'sale_crm',
         'contacts',
         'project',
