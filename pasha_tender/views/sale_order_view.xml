@@ -15,7 +15,7 @@
                     <field name="sale_delivery_schedule_line_ids" readonly="is_tender_sale == True" force_save="1">
                         <list string="Delivery Schedule" editable="bottom">
                             <field name="percentage" width="30px"/>
-                            <field name="weeks" width="30px"/>
+                            <field name="days" width="30px"/>
                             <field name="delivery_date" width="30px"/>
                             <field name="extension_weeks" width="30px"/>
                             <field name="extended_date" width="30px"/>

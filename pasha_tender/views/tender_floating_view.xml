@@ -241,7 +241,7 @@
                                 <field name="tender_delivery_schedule_ids">
                                     <list editable="bottom">
                                         <field name="percentage"/>
-                                        <field name="weeks"/>
+                                        <field name="days"/>
                                         <field name="delivery_date"/>
                                         <field name="extension_weeks" optional="hide"/>
                                         <field name="extended_date" optional="hide"/>
