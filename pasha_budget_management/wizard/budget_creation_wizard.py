@@ -40,7 +40,13 @@ class BudgetCreationWizard(models.TransientModel):
     @api.depends('sale_order_id')
     def _compute_allowed_products(self):
         for wizard in self:
-            wizard.allowed_product_ids = wizard.sale_order_id.order_line.mapped('product_id')
+            # Get all products from sale order lines
+            order_line_products = wizard.sale_order_id.order_line.mapped('product_id')
+
+            # Filter products that have at least one active BOM using the bom_ids field
+            wizard.allowed_product_ids = order_line_products.filtered(
+                lambda p: bool(p.bom_ids.filtered(lambda b: b.active))
+            )
 
     def action_create_budget(self):
         self.ensure_one()
