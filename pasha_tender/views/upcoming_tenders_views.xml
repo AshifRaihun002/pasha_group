@@ -53,11 +53,11 @@
                     <field name="bid_package_no"/>
                     <field name="submission_datetime"/>
                     <field name="description"/>
-                    <field name="quantity"/>
-                    <field name="bg_amount"/>
+                    <field name="quantity" sum="Total Quantity"/>
+                    <field name="bg_amount" sum="Total BG"/>
                     <field name="source_of_fund"/>
-                    <field name="estimated_unit_price"/>
-                    <field name="estimated_total_price"/>
+                    <field name="estimated_unit_price" sum="Total Unit Price"/>
+                    <field name="estimated_total_price" sum="Total Price"/>
                     <field name="pre_bid_meeting_datetime"/>
                 </list>
             </field>
@@ -82,12 +82,12 @@
         </record>
 
         <record id="upcoming_tender_action" model="ir.actions.act_window">
-            <field name="name">UpComing Tenders</field>
+            <field name="name">Upcoming Tenders</field>
             <field name="res_model">upcoming.tender</field>
             <field name="view_mode">list,form,search</field>
         </record>
 
-        <menuitem name="UpComing Tender" id="upcoming_tenders_menu" parent="pasha_tender.tender_list_root"
+        <menuitem name="Upcoming Tender" id="upcoming_tenders_menu" parent="pasha_tender.tender_list_root"
                   action="upcoming_tender_action" sequence="2" groups="pasha_tender.tender_admin"/>
     </data>
 </odoo>
