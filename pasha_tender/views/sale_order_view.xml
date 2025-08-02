@@ -15,7 +15,7 @@
                     <field name="sale_delivery_schedule_line_ids" readonly="is_tender_sale == True" force_save="1">
                         <list string="Delivery Schedule" editable="bottom">
                             <field name="percentage" width="30px"/>
-                            <field name="weeks" width="30px"/>
+                            <field name="days" width="30px"/>
                             <field name="delivery_date" width="30px"/>
                             <field name="extension_weeks" width="30px"/>
                             <field name="extended_date" width="30px"/>
@@ -25,4 +25,21 @@
             </xpath>
         </field>
     </record>
+
+    <record id="action_tender_sale_order" model="ir.actions.act_window">
+        <field name="name">Tender Sale</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_tender_sale', '=', True)]</field>
+        <field name="context">{'default_is_tender_sale': True, 'create': False, 'delete': False}</field>
+    </record>
+
+
+    <menuitem name="Tender Sale"
+              id="tender_sale_menu"
+              parent="sale.sale_order_menu"
+              action="action_tender_sale_order"
+              sequence="99"
+              groups="pasha_tender.tender_admin"/>
+
 </odoo>

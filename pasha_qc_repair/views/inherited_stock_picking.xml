@@ -8,19 +8,19 @@
             <xpath expr="//page[last()]" position="after">
                 <page string="Inspection Summary">
                     <field name="inspection_line_ids">
-                        <list editable="bottom">
+                        <list editable="bottom" delete="0">
                             <field name="product_id"
                                    options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                    readonly="1" width="20"/>
                             <field name="product_uom_qty"
                                    options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                    readonly="1" width="20"/>
-<!--                            <field name="delivered_qty"-->
-<!--                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"-->
-<!--                                   readonly="1" width="30"/>-->
-<!--                            <field name="uom_id"-->
-<!--                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}" readonly="1"-->
-<!--                                   width="30"/>-->
+                            <!--                            <field name="delivered_qty"-->
+                            <!--                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"-->
+                            <!--                                   readonly="1" width="30"/>-->
+                            <!--                            <field name="uom_id"-->
+                            <!--                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}" readonly="1"-->
+                            <!--                                   width="30"/>-->
                             <field name="inspected_pass_qty"
                                    options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}" readonly="1"
                                    width="30"/>
@@ -33,4 +33,5 @@
             </xpath>
         </field>
     </record>
+
 </odoo>

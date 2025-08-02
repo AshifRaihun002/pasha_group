@@ -8,6 +8,14 @@
             <field name="inherit_id" ref="misl_money_requisition.money_requisition_master_form"/>
             <field name="priority" eval="8"/>
             <field name="arch" type="xml">
+                <xpath expr="//sheet/div[@name='button_box']" position="inside">
+                    <button class="oe_stat_button"
+                            name="action_view_tender"
+                            type="object"
+                            icon="fa-money" invisible="not tender_ids">
+                        Tender
+                    </button>
+                </xpath>
                 <xpath expr="//field[@name='indentor_name']" position="after">
                     <field name="tender_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                 </xpath>

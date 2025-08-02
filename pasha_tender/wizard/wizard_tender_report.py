@@ -15,32 +15,38 @@ class TenderReportWizard(models.TransientModel):
     date = fields.Date(string='Start Date')
 
     def prepare_xls_data(self):
-        # Filter by the IDs passed from the wizard
+        if not self.date:
+            raise UserError(_("Please select a start date."))
+
         all_tenders_to_consider = self.env['tender.opening.status'].search([
-            ('id', 'in', self.tender_ids.ids),
             ('opening_date', '<=', self.date)
         ])
 
         if not all_tenders_to_consider:
             raise UserError(_("No tender records found for the selected criteria."))
 
+        current_partner = self.env.company.partner_id
         filtered_tenders = self.env['tender.opening.status']
-        current_company = self.env.company
 
         for tender in all_tenders_to_consider:
-            # Sort lines by 'position' ascending
-            sorted_lines = tender.tender_opening_status_line_ids.sorted(lambda l: l.position or 9999)
-
-            # Get top 2 lines
+            sorted_lines = tender.tender_opening_status_line_ids.sorted(
+                key=lambda l: l.position or 9999
+            )
             top_two_lines = sorted_lines[:2]
 
-            # Check if current company is in top 2
-            if any(line.bidder_id.company_id == current_company for line in top_two_lines):
+            if not top_two_lines:
+                continue
+
+            if top_two_lines[0].bidder_id == current_partner:
+                # If current partner is in position 1
+                filtered_tenders |= tender
+            elif len(top_two_lines) > 1 and top_two_lines[1].bidder_id == current_partner:
+                # If current partner is in position 2, include tender
                 filtered_tenders |= tender
 
         if not filtered_tenders:
             raise UserError(
-                _("No tender records meet the criteria: your company is not a bidder in any selected tenders.")
+                _("No tender records found where your company is in position 1 or 2.")
             )
 
         return filtered_tenders
@@ -162,22 +168,21 @@ class TenderReportWizard(models.TransientModel):
             sheet.write(row_num, 5, f"BDT {estimate:,.0f}" if estimate else '', number_format)
 
             if tender.tender_opening_status_line_ids:
-                # IMPORTANT: Sort lines by the 'position' field here for displaying in order
+                position_text = ""
+                current_partner = tender.env.company.partner_id
                 sorted_lines = tender.tender_opening_status_line_ids.sorted(key=lambda l: l.position)
 
-                position_text = ""
-                for line in sorted_lines[:2]:
-                    if line.bidder_id and line[0].bidder_id.company_id == tender.company_id:
-                        # Use line.position here, which is the calculated rank
-                        position_text += f"{int(line.position)}. {line.bidder_id.name} ({line.difference:,.2f}% {'higher' if line.difference > 0 else 'lower'})\n"
-                        break
-                    elif line.bidder_id:
-                        # Use line.position here, which is the calculated rank
-                        position_text += f"{int(line.position)}. {line.bidder_id.name} ({line.difference:,.2f}% {'higher' if line.difference > 0 else 'lower'})\n"
+                line1 = sorted_lines[0] if len(sorted_lines) > 0 else False
+                line2 = sorted_lines[1] if len(sorted_lines) > 1 else False
+
+                if line1 and line1.bidder_id == current_partner:
+                    position_text += f"{int(line1.position)}. {line1.bidder_id.name} ({line1.difference:,.2f}% {'higher' if line1.difference > 0 else 'lower'})"
+                elif line2 and line2.bidder_id == current_partner:
+                    position_text += f"{int(line1.position)}. {line1.bidder_id.name} ({line1.difference:,.2f}% {'higher' if line1.difference > 0 else 'lower'})\n"
+                    position_text += f"{int(line2.position)}. {line2.bidder_id.name} ({line2.difference:,.2f}% {'higher' if line2.difference > 0 else 'lower'})"
 
                 sheet.write(row_num, 6, position_text.strip(), data_format)
 
-                # Status and TEC Committee from the first sorted line (which is position 1)
                 first_line_for_status = sorted_lines[0] if sorted_lines else False
 
                 if first_line_for_status:

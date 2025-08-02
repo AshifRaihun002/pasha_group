@@ -13,7 +13,7 @@
                                 confirm="Are you sure you want to confirm this Tender?"/>
 
                         <button name="generate_po" string="Purchase Tender" type="object" class="btn-primary"
-                                invisible="state in ('purchased','cancel','is_won', 'submitted')"
+                                invisible="state in ('draft','purchased','is_won','submitted','cancel') or money_requisition_id == False"
                                 confirm="Are you sure you want to Purchase this Tender?"/>
 
                         <button name="create_tender_preparation" string="Create Tender Preparation" type="object"
@@ -28,7 +28,7 @@
                                 invisible="state in ('draft', 'confirmed', 'cancel', 'is_won', 'completed', 'submitted') or not tender_preparation_ids or selection_state != 'selected'"/>
 
                         <button name="create_tender_opening" string="Open Tender" type="object" class="btn-outline-info"
-                                invisible="state in ('is_won','cancel') or tender_opening_count &gt; 0"/>
+                                invisible="state in ('draft', 'is_won','cancel') or tender_opening_count &gt; 0"/>
 
                         <button name="action_selected" string="Participate" type="object" class="btn-success"
                                 invisible="state not in ('purchased', 'submitted') or selection_state in ('selected','not_selected')"
@@ -180,7 +180,7 @@
                         </group>
                         <notebook>
                             <page string="Product Details">
-                                <field name="tender_line_ids">
+                                <field name="tender_line_ids" readonly="state != 'draft'">
                                     <list editable="bottom">
                                         <field name="tender_id" column_invisible="1"/>
                                         <field name="product_id" readonly="parent.state in ('purchased','cancel')"
@@ -241,7 +241,7 @@
                                 <field name="tender_delivery_schedule_ids">
                                     <list editable="bottom">
                                         <field name="percentage"/>
-                                        <field name="weeks"/>
+                                        <field name="days"/>
                                         <field name="delivery_date"/>
                                         <field name="extension_weeks" optional="hide"/>
                                         <field name="extended_date" optional="hide"/>

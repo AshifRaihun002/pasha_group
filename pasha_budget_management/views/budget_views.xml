@@ -41,6 +41,7 @@
                     <button name="reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary"
                             invisible="state not in ['cancel','closed']"/>
 
+                    <field name="approval_stage_id" widget="statusbar"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed"/>
                 </header>
                 <sheet>

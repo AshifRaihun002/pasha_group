@@ -11,7 +11,7 @@ class TenderFloating(models.Model):
     _order = 'id desc'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    name = fields.Char(string='Reference', default="New", tracking=True)
+    name = fields.Char(string='Reference', default="New", copy=False, tracking=True)
     company_id = fields.Many2one(
         'res.company', string='Company', default=lambda self: self.env.company, tracking=True)
     requested_by = fields.Many2one(
@@ -44,11 +44,11 @@ class TenderFloating(models.Model):
         ('not_selected', 'Not Selected'),
     ], string='Selection Status', tracking=True)
     # purchase_count = fields.Integer(compute='_compute_purchase_count', string='Purchase Count')
-    tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', string='Tender Lines')
+    tender_line_ids = fields.One2many('tender.floating.line', 'tender_id', copy=True, string='Tender Lines')
     tender_price = fields.Float(string='Tender Purchase Price', tracking=True)
     purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order', tracking=True)
     purchase_order_count = fields.Integer(compute='_compute_purchase_order_count', string='Purchase Order Count')
-    money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', tracking=True)
+    money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition', copy=False, tracking=True)
     event_ids = fields.One2many('calendar.event', 'tender_id', string='Events')
     event_count = fields.Integer(compute='_compute_event_count', string='Event Count')
     joint_venture_ids = fields.One2many('joint.venture', 'tender_id', string='Joint Ventures')
@@ -229,6 +229,10 @@ class TenderFloating(models.Model):
 
     def create_sale_order(self):
         self.ensure_one()
+        sale_order = all( sale_order.state == 'sale' for sale_order in self.sale_order_ids)
+        if not sale_order:
+            raise UserError(_("Please check the existing sale orders before creating a new one."))
+
         if not self.noa_line_ids:
             raise UserError(_("No Award Line found for creating Sale Order!"))
 
@@ -249,7 +253,7 @@ class TenderFloating(models.Model):
             }) for line in self.noa_line_ids],
             'sale_delivery_schedule_line_ids': [(0, 0, {
                 'percentage': sched.percentage,
-                'weeks': sched.weeks,
+                'days': sched.days,
                 'extension_weeks': sched.extension_weeks,
             }) for sched in self.tender_delivery_schedule_ids]
         })
@@ -406,7 +410,7 @@ class TenderFloating(models.Model):
             'view_mode': 'list,form',
             'res_model': 'bank.guarantee',
             'domain': [('tender_id', '=', self.id)],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'delete': False}
         }
 
     def action_view_tender_opening(self):
@@ -496,6 +500,13 @@ class TenderFloating(models.Model):
 
     def generate_po(self):
         """Generate PO Wizard action"""
+        self.ensure_one()
+
+        if self.money_requisition_id and self.money_requisition_id.state not in ('approved', 'disbursed'):
+            raise ValidationError(
+                _("Money Requisition must be Approved or Disbursed to generate PO for the tender: %s" % self.name)
+            )
+
         tender_product_id = self.env.company.tender_product_id
         if not tender_product_id:
             raise ValidationError(_("Please select the tender product in the company settings."))
@@ -685,6 +696,7 @@ class TenderDeliverySchedule(models.Model):
     tender_id = fields.Many2one('tender.floating', string='Tender', ondelete='cascade')
     percentage = fields.Float(string='Percentage (%)')
     weeks = fields.Float(string='Weeks')
+    days = fields.Float(string='Days')
     delivery_date = fields.Date(string='Delivery Date', compute='_compute_delivery_date', store=True)
     extension_weeks = fields.Float(string='Extension Weeks')
     extended_date = fields.Date(string='Extended Date', compute='_compute_extended_date', store=True)
@@ -698,11 +710,25 @@ class TenderDeliverySchedule(models.Model):
                 rec.extended_date = False
 
 
-    @api.depends('weeks', 'tender_id.contract_date')
+    # @api.depends('weeks', 'tender_id.contract_date')
+    # def _compute_delivery_date(self):
+    #     for rec in self:
+    #         if not rec.tender_id.contract_date:
+    #             raise ValidationError(_("Contract date is required to calculate delivery date."))
+    #
+    #         if rec.tender_id.contract_date and rec.weeks:
+    #             rec.delivery_date = rec.tender_id.contract_date + timedelta(weeks=rec.weeks)
+    #         else:
+    #             rec.delivery_date = False
+
+    @api.depends('days', 'tender_id.contract_date')
     def _compute_delivery_date(self):
         for rec in self:
-            if rec.tender_id.contract_date and rec.weeks:
-                rec.delivery_date = rec.tender_id.contract_date + timedelta(weeks=rec.weeks)
+            if not rec.tender_id.contract_date:
+                raise ValidationError(_("Contract date is required to calculate delivery date."))
+
+            if rec.tender_id.contract_date and rec.days:
+                rec.delivery_date = rec.tender_id.contract_date + timedelta(days=rec.days)
             else:
                 rec.delivery_date = False
 

@@ -50,7 +50,7 @@
                 <list>
                     <field name="name"/>
                     <field name="capacity"/>
-                    <field name="quantity"/>
+                    <field name="quantity" sum="Total Quantity"/>
                     <field name="opening_date"/>
                     <field name="company_id"/>
                 </list>
