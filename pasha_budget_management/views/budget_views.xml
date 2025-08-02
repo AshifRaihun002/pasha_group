@@ -108,7 +108,86 @@
                     </group>
 
                     <notebook>
-                       <page string="Manufacturing Products">
+                         <page string="Raw Materials">
+                            <field name="raw_material_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+<!--                                    <field name="is_section" column_invisible="1"/>-->
+<!--                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>-->
+                                    <field name="product_id" />
+                                    <field name="item_origin" />
+                                    <field name="quantity" readonly="False"/>
+                                    <field name="uom_id" />
+                                    <field name="unit_price" />
+<!--                                    <field name="sale_price" invisible="is_section"/>-->
+                                    <field name="subtotal" />
+                                    <button invisible="parent.budget_type == 'product' or parent.state != 'draft'" name="action_open_plan_consumption_wizard" string="Budget Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
+
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right fw-bold">
+                                <field name="total_raw_material_cost" readonly="1"/>
+                            </group>
+                        </page>
+
+                        <page string="Material Budget Plan" invisible="budget_type == 'product'">
+                            <field name="material_consumption_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id" />
+                                    <field name="item_origin" />
+                                    <field name="from_date"/>
+                                    <field name="to_date"/>
+                                    <field name="quantity" readonly="False"/>
+                                    <field name="uom_id" />
+                                    <field name="unit_price" />
+                                    <field name="subtotal" />
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right fw-bold">
+                                <field name="total_material_consumption" string="Raw Material Budget Total" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Other Costs">
+                            <field name="other_cost_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="cost_type"/>
+
+                                    <field name="account_id"/>
+<!--                                    <field name="quantity" readonly="False"/>-->
+<!--                                    <field name="uom_id"/>-->
+                                    <field name="unit_price"/>
+
+                                    <field name="subtotal" readonly="1" column_invisible="parent.budget_type == 'product'"/>
+                                    <button invisible="parent.budget_type == 'product' or parent.state != 'draft'" name="action_open_plan_wizard" string="Budget Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
+
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_other_cost" readonly="1" force_save="1"/>
+                            </group>
+                        </page>
+                         <page string="Costs Budget Plan" invisible="budget_type == 'product'" name="other_cost_budgeted_line_ids" id="other_cost_budgeted_line_ids">
+                            <field name="other_cost_budgeted_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="cost_type"/>
+
+                                    <field name="account_id"/>
+                                    <field name="date_from" widget="date"/>
+                                    <field name="date_to" widget="date"/>
+<!--                                    <field name="quantity" readonly="False"/>-->
+<!--                                    <field name="uom_id"/>-->
+                                    <field name="unit_price"/>
+
+                                    <field name="subtotal" readonly="1"/>
+
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_other_cost_consumption" string="Other Cost Budget Total" readonly="1" force_save="1"/>
+                            </group>
+                        </page>
+                        <page string="Manufacturing Products">
                             <field name="finish_product_line_ids" readonly="budget_type == 'product' or state != 'draft'">
                                 <list editable="bottom">
                                     <field name="product_id"/>
@@ -160,91 +239,14 @@
                                 <field name="total_other_product_cost" readonly="1"/>
                             </group>
                         </page>
-                        <page string="Other Costs">
-                            <field name="other_cost_line_ids" readonly="state != 'draft'">
-                                <list editable="bottom">
-                                    <field name="product_id"/>
-                                    <field name="cost_type"/>
 
-                                    <field name="account_id"/>
-<!--                                    <field name="quantity" readonly="False"/>-->
-<!--                                    <field name="uom_id"/>-->
-                                    <field name="unit_price"/>
-
-                                    <field name="subtotal" readonly="1" column_invisible="parent.budget_type == 'product'"/>
-                                    <button invisible="parent.budget_type == 'product' or parent.state != 'draft'" name="action_open_plan_wizard" string="Budget Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
-
-                                </list>
-                            </field>
-                            <group class="oe_subtotal_footer oe_right">
-                                <field name="total_other_cost" readonly="1" force_save="1"/>
-                            </group>
-                        </page>
-                         <page string="Costs Budget Plan" invisible="budget_type == 'product'" name="other_cost_budgeted_line_ids" id="other_cost_budgeted_line_ids">
-                            <field name="other_cost_budgeted_line_ids" readonly="state != 'draft'">
-                                <list editable="bottom">
-                                    <field name="product_id"/>
-                                    <field name="cost_type"/>
-
-                                    <field name="account_id"/>
-                                    <field name="date_from" widget="date"/>
-                                    <field name="date_to" widget="date"/>
-<!--                                    <field name="quantity" readonly="False"/>-->
-<!--                                    <field name="uom_id"/>-->
-                                    <field name="unit_price"/>
-
-                                    <field name="subtotal" readonly="1"/>
-
-                                </list>
-                            </field>
-                            <group class="oe_subtotal_footer oe_right">
-                                <field name="total_other_cost_consumption" string="Other Cost Budget Total" readonly="1" force_save="1"/>
-                            </group>
-                        </page>
-                        <page string="Raw Materials">
-                            <field name="raw_material_line_ids" readonly="state != 'draft'">
-                                <list editable="bottom">
-<!--                                    <field name="is_section" column_invisible="1"/>-->
-<!--                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>-->
-                                    <field name="product_id" />
-                                    <field name="item_origin" />
-                                    <field name="quantity" readonly="False"/>
-                                    <field name="uom_id" />
-                                    <field name="unit_price" />
-<!--                                    <field name="sale_price" invisible="is_section"/>-->
-                                    <field name="subtotal" />
-                                    <button invisible="parent.budget_type == 'product' or parent.state != 'draft'" name="action_open_plan_consumption_wizard" string="Budget Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
-
-                                </list>
-                            </field>
-                            <group class="oe_subtotal_footer oe_right fw-bold">
-                                <field name="total_raw_material_cost" readonly="1"/>
-                            </group>
-                        </page>
-
-                        <page string="Material Budget Plan" invisible="budget_type == 'product'">
-                            <field name="material_consumption_line_ids" readonly="state != 'draft'">
-                                <list editable="bottom">
-                                    <field name="product_id" />
-                                    <field name="item_origin" />
-                                    <field name="from_date"/>
-                                    <field name="to_date"/>
-                                    <field name="quantity" readonly="False"/>
-                                    <field name="uom_id" />
-                                    <field name="unit_price" />
-                                    <field name="subtotal" />
-                                </list>
-                            </field>
-                            <group class="oe_subtotal_footer oe_right fw-bold">
-                                <field name="total_material_consumption" string="Raw Material Budget Total" readonly="1"/>
-                            </group>
-                        </page>
                         <page string="Summary">
                             <group>
                                 <group>
                                     <field name="total_raw_material_cost" string="Raw Material Cost" readonly="1"/>
-                                    <field name="total_other_product_cost" readonly="1" invisible="budget_type == 'product'" string="Other Product Cost"/>
                                     <field name="total_other_cost" readonly="1" string="Other Cost"/>
+                                    <field name="total_other_product_cost" readonly="1" invisible="budget_type == 'product'" string="Other Product Cost"/>
+
                                     <hr/>
                                     <field name="total_product_unit_cost" readonly="1" invisible="budget_type == 'project'" string="Unit Production Cost"/>
                                     <field name="total_budget" readonly="1" class="oe_subtotal_footer oe_right" invisible="budget_type == 'product'" />
