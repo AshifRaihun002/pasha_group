@@ -7,6 +7,17 @@ class InheritPurchaseOrder(models.Model):
 
     tender_ids = fields.Many2many('tender.floating', string='Tender Floating')
 
+    def action_view_tender(self):
+        self.ensure_one()
+        return {
+            'name': _('Tender Floating'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'tender.floating',
+            'view_mode': 'list,form',
+            'domain': [('money_requisition_id', '=', self.id)],
+            'context': {'create': False, 'delete': False}
+        }
+
 
 class PurchaseOrderLineExt(models.Model):
     _inherit = 'money.requisition.product.line'

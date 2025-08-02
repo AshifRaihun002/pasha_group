@@ -49,6 +49,7 @@ class SaleDeliverySchedule(models.Model):
     sale_order_id = fields.Many2one('sale.order', string='Sale Order')
     percentage = fields.Float(string='Percentage (%)')
     weeks = fields.Float(string='Weeks')
+    days = fields.Float(string='Days')
     delivery_date = fields.Date(string='Delivery Date', compute='_compute_delivery_date', store=True)
     extension_weeks = fields.Float(string='Extension Weeks')
     extended_date = fields.Date(string='Extended Date', compute='_compute_extended_date', store=True)
@@ -61,13 +62,23 @@ class SaleDeliverySchedule(models.Model):
             else:
                 rec.extended_date = False
 
-    @api.depends('weeks', 'sale_order_id.tender_id.contract_date', 'sale_order_id.date_order')
+    # @api.depends('weeks', 'sale_order_id.tender_id.contract_date', 'sale_order_id.date_order')
+    # def _compute_delivery_date(self):
+    #     for rec in self:
+    #         if rec.sale_order_id.date_order and rec.weeks and not rec.sale_order_id.tender_id:
+    #             rec.delivery_date = rec.sale_order_id.date_order + timedelta(weeks=rec.weeks)
+    #         elif rec.sale_order_id.tender_id.contract_date and rec.weeks:
+    #             rec.delivery_date = rec.sale_order_id.tender_id.contract_date + timedelta(weeks=rec.weeks)
+    #         else:
+    #             rec.delivery_date = False
+
+    @api.depends('days', 'sale_order_id.tender_id.contract_date', 'sale_order_id.date_order')
     def _compute_delivery_date(self):
         for rec in self:
-            if rec.sale_order_id.date_order and rec.weeks and not rec.sale_order_id.tender_id:
-                rec.delivery_date = rec.sale_order_id.date_order + timedelta(weeks=rec.weeks)
-            elif rec.sale_order_id.tender_id.contract_date and rec.weeks:
-                rec.delivery_date = rec.sale_order_id.tender_id.contract_date + timedelta(weeks=rec.weeks)
+            if rec.sale_order_id.date_order and rec.days and not rec.sale_order_id.tender_id:
+                rec.delivery_date = rec.sale_order_id.date_order + timedelta(days=rec.days)
+            elif rec.sale_order_id.tender_id.contract_date and rec.days:
+                rec.delivery_date = rec.sale_order_id.tender_id.contract_date + timedelta(days=rec.days)
             else:
                 rec.delivery_date = False
 

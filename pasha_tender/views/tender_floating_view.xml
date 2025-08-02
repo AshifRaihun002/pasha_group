@@ -180,7 +180,7 @@
                         </group>
                         <notebook>
                             <page string="Product Details">
-                                <field name="tender_line_ids">
+                                <field name="tender_line_ids" readonly="state != 'draft'">
                                     <list editable="bottom">
                                         <field name="tender_id" column_invisible="1"/>
                                         <field name="product_id" readonly="parent.state in ('purchased','cancel')"
@@ -241,7 +241,7 @@
                                 <field name="tender_delivery_schedule_ids">
                                     <list editable="bottom">
                                         <field name="percentage"/>
-                                        <field name="weeks"/>
+                                        <field name="days"/>
                                         <field name="delivery_date"/>
                                         <field name="extension_weeks" optional="hide"/>
                                         <field name="extended_date" optional="hide"/>
