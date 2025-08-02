@@ -44,8 +44,8 @@ class BudgetReport(models.AbstractModel):
         products = []
         for line in budget.finish_product_line_ids:
             cost = line.quantity * line.unit_price
-            margin = line.subtotal - cost
-            margin_percent = (margin / line.subtotal * 100) if line.subtotal else 0
+            margin = line.sales_price_subtotal - cost
+            margin_percent = (margin / line.sales_price_subtotal * 100) if line.sales_price_subtotal else 0
             products.append({
                 'name': line.product_id.name,
                 'sales_value': line.sale_price * line.quantity,
@@ -60,8 +60,8 @@ class BudgetReport(models.AbstractModel):
         products = []
         for line in budget.other_product_line_ids:
             cost = line.quantity * line.unit_price
-            margin = line.subtotal - cost
-            margin_percent = (margin / line.subtotal * 100) if line.subtotal else 0
+            margin = line.sales_price_subtotal - cost
+            margin_percent = (margin / line.sales_price_subtotal * 100) if line.sales_price_subtotal else 0
             products.append({
                 'name': line.product_id.name,
                 'sales_value': line.sale_price * line.quantity,

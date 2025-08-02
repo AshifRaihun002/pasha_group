@@ -917,7 +917,7 @@ class BudgetManagement(models.Model):
 
         return data
 
-    def _write_report_header(self, sheet, workbook, company_name, quotation_title):
+    def _write_report_header(self, sheet, workbook, company_name, quotation_title, product_name):
         """Write common header for both sheets"""
         title_format = workbook.add_format({
             'bold': True,
@@ -938,15 +938,18 @@ class BudgetManagement(models.Model):
             sheet.merge_range('A2:F2', company_name, title_format)
             sheet.merge_range('A3:F3', quotation_title, subtitle_format)
             sheet.merge_range('A4:F4', '', title_format)
-            sheet.merge_range('A5:F5', '', title_format)
+            sheet.merge_range('A5:F5', product_name, subtitle_format)
+            sheet.merge_range('A6:F6', '', title_format)
         else:  # Cost Vs Actual sheet
             sheet.merge_range('A1:L1', '', title_format)
             sheet.merge_range('A2:L2', company_name, title_format)
             sheet.merge_range('A3:L3', quotation_title, subtitle_format)
             sheet.merge_range('A4:L4', '', title_format)
-            sheet.merge_range('A5:L5', '', title_format)
+            sheet.merge_range('A5:L5', product_name, subtitle_format)
+            sheet.merge_range('A6:F6', '', title_format)
 
-        return 5  # Return the row number after header
+
+        return 6  # Return the row number after header
 
     def print_cost_vs_actual_excel_report(self):
         self.ensure_one()
@@ -963,7 +966,8 @@ class BudgetManagement(models.Model):
 
         # Get header information
         company_name = self.company_id.name or 'Company Name'
-        quotation_title = self.sale_order_id.quotation_title if self.sale_order_id else 'Budget Report'
+        quotation_title = self.sale_order_id.quotation_title if self.sale_order_id else 'Costing Report'
+        product_name = self.product_id.name
 
         # ========== COST SHEET ==========
         sheet1 = workbook.add_worksheet('Cost Sheet')
@@ -995,7 +999,7 @@ class BudgetManagement(models.Model):
         sheet1.set_column('F:F', 15)  # Cost
 
         # Write header for Cost Sheet
-        row = self._write_report_header(sheet1, workbook, company_name, quotation_title)
+        row = self._write_report_header(sheet1, workbook, company_name, quotation_title, product_name)
 
         # Write headers for Cost Sheet
         headers = ['Item Name', 'Specification', 'Unit', 'Unit Price', 'Unit Required', 'Cost']
@@ -1043,7 +1047,7 @@ class BudgetManagement(models.Model):
             sheet1.write_number(row, 5, group_total, total_format)
             for col in range(0, 4):
                 sheet1.write(row, col, '', regular_format)
-            row += 2
+            row += 1
 
             raw_total += group_total
 
@@ -1052,30 +1056,30 @@ class BudgetManagement(models.Model):
         sheet1.write_number(row, 5, raw_total, total_format)
         for col in range(0, 4):
             sheet1.write(row, col, '', regular_format)
-        row += 2
-
-        # Write other products data with borders
-        sheet1.write(row, 0, 'OTHER PRODUCTS', bold_format)
-        for col in range(1, len(headers)):  # Fill remaining cells with bordered empty cells
-            sheet1.write(row, col, '', regular_format)
         row += 1
 
-        for item in cost_sheet_data['other_products']:
-            sheet1.write(row, 0, item['item_name'], regular_format)
-            sheet1.write(row, 1, item['specification'], regular_format)
-            sheet1.write(row, 2, item['unit'], regular_format)
-            sheet1.write_number(row, 3, item['unit_price'], currency_format)
-            sheet1.write_number(row, 4, item['unit_required'], currency_format)
-            sheet1.write_number(row, 5, item['cost'], currency_format)
-            row += 1
-
-        # Write other products total with borders
-        other_prod_total = sum(item['cost'] for item in cost_sheet_data['other_products'])
-        sheet1.write(row, 4, 'Total:', bold_format)
-        sheet1.write_number(row, 5, other_prod_total, total_format)
-        for col in range(0, 4):  # Fill remaining cells with bordered empty cells
-            sheet1.write(row, col, '', regular_format)
-        row += 2
+        # Write other products data with borders
+        # sheet1.write(row, 0, 'OTHER PRODUCTS', bold_format)
+        # for col in range(1, len(headers)):  # Fill remaining cells with bordered empty cells
+        #     sheet1.write(row, col, '', regular_format)
+        # row += 1
+        #
+        # for item in cost_sheet_data['other_products']:
+        #     sheet1.write(row, 0, item['item_name'], regular_format)
+        #     sheet1.write(row, 1, item['specification'], regular_format)
+        #     sheet1.write(row, 2, item['unit'], regular_format)
+        #     sheet1.write_number(row, 3, item['unit_price'], currency_format)
+        #     sheet1.write_number(row, 4, item['unit_required'], currency_format)
+        #     sheet1.write_number(row, 5, item['cost'], currency_format)
+        #     row += 1
+        #
+        # # Write other products total with borders
+        # other_prod_total = sum(item['cost'] for item in cost_sheet_data['other_products'])
+        # sheet1.write(row, 4, 'Total:', bold_format)
+        # sheet1.write_number(row, 5, other_prod_total, total_format)
+        # for col in range(0, 4):  # Fill remaining cells with bordered empty cells
+        #     sheet1.write(row, col, '', regular_format)
+        # row += 2
 
         # Write other costs data with borders
         sheet1.write(row, 0, 'OTHER COSTS', bold_format)
@@ -1101,7 +1105,9 @@ class BudgetManagement(models.Model):
         row += 1
 
         # Write grand total with borders
-        grand_total = raw_total + other_prod_total + other_cost_total
+        # grand_total = raw_total + other_prod_total + other_cost_total
+        grand_total = raw_total + other_cost_total
+
         sheet1.write(row, 4, 'GRAND TOTAL:', bold_format)
         sheet1.write_number(row, 5, grand_total, total_format)
         for col in range(0, 4):  # Fill remaining cells with bordered empty cells
@@ -1125,7 +1131,7 @@ class BudgetManagement(models.Model):
         sheet2.set_column('L:L', 15)  # Cost Variance
 
         # Write header for Cost Vs Actual sheet
-        row = self._write_report_header(sheet2, workbook, company_name, quotation_title)
+        row = self._write_report_header(sheet2, workbook, company_name, quotation_title, product_name)
 
         # Write headers for Cost Vs Actual sheet
         headers = [
@@ -1219,7 +1225,7 @@ class BudgetManagement(models.Model):
         # Fill remaining cells with bordered empty cells
         for col in [0, 1, 2, 3, 6, 7, 9, 10, 11]:
             sheet2.write(row, col, '', regular_format)
-        row += 2
+        row += 1
 
         # Then later in the grand total section:
         # Calculate actual_total properly by including other actual costs
@@ -1238,33 +1244,33 @@ class BudgetManagement(models.Model):
             sheet2.write(row, col, '', regular_format)
 
         # 3. Write other products data with borders
-        sheet2.write(row, 0, 'OTHER PRODUCTS', bold_format)
-        for col in range(1, len(headers)):  # Fill remaining cells with bordered empty cells
-            sheet2.write(row, col, '', regular_format)
-        row += 1
-
-        for item in cost_vs_actual_data['other_products']:
-            sheet2.write(row, 0, item['item_name'], regular_format)
-            sheet2.write(row, 1, item['specification'], regular_format)
-            sheet2.write(row, 2, item['unit'], regular_format)
-            sheet2.write_number(row, 3, item['budgeted_unit_price'], currency_format)
-            sheet2.write_number(row, 4, item['budgeted_unit'], currency_format)
-            sheet2.write_number(row, 5, item['budgeted_cost'], currency_format)
-            sheet2.write(row, 6, item['actual_unit_price'], regular_format)
-            sheet2.write(row, 7, item['actual_unit_consumed'], regular_format)
-            sheet2.write(row, 8, item['actual_cost'], regular_format)
-            sheet2.write(row, 9, item['unit_price_variance'], regular_format)
-            sheet2.write(row, 10, item['unit_variance'], regular_format)
-            sheet2.write(row, 11, item['cost_variance'], regular_format)
-            row += 1
-
-        # Write other products total with borders
-        sheet2.write(row, 4, 'Total:', bold_format)
-        sheet2.write_number(row, 5, other_prod_total, total_format)
+        # sheet2.write(row, 0, 'OTHER PRODUCTS', bold_format)
+        # for col in range(1, len(headers)):  # Fill remaining cells with bordered empty cells
+        #     sheet2.write(row, col, '', regular_format)
+        # row += 1
+        #
+        # for item in cost_vs_actual_data['other_products']:
+        #     sheet2.write(row, 0, item['item_name'], regular_format)
+        #     sheet2.write(row, 1, item['specification'], regular_format)
+        #     sheet2.write(row, 2, item['unit'], regular_format)
+        #     sheet2.write_number(row, 3, item['budgeted_unit_price'], currency_format)
+        #     sheet2.write_number(row, 4, item['budgeted_unit'], currency_format)
+        #     sheet2.write_number(row, 5, item['budgeted_cost'], currency_format)
+        #     sheet2.write(row, 6, item['actual_unit_price'], regular_format)
+        #     sheet2.write(row, 7, item['actual_unit_consumed'], regular_format)
+        #     sheet2.write(row, 8, item['actual_cost'], regular_format)
+        #     sheet2.write(row, 9, item['unit_price_variance'], regular_format)
+        #     sheet2.write(row, 10, item['unit_variance'], regular_format)
+        #     sheet2.write(row, 11, item['cost_variance'], regular_format)
+        #     row += 1
+        #
+        # # Write other products total with borders
+        # sheet2.write(row, 4, 'Total:', bold_format)
+        # sheet2.write_number(row, 5, other_prod_total, total_format)
         # Fill remaining cells with bordered empty cells
-        for col in [0, 1, 2, 3, 6, 7, 8, 9, 10, 11]:
-            sheet2.write(row, col, '', regular_format)
-        row += 2
+        # for col in [0, 1, 2, 3, 6, 7, 8, 9, 10, 11]:
+        #     sheet2.write(row, col, '', regular_format)
+        # row += 2
 
         # 4. Write other costs data with borders
         sheet2.write(row, 0, 'OTHER COSTS', bold_format)
@@ -1340,6 +1346,7 @@ class BudgetManagement(models.Model):
         # Get header information
         company_name = self.company_id.name or 'Company Name'
         quotation_title = self.sale_order_id.quotation_title if self.sale_order_id else 'Budget Report'
+        product_name = self.product_id.name
 
         # ========== COST SHEET ==========
         sheet1 = workbook.add_worksheet('Cost Sheet')
@@ -1371,7 +1378,7 @@ class BudgetManagement(models.Model):
         sheet1.set_column('F:F', 15)  # Cost
 
         # Write header
-        row = self._write_report_header(sheet1, workbook, company_name, quotation_title)
+        row = self._write_report_header(sheet1, workbook, company_name, quotation_title, product_name)
 
         # Write headers
         headers = ['Item Name', 'Specification', 'Unit', 'Unit Price', 'Unit Required', 'Cost']
@@ -1417,7 +1424,7 @@ class BudgetManagement(models.Model):
                 sheet1.write_number(row, 5, group_total, total_format)
                 for col in range(0, 4):
                     sheet1.write(row, col, '', regular_format)
-                row += 2
+                row += 1
 
                 raw_total += group_total
 
@@ -1426,32 +1433,32 @@ class BudgetManagement(models.Model):
         sheet1.write_number(row, 5, raw_total, total_format)
         for col in range(0, 4):
             sheet1.write(row, col, '', regular_format)
-        row += 2
-
-        # Write other products data
-        sheet1.write(row, 0, 'OTHER PRODUCTS', bold_format)
-        # Fill remaining cells in the row with bordered empty cells
-        for col in range(1, len(headers)):
-            sheet1.write(row, col, '', regular_format)
         row += 1
 
-        for item in cost_sheet_data['other_products']:
-            sheet1.write(row, 0, item['item_name'], regular_format)
-            sheet1.write(row, 1, item['specification'], regular_format)
-            sheet1.write(row, 2, item['unit'], regular_format)
-            sheet1.write_number(row, 3, item['unit_price'], currency_format)
-            sheet1.write_number(row, 4, item['unit_required'], currency_format)
-            sheet1.write_number(row, 5, item['cost'], currency_format)
-            row += 1
-
-        # Write other products total
-        other_prod_total = sum(item['cost'] for item in cost_sheet_data['other_products'])
-        sheet1.write(row, 4, 'Total:', bold_format)
-        sheet1.write_number(row, 5, other_prod_total, total_format)
-        # Fill remaining cells in the total row with bordered empty cells
-        for col in range(0, 4):
-            sheet1.write(row, col, '', regular_format)
-        row += 2
+        # Write other products data
+        # sheet1.write(row, 0, 'OTHER PRODUCTS', bold_format)
+        # # Fill remaining cells in the row with bordered empty cells
+        # for col in range(1, len(headers)):
+        #     sheet1.write(row, col, '', regular_format)
+        # row += 1
+        #
+        # for item in cost_sheet_data['other_products']:
+        #     sheet1.write(row, 0, item['item_name'], regular_format)
+        #     sheet1.write(row, 1, item['specification'], regular_format)
+        #     sheet1.write(row, 2, item['unit'], regular_format)
+        #     sheet1.write_number(row, 3, item['unit_price'], currency_format)
+        #     sheet1.write_number(row, 4, item['unit_required'], currency_format)
+        #     sheet1.write_number(row, 5, item['cost'], currency_format)
+        #     row += 1
+        #
+        # # Write other products total
+        # other_prod_total = sum(item['cost'] for item in cost_sheet_data['other_products'])
+        # sheet1.write(row, 4, 'Total:', bold_format)
+        # sheet1.write_number(row, 5, other_prod_total, total_format)
+        # # Fill remaining cells in the total row with bordered empty cells
+        # for col in range(0, 4):
+        #     sheet1.write(row, col, '', regular_format)
+        # row += 2
 
         # Write other costs data
         sheet1.write(row, 0, 'OTHER COSTS', bold_format)
@@ -1479,7 +1486,9 @@ class BudgetManagement(models.Model):
         row += 1
 
         # Write grand total
-        grand_total = raw_total + other_prod_total + other_cost_total
+        # grand_total = raw_total + other_prod_total + other_cost_total
+        grand_total = raw_total + other_cost_total
+
         sheet1.write(row, 4, 'GRAND TOTAL:', bold_format)
         sheet1.write_number(row, 5, grand_total, total_format)
         # Fill remaining cells in the grand total row with bordered empty cells
