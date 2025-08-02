@@ -73,6 +73,16 @@
             </field>
 
         </record>
+        <record id="view_order_form_project_inherit" model="ir.ui.view">
+            <field name="name">sale.order.project.inherit</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale_project.view_order_form_inherit_sale_project"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//field[@name='project_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+            </field>
+        </record>
     </data>
 </odoo>
-
