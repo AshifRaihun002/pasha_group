@@ -31,7 +31,7 @@
                                 <div class="col-12 d-flex justify-content-between">
                                     <div>
                                         <p>Department:
-                                            <t t-esc="o.get_user_department()"/>
+                                            <t t-esc="o.department_id.name"/>
                                         </p>
                                         <p>Section:
                                             <t t-esc="o.requesting_warehouse.name"/>
@@ -70,7 +70,7 @@
                                                         <t t-set="si" t-value="si+1"/>
                                                     </td>
                                                     <td>
-                                                        <t t-esc="line.default_code"/>
+                                                        <t t-esc="line.product_id.name"/>
                                                     </td>
                                                     <td>
                                                         <t t-esc="line.product_qty"/>
