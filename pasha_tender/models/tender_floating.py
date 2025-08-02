@@ -229,6 +229,10 @@ class TenderFloating(models.Model):
 
     def create_sale_order(self):
         self.ensure_one()
+        sale_order = all( sale_order.state == 'sale' for sale_order in self.sale_order_ids)
+        if not sale_order:
+            raise UserError(_("Please check the existing sale orders before creating a new one."))
+
         if not self.noa_line_ids:
             raise UserError(_("No Award Line found for creating Sale Order!"))
 
@@ -249,7 +253,7 @@ class TenderFloating(models.Model):
             }) for line in self.noa_line_ids],
             'sale_delivery_schedule_line_ids': [(0, 0, {
                 'percentage': sched.percentage,
-                'weeks': sched.weeks,
+                'days': sched.days,
                 'extension_weeks': sched.extension_weeks,
             }) for sched in self.tender_delivery_schedule_ids]
         })
@@ -406,7 +410,7 @@ class TenderFloating(models.Model):
             'view_mode': 'list,form',
             'res_model': 'bank.guarantee',
             'domain': [('tender_id', '=', self.id)],
-            'context': {'create': False, 'edit': False, 'delete': False}
+            'context': {'create': False, 'delete': False}
         }
 
     def action_view_tender_opening(self):
@@ -692,6 +696,7 @@ class TenderDeliverySchedule(models.Model):
     tender_id = fields.Many2one('tender.floating', string='Tender', ondelete='cascade')
     percentage = fields.Float(string='Percentage (%)')
     weeks = fields.Float(string='Weeks')
+    days = fields.Float(string='Days')
     delivery_date = fields.Date(string='Delivery Date', compute='_compute_delivery_date', store=True)
     extension_weeks = fields.Float(string='Extension Weeks')
     extended_date = fields.Date(string='Extended Date', compute='_compute_extended_date', store=True)
@@ -705,14 +710,25 @@ class TenderDeliverySchedule(models.Model):
                 rec.extended_date = False
 
 
-    @api.depends('weeks', 'tender_id.contract_date')
+    # @api.depends('weeks', 'tender_id.contract_date')
+    # def _compute_delivery_date(self):
+    #     for rec in self:
+    #         if not rec.tender_id.contract_date:
+    #             raise ValidationError(_("Contract date is required to calculate delivery date."))
+    #
+    #         if rec.tender_id.contract_date and rec.weeks:
+    #             rec.delivery_date = rec.tender_id.contract_date + timedelta(weeks=rec.weeks)
+    #         else:
+    #             rec.delivery_date = False
+
+    @api.depends('days', 'tender_id.contract_date')
     def _compute_delivery_date(self):
         for rec in self:
             if not rec.tender_id.contract_date:
                 raise ValidationError(_("Contract date is required to calculate delivery date."))
 
-            if rec.tender_id.contract_date and rec.weeks:
-                rec.delivery_date = rec.tender_id.contract_date + timedelta(weeks=rec.weeks)
+            if rec.tender_id.contract_date and rec.days:
+                rec.delivery_date = rec.tender_id.contract_date + timedelta(days=rec.days)
             else:
                 rec.delivery_date = False
 
