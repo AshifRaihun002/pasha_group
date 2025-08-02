@@ -1794,39 +1794,35 @@ class BudgetFinishProductLine(models.Model):
 
     @api.depends('unit_price', 'margin_price', 'margin_percent', 'quantity')
     def _compute_prices(self):
+        """Simplified price calculation in single method"""
         for line in self:
-            unit_price = line.unit_price or 0
-            margin_price = line.margin_price or 0
-            margin_percent = line.margin_percent or 0
-
             # Calculate sale price based on which margin field was changed last
-            if line.margin_price != 0:
-                # Margin amount takes precedence
-                line.sale_price = unit_price + margin_price
-                line.margin_percent = (margin_price / unit_price * 100) if unit_price else 0
-            elif line.margin_percent != 0:
-                # Margin percentage takes precedence
-                margin_amount = (unit_price * margin_percent) / 100
-                line.sale_price = unit_price + margin_amount
+            if line.margin_price:
+                line.sale_price = line.unit_price + line.margin_price
+                line.margin_percent = (line.margin_price / line.unit_price * 100) if line.unit_price else 0
+            elif line.margin_percent:
+                margin_amount = (line.unit_price * line.margin_percent) / 100
+                line.sale_price = line.unit_price + margin_amount
                 line.margin_price = margin_amount
             else:
-                # No margin specified
-                line.sale_price = unit_price
+                line.sale_price = line.unit_price
                 line.margin_price = 0
                 line.margin_percent = 0
 
-            # Calculate subtotals
-            line.subtotal = line.quantity * unit_price
+            # Calculate subtotal
+            line.subtotal = line.quantity * line.unit_price
             line.sales_price_subtotal = line.quantity * line.sale_price
 
     @api.onchange('margin_price')
     def _onchange_margin_price(self):
-        if self.margin_price != 0:
+        """Clear percent when value is entered"""
+        if self.margin_price:
             self.margin_percent = 0
 
     @api.onchange('margin_percent')
     def _onchange_margin_percent(self):
-        if self.margin_percent != 0:
+        """Clear value when percent is entered"""
+        if self.margin_percent:
             self.margin_price = 0
 
     @api.constrains('margin_percent')
