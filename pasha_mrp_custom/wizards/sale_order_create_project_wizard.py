@@ -7,8 +7,8 @@ class SaleOrderCreateProjectWizard(models.TransientModel):
 
     sale_order_id = fields.Many2one('sale.order', string='Sales Order', required=True, readonly=True)
     name = fields.Char(string='Project Name', required=True)
-    date_start = fields.Date(string='Start Date')
-    date_end = fields.Date(string='End Date')
+    date_start = fields.Date(string='Start Date',  required=True)
+    date_end = fields.Date(string='End Date',  required=True)
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
     @api.model

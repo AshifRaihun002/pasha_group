@@ -39,9 +39,9 @@ class CostingPrintReportWizard(models.TransientModel):
         if self.partner_id:
             domain.append(('partner_id', '=', self.partner_id.id))
         if self.date_from:
-            domain.append(('date_planned_start', '>=', self.date_from))
+            domain.append(('date_from', '>=', self.date_from))
         if self.date_to:
-            domain.append(('date_planned_start', '<=', self.date_to))
+            domain.append(('date_to', '<=', self.date_to))
 
         budgets = self.env['budget.management'].search(domain)
 
@@ -71,9 +71,9 @@ class CostingPrintReportWizard(models.TransientModel):
         if self.partner_id:
             domain.append(('partner_id', '=', self.partner_id.id))
         if self.date_from:
-            domain.append(('date_planned_start', '>=', self.date_from))
+            domain.append(('date_from', '>=', self.date_from))
         if self.date_to:
-            domain.append(('date_planned_start', '<=', self.date_to))
+            domain.append(('date_to', '<=', self.date_to))
 
         budgets = self.env['budget.management'].search(domain)
 

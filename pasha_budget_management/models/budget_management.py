@@ -321,7 +321,23 @@ class BudgetManagement(models.Model):
                 })
 
     def action_confirm(self):
-        self.write({'state': 'confirmed'})
+        for record in self:
+            if record.budget_type == 'project':
+                unconfirmed_budgets = record.merged_budget_ids.filtered(
+                    lambda x: x.state != 'confirmed'
+                )
+
+                if unconfirmed_budgets:
+                    budget_list = "\n".join([
+                        f"- {budget.display_name}"
+                        for budget in unconfirmed_budgets
+                    ])
+                    raise UserError(_(
+                        "Cannot confirm because these merged budgets are not confirmed:\n\n%s"
+                    ) % budget_list)
+
+            record.write({'state': 'confirmed'})
+        return True
 
     # def action_approve(self):
     #     self.write({'state': 'approved'})
