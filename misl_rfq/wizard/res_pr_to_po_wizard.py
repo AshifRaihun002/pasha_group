@@ -21,6 +21,7 @@ class PRToPOWizard(models.TransientModel):
     )
     currency_id = fields.Many2one(
         'res.currency', string='Currency', readonly=False)
+    project_id = fields.Many2one('project.project', string="Project")
 
     def generate_po(self):
         """Generate purchase orders based on the selected requisitions."""
@@ -61,6 +62,7 @@ class PRToPOWizard(models.TransientModel):
                 'requisition_master_ids': [(6, 0, po_data['requisition_master_ids'])],
                 'purchase_payment_type': po_data['payment_type'],
                 'currency_id': currency_id,
+                'project_id': self.project_id.id,
                 'purchase_process': po_data['currency_type'],
                 'local_currency': 1.0 if po_data['currency_type'] == 'foreign_purchase' else False,
                 'order_line': [(0, 0, line) for line in po_data['order_line']],
