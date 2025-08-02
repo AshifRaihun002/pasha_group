@@ -45,8 +45,8 @@
                     <field name="sub_package_no"/>
                     <field name="description"/>
                     <field name="uom_id"/>
-                    <field name="quantity"/>
-                    <field name="estimated_unit_cost"/>
+                    <field name="quantity" sum="Total Quantity"/>
+                    <field name="estimated_unit_cost" sum="Total Cost"/>
                     <field name="procurement_method"/>
                 </list>
             </field>
