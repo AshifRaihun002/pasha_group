@@ -2099,7 +2099,8 @@ class BudgetOtherCostLine(models.Model):
                  'budget_id.merged_budget_ids.other_cost_line_ids.cost_type',
                  'budget_id.merged_budget_ids.other_cost_line_ids.account_id',
                  'budget_id.merged_budget_ids.other_cost_line_ids.quantity',
-                 'budget_id.merged_budget_ids.other_cost_line_ids.unit_price')
+                 'budget_id.merged_budget_ids.other_cost_line_ids.unit_price',
+                 'product_id', 'quantity')  # Add current line's fields that should trigger computation
     def _compute_quantity(self):
         for line in self:
             if line.budget_id.merged_budget_ids:
@@ -2119,7 +2120,6 @@ class BudgetOtherCostLine(models.Model):
                         fq += fp.quantity
                     sum_cost = 0
                     for child_line in child_lines:
-                        # sum_qty += child_line.quantity
                         sum_cost += child_line.unit_price
 
                         # Check cost_type consistency
@@ -2135,14 +2135,20 @@ class BudgetOtherCostLine(models.Model):
                                 first_account_id = child_line.account_id
                             elif child_line.account_id != first_account_id:
                                 account_id_conflict = True
-                    sum_price += (sum_cost*fq)
-                # line.quantity = sum_qty
-                line.unit_price = sum_price
+                    sum_price += (sum_cost * fq)
+
+                # Only update unit_price if we have values from merged budgets
+                if sum_price != 0:
+                    line.unit_price = sum_price
 
                 # Set cost_type - only if all children have same value
                 line.cost_type = first_cost_type if not cost_type_conflict else False
                 # Set account_id - only if all children have same value
                 line.account_id = first_account_id if not account_id_conflict else False
+            else:
+                # If there are no merged budgets, keep the manually entered value
+                if not line.unit_price:
+                    line.unit_price = 0
 
 
     @api.depends('quantity', 'unit_price')
