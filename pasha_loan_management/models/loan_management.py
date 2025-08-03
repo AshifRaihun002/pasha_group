@@ -431,6 +431,10 @@ class LoanManagement(models.Model):
         if not self.interest_rate or self.interest_rate <= 0:
             raise UserError(_("Interest Rate must be greater than 0."))
 
+        if any(line.payment_status == 'paid' for line in self.installment_line_ids):
+            raise UserError(
+                _("You cannot generate an installment schedule for a loan that has already been paid."))
+
         self.installment_line_ids.unlink()
 
         P = self.principle_amount
@@ -518,7 +522,13 @@ class InstallmentLine(models.Model):
                     'account_id': self.loan_id.liability_account_id.id,
                     'credit': 0,
                     'name': f'Installment Paid for loan {self.loan_id.name} at {self.due_date}',
-                    'debit': self.installment,
+                    'debit': (self.installment - self.interest),
+                }),
+                (0, 0, {
+                    'account_id': self.loan_id.bank_interest_account_id.id,
+                    'credit': 0,
+                    'name': f'Interest Paid for loan {self.loan_id.name} at {self.due_date}',
+                    'debit': self.interest,
                 }),
             ],
         })
