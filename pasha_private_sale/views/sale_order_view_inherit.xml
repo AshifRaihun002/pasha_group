@@ -43,9 +43,10 @@
                 <xpath expr="//button[@name='action_preview_sale_order']" position="attributes">
                     <attribute name="invisible">1</attribute>
                 </xpath>
-                <xpath expr="//button[@name='action_confirm'][2]" position="attributes">
-                    <attribute name="invisible">not is_negotiation or state == 'sale'</attribute>
-                </xpath>
+<!--                TODO: commented  for meeting test-->
+<!--                <xpath expr="//button[@name='action_confirm'][2]" position="attributes">-->
+<!--                    <attribute name="invisible">not is_negotiation or state == 'sale'</attribute>-->
+<!--                </xpath>-->
                 <xpath expr="//page[last()]" position="after">
                     <page string="Quotation Section" name="quotation_selection_page">
                         <field name="quotation_selection_id">
