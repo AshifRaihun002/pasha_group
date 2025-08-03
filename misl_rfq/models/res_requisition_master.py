@@ -11,6 +11,23 @@ class RequisitionMasterExt(models.Model):
     rfq_count = fields.Integer(string='RFQ count', default=0, compute='compute_rfq_count')
     po_count = fields.Integer(string='PO count', default=0, compute='_compute_po_count')
 
+    #restricting PR-cancel when PO exists against it
+    def action_cancel(self):
+        res = super(RequisitionMasterExt, self).action_cancel()
+        for purchase_req in self:
+            if purchase_req.requisition_type == 'purchase':
+                if purchase_req.po_count > 0:
+                    raise ValidationError(_("You can't Cancel the PR since One/more PO is exists against it!"))
+        return res
+
+    #restricting PR-delete when PO exists against it
+    # def unlink(self):
+    #     res = super(RequisitionMasterExt, self).unlink()
+    #     for purchase_req in self:
+    #         if purchase_req.requisition_type == 'purchase':
+    #             if purchase_req.po_count > 0:
+    #                 raise ValidationError(_("You can't Delete the PR since One/more PO is exists against it!"))
+    #     return res
     def get_user_department(self):
         for rec in self:
             employee = self.env['hr.employee'].sudo().search([('user_id', '=', rec.employee_id.id)], limit=1)
