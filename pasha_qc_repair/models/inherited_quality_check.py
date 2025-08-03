@@ -151,7 +151,7 @@ class StockScrap(models.Model):
     store_picking_id = fields.Many2one('stock.picking', string="StorePicking")
 
     def action_validate(self):
-        res = super(StockScrap, self).action_validate()
+
         if self.quality_check_id:
             self.quality_check_id.custom_state = 'scrap'
             self.quality_check_id.unlink()  # Delete the quality_check_id record
@@ -182,7 +182,7 @@ class StockScrap(models.Model):
                     line.quantity = line.quantity - self.scrap_qty
                     line.move_id._onchange_lot_ids()
 
-
+        res = super(StockScrap, self).action_validate()
         return res
 
 class RepairOrder(models.Model):
