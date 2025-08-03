@@ -30,7 +30,7 @@
     </record>
     <record id="sales_stage_done_complete" model="sales.stage">
         <field name="name">Done</field>
-        <field name="is_done_state">1</field>
+        <field name="is_done_stage">1</field>
         <field name="sequence">7</field>
     </record>
 </odoo>
