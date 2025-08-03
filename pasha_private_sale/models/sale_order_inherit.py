@@ -1,4 +1,5 @@
-from odoo import fields, models
+
+from odoo import fields, models, api, _
 import base64
 from odoo.exceptions import UserError
 
@@ -26,6 +27,13 @@ class SaleOrder(models.Model):
 
     quotation_selection_id = fields.One2many('quotation.selection.description', 'sale_order_id')
     quotation_title = fields.Char(string='Quotation Title', required=True, default='Quotation')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for rec in vals_list:
+            if not rec.get("order_line"):
+                raise UserError(_("No Order Line is added. Hence, You cannot create an empty Sale Order!"))
+        return super(SaleOrder, self).create(vals_list)
 
     def action_draft(self):
         res = super(SaleOrder, self).action_draft()
