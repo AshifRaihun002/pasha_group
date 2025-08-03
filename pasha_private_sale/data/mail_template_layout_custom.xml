@@ -12,7 +12,7 @@
                 Dear Sir / Concern,
                 <br/>
                 <br/>
-                Greetings from {{ object.company_id.name }}!
+                Greetings from <t t-out="object.company_id.name"/>!
 
                 We are pleased to submit our offer for the Supply, Installation, Testing, and Commissioning as per your
                 requirements. Please find attached our detailed quotation outlining the scope of work, specifications,

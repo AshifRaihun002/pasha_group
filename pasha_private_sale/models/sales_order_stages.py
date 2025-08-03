@@ -18,4 +18,5 @@ class Stage(models.Model):
     is_negotiation = fields.Boolean('Negotiation Stage?')
     is_offering = fields.Boolean('Offer Stage?')
     user_ids = fields.Many2many('res.users', string='Users')
+    is_done_stage = fields.Boolean('Is Final Stage?', default=False, help="If checked, this stage is considered as done. It will not be possible to move to this stage from another stage.")
     requirements = fields.Text('Requirements', help="Enter here the internal requirements for this stage (ex: Offer sent to customer). It will appear as a tooltip over the stage's name.")

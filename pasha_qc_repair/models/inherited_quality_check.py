@@ -151,7 +151,7 @@ class StockScrap(models.Model):
     store_picking_id = fields.Many2one('stock.picking', string="StorePicking")
 
     def action_validate(self):
-        res = super(StockScrap, self).action_validate()
+
         if self.quality_check_id:
             self.quality_check_id.custom_state = 'scrap'
             self.quality_check_id.unlink()  # Delete the quality_check_id record
@@ -182,7 +182,7 @@ class StockScrap(models.Model):
                     line.quantity = line.quantity - self.scrap_qty
                     line.move_id._onchange_lot_ids()
 
-
+        res = super(StockScrap, self).action_validate()
         return res
 
 class RepairOrder(models.Model):
@@ -191,6 +191,22 @@ class RepairOrder(models.Model):
     quality_check_id = fields.Many2one('quality.check', string="QC Check Ref")
     parts_location_id = fields.Many2one(required=False)
     recycle_location_id = fields.Many2one(required=False)
+
+    def action_repair_done(self):
+        """Override to bypass stock move creation when source and destination are the same"""
+        # Check if all quality checks are done first
+        if any(check.quality_state == "none" for check in self.quality_check_ids):
+            raise ValidationError(_("You still need to do the quality checks!"))
+
+        # If source and destination locations are the same, just update status without creating moves
+        if self.product_location_src_id == self.product_location_dest_id:
+            # Skip the parent's action_repair_done which creates stock moves
+            # Just update the repair order state directly
+            self.state = 'done'
+            return True
+        else:
+            # Normal flow - call parent method
+            return super(RepairOrder, self).action_repair_done()
 
 
 class StockPikingInherit(models.Model):

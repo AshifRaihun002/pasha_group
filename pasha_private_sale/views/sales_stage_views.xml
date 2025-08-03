@@ -42,6 +42,7 @@
                             <field name="is_costing"/>
                             <field name="is_offering"/>
                             <field name="is_negotiation"/>
+                            <field name="is_done_stage"/>
                             <field name="user_ids" widget="many2many_tags"/>
                         </group>
                     </group>
@@ -88,6 +89,6 @@
               name="Private Sales" groups="sales_team.group_sale_salesman"
               parent="sale.sale_order_menu"
               action="private_sales_action"
-              sequence="100"/>
+              sequence="11"/>
 
 </odoo>
