@@ -12,10 +12,7 @@
                     <field name="order_collected_by" readonly="True"/>
                     <field name="is_private_sale" widget="boolean_toggle" invisible="1"/>
                 </xpath>
-                <xpath expr="//field[@name='payment_term_id']" position="after">
-                    <field name="is_outside_manufacture" widget="boolean_toggle" invisible="1"/>
-                    <field name="name_of_outside_manufacture" invisible="1"/>
-                </xpath>
+
                 <xpath expr="//button[@name='action_quotation_send']" position="after">
                     <field name="is_negotiation" invisible="True"/>
                     <field name="is_approval_toggle" invisible="True"/>

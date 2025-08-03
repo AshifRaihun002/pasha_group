@@ -10,8 +10,6 @@ class SaleOrder(models.Model):
     project_id = fields.Many2one('project.project', string='Project')
     contact_number = fields.Char(related='partner_id.phone', string='Contact Number', readonly=True)
     is_private_sale = fields.Boolean(string='Is Private Sale')
-    is_outside_manufacture = fields.Boolean(string='Is Outside Manufacture')
-    name_of_outside_manufacture = fields.Char(string='Name of Outside Manufacture')
     sales_stage_id = fields.Many2one(
         'sales.stage',
         string='Sales Stage',
@@ -36,13 +34,20 @@ class SaleOrder(models.Model):
         return super(SaleOrder, self).create(vals_list)
 
     def action_draft(self):
+        """Override action_draft to reset sales stage and approval fields"""
         res = super(SaleOrder, self).action_draft()
-        so_draft_states_ids = self.filtered(lambda s: s.state in ['draft'])
         for rec in self:
-            so_draft_states_ids.write({
+            # Reset to initial sales stage (first stage in sequence)
+            initial_stage = self.env['sales.stage'].search([], order='sequence', limit=1)
+            rec.write({
+                'sales_stage_id': initial_stage.id if initial_stage else False,
                 'is_to_be_approved': False,
                 'is_approval_toggle': True,
-                'is_initial_stage': True
+                'is_initial_stage': True,
+                'is_offering': False,
+                'is_negotiation': False,
+                'is_costing': False,
+
             })
         return res
 
@@ -175,6 +180,20 @@ class SaleOrder(models.Model):
         res = super(SaleOrder, self).action_confirm()
         for rec in self:
             rec.sales_stage_id = self.env.ref('pasha_private_sale.sales_stage_done_complete', raise_if_not_found=False)
+        return res
+
+    def action_cancel(self):
+        """Override action_cancel to reset sales stage and approval fields"""
+        res = super(SaleOrder, self).action_cancel()
+        for rec in self:
+            # Reset to initial sales stage when cancelled
+            initial_stage = self.env['sales.stage'].search([], order='sequence', limit=1)
+            rec.write({
+                'sales_stage_id': initial_stage.id if initial_stage else False,
+                'is_to_be_approved': False,
+                'is_approval_toggle': True,
+                'is_initial_stage': True,
+            })
         return res
 
 
