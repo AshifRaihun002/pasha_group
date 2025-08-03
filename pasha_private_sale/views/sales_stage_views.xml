@@ -88,6 +88,6 @@
               name="Private Sales" groups="sales_team.group_sale_salesman"
               parent="sale.sale_order_menu"
               action="private_sales_action"
-              sequence="100"/>
+              sequence="11"/>
 
 </odoo>
