@@ -101,7 +101,7 @@ class AccountInvoiceCustom(models.Model):
             # Validation: Check if the approval config exists
             approval_config = record.approval_config_id
             if not approval_config:
-                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+                raise ValidationError(_("Please select Approval Type first."))
 
             # Current stage sequence
             current_stage_sequence = record.stage_id.sequence

@@ -364,7 +364,7 @@ class RequestForQuotation(models.Model):
 
             approval_config = record.approval_config_id
             if not approval_config:
-                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+                raise ValidationError(_("Please select Approval Type first."))
 
             current_stage_sequence = record.stage_id.sequence
             next_stage = self.env['approval.line'].sudo().search(
