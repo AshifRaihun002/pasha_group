@@ -89,14 +89,15 @@ class SaleOrder(models.Model):
             current_stage = rec.sales_stage_id
             next_stage = rec.env['sales.stage'].search([
                 ('is_offering', '!=', True), ('is_costing', '!=', True), ('is_negotiation', '!=', True),
+                ('is_done_stage', '!=', True),
                 ('sequence', '>', current_stage.sequence)
             ], order='sequence', limit=1)
-            next_next_stage = rec.env['sales.stage'].search([
-                ('is_offering', '!=', True), ('is_costing', '!=', True), ('is_negotiation', '!=', True),
-                ('sequence', '>', next_stage.sequence)
-            ], order='sequence', limit=1)
-            # if not next_next_stage:
-            #     rec.is_approval_toggle = True
+            # next_next_stage = rec.env['sales.stage'].search([
+            #     ('is_offering', '!=', True), ('is_costing', '!=', True), ('is_negotiation', '!=', True),
+            #     ('sequence', '>', next_stage.sequence)
+            # ], order='sequence', limit=1)
+            # # if not next_next_stage:
+            # #     rec.is_approval_toggle = True
             if next_stage and rec.env.user in current_stage.user_ids:
                 # rec._create_history_data('approval', current_stage, next_stage)
                 rec.sales_stage_id = next_stage.id
@@ -169,6 +170,12 @@ class SaleOrder(models.Model):
                 'target': 'new',
                 'context': ctx,
             }
+
+    def action_confirm(self):
+        res = super(SaleOrder, self).action_confirm()
+        for rec in self:
+            rec.sales_stage_id = self.env.ref('pasha_private_sale.sales_stage_done_complete', raise_if_not_found=False)
+        return res
 
 
 class SaleOrderLine(models.Model):

@@ -42,6 +42,7 @@
                             <field name="is_costing"/>
                             <field name="is_offering"/>
                             <field name="is_negotiation"/>
+                            <field name="is_done_stage"/>
                             <field name="user_ids" widget="many2many_tags"/>
                         </group>
                     </group>
