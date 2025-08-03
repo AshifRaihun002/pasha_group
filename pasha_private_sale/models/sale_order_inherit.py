@@ -180,6 +180,10 @@ class SaleOrder(models.Model):
         res = super(SaleOrder, self).action_confirm()
         for rec in self:
             rec.sales_stage_id = self.env.ref('pasha_private_sale.sales_stage_done_complete', raise_if_not_found=False)
+            # Dynamically set the opportunity stage to 'won' if opportunity exists
+            won_stage = self.env['crm.stage'].search([('is_won', '=', True)], limit=1)
+            if rec.opportunity_id and won_stage:
+                rec.opportunity_id.stage_id = won_stage.id
         return res
 
     def action_cancel(self):
