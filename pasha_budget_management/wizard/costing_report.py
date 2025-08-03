@@ -21,7 +21,7 @@ class CostingPrintReportWizard(models.TransientModel):
     project_id = fields.Many2one("project.project", string="Project")
     budget_id = fields.Many2one("budget.management", string="Budget", domain="[('company_id', '=', company_id), ('project_id', '=', project_id), ('budget_type', '=', 'project')]",)
 
-    costing_id = fields.Many2one("budget.management", string="Costing", required='True', domain="[('company_id', '=', company_id), ('project_id', '=', project_id), ('merged_from_budget_id', '=', budget_id)]",)
+    costing_id = fields.Many2one("budget.management", string="Costing", required=True, domain="[('company_id', '=', company_id), ('project_id', '=', project_id), ('merged_from_budget_id', '=', budget_id)]",)
 
     # date_from = fields.Date(string='From Date', default=lambda self: date.today().replace(day=1))
     # date_to = fields.Date(string='To Date', default=lambda self: date.today())
