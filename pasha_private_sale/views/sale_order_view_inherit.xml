@@ -24,7 +24,8 @@
                     <!--                    <button name="button_create_costing" type="object" string="Create Budget" invisible="not is_initial_stage"/>-->
                     <button name="approve_quotation" type="object" string="Approve"
                             class="btn-primary" invisible="is_approval_toggle"/>
-                    <button name="button_offer" type="object" string="Offer" class="btn-info" invisible="not is_offering"/>
+                    <button name="button_offer" type="object" string="Offer" class="btn-info"
+                            invisible="not is_offering"/>
                     <button name="action_log_negotiation" type="object" string="Log Negotiation" class="btn-primary"
                             invisible="not is_negotiation or state == 'sale'"/>
                 </xpath>
@@ -69,7 +70,6 @@
                 </xpath>
 
 
-
             </field>
 
         </record>
@@ -81,6 +81,10 @@
 
                 <xpath expr="//field[@name='project_id']" position="attributes">
                     <attribute name="invisible">1</attribute>
+                </xpath>
+                <!--   order_line is made readonly when parent state is confirmed     -->
+                <xpath expr="//field[@name='order_line']" position="attributes">
+                    <attribute name="readonly">state == 'sale'</attribute>
                 </xpath>
             </field>
         </record>
