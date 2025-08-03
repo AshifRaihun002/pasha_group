@@ -192,6 +192,22 @@ class RepairOrder(models.Model):
     parts_location_id = fields.Many2one(required=False)
     recycle_location_id = fields.Many2one(required=False)
 
+    def action_repair_done(self):
+        """Override to bypass stock move creation when source and destination are the same"""
+        # Check if all quality checks are done first
+        if any(check.quality_state == "none" for check in self.quality_check_ids):
+            raise ValidationError(_("You still need to do the quality checks!"))
+
+        # If source and destination locations are the same, just update status without creating moves
+        if self.product_location_src_id == self.product_location_dest_id:
+            # Skip the parent's action_repair_done which creates stock moves
+            # Just update the repair order state directly
+            self.state = 'done'
+            return True
+        else:
+            # Normal flow - call parent method
+            return super(RepairOrder, self).action_repair_done()
+
 
 class StockPikingInherit(models.Model):
     _inherit = 'stock.picking'
