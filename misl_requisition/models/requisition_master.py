@@ -171,7 +171,7 @@ class RequisitionMain(models.Model):
         "hr.employee",
         "Requisitioner",
         default=lambda self: self._default_employee(),
-        required=True, tracking=True
+        tracking=True
     )
     company_id = fields.Many2one(
         "res.company",
@@ -829,6 +829,8 @@ class RequisitionMain(models.Model):
             if requisition.requisition_type == 'use':
                 if not requisition.budget_id:
                     raise UserError(_("Please Select Budget First."))
+                if not requisition.employee_id:
+                    raise ValidationError(_('Please Select Employee Before Confirm.'))
 
                 # Step 0: Check for duplicate products across raw and other product lines
                 raw_products = {line.product_id.id for line in requisition.budget_id.raw_material_line_ids}
