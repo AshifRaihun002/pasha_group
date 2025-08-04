@@ -66,22 +66,22 @@
                     <group>
                         <group>
 <!--                            <field name="name" readonly="1"/>-->
-                            <field name="sale_order_id"/>
-                            <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="sale_order_id" readonly="state != 'draft'"/>
+                            <field name="project_id" options="{'no_create_edit': True, 'no_create':True}" readonly="state != 'draft'"/>
 
                         </group>
                         <group>
-                            <field name="plan_start_date"/>
-                            <field name="plan_end_date"/>
+                            <field name="plan_start_date" readonly="state != 'draft'"/>
+                            <field name="plan_end_date" readonly="state != 'draft'"/>
 
-                            <field name="user_id"/>
+                            <field name="user_id" readonly="True"/>
                             <field name="company_id" readonly="True"/>
                         </group>
                     </group>
 
                     <notebook>
                          <page string="Products to Manufacture">
-                            <field name="planned_product_ids">
+                            <field name="planned_product_ids" readonly="state != 'draft'">
                                 <list>
                                     <field name="product_id"/>
                                     <field name="quantity"/>
@@ -91,7 +91,7 @@
                             </field>
                         </page>
                         <page string="Planning Lines">
-                            <field name="planning_line_ids">
+                            <field name="planning_line_ids" readonly="state != 'draft'">
                                 <list editable="bottom" draggable="true" default_order="from_date">
                                     <field name="sequence" widget="handle"/>
                                     <field name="from_date"/>
