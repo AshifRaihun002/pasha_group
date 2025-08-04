@@ -1,4 +1,5 @@
-from odoo import fields, models
+
+from odoo import fields, models, api, _
 import base64
 from odoo.exceptions import UserError
 
@@ -9,8 +10,6 @@ class SaleOrder(models.Model):
     project_id = fields.Many2one('project.project', string='Project')
     contact_number = fields.Char(related='partner_id.phone', string='Contact Number', readonly=True)
     is_private_sale = fields.Boolean(string='Is Private Sale')
-    is_outside_manufacture = fields.Boolean(string='Is Outside Manufacture')
-    name_of_outside_manufacture = fields.Char(string='Name of Outside Manufacture')
     sales_stage_id = fields.Many2one(
         'sales.stage',
         string='Sales Stage',
@@ -27,14 +26,28 @@ class SaleOrder(models.Model):
     quotation_selection_id = fields.One2many('quotation.selection.description', 'sale_order_id')
     quotation_title = fields.Char(string='Quotation Title', required=True, default='Quotation')
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        for rec in vals_list:
+            if not rec.get("order_line"):
+                raise UserError(_("No Order Line is added. Hence, You cannot create an empty Sale Order!"))
+        return super(SaleOrder, self).create(vals_list)
+
     def action_draft(self):
+        """Override action_draft to reset sales stage and approval fields"""
         res = super(SaleOrder, self).action_draft()
-        so_draft_states_ids = self.filtered(lambda s: s.state in ['draft'])
         for rec in self:
-            so_draft_states_ids.write({
+            # Reset to initial sales stage (first stage in sequence)
+            initial_stage = self.env['sales.stage'].search([], order='sequence', limit=1)
+            rec.write({
+                'sales_stage_id': initial_stage.id if initial_stage else False,
                 'is_to_be_approved': False,
                 'is_approval_toggle': True,
-                'is_initial_stage': True
+                'is_initial_stage': True,
+                'is_offering': False,
+                'is_negotiation': False,
+                'is_costing': False,
+
             })
         return res
 
@@ -81,14 +94,15 @@ class SaleOrder(models.Model):
             current_stage = rec.sales_stage_id
             next_stage = rec.env['sales.stage'].search([
                 ('is_offering', '!=', True), ('is_costing', '!=', True), ('is_negotiation', '!=', True),
+                ('is_done_stage', '!=', True),
                 ('sequence', '>', current_stage.sequence)
             ], order='sequence', limit=1)
-            next_next_stage = rec.env['sales.stage'].search([
-                ('is_offering', '!=', True), ('is_costing', '!=', True), ('is_negotiation', '!=', True),
-                ('sequence', '>', next_stage.sequence)
-            ], order='sequence', limit=1)
-            # if not next_next_stage:
-            #     rec.is_approval_toggle = True
+            # next_next_stage = rec.env['sales.stage'].search([
+            #     ('is_offering', '!=', True), ('is_costing', '!=', True), ('is_negotiation', '!=', True),
+            #     ('sequence', '>', next_stage.sequence)
+            # ], order='sequence', limit=1)
+            # # if not next_next_stage:
+            # #     rec.is_approval_toggle = True
             if next_stage and rec.env.user in current_stage.user_ids:
                 # rec._create_history_data('approval', current_stage, next_stage)
                 rec.sales_stage_id = next_stage.id
@@ -161,6 +175,30 @@ class SaleOrder(models.Model):
                 'target': 'new',
                 'context': ctx,
             }
+
+    def action_confirm(self):
+        res = super(SaleOrder, self).action_confirm()
+        for rec in self:
+            rec.sales_stage_id = self.env.ref('pasha_private_sale.sales_stage_done_complete', raise_if_not_found=False)
+            # Dynamically set the opportunity stage to 'won' if opportunity exists
+            won_stage = self.env['crm.stage'].search([('is_won', '=', True)], limit=1)
+            if rec.opportunity_id and won_stage:
+                rec.opportunity_id.stage_id = won_stage.id
+        return res
+
+    def action_cancel(self):
+        """Override action_cancel to reset sales stage and approval fields"""
+        res = super(SaleOrder, self).action_cancel()
+        for rec in self:
+            # Reset to initial sales stage when cancelled
+            initial_stage = self.env['sales.stage'].search([], order='sequence', limit=1)
+            rec.write({
+                'sales_stage_id': initial_stage.id if initial_stage else False,
+                'is_to_be_approved': False,
+                'is_approval_toggle': True,
+                'is_initial_stage': True,
+            })
+        return res
 
 
 class SaleOrderLine(models.Model):
