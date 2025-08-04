@@ -1,6 +1,8 @@
-from odoo import models, fields, api
+from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 from datetime import timedelta
+from odoo.exceptions import UserError, ValidationError
+
 
 class SOProductionPlanning(models.Model):
     _name = 'so.production.planning'
@@ -23,11 +25,18 @@ class SOProductionPlanning(models.Model):
         'project.project',
         string="Project"
     )
-    date = fields.Date(
-        string='Plan Date',
+
+    plan_start_date = fields.Date(
+        string='Plan Start Date',
         default=fields.Date.today,
         tracking=True
     )
+    plan_end_date = fields.Date(
+        string='Plan End Date',
+        default=fields.Date.today,
+        tracking=True
+    )
+
     user_id = fields.Many2one(
         'res.users',
         string='Planner',
@@ -121,6 +130,20 @@ class SOProductionPlanning(models.Model):
     #         'domain': [('id', 'in', mo_list)],
     #     }
 
+    # Add to SOProductionPlanning class in models
+    def action_open_planning_wizard(self):
+        self.ensure_one()
+        if not self.planned_product_ids:
+            raise UserError(_("Please add products to plan first."))
+        return {
+            'name': _('Generate Production Planning'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'production.planning.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_planning_id': self.id},
+        }
+
     def action_create_mo(self):
         return {
             'name': 'Select Products to Manufacture',
@@ -130,6 +153,10 @@ class SOProductionPlanning(models.Model):
             'target': 'new',
             'context': {'default_planning_id': self.id, 'default_project_id': self.project_id.id},
         }
+
+    def reset_to_draft(self):
+        for rec in self:
+            rec.state = 'draft'
 
     @api.onchange('sale_order_id')
     def _onchange_sale_order(self):
@@ -168,6 +195,8 @@ class ProductionPlanningProduct(models.Model):
     quantity = fields.Float(string='Quantity', required=True, default=1.0)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', required=True)
 
+
+
     def action_manufacturing_plan_wizard(self):
         self.ensure_one()
         spp_line = self.env['so.production.planning.line'].search(
@@ -175,7 +204,7 @@ class ProductionPlanningProduct(models.Model):
                 ('planning_id', '=', self.so_planning_id.id),
                 ('product_id', '=', self.product_id.id)
             ], order="id desc")
-        date_from = self.so_planning_id.date
+        date_from = self.so_planning_id.plan_start_date
         remaining_qty = self.quantity
         if spp_line:
             date_from = spp_line[0].to_date + timedelta(days=1)
@@ -184,7 +213,7 @@ class ProductionPlanningProduct(models.Model):
 
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Manufacturing Plan Consumption',
+            'name': 'Manufacturing Planning',
             'res_model': 'so.production.planning.product.wizard',
             'view_mode': 'form',
             'target': 'new',

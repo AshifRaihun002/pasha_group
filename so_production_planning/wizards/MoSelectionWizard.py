@@ -1,6 +1,7 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
+
 class MoSelectionWizard(models.TransientModel):
     _name = 'mo.selection.wizard'
     _description = 'Select Products to Manufacture'
@@ -13,6 +14,11 @@ class MoSelectionWizard(models.TransientModel):
     product_ids = fields.Many2many(
         'product.product',
         string='Products to Manufacture'
+    )
+    split_automatically = fields.Boolean(
+        string='Auto-Split by Planning',
+        default=True,
+        help="Automatically split MO quantities according to planning lines"
     )
 
     allowed_product_ids = fields.Many2many(
@@ -66,11 +72,15 @@ class MoSelectionWizard(models.TransientModel):
                 'origin': f"{self.planning_id.name}/{self.planning_id.sale_order_id.name}",
                 'date_start': min(planning_lines.mapped('from_date')),
                 'so_planning_id': self.planning_id.id,
+                'is_planned': True,
             })
 
             # Link planning lines to MO
             planning_lines.write({'mrp_id': mo.id})
-            mo.planning_line_ids = planning_lines
+
+            # Automatically split the MO if enabled
+            if self.split_automatically:
+                self._auto_split_mo(mo, planning_lines)
 
             mo_list.append(mo.id)
 
@@ -94,3 +104,27 @@ class MoSelectionWizard(models.TransientModel):
                 'domain': [('id', 'in', mo_list)],
                 'target': 'current',
             }
+
+    def _auto_split_mo(self, mo, planning_lines):
+        """Automatically split MO according to planning lines"""
+        split_wizard = self.env['mrp.production.split'].create({
+            'production_id': mo.id,
+        })
+
+        # Prepare split lines based on planning lines
+        split_lines = []
+        for line in planning_lines:
+            split_lines.append((0, 0, {
+                'quantity': line.target_quantity,
+                'date': line.from_date or fields.Date.today(),
+                'user_id': self.env.user.id,
+            }))
+
+        # Update the split wizard with our prepared lines
+        split_wizard.write({
+            'counter': len(split_lines) if split_lines else 2,
+            'production_detailed_vals_ids': split_lines
+        })
+
+        # Automatically confirm the split
+        split_wizard.action_split()
