@@ -49,6 +49,7 @@
                         string="Repair"
                         type="object"
                         class="oe_highlight"
+                        invisible="state not in ('done')"
                 />
                 <button name="action_create_budget_store_requisition"
                         string="Create Store Requisition"

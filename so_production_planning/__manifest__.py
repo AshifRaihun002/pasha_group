@@ -19,6 +19,7 @@
         'wizards/mo_selection_wizard.xml',
         'wizards/manufacturing_monthly_plan_wizard_view.xml',
         'wizards/so_production_planning_product_wizard_view.xml',
+        'wizards/production_planning_wizard_views.xml',
         'views/menu_views.xml',
 
     ],

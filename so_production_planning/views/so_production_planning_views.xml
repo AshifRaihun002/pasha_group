@@ -6,7 +6,7 @@
             <list default_order="create_date desc">
                 <field name="name"/>
                 <field name="sale_order_id"/>
-                <field name="date"/>
+                <field name="plan_start_date"/>
                 <field name="user_id"/>
                 <field name="state" widget="badge"
                    decoration-danger="state == 'cancel'"
@@ -36,6 +36,11 @@
                     <button name="action_create_mo" string="Create Manufacturing Order" type="object"
                         class="oe_highlight"
                         invisible ="state != 'confirmed'"/>
+
+                     <button name="action_open_planning_wizard" string="Prepare Production Plan" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                     <button name="reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary"
+                            invisible="state not in ['cancel']"/>
                     <field name="state" widget="statusbar"/>
 
                 </header>
@@ -66,7 +71,9 @@
 
                         </group>
                         <group>
-                            <field name="date"/>
+                            <field name="plan_start_date"/>
+                            <field name="plan_end_date"/>
+
                             <field name="user_id"/>
                             <field name="company_id" readonly="True"/>
                         </group>
