@@ -826,11 +826,11 @@ class RequisitionMain(models.Model):
 
     def confirm(self):
         for requisition in self:
+            if not requisition.employee_id:
+                raise ValidationError(_('Please Select Employee Before Confirm.'))
             if requisition.requisition_type == 'use':
                 if not requisition.budget_id:
                     raise UserError(_("Please Select Budget First."))
-                if not requisition.employee_id:
-                    raise ValidationError(_('Please Select Employee Before Confirm.'))
 
                 # Step 0: Check for duplicate products across raw and other product lines
                 raw_products = {line.product_id.id for line in requisition.budget_id.raw_material_line_ids}
