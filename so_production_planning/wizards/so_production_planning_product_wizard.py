@@ -65,9 +65,9 @@ class ProductionPlanningProductWizard(models.TransientModel):
             last_date_to = last_line.to_date
 
             if not last_date_to:
-                # fallback to planning date if no to_date in last line
-                defaults['date_from'] = planning.date
-                last_day = self._get_last_day_of_month(planning.date)
+                # fallback to planning start date if no to_date in last line
+                defaults['date_from'] = planning.plan_start_date
+                last_day = self._get_last_day_of_month(planning.plan_start_date)
                 defaults['date_to'] = last_day
                 return defaults
 
@@ -86,10 +86,10 @@ class ProductionPlanningProductWizard(models.TransientModel):
                 defaults['date_from'] = next_date
                 defaults['date_to'] = self._get_last_day_of_month(next_date)
         else:
-            # No existing lines - use planning date
-            if planning.date:
-                defaults['date_from'] = planning.date
-                defaults['date_to'] = self._get_last_day_of_month(planning.date)
+            # No existing lines - use planning start date
+            if planning.plan_start_date:
+                defaults['date_from'] = planning.plan_start_date
+                defaults['date_to'] = self._get_last_day_of_month(planning.plan_start_date)
 
         return defaults
 
