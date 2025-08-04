@@ -16,4 +16,7 @@ class StockMove(models.Model):
                     ('lot_id', '!=', False)
                 ])
                 rec.lot_domain_ids = quants.mapped('lot_id').ids
+            else:
+                rec.lot_domain_ids = []
+
 
