@@ -10,7 +10,7 @@
     'website': "https://mirinfosys.com/",
 
     'category': 'Uncategorized',
-    'version': '18.0.1.0.5',
+    'version': '18.0.1.0.6',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'quality_repair', 'stock'],
