@@ -125,8 +125,10 @@
                                        readonly="1"/>
                                 <field name="designation"/>
                                 <field name="company_id"/>
+                                <field name="is_general_requisition" invisible="1"/>
                                 <field name="project_id" readonly="state !=  'draft'"
-                                       options="{'no_create_edit': True, 'no_create':True}" required="True"/>
+                                       options="{'no_create_edit': True, 'no_create':True}"
+                                       required="not is_general_requisition" invisible="is_general_requisition"/>
                                 <field name="submitted_user"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"
