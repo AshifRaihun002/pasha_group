@@ -35,6 +35,20 @@ class AccountInvoiceCustom(models.Model):
     pic_count = fields.Integer(
         string="Picking Count", compute="_compute_picking_count", store=True
     )
+    invoice_date = fields.Date(
+        string='Invoice/Bill Date', default=lambda self: fields.Date.context_today(self),
+        index=True,
+        copy=False,
+    )
+
+    def button_draft(self):
+        super(AccountInvoiceCustom, self).button_draft()
+        for rec in self:
+            state_id = self.env['approval.line'].search(
+                [('config_id.approval_type', '=', 'invoice'), ('company_id', '=', self.env.company.id)],
+                order="sequence asc", limit=1
+            ).id
+            rec.stage_id = state_id
 
     @api.depends('company_id')
     def _compute_approval_config_id(self):
