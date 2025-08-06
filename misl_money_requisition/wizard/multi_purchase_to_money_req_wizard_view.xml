@@ -10,11 +10,14 @@
                         <group>
                             <field name="initiator_id" invisible="1"/>
                             <field name="purchase_requisition_ids" widget="many2many_tags" readonly="True"/>
-                            <field name="total_amount" readonly="False"/>
+<!--                            <field name="total_amount" readonly="False"/>-->
+                            <field name="total_amount" readonly="True"/>
                         </group>
                         <group>
+                            <field name="is_general_requisition" invisible="1"/>
                             <field name="project_id" readonly="project_id"
-                                   options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"/>
+                                   options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
+                                   invisible="is_general_requisition"/>
                         </group>
                     </group>
                     <notebook>
