@@ -14,7 +14,7 @@
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Accounting/Accounting',
-    'version': '18.0.2.0.4',
+    'version': '18.0.2.0.5',
 
     # any module necessary for this one to work correctly
     'depends': ['misl_requisition', 'account', 'misl_rfq', 'project'],
@@ -37,6 +37,7 @@
         'wizard/multi_purchase_to_money_req_wizard_view.xml',
         'wizard/sent_back_money_wizard_view.xml',
         'wizard/payment_return_jounal_wizard_view.xml',
+        'wizard/inherit_acc_pay_reversal_inherit.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

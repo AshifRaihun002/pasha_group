@@ -87,6 +87,8 @@ class MislMoneyRequisition(models.Model):
     purchase_requisition_count = fields.Integer(
         compute="_compute_purchase_requisition", string="No. of Purchase Requisition"
     )
+    is_general_requisition =  fields.Boolean(string='Is General-Requisition', default=False)
+
     project_id = fields.Many2one(
         'project.project',
         string='Project'
@@ -641,6 +643,8 @@ class InheritMasterRequisition(models.Model):
                     'default_warehouse_id': self.warehouse_id,
                     'default_requesting_warehouse': self.requesting_warehouse,
                     'default_requisition_type': "money",
+                    'default_is_general_requisition': self[0].is_general_requisition if self and all(
+                        req_id.is_general_requisition == self[0].is_general_requisition for req_id in self) else False
                 }
             }
 
@@ -716,6 +720,7 @@ class InheritMasterRequisition(models.Model):
             'purchase_requisition_reference_ids': [(6, 0, linked_prs.ids)],
             'project_id': self.project_id.id if self.project_id else False,
             'product_service_money_req_ids': [(0, 0, line) for line in all_lines],
+            'is_general_requisition': self.is_general_requisition,
         })
 
         return {

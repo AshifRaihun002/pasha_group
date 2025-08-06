@@ -34,6 +34,7 @@ class RequisitionWizard(models.TransientModel):
         domain=[('state', '=', 'approved')],
         default=lambda self: self.env.context.get('default_requisition_ids', [])
     )
+    is_general_requisition =  fields.Boolean(string='Is General requisition', default=False)
     project_id = fields.Many2one('project.project', string='Project')
 
     requisition_type = fields.Selection(
@@ -176,6 +177,8 @@ class RequisitionWizard(models.TransientModel):
             'master_requisition_linked_ids': self.master_requisition_ids,
             'product_service_req_id': [(0, 0, line) for line in all_lines],
             'is_from_sr_wizard': True,
+            'is_general_requisition': self.is_general_requisition,
+
         })
 
         return {
@@ -240,6 +243,8 @@ class RequisitionWizard(models.TransientModel):
             'location_id': self.location_id.id,
             'master_requisition_linked_ids': self.master_requisition_ids,
             'product_service_req_id': [(0, 0, line) for line in all_lines],
+            'is_general_requisition': self.is_general_requisition,
+
         })
 
         # Checking each parent store requisition if all lines are consumed

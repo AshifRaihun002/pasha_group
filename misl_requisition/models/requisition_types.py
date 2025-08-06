@@ -106,6 +106,7 @@ class ProductServiceRequisition(models.Model):
     # @api.depends("master_requisition_line_id", "purchase_line_ids")
     @api.depends("purchase_line_ids")
     def _check_purchase_order_qty(self):
+        #todo: previous version, remove while refactor
         for line in self:
             # Initialize the purchase order quantity to zero
             total_qty = 0.0
