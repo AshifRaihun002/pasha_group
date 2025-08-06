@@ -684,12 +684,14 @@
                           (0, 0, {'view_mode': 'list', 'view_id': ref('requisition_master_list_only_master')}),
                           (0, 0, {'view_mode': 'kanban', 'view_id': ref('requisition_kanban_view')}),
                           ]"/>
-            <field name="domain">[('requisition_type', '=', 'use')]</field>
+            <field name="domain">[('requisition_type', '=', 'use'), ('is_general_requisition', '=', False)]</field>
             <field name="context">
                 {'default_requisition_type': 'use',
                 'search_default_draft': 1,
                 'search_default_confirmed': 1,
-                'search_default_approved': 1,'requisition_type':'use'}
+                'search_default_approved': 1,'requisition_type':'use',
+                'default_is_general_requisition': False,
+                }
             </field>
         </record>
 

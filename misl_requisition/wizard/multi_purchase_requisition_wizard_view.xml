@@ -12,12 +12,14 @@
                                    required="True"/>
                             <field name="master_requisition_ids" widget="many2many_tags" readonly="1"/>
                             <field name="description" invisible="1"/>
-                            <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="is_general_requisition" invisible="1"/>
+                            <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   required="not is_general_requisition" invisible="is_general_requisition"/>
                         </group>
                         <group>
                             <field name="requesting_warehouse"
                                    options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
-                                    required="True" readonly="requesting_warehouse"/>
+                                   required="True" readonly="requesting_warehouse"/>
                             <field name="location_id"
                                    options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
                                    readonly="location_id"/>

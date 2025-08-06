@@ -397,6 +397,7 @@ class RequisitionMain(models.Model):
                     'default_location_id': self.location_id.id,
                     'default_project_id': self.project_id.id,
                     'default_description': self.description,
+                    'default_is_general_requisition': self.is_general_requisition
                 }
             else:
                 context = {
@@ -408,7 +409,10 @@ class RequisitionMain(models.Model):
                         req_id.location_id == self[0].location_id for req_id in self) else False,
                     'default_project_id': self[0].project_id.id
                     if self and all(pid.project_id == self[0].project_id for pid in self)
-                    else False
+                    else False,
+                    'default_is_general_requisition': self[0].is_general_requisition if self and all(
+                        req_id.is_general_requisition == self[0].is_general_requisition for req_id in self) else False
+
                 }
 
             return {
@@ -443,6 +447,8 @@ class RequisitionMain(models.Model):
                     'default_location_id': self[0].location_id.id
                     if all(req.location_id == self[0].location_id for req in self) else False,
                     'default_requisition_type': "inventory",
+                    'default_is_general_requisition': self[0].is_general_requisition if self and all(
+                        req_id.is_general_requisition == self[0].is_general_requisition for req_id in self) else False
                 }
             }
 
