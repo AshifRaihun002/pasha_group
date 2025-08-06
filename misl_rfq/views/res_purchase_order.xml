@@ -30,11 +30,6 @@
                     <attribute name="force_save">1</attribute>
                 </xpath>
 
-                <xpath expr="//field[@name='partner_id']" position="attributes">
-                    <attribute name="readonly">state in ('purchase','done','cancel')</attribute>
-                    <attribute name="force_save">1</attribute>
-                </xpath>
-
                 <xpath expr="//field[@name='user_id']" position="attributes">
                     <attribute name="readonly">state in ('purchase','done','cancel')</attribute>
                     <attribute name="force_save">1</attribute>
@@ -77,6 +72,11 @@
 
                 <xpath expr="//field[@name='currency_id']" position="attributes">
                     <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='product_qty']" position="attributes">
+                    <attribute name="readonly">requisition_id != False</attribute>
+                    <attribute name="force_save">1</attribute>
                 </xpath>
                 <xpath expr="//field[@name='partner_ref']" position="after">
                     <field name="approval_config_id" invisible="1"/>
