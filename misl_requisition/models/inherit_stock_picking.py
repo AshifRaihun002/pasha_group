@@ -187,7 +187,8 @@ class StockPicking(models.Model):
 
         # received_qty update in Store requisition from Stock Move
         for picking in self:
-            if picking.picking_type_id.code == 'incoming':
+            # if picking.picking_type_id.code == 'incoming':
+            if picking.picking_type_id.code:
                 total_po_qty = 0
                 for move in picking.move_ids:
                     po_line = move.purchase_line_id
@@ -204,7 +205,7 @@ class StockPicking(models.Model):
                                     )
 
                                     req_line.purchase_order_qty = sum(
-                                        pn.product_qty
+                                        pn.qty_received
                                         for pn in po_line
                                         if pn.order_id.state in ('purchase', 'done')
                                     )
