@@ -32,12 +32,14 @@
                             string="Create Project"
                             type="action"
                             class="btn-primary"
-                            invisible="is_project_created or state in ['sale', 'cancel']"/>
+                            invisible="is_project_created or state in ['sale', 'cancel']"
+                            readonly="project_id"
+                    />
                     <button
                             name="action_create_planning"
                             string="Create Production Planning"
                             type="object"
-                            invisible="state != 'sale'"
+                            invisible="state != 'sale' or planning_count >= 1"
                             class="btn-primary"/>
                      <button
                             name="action_close_project"
