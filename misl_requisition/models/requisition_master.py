@@ -52,7 +52,7 @@ class RequisitionMain(models.Model):
         compute='_compute_master_requisition_domain_linked_ids',
         store=False
     )
-    is_general_requisition =  fields.Boolean(string='Is General Requisition', default=False)
+    is_general_requisition =  fields.Boolean(string='Is-General-Requisition', default=False)
     project_id = fields.Many2one(
         'project.project',
         string='Project'

@@ -34,7 +34,7 @@ class RequisitionWizard(models.TransientModel):
         domain=[('state', '=', 'approved')],
         default=lambda self: self.env.context.get('default_requisition_ids', [])
     )
-    is_general_requisition =  fields.Boolean(string='Is General Requisition', default=False)
+    is_general_requisition =  fields.Boolean(string='Is General requisition', default=False)
     project_id = fields.Many2one('project.project', string='Project')
 
     requisition_type = fields.Selection(
