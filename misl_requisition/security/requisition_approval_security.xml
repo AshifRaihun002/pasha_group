@@ -36,6 +36,13 @@
             <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
         </record>
 
+        <!--  General Requisition -->
+        <record id="misl_general_requisition_master" model="res.groups">
+            <field name="name">General Requisition</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
+        </record>
+        <!--  General Requisition(ends) -->
+
         <record id="misl_requisition_purchase" model="res.groups">
             <field name="name">Purchase Requisition</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
@@ -68,6 +75,7 @@
             <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
             <field name="implied_ids" eval="[(4, ref('misl_requisition_purchase')),
                                              (4, ref('misl_requisition_master')),
+                                             (4, ref('misl_general_requisition_master')),
                                              (4, ref('misl_requisition_manpower')),
                                              (4, ref('misl_requisition_inventory')),
                                              (4, ref('misl_requisition_budget'))]"/>

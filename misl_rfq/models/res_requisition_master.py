@@ -212,7 +212,7 @@ class RequisitionMasterExt(models.Model):
                 'default_purchase_requisition_ids': self.ids,
                 "default_currency_id": currency_id,
                 "default_po_wizard_line_ids": po_line,
-                "default_project_id": project_ids[0].id,
+                "default_project_id": project_ids[0].id if project_ids else False,
             }
         }
 
