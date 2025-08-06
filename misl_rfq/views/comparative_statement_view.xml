@@ -38,8 +38,8 @@
                     <group>
                         <group string="General Information">
                             <field name="date" readonly="state == 'approved'" force_save="1"/>
-                            <field name="user_id" readonly="state == 'approved'" force_save="1"/>
-                            <field name="company_id" readonly="state == 'approved'" force_save="1"/>
+                            <field name="user_id" readonly="1" force_save="1"/>
+                            <field name="company_id" readonly="1" force_save="1"/>
                             <field name="rfq_id" readonly="1" force_save="1"/>
                             <field name="approval_config_id" invisible="1"/>
                             <field name="quotation_chosen" invisible="True"/>
@@ -62,7 +62,7 @@
                         </page>
                         <page string="CS Product Lines" name="cs_product_line">
                             <field name="cs_product_line_ids" readonly="true" force_save="1">
-                                <list>
+                                <list no_open="true">
                                     <field name="rfq_id" column_invisible="1"/>
                                     <field name="pr_id" column_invisible="1"/>
                                     <field name="pr_line_id" column_invisible="1"/>
@@ -80,7 +80,7 @@
                         </page>
                         <page string="Approval History" name="approval_history">
                             <field name="approval_history_line_ids" readonly="true" force_save="1">
-                                <list>
+                                <list no_open="true">
                                     <field name="date"/>
                                     <field name="stage_id"/>
                                     <field name="user_id"/>
