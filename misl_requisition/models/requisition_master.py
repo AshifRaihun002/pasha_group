@@ -85,6 +85,7 @@ class RequisitionMain(models.Model):
                   ('budget_type', '=', 'project'),
                   ('date_from', '<=', today),
                   ('date_to', '>=', today),
+                  ('state', '=', 'approved'),
                   ]
         for rec in self:
             if rec.project_id:
