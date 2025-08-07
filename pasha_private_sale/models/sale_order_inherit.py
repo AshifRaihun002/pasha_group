@@ -1,4 +1,3 @@
-
 from odoo import fields, models, api, _
 import base64
 from odoo.exceptions import UserError
@@ -10,11 +9,23 @@ class SaleOrder(models.Model):
     project_id = fields.Many2one('project.project', string='Project')
     contact_number = fields.Char(related='partner_id.phone', string='Contact Number', readonly=True)
     is_private_sale = fields.Boolean(string='Is Private Sale')
+    is_tender_sale = fields.Boolean()
+    tender_to_confirm = fields.Boolean(string='Tender to Confirm', default=False, help="If checked, this sale order is a tender that needs confirmation.")
     sales_stage_id = fields.Many2one(
         'sales.stage',
         string='Sales Stage',
+        domain="[('is_costing', '=', True), ('is_done_stage', '=', True)] if is_tender_sale else []",
         default=lambda self: self.env['sales.stage'].search([], order='sequence', limit=1)
     )
+    #
+    # sales_stage_id = fields.Many2one(
+    #     'sales.stage',
+    #     string='Sales Stage',
+    #     domain="[('skip_for_tender', '=', False) if is_tender_sale else ()]",
+    #     default=lambda self: self._get_default_sales_stage()
+    # )
+
+
     is_offering = fields.Boolean(related='sales_stage_id.is_offering')
     is_negotiation = fields.Boolean(related='sales_stage_id.is_negotiation')
     is_costing = fields.Boolean(related='sales_stage_id.is_costing')

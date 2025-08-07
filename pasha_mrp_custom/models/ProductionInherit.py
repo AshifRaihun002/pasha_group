@@ -147,6 +147,9 @@ class MrpProduction(models.Model):
                 'project_id': production.project_id.id if production.project_id else False,
                 'product_service_req_id': product_lines,
                 'company_id': production.company_id.id,
+                'requesting_warehouse': production.warehouse_id.id if production.warehouse_id else False,
+                'location_id': production.location_src_id.id if production.location_src_id else False,
+
                 # Add any other necessary fields: requester, warehouse, etc.
             })
             requisition._compute_get_budget_domain()
