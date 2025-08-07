@@ -539,6 +539,7 @@ class TenderFloating(models.Model):
             'context': {
                 'default_partner_id': partner_id,
                 'default_tender_ids': self.ids,
+                'default_purchase_payment_type': 'local_purchase',
                 "default_order_line": po_line,
                 "default_all_money_requisitions_ids": [(6, 0, self.money_requisition_id.ids)],
             }
