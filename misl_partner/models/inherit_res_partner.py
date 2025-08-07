@@ -11,6 +11,16 @@ class ResPartner(models.Model):
     nid = fields.Char(string='NID')
     tin = fields.Char(string='TIN')
 
+    # @api.model_create_multi
+    # def create(self, vals_list):
+    #     for vals in vals_list:
+    #         if self._context.get('res_partner_search_mode') == 'customer' or vals.get('customer_rank', 0) > 0:
+    #             vals['is_customer'] = True
+    #
+    #         if self._context.get('res_partner_search_mode') == 'supplier' or vals.get('supplier_rank', 0) > 0:
+    #             vals['is_vendor'] = True
+    #     return super(ResPartner, self).create(vals_list)
+
     @api.depends('street', 'street2', 'zip', 'city', 'country_id')
     def _compute_complete_address(self):
         for record in self:
