@@ -15,7 +15,7 @@
                         string="Update Sales Order"
                         type="object"
                         class="btn-primary"
-                        invisible="sale_order_id == 'False' or   budget_type == 'product' or state != 'confirmed'"
+                        invisible="sale_order_id == 'False' or   budget_type == 'product' or state != 'approved'"
                         confirm="This will replace all products in the sales order. Continue?"/>
 
                      <button
@@ -33,7 +33,7 @@
                             class="btn-primary" invisible="budget_type == 'product' or state != 'draft'"/>
 
                     <button name="action_approve" string="Approve" type="object" class="btn-primary"
-                            invisible="state != 'confirmed'"/>
+                            invisible="state != 'confirmed' or budget_type == 'product'"/>
                     <button name="action_close" string="Close" type="object"
                             invisible="state != 'approved'"/>
                     <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
@@ -41,7 +41,7 @@
                     <button name="reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary"
                             invisible="state not in ['cancel','closed']"/>
 
-                    <field name="approval_stage_id" widget="statusbar"/>
+                    <field name="approval_stage_id" widget="statusbar" invisible="budget_type == 'product'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,closed"/>
                 </header>
                 <sheet>
@@ -87,6 +87,7 @@
                             <field name="merged_budget_count" widget="statinfo" string="Products Costing"/>
                         </button>
                     </div>
+
                     <div class="oe_title">
                         <h1>
                             <field name="name" class="oe_inline"/>
@@ -262,6 +263,7 @@
                         </page>
                     </notebook>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>
