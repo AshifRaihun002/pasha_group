@@ -17,6 +17,7 @@
                     <field name="contact_number"/>
                     <field name="order_collected_by" readonly="True"/>
                     <field name="is_private_sale" widget="boolean_toggle" invisible="1"/>
+                    <field name="tender_to_confirm" invisible="True"/>
                 </xpath>
 
                 <xpath expr="//button[@name='action_quotation_send']" position="after">
@@ -49,10 +50,13 @@
                 <xpath expr="//button[@name='action_preview_sale_order']" position="attributes">
                     <attribute name="invisible">1</attribute>
                 </xpath>
-                <!--                TODO: commented  for meeting test-->
-                <!--                <xpath expr="//button[@name='action_confirm'][2]" position="attributes">-->
-                <!--                    <attribute name="invisible">not is_negotiation or state == 'sale'</attribute>-->
-                <!--                </xpath>-->
+
+                <xpath expr="//button[@name='action_confirm'][2]" position="attributes">
+                    <attribute name="invisible">not (
+                                (tender_to_confirm or is_negotiation) and state != 'sale')</attribute>
+                </xpath>
+
+
                 <xpath expr="//page[last()]" position="after">
                     <page string="Quotation Section" name="quotation_selection_page">
                         <field name="quotation_selection_id">
