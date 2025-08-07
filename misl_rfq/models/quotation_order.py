@@ -1,5 +1,5 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 
 class QuotationOrder(models.Model):
@@ -19,12 +19,48 @@ class QuotationOrder(models.Model):
     quotation_line_ids = fields.One2many(
         'quotation.order.line', 'quotation_id', string="Quotation Lines"
     )
-    rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation")
+    rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation", domain=[('state', '=', 'done'), ('comparative_statement_id', '=', False)])
     partner_id = fields.Many2one('res.partner', string="Vendor")
     total_price = fields.Float(string="Total Price", compute='_compute_total_price', store=True)
     purchase_order_id = fields.Many2one('purchase.order', string="Purchase Order")
     terms_and_condition = fields.Html(string='Terms & Condition')
     purchase_requisition_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
+
+    def action_view_rfq(self):
+        return {
+            'name': 'Request for Quotation',
+            'type': 'ir.actions.act_window',
+            'res_model': 'request.for.quotation',
+            'view_mode': 'form',
+            'res_id': self.rfq_id.id,
+            'target': 'current',
+        }
+
+    @api.onchange('rfq_id')
+    def onchange_quotation_order(self):
+        qo_lines = []
+        for rec in self:
+            if rec.rfq_id.comparative_statement_id:
+                raise ValidationError("Comparative Statement is already created for this RFQ.")
+
+            rec.quotation_line_ids = None
+            qo_lines.extend([(0, 0, {
+                'rfq_id': rec.rfq_id.id,
+                'rfq_line_id': line.id,
+                'purchase_requisition_id': line.requisition_id.id,
+                'pr_line_id': line.requisition_line_id.id,
+                'product_id': line.product_id.id,
+                'specification': line.specification,
+                'quantity': line.product_uom_qty,
+                'uom_id': line.uom_id.id,
+                'unit_price': line.unit_price,
+                'price_subtotal': line.price_subtotal,
+            }) for line in rec.rfq_id.line_ids if not rec.rfq_id.comparative_statement_id])
+
+            rec.quotation_line_ids = qo_lines
+            rec.rfq_id = rec.rfq_id.id
+            rec.purchase_requisition_ids = rec.rfq_id.requisition_master_ids.ids
+
 
     def unlink(self):
         for rec in self:
@@ -81,7 +117,7 @@ class QuotationOrderLine(models.Model):
     specification = fields.Text(string="Specification")
     quantity = fields.Float(string="Quantity", required=True)
     unit_price = fields.Float(string="Unit Price", default=1.0)
-    price_subtotal = fields.Float(string="Price Subtotal", default=1.0)
+    price_subtotal = fields.Float(string="Price Subtotal")
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string="UoM")
     rfq_id = fields.Many2one('request.for.quotation', string="Request for Quotation")
     rfq_line_id = fields.Many2one('request.for.quotation.line', string="RFQ Line")

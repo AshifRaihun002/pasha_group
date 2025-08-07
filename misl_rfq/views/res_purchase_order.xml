@@ -75,9 +75,15 @@
                 </xpath>
 
                 <xpath expr="//field[@name='product_qty']" position="attributes">
-                    <attribute name="readonly">requisition_id != False</attribute>
+                    <attribute name="readonly">requisition_id != False or state in ('purchase','done','cancel')</attribute>
                     <attribute name="force_save">1</attribute>
                 </xpath>
+
+                <xpath expr="//field[@name='price_unit']" position="attributes">
+                    <attribute name="readonly">state in ('purchase','done','cancel')</attribute>
+                    <attribute name="force_save">1</attribute>
+                </xpath>
+
                 <xpath expr="//field[@name='partner_ref']" position="after">
                     <field name="approval_config_id" invisible="1"/>
                     <field name="purchase_payment_type" required="1"
@@ -91,7 +97,7 @@
                 <xpath expr="//notebook/page[1]/field[@name='order_line']/list/field[@name='product_id']"
                        position="attributes">
                     <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
-                    <attribute name="readonly">requisition_id</attribute>
+                    <attribute name="readonly">requisition_id or state in ('purchase','done','cancel')</attribute>
                     <attribute name="force_save">1</attribute>
                 </xpath>
 
