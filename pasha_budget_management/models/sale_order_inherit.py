@@ -87,7 +87,7 @@ class SaleOrder(models.Model):
 
         budget._onchange_project_analytic_account()
         budget._onchange_sale_order()
-        budget.action_confirm()
+        # budget.action_confirm()
 
         main_budget = budget
 
