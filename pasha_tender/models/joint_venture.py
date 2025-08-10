@@ -12,7 +12,7 @@ class JointVenture(models.Model):
     name = fields.Char(string='Reference', copy=False, default="New", required=True)
     tender_id = fields.Many2one(
         'tender.floating', string='Tender Reference',
-        domain="['|', ('selection_state', '!=', 'not_selected'), ('state', 'not in', ['draft', 'purchased', 'submitted', 'is_won', 'cancel'])]")
+        domain="[('selection_state', '=', 'selected'), ('state', 'not in', ['purchased', 'submitted', 'is_won', 'cancel'])]")
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     user_id = fields.Many2one('res.users', string='Created By', default=lambda self: self.env.user,
                               tracking=True)
