@@ -54,7 +54,9 @@ class LDReportXlsx(models.AbstractModel):
             worksheet.set_column(col, col, 13)
         worksheet.set_column(0, 0, 25)
         worksheet.set_column(2, 2, 28)
+        worksheet.set_column(6, 6, 25)
         worksheet.set_column(9, 9, 25)
+
         worksheet.set_row(row, 27)
         row += 1
 
