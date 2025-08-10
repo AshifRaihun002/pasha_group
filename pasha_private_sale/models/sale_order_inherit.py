@@ -36,6 +36,8 @@ class SaleOrder(models.Model):
 
     quotation_selection_id = fields.One2many('quotation.selection.description', 'sale_order_id')
     quotation_title = fields.Char(string='Quotation Title', required=True, default='Quotation')
+    is_revised = fields.Boolean(string='Is Revised', default=False, copy=False)
+    parent_so_id = fields.Many2one('sale.order', string='Parent Sales Order', ondelete='cascade')
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -210,6 +212,23 @@ class SaleOrder(models.Model):
                 'is_initial_stage': True,
             })
         return res
+    
+    def action_revise_order(self):
+        self.ensure_one()
+        # Logic to create a revised order
+        revised_order = self.copy({
+            'name': f"Revised - {self.name}",
+            'state': 'draft',
+            'is_revised': True,
+            'parent_so_id': self.id,  # Link to the original order
+        })
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'sale.order',
+            'res_id': revised_order.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
 
 
 class SaleOrderLine(models.Model):

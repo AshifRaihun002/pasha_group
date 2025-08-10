@@ -35,12 +35,15 @@
 
                 <!-- Create Budget Button in Header -->
                 <xpath expr="//header/button[@name='action_confirm']" position="before">
+<!--                    todo: budget_count >= 1 is necessary or not? is hiding the button when cancel to draft-->
                     <button
                         name="action_create_budget"
                         string="Create Budget"
                         type="object"
-                        invisible="not is_initial_stage or not project_id or budget_count >= 1"
+                        invisible="not is_initial_stage or not project_id or budget_count >= 1 or state != 'draft'"
                         class="btn-primary"/>
+
+
                 </xpath>
 
             </field>
