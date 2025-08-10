@@ -1,6 +1,7 @@
 from openpyxl.styles.builtins import currency
 
 from odoo import fields, models, api, _
+from odoo.exceptions import ValidationError
 
 
 class PRToPOWizard(models.TransientModel):
@@ -30,6 +31,8 @@ class PRToPOWizard(models.TransientModel):
         created_po_ids = []
 
         for line in self.po_wizard_line_ids:
+            if line.product_qty > line.requisition_line_id.remaining_qty:
+                raise ValidationError(f"{line.product_id.name} Quantity not more then PR Quantity.")
             payment_type = line.payment_type
             currency_type = line.purchase_currency_type
             partner_id = line.qo_partner_id.id
