@@ -6,7 +6,7 @@ from odoo.exceptions import UserError
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
-    project_id = fields.Many2one('project.project', string='Project')
+    project_id = fields.Many2one('project.project', string='Project', copy=True)
     contact_number = fields.Char(related='partner_id.phone', string='Contact Number', readonly=True)
     is_private_sale = fields.Boolean(string='Is Private Sale')
     is_tender_sale = fields.Boolean()
@@ -15,7 +15,7 @@ class SaleOrder(models.Model):
         'sales.stage',
         string='Sales Stage',
         domain="[('is_costing', '=', True), ('is_done_stage', '=', True)] if is_tender_sale else []",
-        default=lambda self: self.env['sales.stage'].search([], order='sequence', limit=1)
+        default=lambda self: self.env['sales.stage'].search([], order='sequence', limit=1), copy=False
     )
     #
     # sales_stage_id = fields.Many2one(
@@ -31,8 +31,8 @@ class SaleOrder(models.Model):
     is_costing = fields.Boolean(related='sales_stage_id.is_costing')
     order_collected_by = fields.Char(string='Order Collected By')
     is_to_be_approved = fields.Boolean(string='Is To Be Approved')
-    is_approval_toggle = fields.Boolean(string='Is Approved', default=True)
-    is_initial_stage = fields.Boolean(string='Initial Stage', default=True)
+    is_approval_toggle = fields.Boolean(string='Is Approved', default=True, copy=False)
+    is_initial_stage = fields.Boolean(string='Initial Stage', default=True, copy=False)
 
     quotation_selection_id = fields.One2many('quotation.selection.description', 'sale_order_id')
     quotation_title = fields.Char(string='Quotation Title', required=True, default='Quotation')
