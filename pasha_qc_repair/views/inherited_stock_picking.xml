@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="stock.view_picking_form"/>
         <field name="arch" type="xml">
             <xpath expr="//page[last()]" position="after">
-                <page string="Inspection Summary">
+                <page string="Inspection Summary" invisible="not check_ids">
                     <field name="inspection_line_ids">
                         <list editable="bottom" delete="0">
                             <field name="product_id"
