@@ -26,6 +26,7 @@
         'security/money_requisition_record_rules.xml',
         'data/money_requisition_sequences.xml',
         'data/expenses_config.xml',
+        'data/requisition_store_action.xml',
         'views/money_requisition_views.xml',
         'views/money_requisition_menues.xml',
         'views/inherited_stock_picking_view.xml',

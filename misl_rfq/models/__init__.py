@@ -5,6 +5,8 @@ from . import comparative_statement
 from . import quotation_order
 from . import res_purchase_order
 from . import res_requisition_master
+from . import multi_rfq_creation_server_act
+from . import multi_PO_creation_server_act
 
 from . import rfq_history
 from . import cs_history

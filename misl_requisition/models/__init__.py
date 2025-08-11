@@ -10,5 +10,7 @@ from . import inherit_budget_management
 
 from . import requisition_master
 from . import requisition_types
+from . import multi_pr_creation_server_act
+from . import multi_inv_creation_server_act
 from . import res_config
 from . import purchase_approval_config
