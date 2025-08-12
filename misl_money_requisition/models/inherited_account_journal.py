@@ -5,4 +5,5 @@ class InheritedAccountJournal(models.Model):
     _inherit = 'account.journal'
 
     is_local_purchase = fields.Boolean(string="Is Local Purchase", default=False)
+    is_adjustable_with_iou = fields.Boolean(string="Is Adjustable With IOU", default=False)
 
