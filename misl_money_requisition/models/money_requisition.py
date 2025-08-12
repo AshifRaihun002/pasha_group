@@ -26,6 +26,7 @@ class MislMoneyRequisition(models.Model):
         AVAILABLE_PRIORITIES, string='Priority', index=True,
         default=AVAILABLE_PRIORITIES[0][0])
 
+    color = fields.Integer(string="Color Indexing", help="Colors")
     indentor_name = fields.Many2one(
         "res.users", string="Name of Indentor", default=lambda self: self.env.user)
     employee_id = fields.Many2one(
@@ -541,8 +542,9 @@ class MoneyRequisitionProductLine(models.Model):
 
     requisition_id = fields.Many2one('requisition.master', ondelete='cascade')
     money_requisition_lines_id = fields.Many2one('requisition.product.service', string='Purchase Requisition Ref',
-                                                 domain="[('product_id', '=', product_id), ('requisition_type', '=', 'money'), ('requisition_id.state', 'in', ('approved', 'closed')), ('qty_in_hand', '>', 0)]")
-
+                                                 domain="[('product_id', '=', product_id), ('requisition_type', '=', 'money'),"
+                                                        " ('requisition_id.state', 'in', ('approved', 'closed')),"
+                                                        " ('qty_in_hand', '>', 0)]")
     expense_configuration_id = fields.Many2one('expenses.config', string='Expense')
     product_id = fields.Many2one('product.product', 'Item',
                                  domain="['|', ('type', '=', 'consu'), ('type', '=', 'service')]", required=True)
