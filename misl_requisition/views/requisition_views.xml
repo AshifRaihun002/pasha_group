@@ -586,11 +586,6 @@
                                                 <span>
                                                     <field name="requisition_type"/>
                                                 </span>
-                                                <!--                                                (-->
-                                                <!--                                                <span>-->
-                                                <!--                                                    <field name="method" invisible="1"/>-->
-                                                <!--                                                </span>-->
-                                                <!--                                                )-->
                                             </t>
                                         </div>
                                     </div>
