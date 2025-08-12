@@ -742,8 +742,11 @@ class InheritedHrEmployee(models.Model):
     _inherit = "hr.employee"
     # _description = "Inherited Hr Employee for Employee Charts of Account"
     employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account')
+    # employee_iou_journal_id = fields.Many2one('account.journal',
+    #                                           string='Employee IOU Journal', domain=[('is_local_purchase', '=', True)])
     employee_iou_journal_id = fields.Many2one('account.journal',
-                                              string='Employee IOU Journal', domain=[('is_local_purchase', '=', True)])
+                                              string='Employee IOU Journal', domain=[('is_adjustable_with_iou', '=', True)])
+
 
 
 class InheritedHrEmployeePublic(models.Model):

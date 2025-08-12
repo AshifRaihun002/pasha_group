@@ -476,9 +476,12 @@
                         <!--                            <field name="employee_iou_account_id"/>-->
                         <!--                        </group>-->
                         <group>
-                            <field name="employee_iou_journal_id"
+<!--                            <field name="employee_iou_journal_id"-->
+<!--                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"-->
+<!--                                   domain="[('is_local_purchase', '=', True),('company_id', '=', company_id)]"/>-->
+                             <field name="employee_iou_journal_id"
                                    options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                   domain="[('is_local_purchase', '=', True),('company_id', '=', company_id)]"/>
+                                   domain="[('is_adjustable_with_iou', '=', True),('company_id', '=', company_id)]"/>
                         </group>
                     </group>
                 </xpath>
