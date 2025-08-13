@@ -21,7 +21,7 @@
                             invisible="state not in ('submit', 'extended')"/>
 
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
-                                invisible="state in ('confirm', 'submit', 'cancel', 'extended')"
+                                invisible="state in ('submit', 'extended', 'cancel', 'released')"
                                 confirm="Are you sure want to cancel this Advance Performance Guarantee?"/>
 
                         <field name="state" widget="statusbar" statusbar_visible="draft,confirm,submit,released,cancel"/>
