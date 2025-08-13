@@ -26,6 +26,7 @@ class MislMoneyRequisition(models.Model):
         AVAILABLE_PRIORITIES, string='Priority', index=True,
         default=AVAILABLE_PRIORITIES[0][0])
 
+    color = fields.Integer(string="Color Indexing", help="Colors")
     indentor_name = fields.Many2one(
         "res.users", string="Name of Indentor", default=lambda self: self.env.user)
     employee_id = fields.Many2one(
@@ -87,6 +88,8 @@ class MislMoneyRequisition(models.Model):
     purchase_requisition_count = fields.Integer(
         compute="_compute_purchase_requisition", string="No. of Purchase Requisition"
     )
+    is_general_requisition =  fields.Boolean(string='Is General-Requisition', default=False)
+
     project_id = fields.Many2one(
         'project.project',
         string='Project'
@@ -539,8 +542,9 @@ class MoneyRequisitionProductLine(models.Model):
 
     requisition_id = fields.Many2one('requisition.master', ondelete='cascade')
     money_requisition_lines_id = fields.Many2one('requisition.product.service', string='Purchase Requisition Ref',
-                                                 domain="[('product_id', '=', product_id), ('requisition_type', '=', 'money'), ('requisition_id.state', 'in', ('approved', 'closed')), ('qty_in_hand', '>', 0)]")
-
+                                                 domain="[('product_id', '=', product_id), ('requisition_type', '=', 'money'),"
+                                                        " ('requisition_id.state', 'in', ('approved', 'closed')),"
+                                                        " ('qty_in_hand', '>', 0)]")
     expense_configuration_id = fields.Many2one('expenses.config', string='Expense')
     product_id = fields.Many2one('product.product', 'Item',
                                  domain="['|', ('type', '=', 'consu'), ('type', '=', 'service')]", required=True)
@@ -641,6 +645,8 @@ class InheritMasterRequisition(models.Model):
                     'default_warehouse_id': self.warehouse_id,
                     'default_requesting_warehouse': self.requesting_warehouse,
                     'default_requisition_type': "money",
+                    'default_is_general_requisition': self[0].is_general_requisition if self and all(
+                        req_id.is_general_requisition == self[0].is_general_requisition for req_id in self) else False
                 }
             }
 
@@ -716,6 +722,7 @@ class InheritMasterRequisition(models.Model):
             'purchase_requisition_reference_ids': [(6, 0, linked_prs.ids)],
             'project_id': self.project_id.id if self.project_id else False,
             'product_service_money_req_ids': [(0, 0, line) for line in all_lines],
+            'is_general_requisition': self.is_general_requisition,
         })
 
         return {
@@ -735,8 +742,11 @@ class InheritedHrEmployee(models.Model):
     _inherit = "hr.employee"
     # _description = "Inherited Hr Employee for Employee Charts of Account"
     employee_iou_account_id = fields.Many2one('account.account', string='Employee IOU Account')
+    # employee_iou_journal_id = fields.Many2one('account.journal',
+    #                                           string='Employee IOU Journal', domain=[('is_local_purchase', '=', True)])
     employee_iou_journal_id = fields.Many2one('account.journal',
-                                              string='Employee IOU Journal', domain=[('is_local_purchase', '=', True)])
+                                              string='Employee IOU Journal', domain=[('is_adjustable_with_iou', '=', True)])
+
 
 
 class InheritedHrEmployeePublic(models.Model):

@@ -136,7 +136,7 @@ class RequisitionMasterExt(models.Model):
                 'price_subtotal': line.remaining_qty * line.unit_price,
                 'specification': line.product_id.name,
                 'remarks': line.reason,
-            }) for line in req.product_service_req_id if line.remaining_qty > 0 and line.payment_type != 'local_purchase'])
+            }) for line in req.product_service_req_id if line.remaining_qty > 0])
         if not pr_lines:
             raise ValidationError(_("RFQ can't generate against Empty Requisition Lines."))
         return {
@@ -212,7 +212,7 @@ class RequisitionMasterExt(models.Model):
                 'default_purchase_requisition_ids': self.ids,
                 "default_currency_id": currency_id,
                 "default_po_wizard_line_ids": po_line,
-                "default_project_id": project_ids[0].id,
+                "default_project_id": project_ids[0].id if project_ids else False,
             }
         }
 

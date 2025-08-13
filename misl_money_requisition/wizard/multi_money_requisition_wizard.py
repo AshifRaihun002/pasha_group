@@ -19,6 +19,7 @@ class RequisitionWizard(models.TransientModel):
         domain=[('state', '=', 'approved')],
         default=lambda self: self.env.context.get('default_requisition_ids', [])
     )
+    is_general_requisition =  fields.Boolean(string='Is general requisition', default=False)
     project_id = fields.Many2one(
         'project.project',
         string='Project',  default=lambda self: self.env.context.get('default_project_id', False)
@@ -136,7 +137,9 @@ class RequisitionWizard(models.TransientModel):
             'purchase_requisition_reference_ids': self.purchase_requisition_ids,
             'product_service_money_req_ids': [(0, 0, line) for line in all_lines],
             'project_id': self.project_id.id if self.project_id else False,
-            'is_from_wizard':True
+            'is_general_requisition': self.is_general_requisition,
+            'is_from_wizard':True,
+
         }])
 
         return {

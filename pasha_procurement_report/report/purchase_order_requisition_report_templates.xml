@@ -33,7 +33,7 @@
                                         <p>Department:
                                             <t t-esc="o.department_id.name"/>
                                         </p>
-                                        <p>Section:
+                                        <p>Destination Warehouse:
                                             <t t-esc="o.requesting_warehouse.name"/>
                                         </p>
                                         <p>Currency:
@@ -101,7 +101,7 @@
                                         </tfooter>
                                     </table>
                                     <t t-set="total_amount_inwords" t-value="o.total_amount_inwords()"/>
-                                    <b>Inwords:</b>
+                                    <b>In Words:</b>
                                     <t t-esc="total_amount_inwords"/>
                                 </div>
                             </div>

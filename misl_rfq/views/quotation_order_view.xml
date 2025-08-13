@@ -5,25 +5,28 @@
             <field name="name">Quotation Order Form</field>
             <field name="model">quotation.order</field>
             <field name="arch" type="xml">
-                <form create="false">
+                <form>
                     <header>
                         <button name="button_approve" type="object" string="Approve" class="btn-success"
                                 invisible="state != 'confirm'" confirm="Are you sure you want to approve this Quotation Order?"/>
                         <button name="button_confirm" type="object" string="Confirm" class="btn-info"
                                 invisible="state != 'draft'"/>
                         <button name="button_cancel" type="object" string="Cancel" class="btn-danger"
-                                invisible="state == 'approved'" confirm="Are you sure you want to cancel this Quotation Order?"/>
+                                invisible="state == 'cancel'" confirm="Are you sure you want to cancel this Quotation Order?"/>
                         <field name="state" widget="statusbar" statusbar_visible="draft,confirm,approved" readonly="1"/>
                     </header>
                     <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_rfq" type="object" string="RFQ" icon="fa-file-text" class="btn btn-primary"/>
+                        </div>
                         <group>
                             <group>
                                 <field name="name"/>
                                 <field name="quotation_date" readonly="1" force_save="1"/>
                                 <field name="requester_id" readonly="1" force_save="1"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
-                                <field name="rfq_id" readonly="1" force_save="1"/>
-                                <field name="partner_id" domain="[('is_vendor', '=', True)]" readonly="state == 'approved'" force_save="1" required="1"
+                                <field name="rfq_id" readonly="state in ['confirm','approved', 'cancel']" force_save="1"/>
+                                <field name="partner_id" domain="[('is_vendor', '=', True)]" readonly="state in ['confirm','approved', 'cancel']" force_save="1" required="1"
                                        options="{'no_create': True, 'no_create_edit': True}"/>
                                 <field name="purchase_order_id" invisible="1"/>
                             </group>
@@ -73,7 +76,7 @@
             <field name="name">Quotation Order List</field>
             <field name="model">quotation.order</field>
             <field name="arch" type="xml">
-                <list create="false">
+                <list>
                     <field name="name"/>
                     <field name="quotation_date"/>
                     <field name="requester_id"/>
@@ -126,7 +129,7 @@
         </record>
 
         <record id="quotation_order_act_window" model="ir.actions.act_window">
-            <field name="name">quotation.order actions</field>
+            <field name="name">Quotation Order</field>
             <field name="res_model">quotation.order</field>
             <field name="view_mode">list,form</field>
         </record>

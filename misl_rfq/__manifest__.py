@@ -2,7 +2,7 @@
 {
     'name': 'MISL RFQ',
 
-    'version': '18.0.1.4.7',
+    'version': '18.0.1.5.2',
 
     'category': 'Purchase',
     'summary': 'Requisition For Quotation',
@@ -22,6 +22,7 @@
         'data/rfq_seq.xml',
         'data/qo_seq.xml',
         'data/cs_seq.xml',
+        'data/generate_po_server_action.xml',
 
         'views/request_for_quotation.xml',
         'views/res_requisition_master.xml',

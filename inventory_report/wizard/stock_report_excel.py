@@ -4,6 +4,7 @@ from odoo import models
 class MainStockReportXlsx(models.AbstractModel):
     _name = 'report.inventory_report.main_stock_report_xlsx'
     _inherit = 'report.report_xlsx.abstract'
+    _description = 'Inventory Stock Report'
 
     def generate_xlsx_report(self, workbook, data, docs):
         report_data = docs.get_detailed_report_data()

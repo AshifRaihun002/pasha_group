@@ -72,6 +72,12 @@ class BankGuarantee(models.Model):
     requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today)
     bg_issue_date = fields.Date(string='BG Issue Date', default=fields.Date.context_today)
 
+    def unlink(self):
+        res = super(BankGuarantee, self).unlink()
+        for rec in self:
+            raise ValidationError(_('You can not delete this record!'))
+        return res
+
     def _validate_percentage(self, field_name, value):
         if value < 0 or value > 100:
             raise ValidationError(_('%s must be between 0 and 100!') % self._fields[field_name].string)

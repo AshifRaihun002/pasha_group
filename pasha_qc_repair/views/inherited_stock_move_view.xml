@@ -16,6 +16,12 @@
                 <attribute name="domain">
                     [('id', 'in', lot_domain_ids)]
                 </attribute>
+                <attribute name="optional">
+                    show
+                </attribute>
+            </xpath>
+            <xpath expr="//notebook//field[@name='move_ids_without_package']//field[@name='picked']" position="attributes">
+                <attribute name="optional">show</attribute>
             </xpath>
 
         </field>

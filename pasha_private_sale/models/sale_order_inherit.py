@@ -1,4 +1,3 @@
-
 from odoo import fields, models, api, _
 import base64
 from odoo.exceptions import UserError
@@ -7,24 +6,38 @@ from odoo.exceptions import UserError
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
-    project_id = fields.Many2one('project.project', string='Project')
+    project_id = fields.Many2one('project.project', string='Project', copy=True)
     contact_number = fields.Char(related='partner_id.phone', string='Contact Number', readonly=True)
     is_private_sale = fields.Boolean(string='Is Private Sale')
+    is_tender_sale = fields.Boolean()
+    tender_to_confirm = fields.Boolean(string='Tender to Confirm', default=False, help="If checked, this sale order is a tender that needs confirmation.")
     sales_stage_id = fields.Many2one(
         'sales.stage',
         string='Sales Stage',
-        default=lambda self: self.env['sales.stage'].search([], order='sequence', limit=1)
+        domain="[('is_costing', '=', True), ('is_done_stage', '=', True)] if is_tender_sale else []",
+        default=lambda self: self.env['sales.stage'].search([], order='sequence', limit=1), copy=False
     )
+    #
+    # sales_stage_id = fields.Many2one(
+    #     'sales.stage',
+    #     string='Sales Stage',
+    #     domain="[('skip_for_tender', '=', False) if is_tender_sale else ()]",
+    #     default=lambda self: self._get_default_sales_stage()
+    # )
+
+
     is_offering = fields.Boolean(related='sales_stage_id.is_offering')
     is_negotiation = fields.Boolean(related='sales_stage_id.is_negotiation')
     is_costing = fields.Boolean(related='sales_stage_id.is_costing')
     order_collected_by = fields.Char(string='Order Collected By')
     is_to_be_approved = fields.Boolean(string='Is To Be Approved')
-    is_approval_toggle = fields.Boolean(string='Is Approved', default=True)
-    is_initial_stage = fields.Boolean(string='Initial Stage', default=True)
+    is_approval_toggle = fields.Boolean(string='Is Approved', default=True, copy=False)
+    is_initial_stage = fields.Boolean(string='Initial Stage', default=True, copy=False)
 
     quotation_selection_id = fields.One2many('quotation.selection.description', 'sale_order_id')
     quotation_title = fields.Char(string='Quotation Title', required=True, default='Quotation')
+    is_revised = fields.Boolean(string='Is Revised', default=False, copy=False)
+    parent_so_id = fields.Many2one('sale.order', string='Parent Sales Order', ondelete='cascade')
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -199,6 +212,23 @@ class SaleOrder(models.Model):
                 'is_initial_stage': True,
             })
         return res
+    
+    def action_revise_order(self):
+        self.ensure_one()
+        # Logic to create a revised order
+        revised_order = self.copy({
+            'name': f"Revised - {self.name}",
+            'state': 'draft',
+            'is_revised': True,
+            'parent_so_id': self.id,  # Link to the original order
+        })
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'sale.order',
+            'res_id': revised_order.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
 
 
 class SaleOrderLine(models.Model):

@@ -125,8 +125,10 @@
                                        readonly="1"/>
                                 <field name="designation"/>
                                 <field name="company_id"/>
+                                <field name="is_general_requisition" invisible="1"/>
                                 <field name="project_id" readonly="state !=  'draft'"
-                                       options="{'no_create_edit': True, 'no_create':True}" required="True"/>
+                                       options="{'no_create_edit': True, 'no_create':True}"
+                                       required="not is_general_requisition" invisible="is_general_requisition"/>
                                 <field name="submitted_user"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                        readonly="state in ('approved','adjusted','disbursed','closed', 'cancel')"
@@ -191,7 +193,7 @@
                                         <field name="default_code" optional="hide" width="30"/>
                                         <field name="product_qty" width="35" string="Requesting Qty"
                                                readonly="money_requisition_lines_id"/>
-                                         <field name="product_uom_id" width="15" string="UOM"
+                                        <field name="product_uom_id" width="15" string="UOM"
                                                options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                                readonly="money_requisition_lines_id" force_save="True"/>
                                         <field name="price_unit"/>
@@ -258,11 +260,169 @@
             </field>
         </record>
 
+        <!-- Money Requisition Kanban view -->
+        <record id="money_requisition_kanban_view" model="ir.ui.view">
+            <field name="name">money.requisition.kanban.view</field>
+            <field name="model">money.requisition</field>
+            <field name="arch" type="xml">
+                <kanban class="oe_background_grey o_kanban_dashboard o_shift_kanban"
+                        string="Money Requisition Kanban Views">
+                    <field name="color"/>
+                    <field name="state"/>
+                    <field name="employee_id"/>
+                    <field name="department_id"/>
+                    <field name="date"/>
+                    <templates>
+                        <t t-name="card">
+                            <div t-attf-class="oe_kanban_color_#{kanban_getcolor(record.color.raw_value)} oe_kanban_card oe_kanban_global_click mb-3">
+                                <div t-if="record.state.value == 'Draft'" class="smile_ribbon up me-3"
+                                     style="--color: #FFAF33">
+                                    <div class="content">
+                                        <i class="fa fa-pencil-square-o ms-2 me-2 text-white text-bold" title="Draft"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div t-if="record.state.value == 'Approval Pending'" class="smile_ribbon up me-3">
+                                <div class="content">
+                                    <i class="fa fa-clock-o ms-2 me-2 text-white text-bolder"
+                                       title="Approval Pending"/>
+                                </div>
+                            </div>
+
+                            <div t-if="record.state.value == 'Approved'" class="smile_ribbon up me-3"
+                                 style="--color: #57c443;">
+                                <div class="content">
+                                    <i class="fa fa-check ms-2 me-2 text-white text-bolder" title="Approved"/>
+                                </div>
+                            </div>
+
+                            <div t-if="record.state.value == 'Cancelled'" class="smile_ribbon up me-3"
+                                 style="--color: #FF0000;">
+                                <div class="content">
+                                    <i class="fa fa-times ms-2 me-2 text-white text-bolder" title="Cancelled"/>
+                                </div>
+                            </div>
+
+                            <div class="o_dropdown_kanban dropdown">
+                                <a class="btn" data-toggle="dropdown" href="#" role="button">
+                                    <span class="fa fa-ellipsis-v" title="Menu"/>
+                                </a>
+                                <ul
+                                        class="dropdown-menu"
+                                        role="menu"
+                                        aria-labelledby="dLabel"
+                                >
+                                    <t t-if="widget.editable">
+                                        <li>
+                                            <a type="edit">
+                                                <i class="fa fa-pencil ms-2 me-2" title="Edit"/>
+                                                Edit
+                                            </a>
+                                        </li>
+                                    </t>
+                                    <t t-if="widget.deletable">
+                                        <li>
+                                            <a type="delete">
+                                                <i class="fa fa-trash ms-2 me-2" title="Delete"/>
+                                            </a>
+                                        </li>
+                                    </t>
+                                    <li>
+                                        <ul class="oe_kanban_colorpicker" data-field="color"/>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div t-attf-class="oe_kanban_card oe_kanban_global_click">
+                                <div class="o_kanban_record_top mb8">
+                                    <div class="o_kanban_record_headings ml-1 mt-3 mb-2 text-left">
+                                        <strong>
+                                            <field name="name"/>
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left" title="Requisitioner">
+                                    <span t-if="record.employee_id">
+                                        <i class="fa fa-user me-2" title="Employee"/>
+                                        <field name="employee_id"/>
+                                    </span>
+                                </div>
+                                <div class="oe_kanban_bottom_right" title="Project Name">
+                                    <t t-if="record.project_id.value">
+                                        <i class="fa fa-bars me-2 text-success" title="Project Id"/>
+                                        <span>
+                                            <field name="project_id"/>
+                                        </span>
+                                    </t>
+                                </div>
+                            </div>
+                            <div class="w-100"/>
+
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <t t-if="record.department_id.value">
+                                        <i class="fa fa-building-o me-2" title="Department of Requester"/>
+                                        <span class="mt-2" title="Department Name">
+                                            <field name="department_id"/>
+                                        </span>
+                                    </t>
+                                </div>
+                                <div class="oe_kanban_bottom_right" title="IOU Journal">
+                                    <t t-if="record.iou_journal_id">
+                                        <i
+                                                class="fa fa-list-alt me-2 text-success"
+                                                title="IOU Journal ID"
+                                        />
+                                        <span class="mt-2">
+                                            <field name="iou_journal_id"/>
+                                        </span>
+                                    </t>
+                                </div>
+                            </div>
+
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <t t-if="record.company_id.value">
+                                        <i class="fa fas fa-building me-2" title="Company"/>
+                                        <span class="mt-2" title="Company">
+                                            <field name="company_id"/>
+                                        </span>
+                                    </t>
+                                </div>
+                                <div class="oe_kanban_bottom_right" title="Money Requisition Date">
+                                    <t t-if="record.date">
+                                        <i
+                                                class="fa fa-calendar-check-o me-2"
+                                                title="Money Requisition Date"
+                                        />
+                                        <span class="mt-2">
+                                            <field name="date"/>
+                                        </span>
+                                    </t>
+                                </div>
+
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+        <!-- Money Requisition Kanban view (ends)-->
+
         <record model="ir.actions.act_window" id="action_requisition_money_form_menu_action">
             <field name="name">Money Requisition</field>
             <field name="type">ir.actions.act_window</field>
             <field name="res_model">money.requisition</field>
             <field name="view_mode">list,kanban,form</field>
+            <field name="view_ids"
+                   eval="[(5, 0, 0),
+                          (0, 0, {'view_mode': 'list', 'view_id': ref('money_requisition_line_list')}),
+                          (0, 0, {'view_mode': 'kanban', 'view_id': ref('money_requisition_kanban_view')}),
+                          ]"/>
         </record>
 
         <!--        multiple PR to Money/iou requisition-->
@@ -316,9 +476,12 @@
                         <!--                            <field name="employee_iou_account_id"/>-->
                         <!--                        </group>-->
                         <group>
-                            <field name="employee_iou_journal_id"
+<!--                            <field name="employee_iou_journal_id"-->
+<!--                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"-->
+<!--                                   domain="[('is_local_purchase', '=', True),('company_id', '=', company_id)]"/>-->
+                             <field name="employee_iou_journal_id"
                                    options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                   domain="[('is_local_purchase', '=', True),('company_id', '=', company_id)]"/>
+                                   domain="[('is_adjustable_with_iou', '=', True),('company_id', '=', company_id)]"/>
                         </group>
                     </group>
                 </xpath>

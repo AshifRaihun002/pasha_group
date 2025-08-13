@@ -6,7 +6,8 @@
             <field name="inherit_id" ref="account.view_account_journal_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//group/field[@name='type']" position="after">
-                    <field name="is_local_purchase"/>
+                    <field name="is_local_purchase" invisible="1"/>
+                    <field name="is_adjustable_with_iou"/>
                 </xpath>
             </field>
         </record>

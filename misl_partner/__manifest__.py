@@ -9,7 +9,7 @@
     "author": "MISL",
     "website": "",
     "category": "Purchase",
-    "version": "18.0.1.0.1",
+    "version": "18.0.1.0.3",
     # Categories can be used to filter modules in modules listing
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
@@ -17,7 +17,8 @@
     # always loaded
     "data": [
         "views/inherit_res_partner_views.xml",
-        "views/inherited_account_move.xml"
+        "views/inherited_account_move.xml",
+        "views/res_partner_action_inherit.xml",
     ],
     "license": "LGPL-3",
 }

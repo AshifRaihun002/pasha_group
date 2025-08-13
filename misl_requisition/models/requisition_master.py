@@ -52,6 +52,7 @@ class RequisitionMain(models.Model):
         compute='_compute_master_requisition_domain_linked_ids',
         store=False
     )
+    is_general_requisition =  fields.Boolean(string='Is-General-Requisition', default=False)
     project_id = fields.Many2one(
         'project.project',
         string='Project'
@@ -84,6 +85,7 @@ class RequisitionMain(models.Model):
                   ('budget_type', '=', 'project'),
                   ('date_from', '<=', today),
                   ('date_to', '>=', today),
+                  ('state', '=', 'approved'),
                   ]
         for rec in self:
             if rec.project_id:
@@ -359,6 +361,7 @@ class RequisitionMain(models.Model):
             'location_id': self.location_id.id,
             'master_requisition_linked_ids': [(6, 0, linked_store_req_prs.ids)],
             'product_service_req_id': [(0, 0, line) for line in all_lines],
+            'is_general_requisition': self.is_general_requisition,
         })
 
         return {
@@ -395,6 +398,7 @@ class RequisitionMain(models.Model):
                     'default_location_id': self.location_id.id,
                     'default_project_id': self.project_id.id,
                     'default_description': self.description,
+                    'default_is_general_requisition': self.is_general_requisition
                 }
             else:
                 context = {
@@ -406,7 +410,10 @@ class RequisitionMain(models.Model):
                         req_id.location_id == self[0].location_id for req_id in self) else False,
                     'default_project_id': self[0].project_id.id
                     if self and all(pid.project_id == self[0].project_id for pid in self)
-                    else False
+                    else False,
+                    'default_is_general_requisition': self[0].is_general_requisition if self and all(
+                        req_id.is_general_requisition == self[0].is_general_requisition for req_id in self) else False
+
                 }
 
             return {
@@ -441,6 +448,8 @@ class RequisitionMain(models.Model):
                     'default_location_id': self[0].location_id.id
                     if all(req.location_id == self[0].location_id for req in self) else False,
                     'default_requisition_type': "inventory",
+                    'default_is_general_requisition': self[0].is_general_requisition if self and all(
+                        req_id.is_general_requisition == self[0].is_general_requisition for req_id in self) else False
                 }
             }
 
@@ -829,7 +838,7 @@ class RequisitionMain(models.Model):
             if not requisition.employee_id:
                 raise ValidationError(_('Please Select Employee Before Confirm.'))
             if requisition.requisition_type == 'use':
-                if not requisition.budget_id:
+                if not requisition.budget_id and not requisition.is_general_requisition:
                     raise UserError(_("Please Select Budget First."))
 
                 # Step 0: Check for duplicate products across raw and other product lines
@@ -892,7 +901,7 @@ class RequisitionMain(models.Model):
 
                 # Step 5: Ensure all products in requisition are defined in budget
                 for req_line in requisition.product_service_req_id:
-                    if req_line.product_id.id not in budget_product_ids:
+                    if req_line.product_id.id not in budget_product_ids and not self.is_general_requisition:
                         raise UserError(
                             _("Product [%s] in the requisition is not present in the selected budget.")
                             % req_line.product_id.display_name
