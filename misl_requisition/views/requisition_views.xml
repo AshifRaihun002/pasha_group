@@ -429,6 +429,26 @@
                 </list>
             </field>
         </record>
+        <record id="requisition_inventory_master_list" model="ir.ui.view">
+            <field name="name">requisition.master.list</field>
+            <field name="model">requisition.master</field>
+            <field name="arch" type="xml">
+                <list string="Requisition List" multi_edit="1">
+                    <header>
+
+                    </header>
+                    <field name="name" readonly="1"/>
+                    <field name="requisition_type" readonly="1"/>
+                    <field name="method" column_invisible="1"/>
+                    <field name="employee_id" readonly="1"/>
+                    <field name="requisition_date"/>
+                    <field name="company_id"/>
+                    <field name="approval_stage_id"/>
+                    <field name="state"/>
+                    <field name="receiving_status" optional="hide"/>
+                </list>
+            </field>
+        </record>
         <record id="requisition_master_list_only_master" model="ir.ui.view">
             <field name="name">requisition.master.list.only.master</field>
             <field name="model">requisition.master</field>
@@ -566,11 +586,6 @@
                                                 <span>
                                                     <field name="requisition_type"/>
                                                 </span>
-                                                <!--                                                (-->
-                                                <!--                                                <span>-->
-                                                <!--                                                    <field name="method" invisible="1"/>-->
-                                                <!--                                                </span>-->
-                                                <!--                                                )-->
                                             </t>
                                         </div>
                                     </div>
@@ -741,6 +756,11 @@
             <field name="res_model">requisition.master</field>
             <field name="view_mode">list,kanban,form</field>
             <field name="search_view_id" ref="requisition_master_search"/>
+            <field name="view_ids"
+                   eval="[(5, 0, 0),
+                          (0, 0, {'view_mode': 'list', 'view_id': ref('requisition_inventory_master_list')}),
+                          (0, 0, {'view_mode': 'kanban', 'view_id': ref('requisition_kanban_view')}),
+                          ]"/>
             <field name="domain">[('requisition_type', '=', 'inventory')]</field>
             <field name="context">
                 {'default_requisition_type': 'inventory',

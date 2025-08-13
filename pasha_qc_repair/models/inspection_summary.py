@@ -27,6 +27,24 @@ class InspectionSummary(models.Model):
                 order.inspection_line_ids = [(5, 0, 0)] + inspection_lines
         return res
 
+    def _create_backorder(self):
+        backorders = super()._create_backorder()
+
+        for backorder in backorders:
+            inspection_lines = []
+            for move in backorder.move_ids_without_package:
+                if move.product_id:
+                    inspection_lines.append((0, 0, {
+                        'product_id': move.product_id.id,
+                        'product_uom_qty': move.product_uom_qty,
+                        'quantity': move.quantity,
+                        'uom_id': move.product_uom.id,
+                    }))
+            if inspection_lines:
+                backorder.inspection_line_ids = [(5, 0, 0)] + inspection_lines
+
+        return backorders
+
 
 class StockPickingInspectionLine(models.Model):
     _name = 'stock.picking.inspection.line'

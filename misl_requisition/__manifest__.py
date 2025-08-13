@@ -26,6 +26,8 @@
         "security/requisition_record_rules.xml",
         "views/requisition_views.xml",
         "data/requisition_sequences.xml",
+        "data/requisition_store_PR_action.xml",
+        "data/requisition_store_INV_action.xml",
         "views/product_service_requisition_line_view.xml",
         "views/approval_config_view.xml",
         "views/requisition_menus.xml",

@@ -48,6 +48,7 @@ class InheritedAccountPayRegister(models.TransientModel):
         default="entry",
     )
     has_money_requisition = fields.Boolean(string='Has Money Requisition', default=False)
+    adjust_with_IOU = fields.Boolean(string='Adjust With IOU?', default=False)
 
     @api.depends('journal_id')
     def _compute_available_money_requisition_ids(self):
@@ -85,6 +86,14 @@ class InheritedAccountPayRegister(models.TransientModel):
         for rec in self:
             rec.remaining_money_amount = sum(rec.all_money_requisitions_ids.mapped('remaining_amount'))
 
+    # @api.onchange('adjust_with_IOU')
+    # def _onchange_is_adjustable_with_IOU(self):
+    #     move = self.env['account.move'].browse(self._context.get('active_id'))
+    #     for wizard in self:
+    #         if move:
+    #             for batch in wizard.batches:
+    #                 self._get_batch_available_journals(batch)
+
     @api.model
     def _get_batch_available_journals(self, batch_result):
         journals = super(InheritedAccountPayRegister, self)._get_batch_available_journals(batch_result)
@@ -93,8 +102,13 @@ class InheritedAccountPayRegister(models.TransientModel):
         move_id = self.env['account.move'].browse(active_id)
         self.purchase_requisition_type = move_id.purchase_requisition_type
         self.move_type = move_id.move_type
-        if self.purchase_requisition_type == 'local_purchase':
-            journals = journals.filtered(lambda r: r.is_local_purchase)
+
+        # if self.purchase_requisition_type == 'local_purchase':
+        #     journals = journals.filtered(lambda r: r.is_local_purchase)
+
+        self.adjust_with_IOU = move_id.adjust_with_IOU
+        if self.adjust_with_IOU == True:
+            journals = journals.filtered(lambda r: r.is_adjustable_with_iou)
         return journals
 
     def action_create_payments(self):

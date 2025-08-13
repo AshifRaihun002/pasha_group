@@ -9,3 +9,4 @@ from . import inherit_account_payment
 from . import inherited_account_journal
 from . import project_project_inherit
 from . import iou_return_history
+from . import multi_mr_creation_server_act
