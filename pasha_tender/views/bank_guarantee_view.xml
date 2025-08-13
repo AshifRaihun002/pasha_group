@@ -23,7 +23,7 @@
                                 confirm="Are you sure want to release this Bank Guarantee?"/>
 
                         <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
-                                invisible="state in ('submitted', 'extended', 'cancel')"
+                                invisible="state in ('submitted', 'extended', 'released', 'expired', 'cancel')"
                                 confirm="Are you sure want to cancel this Bank Guarantee?"/>
 
                         <field name="state" widget="statusbar" statusbar_visible="draft,confirm,submitted,released"/>
