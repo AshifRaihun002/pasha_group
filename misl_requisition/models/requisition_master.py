@@ -52,7 +52,7 @@ class RequisitionMain(models.Model):
         compute='_compute_master_requisition_domain_linked_ids',
         store=False
     )
-    is_general_requisition =  fields.Boolean(string='Is-General-Requisition', default=False)
+    is_general_requisition = fields.Boolean(string='Is-General-Requisition', default=False)
     project_id = fields.Many2one(
         'project.project',
         string='Project'
@@ -146,8 +146,14 @@ class RequisitionMain(models.Model):
             'context': {
                 'default_custom_requisition_id': self.id,
                 'default_user_id': self.env.uid,
+                'default_partner_id': self.employee_id.user_id.partner_id.id
+                if self.employee_id.user_id.partner_id and self.employee_id.company_id == self.company_id else False,
                 'default_is_internal': True,
-                'default_location_id': self.source_location_id.id if self.source_location_id else False,
+                # 'default_location_id': self.source_location_id.id if self.source_location_id else False,
+                'default_location_id': self.env["stock.location"].search([
+                                                                                ('usage', '=', 'internal')
+                                                                                ], order='id asc', limit=1).id
+                                                                                if self.company_id else False,
                 'default_location_dest_id': self.location_id.id if self.location_id else False,
                 'default_picking_type_id': self.warehouse_id.int_type_id.id
 
@@ -257,7 +263,7 @@ class RequisitionMain(models.Model):
         for rec in self:
             if rec.requesting_warehouse:
                 # rec.location_id = False
-                rec.location_id =  rec.requesting_warehouse.lot_stock_id
+                rec.location_id = rec.requesting_warehouse.lot_stock_id
             else:
                 rec.location_id = False
 
@@ -770,7 +776,7 @@ class RequisitionMain(models.Model):
     @api.onchange("master_requisition_linked_ids")
     def onchange_master_requisition_linked_ids(self):
         for rec in self:
-            if rec.master_requisition_linked_ids and  rec.requisition_type != 'use':
+            if rec.master_requisition_linked_ids and rec.requisition_type != 'use':
                 if len(rec.master_requisition_linked_ids) == 1:
                     rec.requesting_warehouse = rec.master_requisition_linked_ids.requesting_warehouse.id
                     rec.location_id = rec.master_requisition_linked_ids.location_id.id
