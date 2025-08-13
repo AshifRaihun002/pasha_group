@@ -36,7 +36,7 @@
                             <group string="Other Information">
                                 <field name="preparation_date"/>
                                 <field name="requested_by"/>
-                                <field name="company_id" domain="[('id', 'in', allowed_company_ids)]"/>
+                                <field name="company_id" domain="[('id', 'in', company_id)]"/>
                                 <field name="responsible_id"/>
                                 <field name="docs_complete" invisible="1"/>
                             </group>
@@ -47,28 +47,28 @@
                                 <group>
                                     <group string="Mandatory Documents">
                                         <field name="trade_license_filename" invisible="1"/>
-                                        <field name="trade_license" filename="trade_license_filename" widget=""/>
+                                        <field name="trade_license" filename="trade_license_filename" widget="pdf_viewer"/>
                                         <field name="trade_license_expiry"/>
 
                                         <field name="tin_filename" invisible="1"/>
-                                        <field name="tin_certificate" filename="tin_filename"/>
+                                        <field name="tin_certificate" filename="tin_filename" widget="pdf_viewer"/>
                                         <field name="tin_number"/>
 
                                         <field name="tax_clearance_filename" invisible="1"/>
-                                        <field name="tax_clearance" filename="tax_clearance_filename"/>
+                                        <field name="tax_clearance" filename="tax_clearance_filename" widget="pdf_viewer"/>
                                         <field name="tax_clearance_expiry"/>
 
                                         <field name="bank_solvency_filename" invisible="1"/>
-                                        <field name="bank_solvency" filename="bank_solvency_filename"/>
+                                        <field name="bank_solvency" filename="bank_solvency_filename" widget="pdf_viewer"/>
                                         <field name="bank_solvency_expiry"/>
                                         <field name="technical_notes"/>
                                     </group>
 
                                     <group string="Additional Documents">
                                         <field name="cv_filename" invisible="1"/>
-                                        <field name="cv_document" filename="cv_filename"/>
+                                        <field name="cv_document" filename="cv_filename" widget="pdf_viewer"/>
                                         <field name="vat_filename" invisible="1"/>
-                                        <field name="vat_certificate" filename="vat_filename"/>
+                                        <field name="vat_certificate" filename="vat_filename" widget="pdf_viewer"/>
                                         <field name="vat_number"/>
                                         <!-- Include all other document fields -->
                                     </group>
@@ -83,7 +83,7 @@
                                     <field name="authorized_person_name"/>
                                     <separator/>
                                     <field name="commercial_notes" placeholder="Commercial Preparation Note"/>
-                                    <field name="attachment" string="Upload Commercial doc"/>
+                                    <field name="attachment" string="Upload Commercial doc" widget="pdf_viewer"/>
                                 </group>
                             </page>
                         </notebook>
