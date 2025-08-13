@@ -16,6 +16,7 @@ class BudgetManagement(models.Model):
     _name = 'budget.management'
     _description = 'Budget Management'
     _inherit = ['mail.thread', 'mail.activity.mixin']
+    _track = True
 
     name = fields.Char(string='Budget Reference', required=True, copy=False, readonly=True,
                        default=lambda self: _('New'))
@@ -1546,6 +1547,7 @@ class BudgetManagement(models.Model):
 class BudgetRawMaterialLine(models.Model):
     _name = 'budget.raw.material.line'
     _description = 'Budget Raw Material Line'
+
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product')
