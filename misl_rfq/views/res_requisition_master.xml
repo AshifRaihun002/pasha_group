@@ -55,8 +55,8 @@
                 </xpath>
                 <xpath expr="//notebook/page[1]/field[@name='product_service_req_id']/list/field[@name='reason']"
                        position="before">
-                    <field name="last_vendor_id" domain="[('is_vendor', '=', True)]" width="120px"
-                           column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
+                    <field name="last_vendor_id" domain="[('is_vendor', '=', True)]" width="120px" optional="hide"
+                           column_invisible="parent.requisition_type not in ('purchase')"/>
                     <field name="po_unit_price" width="50px"
                            column_invisible="parent.requisition_type not in ('purchase')" optional="hide"/>
                     <field name="qo_partner_id" domain="[('is_vendor', '=', True)]" width="50px" optional="show"
@@ -73,7 +73,7 @@
                     <field name="unit_price" column_invisible="1" force_save="1"/>
                     <field name="payment_type" force_save="1"
                            column_invisible="parent.requisition_type not in ('purchase')" width="50px"/>
-                    <field name="purchase_currency_type" width="50px"/>
+                    <field name="purchase_currency_type" column_invisible="parent.requisition_type not in ('purchase')" width="50px"/>
                     <field name="price_subtotal" column_invisible="1" force_save="1"/>
                     <field name="qo_quantity" width="50px" optional="hide"
                            column_invisible="parent.requisition_type not in ('purchase')"/>
