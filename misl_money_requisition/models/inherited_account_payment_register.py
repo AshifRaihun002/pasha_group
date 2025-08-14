@@ -111,6 +111,9 @@ class InheritedAccountPayRegister(models.TransientModel):
         # self.adjust_with_IOU = move_id.adjust_with_IOU
         if self.adjust_with_IOU == True:
             journals = journals.filtered(lambda r: r.is_adjustable_with_iou)
+
+        else:
+            journals = journals.filtered(lambda r: not r.is_adjustable_with_iou)
         return journals
 
     def action_create_payments(self):
