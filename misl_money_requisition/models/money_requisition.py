@@ -733,7 +733,7 @@ class InheritMasterRequisition(models.Model):
             'res_id': money_requisition.id,
             'view_id': self.env.ref('misl_money_requisition.money_requisition_master_form').id,
             'domain': [('id', '=', money_requisition.id)],
-            'target': 'main',
+            'target': 'current',
             # 'tag': 'reload'
         }
 

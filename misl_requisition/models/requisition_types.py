@@ -14,7 +14,7 @@ class ProductServiceRequisition(models.Model):
         return self.env['hr.employee'].search([('user_id', '=', self.env.user.id)], limit=1)
 
     requisition_id = fields.Many2one('requisition.master', ondelete='cascade')
-    master_requisition_id = fields.Many2one('requisition.master', related='master_requisition_line_id.requisition_id', string='Store Requisition Ref')
+    master_requisition_id = fields.Many2one('requisition.master', related='master_requisition_line_id.requisition_id', string='Store Requisitions')
     requisition_reference = fields.Char(related="requisition_id.name")
 
     employee_id = fields.Many2one('hr.employee', 'Requisitioner', related='requisition_id.employee_id')
@@ -28,7 +28,15 @@ class ProductServiceRequisition(models.Model):
     description = fields.Many2many(related='product_id.product_template_variant_value_ids', string="Description")
     budget_product_qty = fields.Float('Quantity of Budget', default=0.0, compute="_compute_budget_product_qty",
                                       store=True)
-    store_consumed_qty = fields.Float(string="SR Consumed Qty")
+    # store_consumed_qty = fields.Float(string="SR Consumed Qty") :
+    # storing false due to update previous requisition's store_consumed_qty to total store_consumed_qty(except cancel)
+    store_consumed_qty = fields.Float(
+        string="SR Qty(Total)",
+        compute="_compute_store_consumed_qty",
+        store=False,
+        readonly=True
+    )
+
     product_qty = fields.Float('Requesting Quantity', digits='Product Unit of Measure', default=1, required=True)
     budget_qty = fields.Float('Budget Quantity', digits='Product Unit of Measure')
     rem_budget_qty = fields.Float('Remaining Budget Quantity', digits='Product Unit of Measure')
@@ -54,6 +62,28 @@ class ProductServiceRequisition(models.Model):
     on_hand_qty = fields.Float(string='On Hand Quantity', digits='Product Unit of Measure', compute="_get_project_on_hand_qty", store=True)
     #
     overall_received_qty = fields.Float(string='Overall Received Quantity (Project)', digits='Product Unit of Measure', compute="_get_overall_received_qty")
+
+    # for store Requisition (main) line's store_consumed_qty re-calculation for full/partial operations
+
+    @api.depends('requisition_id.requisition_type', 'product_id', 'requisition_id.budget_id',
+                 'requisition_id.project_id', 'requisition_id.state', 'product_qty')
+    def _compute_store_consumed_qty(self):
+        for line in self:
+            if not line.product_id or not line.requisition_id:
+                line.store_consumed_qty = 0.0
+                continue
+
+            total_qty = sum(
+                self.env['requisition.product.service'].sudo().search([
+                    ('requisition_id.requisition_type', '=', 'use'),
+                    ('product_id', '=', line.product_id.id),
+                    ('requisition_id.budget_id', '=', line.requisition_id.budget_id.id),
+                    ('requisition_id.project_id', '=', line.requisition_id.project_id.id),
+                    ('requisition_id.state', 'not in', ['cancel']),
+                ]).mapped('product_qty')
+            )
+            line.store_consumed_qty = total_qty
+
 
     @api.depends('requisition_id.budget_id', 'product_id')
     def _compute_budget_product_qty(self):
