@@ -77,7 +77,7 @@
                         <group readonly="state in ('done', 'cancel', 'closed')">
                             <field name="name"/>
                             <field name="initiator"/>
-                            <field name="is_user_approver"/>
+                            <field name="is_user_approver" invisible="1"/>
                             <field name="department_name" readonly="true" force_save="1"/>
                             <field name="approval_config_id" readonly="state != 'draft'"
                                    options="{'no_quick_create': True, 'no_create_edit': True}" force_save="1"

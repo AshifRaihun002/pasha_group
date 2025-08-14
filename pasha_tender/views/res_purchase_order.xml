@@ -23,6 +23,15 @@
                     <attribute name="readonly">tender_ids</attribute>
                     <attribute name="force_save">1</attribute>
                 </xpath>
+                <xpath expr="//field[@name='purchase_payment_type']" position="attributes">
+                    <attribute name="readonly">tender_ids</attribute>
+                    <attribute name="force_save">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='requisition_master_ids']" position="attributes">
+                    <attribute name="invisible">tender_ids</attribute>
+                    <attribute name="force_save">1</attribute>
+                </xpath>
 
                 <xpath expr="//notebook/page[1]/field[@name='order_line']" position="attributes">
                     <attribute name="readonly">tender_ids</attribute>

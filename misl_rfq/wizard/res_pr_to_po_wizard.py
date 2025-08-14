@@ -50,6 +50,7 @@ class PRToPOWizard(models.TransientModel):
             po_datas[key]['order_line'].append({
                 'requisition_id': line.requisition_id.id,
                 'requisition_line_id': line.requisition_line_id.id,
+                'cs_id': line.cs_ref_id.id if line.cs_ref_id else False,
                 'product_id': line.product_id.id,
                 'product_qty': line.product_qty,
                 'product_uom': line.product_uom.id,
@@ -111,6 +112,7 @@ class RFQWizardLine(models.TransientModel):
             ('local_purchase', 'Local Purchase')
         ], string="Payment Type", default='local_purchase')
     qo_partner_id = fields.Many2one('res.partner', string="Selected Vendor")
+    cs_ref_id = fields.Many2one('comparative.statement', string=" Last CS")
     purchase_currency_type = fields.Selection(
         [
             ('local_purchase', 'Local Purchase'),
