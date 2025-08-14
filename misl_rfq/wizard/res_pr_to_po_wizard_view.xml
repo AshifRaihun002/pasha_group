@@ -19,6 +19,7 @@
                                     <list editable="bottom" create="false" edit="true">
                                         <field name="requisition_id" column_invisible="1"/>
                                         <field name="requisition_line_id" column_invisible="1"/>
+                                        <field name="cs_ref_id"/>
                                         <field name="product_id" readonly="1" force_save="1"/>
                                         <field name="product_qty"/>
                                         <field name="product_uom" readonly="1" force_save="1"/>
@@ -26,8 +27,8 @@
                                         <field name="purchase_currency_type" readonly="1" force_save="1"/>
                                         <field name="price_subtotal" readonly="1" force_save="1"/>
                                         <field name="payment_type" readonly="1" force_save="1"/>
-                                        <field name="qo_partner_id" width="50px" optional="show" required="1"
-                                               readonly="payment_type=='local_purchase'" force_save="1"/>
+                                        <field name="qo_partner_id" width="100px" optional="show" required="1"
+                                               domain="[('is_vendor', '=', True)]" readonly="cs_ref_id" force_save="1"/>
                                     </list>
                                 </field>
                             </page>
