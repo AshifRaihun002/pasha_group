@@ -41,7 +41,7 @@
             <field name="inherit_id" ref="purchase.purchase_order_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='partner_id']" position="attributes">
-                    <attribute name="readonly">state in ('purchase','done','cancel') or requisition_master_ids</attribute>
+                    <attribute name="readonly">state in ('purchase','done','cancel')</attribute>
                     <attribute name="force_save">1</attribute>
                     <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
                 </xpath>
@@ -126,9 +126,9 @@
                     <field name="requisition_line_id" column_invisible="1"/>
                 </xpath>
 
-                <xpath expr="//field[@name='order_line']/list/field[@name='cs_id']" position="after">
-                    <field name="rfq_id" readonly="1" force_save="1"/>
-                </xpath>
+<!--                <xpath expr="//field[@name='order_line']/list/field[@name='cs_id']" position="after">-->
+<!--                    <field name="rfq_id" readonly="1" force_save="1"/>-->
+<!--                </xpath>-->
 
                 <xpath expr="//notebook" position="inside">
                     <page string="Additional Information">
