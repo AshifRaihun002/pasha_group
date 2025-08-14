@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="repair_order_form_inherit_order_inherited" model="ir.ui.view">
+        <field name="name">repair.order.form.inherit.order</field>
+        <field name="model">repair.order</field>
+        <field name="inherit_id" ref="repair.view_repair_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='tag_ids']" position="after">
+                <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"
+                       readonly="state !=  'draft'" domain="[('company_id', '=', company_id)]" required="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!--    embedded action for repair-->
+    <record id="project_embedded_action_repairs" model="ir.embedded.actions">
+        <field name="parent_res_model">project.project</field>
+        <field name="sequence">95</field>
+        <field name="name">Repairs</field>
+        <field name="parent_action_id" ref="project.act_project_project_2_project_task_all"/>
+        <field name="python_method">action_repair_order_for_embedded</field>
+        <field name="groups_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <!--    embedded action for repair(ends) -->
+</odoo>

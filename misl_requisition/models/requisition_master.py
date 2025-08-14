@@ -381,7 +381,7 @@ class RequisitionMain(models.Model):
             'context': {
                 'default_requisition_type': 'purchase'
             },
-            'target': 'main',
+            'target': 'currentz',
             # 'tag': 'reload'
         }
 
@@ -839,6 +839,35 @@ class RequisitionMain(models.Model):
                 if line.product_qty <= 0:
                     raise ValidationError("Requesting Quantity can not be Zero or negative")
 
+
+    # Step 6: Validate quantities against both budget line types
+    def validate_budget_lines(self, req_line, budget_lines, line_type_label, product_qty_map, consumed_product_qty_map):
+
+        for budget_line in budget_lines:
+            product_id = budget_line.product_id.id
+            allowed_qty = budget_line.quantity
+            req_qty = product_qty_map.get(product_id, 0.0)
+            consumed_qty = consumed_product_qty_map.get(product_id, 0.0)
+
+            if product_id != req_line.product_id.id:
+                continue
+
+            if (not self.env.user.has_group(
+                    'misl_requisition.misl_sr_requisition_budget')) and req_qty > allowed_qty:
+                raise UserError(
+                    _("Requisition quantity for [%s] (%s) exceeds budgeted quantity.\n"
+                      "Allowed: %.2f, Requested: %.2f")
+                    % (budget_line.product_id.display_name, line_type_label, allowed_qty, req_qty)
+                )
+            else:
+                # if req_qty > allowed_qty:
+                #     pass
+
+                budget_line.sudo().write({'store_consumed_qty': consumed_qty})
+                # req_line.sudo().write({'store_consumed_qty': consumed_qty})
+
+
+
     def confirm(self):
         for requisition in self:
             if not requisition.employee_id:
@@ -880,30 +909,7 @@ class RequisitionMain(models.Model):
                 # Step 4: Collect all budgeted product IDs
                 budget_product_ids = raw_products.union(other_products)
 
-                # Step 6: Validate quantities against both budget line types
-                def validate_budget_lines(req_line, budget_lines, line_type_label):
-                    for budget_line in budget_lines:
-                        product_id = budget_line.product_id.id
-                        allowed_qty = budget_line.quantity
-                        req_qty = product_qty_map.get(product_id, 0.0)
-                        consumed_qty = consumed_product_qty_map.get(product_id, 0.0)
 
-                        if product_id != req_line.product_id.id:
-                            continue
-
-                        if (not self.env.user.has_group(
-                                'misl_requisition.misl_sr_requisition_budget')) and req_qty > allowed_qty:
-                            raise UserError(
-                                _("Requisition quantity for [%s] (%s) exceeds budgeted quantity.\n"
-                                  "Allowed: %.2f, Requested: %.2f")
-                                % (budget_line.product_id.display_name, line_type_label, allowed_qty, req_qty)
-                            )
-                        else:
-                            # if req_qty > allowed_qty:
-                            #     pass
-
-                            budget_line.sudo().write({'store_consumed_qty': consumed_qty})
-                            req_line.sudo().write({'store_consumed_qty': consumed_qty})
 
                 # Step 5: Ensure all products in requisition are defined in budget
                 for req_line in requisition.product_service_req_id:
@@ -915,10 +921,11 @@ class RequisitionMain(models.Model):
 
                     else:
                         if req_line.product_id.id in raw_products:
-                            validate_budget_lines(req_line, requisition.budget_id.raw_material_line_ids, "Raw Material")
+                            self.validate_budget_lines(req_line, requisition.budget_id.raw_material_line_ids, "Raw Material",
+                                                       product_qty_map, consumed_product_qty_map)
 
                         elif req_line.product_id.id in other_products:
-                            validate_budget_lines(req_line, requisition.budget_id.other_product_line_ids,
+                            self.validate_budget_lines(req_line, requisition.budget_id.other_product_line_ids,
                                                   "Other Product")
 
             # Final state update
