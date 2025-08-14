@@ -16,7 +16,7 @@ class InheritedAccountMove(models.Model):
     purchase_requisition_type = fields.Selection(
         [('cash_purchase', 'Cash Purchase'), ('credit_purchase', 'Credit Purchase'),
             ('local_purchase', 'Local Purchase')], string="Purchase Type", tracking=True)
-    adjust_with_IOU = fields.Boolean(string='Adjust With IOU?', default=False)
+    # adjust_with_IOU = fields.Boolean(string='Adjust With IOU?', default=False)
 
     has_money_requisition = fields.Boolean(string='Has Money Requisition', default=False)
     def action_register_payment(self):

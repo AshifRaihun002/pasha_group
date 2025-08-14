@@ -1,5 +1,3 @@
-from email.policy import default
-
 from odoo import api, models, fields, _
 from odoo.exceptions import UserError
 
@@ -86,13 +84,17 @@ class InheritedAccountPayRegister(models.TransientModel):
         for rec in self:
             rec.remaining_money_amount = sum(rec.all_money_requisitions_ids.mapped('remaining_amount'))
 
-    # @api.onchange('adjust_with_IOU')
-    # def _onchange_is_adjustable_with_IOU(self):
-    #     move = self.env['account.move'].browse(self._context.get('active_id'))
-    #     for wizard in self:
-    #         if move:
-    #             for batch in wizard.batches:
-    #                 self._get_batch_available_journals(batch)
+    @api.onchange('adjust_with_IOU')
+    def _onchange_adjust_with_IOU(self):
+        """Trigger recomputation of available journals when adjust_with_IOU changes"""
+        # Force recomputation of available journals by invalidating the cache
+        self.invalidate_recordset(['available_journal_ids'])
+        # Trigger the computation
+        self._compute_available_journal_ids()
+
+        # Reset journal_id if it's no longer available
+        if self.journal_id and self.journal_id not in self.available_journal_ids:
+            self.journal_id = False
 
     @api.model
     def _get_batch_available_journals(self, batch_result):
@@ -106,7 +108,7 @@ class InheritedAccountPayRegister(models.TransientModel):
         # if self.purchase_requisition_type == 'local_purchase':
         #     journals = journals.filtered(lambda r: r.is_local_purchase)
 
-        self.adjust_with_IOU = move_id.adjust_with_IOU
+        # self.adjust_with_IOU = move_id.adjust_with_IOU
         if self.adjust_with_IOU == True:
             journals = journals.filtered(lambda r: r.is_adjustable_with_iou)
         return journals
