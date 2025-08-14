@@ -197,8 +197,7 @@ class InheritPurchaseOrder(models.Model):
 class PurchaseOrderLineExt(models.Model):
     _inherit = 'purchase.order.line'
 
-    rfq_id = fields.Many2one('request.for.quotation', string='RFQ ID')
     cs_id = fields.Many2one('comparative.statement', string="CS")
-    rfq_ref_id = fields.Many2one('request.for.quotation', string='RFQ Ref. ID', related='cs_id.rfq_id', store=False)
+    rfq_ref_id = fields.Many2one('request.for.quotation', string='RFQ ID', related='cs_id.rfq_id', store=True)
     requisition_id = fields.Many2one('requisition.master')
     requisition_line_id = fields.Many2one('requisition.product.service')
