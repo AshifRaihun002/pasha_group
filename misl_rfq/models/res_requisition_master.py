@@ -199,6 +199,7 @@ class RequisitionMasterExt(models.Model):
                 'price_subtotal': line.remaining_qty * line.unit_price,
                 'payment_type': line.payment_type,
                 'qo_partner_id': line.qo_partner_id.id,
+                'cs_ref_id': line.cs_ref_id.id if line.cs_ref_id else False,
                 'purchase_currency_type': line.purchase_currency_type,
             }) for line in req.product_service_req_id if line.remaining_qty > 0])
         # purchase_payment_type = self.mapped('purchase_requisition_type')
@@ -240,8 +241,7 @@ class RequisitionLineExt(models.Model):
     qo_quantity = fields.Float(string="CS Qty")
     qo_unit_price = fields.Float(string="CS U.Price")
     qo_price_subtotal = fields.Float(string="CS P.Subtotal")
-    qo_partner_id = fields.Many2one(
-        'res.partner', string="Selected Vendor", default=lambda self: self.env.company.po_vendor_id.id)
+    qo_partner_id = fields.Many2one('res.partner', string="CS Vendor")
     purchase_currency_type = fields.Selection(
         [
             ('local_purchase', 'Local Purchase'),
@@ -249,14 +249,15 @@ class RequisitionLineExt(models.Model):
         ], string="Purchase Currency Types", default="local_purchase"
     )
 
-    @api.onchange('payment_type')
-    def _onchange_payment_type(self):
-        if self.payment_type == 'local_purchase' and self.requisition_id.requisition_type == 'purchase':
-            if not self.env.company.po_vendor_id.id:
-                raise ValidationError(_("Please set default vendor for local purchase."))
-            self.qo_partner_id = self.env.company.po_vendor_id.id
-        else:
-            self.qo_partner_id = None
+    # @api.onchange('payment_type')
+    # def _onchange_payment_type(self):
+    #     """NOTE:: Remove this method because of RFQ mandatory  for local purchase."""
+    #     if self.payment_type == 'local_purchase' and self.requisition_id.requisition_type == 'purchase':
+    #         if not self.env.company.po_vendor_id.id:
+    #             raise ValidationError(_("Please set default vendor for local purchase."))
+    #         self.qo_partner_id = self.env.company.po_vendor_id.id
+    #     else:
+    #         self.qo_partner_id = None
 
     @api.onchange('product_id')
     def _onchange_product_id_set_currency_type(self):

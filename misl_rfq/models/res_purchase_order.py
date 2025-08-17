@@ -16,7 +16,6 @@ class InheritPurchaseOrder(models.Model):
         ('done', 'Locked'),
         ('cancel', 'Cancelled')
     ], string='Status', readonly=True, index=True, copy=False, default='draft', tracking=True)
-    rfq_id = fields.Many2one('request.for.quotation', string='RFQ ID')
     approval_config_id = fields.Many2one(
         'approval.config', string='Approval Type', compute='_compute_approval_config_id', store=True
     )
@@ -36,11 +35,9 @@ class InheritPurchaseOrder(models.Model):
     approval_history_line_ids = fields.One2many(
         'po.approval.history', 'po_id', string="Approval History")
     is_user_approver = fields.Boolean(string='Is User Approver', compute='_compute_is_user_approver')
-    qo_id = fields.Many2one('quotation.order', string='Quotation Order')
     requisition_master_ids = fields.Many2many(
         'requisition.master', string="Purchase Requisition", store=True
     )
-    comparative_statement_id = fields.Many2one('comparative.statement', string="Comparative Statement")
     company_person_id = fields.Many2one(
         'hr.employee', domain="[('company_id', '=', company_id)]", string='Company Contract Person'
     )
@@ -88,11 +85,6 @@ class InheritPurchaseOrder(models.Model):
                 rec.stage_id = self.env["approval.line"].search([
                     ('config_id', '=', rec.approval_config_id.id)
                 ], limit=1).id
-
-    @api.onchange('rfq_id')
-    def _onchange_rfq_id(self):
-        if self.rfq_id:
-            self.requisition_master_ids = [(6, 0, self.rfq_id.requisition_master_ids.ids)]
 
     def total_amount_inwords(self):
         self.ensure_one()
@@ -205,25 +197,7 @@ class InheritPurchaseOrder(models.Model):
 class PurchaseOrderLineExt(models.Model):
     _inherit = 'purchase.order.line'
 
-    rfq_id = fields.Many2one('request.for.quotation', string='RFQ ID', compute='compute_rfq_and_rfq_line')
+    cs_id = fields.Many2one('comparative.statement', string="CS")
+    rfq_ref_id = fields.Many2one('request.for.quotation', string='RFQ ID', related='cs_id.rfq_id', store=True)
     requisition_id = fields.Many2one('requisition.master')
     requisition_line_id = fields.Many2one('requisition.product.service')
-
-    @api.depends('order_id.rfq_id')
-    def compute_rfq_and_rfq_line(self):
-        for rec in self:
-            rec.rfq_id = rec.order_id.rfq_id.id
-
-    @api.depends('order_id.qo_id')
-    def _compute_price_unit_and_date_planned_and_name(self):
-        res = super()._compute_price_unit_and_date_planned_and_name()
-        for line in self:
-            if line.order_id.qo_id and line.requisition_id:
-                for qo_line in line.order_id.qo_id.quotation_line_ids:
-                    if qo_line.product_id == line.product_id and qo_line.pr_line_id == line.requisition_line_id:
-                        line.price_unit = qo_line.unit_price
-            elif not line.order_id.qo_id and line.requisition_id:
-                line.price_unit = line.requisition_line_id.unit_price
-            else:
-                line.price_unit = 0.0
-        return res

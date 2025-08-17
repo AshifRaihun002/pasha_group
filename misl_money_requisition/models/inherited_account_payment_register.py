@@ -1,5 +1,3 @@
-from email.policy import default
-
 from odoo import api, models, fields, _
 from odoo.exceptions import UserError
 
@@ -81,23 +79,22 @@ class InheritedAccountPayRegister(models.TransientModel):
         else:
             self.all_money_requisitions_ids = [(5, 0, 0)]
 
-    # @api.onchange('adjust_with_IOU')
-    # def _onchange_is_adjustable_with_IOU(self):
-    #     move = self.env['account.move'].browse(self._context.get('active_id'))
-    #     for rec in self:
-    #         if move:
-    #             batch_result = [{
-    #                 'lines': move.line_ids.filtered(
-    #                     lambda l: l.account_type == 'asset_receivable' or l.account_type == 'liability_payable'),
-    #                 'payment_values': {},
-    #                 'currency': move.currency_id,
-    #             }]
-    #             rec._get_batch_available_journals(batch_result)
-
     @api.depends('all_money_requisitions_ids.remaining_amount')
     def _compute_remaining_money_amount(self):
         for rec in self:
             rec.remaining_money_amount = sum(rec.all_money_requisitions_ids.mapped('remaining_amount'))
+
+    @api.onchange('adjust_with_IOU')
+    def _onchange_adjust_with_IOU(self):
+        """Trigger recomputation of available journals when adjust_with_IOU changes"""
+        # Force recomputation of available journals by invalidating the cache
+        self.invalidate_recordset(['available_journal_ids'])
+        # Trigger the computation
+        self._compute_available_journal_ids()
+
+        # Reset journal_id if it's no longer available
+        if self.journal_id and self.journal_id not in self.available_journal_ids:
+            self.journal_id = False
 
     @api.model
     def _get_batch_available_journals(self, batch_result):
@@ -107,13 +104,16 @@ class InheritedAccountPayRegister(models.TransientModel):
         move_id = self.env['account.move'].browse(active_id)
         self.purchase_requisition_type = move_id.purchase_requisition_type
         self.move_type = move_id.move_type
+
         # if self.purchase_requisition_type == 'local_purchase':
         #     journals = journals.filtered(lambda r: r.is_local_purchase)
 
-        self.adjust_with_IOU = move_id.adjust_with_IOU
+        # self.adjust_with_IOU = move_id.adjust_with_IOU
         if self.adjust_with_IOU == True:
             journals = journals.filtered(lambda r: r.is_adjustable_with_iou)
 
+        else:
+            journals = journals.filtered(lambda r: not r.is_adjustable_with_iou)
         return journals
 
     def action_create_payments(self):

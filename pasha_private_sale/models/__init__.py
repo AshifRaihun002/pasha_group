@@ -6,3 +6,5 @@ from . import sales_order_stages
 from . import sale_order_inherit
 from . import product_template_inherit
 from . import inherited_stock_picking_delivery
+from . import inherited_repair_order
+from . import inherited_project_project
