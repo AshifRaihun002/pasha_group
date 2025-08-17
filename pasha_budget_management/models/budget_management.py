@@ -16,6 +16,8 @@ class BudgetManagement(models.Model):
     _name = 'budget.management'
     _description = 'Budget Management'
     _inherit = ['mail.thread', 'mail.activity.mixin']
+    _order = 'id desc'
+    _track = True
 
     name = fields.Char(string='Budget Reference', required=True, copy=False, readonly=True,
                        default=lambda self: _('New'))
@@ -25,8 +27,8 @@ class BudgetManagement(models.Model):
         # ('sale_order', 'Sales Order Wise')
     ], string='Budget Type', required=True, default='project')
 
-    project_id = fields.Many2one('project.project', string='Project')
-    sale_order_id = fields.Many2one('sale.order', string='Sales Order', domain="[('state', 'in', ['draft', 'sent','sale', 'done']),('project_id', '=', project_id)]")
+    project_id = fields.Many2one('project.project', string='Project' , tracking=True)
+    sale_order_id = fields.Many2one('sale.order', string='Sales Order', domain="[('state', 'in', ['draft', 'sent','sale', 'done']),('project_id', '=', project_id)]", tracking=True)
     product_id = fields.Many2one('product.product', string='Product',     domain="[('id', 'in', allowed_product_ids)]")
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
@@ -81,7 +83,7 @@ class BudgetManagement(models.Model):
                                               readonly=True
                                               )
 
-    notes = fields.Text(string='Notes')
+    notes = fields.Text(string='Notes', tracking=True)
 
     merged_budget_ids = fields.One2many(
         'budget.management',
@@ -103,6 +105,155 @@ class BudgetManagement(models.Model):
         compute="_compute_finish_product_line_count",
         store=False,
     )
+
+    revised_from_id = fields.Many2one(
+        'budget.management',
+        string='Revised From',
+        readonly=True,
+        help="Reference to the original budget this was revised from"
+    )
+    revision_count = fields.Integer(
+        string='Revisions',
+        compute='_compute_revision_count'
+    )
+
+    # def action_revise(self):
+    #     self.ensure_one()
+    #
+    #     # Create a new budget (skip One2many auto-copy)
+    #     new_budget = self.copy(default={
+    #         'name': f"{self.name} (REV-{fields.Date.today()})",
+    #         'revised_from_id': self.id,
+    #         'state': 'draft',
+    #         'raw_material_line_ids': [],
+    #         'finish_product_line_ids': [],
+    #         'other_product_line_ids': [],
+    #         'other_cost_line_ids': [],
+    #         'material_consumption_line_ids': [],
+    #         'other_cost_budgeted_line_ids': [],
+    #         'merged_budget_ids': [],  # Prevent auto-copy
+    #     })
+    #
+    #     # Copy all related records (including merged budgets)
+    #     self._copy_related_records(self, new_budget)
+    #
+    #     # Link merged budgets to the NEW revised budget (not original)
+    #     for child_budget in self.merged_budget_ids:
+    #         child_budget.copy(default={
+    #             'merged_from_budget_id': new_budget.id,  # Link to new parent
+    #         })
+    #
+    #     return {
+    #         'type': 'ir.actions.act_window',
+    #         'res_model': 'budget.management',
+    #         'res_id': new_budget.id,
+    #         'view_mode': 'form',
+    #         'target': 'current',
+    #     }
+
+    def _compute_revision_count(self):
+        for budget in self:
+            budget.revision_count = self.search_count([
+                ('revised_from_id', '=', budget.id)
+            ])
+
+    def action_view_revisions(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Budget Revisions',
+            'res_model': 'budget.management',
+            'view_mode': 'list,form',
+            'domain': [('revised_from_id', '=', self.id)],
+        }
+
+    def action_revise(self):
+        self.ensure_one()
+
+        # Calculate revision number
+        revision_number = self._get_next_revision_number()
+
+        # Create new budget name with revision suffix
+        new_name = f"{self.name} - {revision_number:02d}"
+
+        # Create new budget with basic fields (skip One2many)
+        new_budget = self.copy(default={
+            'name': new_name,
+            'revised_from_id': self.id,
+            'state': 'draft',
+            'raw_material_line_ids': [],
+            'finish_product_line_ids': [],
+            'other_product_line_ids': [],
+            'other_cost_line_ids': [],
+            'material_consumption_line_ids': [],
+            'other_cost_budgeted_line_ids': [],
+            'merged_budget_ids': [],
+            'merged_from_budget_id': False,
+        })
+
+        # Copy all direct line items
+        self._copy_budget_lines(self, new_budget)
+
+        # Handle merged budgets recursively
+        self._copy_merged_budgets(self, new_budget)
+
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'budget.management',
+            'res_id': new_budget.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
+
+    def _get_next_revision_number(self):
+        """More robust revision number calculation"""
+        existing_revisions = self.search([
+            ('revised_from_id', '=', self.id)
+        ], order='create_date desc')
+
+        # Try to extract number from most recent revision first
+        if existing_revisions:
+            last_rev = existing_revisions[0]
+            if '-' in last_rev.name:
+                try:
+                    last_num = int(last_rev.name.split('-')[-1].strip())
+                    return last_num + 1
+                except ValueError:
+                    pass
+
+        # Fallback: count existing revisions
+        return len(existing_revisions) + 1
+
+    def _copy_budget_lines(self, source_budget, dest_budget):
+        """Copy all line items from source to destination budget"""
+        line_fields = [
+            'raw_material_line_ids',
+            'finish_product_line_ids',
+            'other_product_line_ids',
+            'other_cost_line_ids',
+            'material_consumption_line_ids',
+            'other_cost_budgeted_line_ids',
+        ]
+
+        for field in line_fields:
+            for line in source_budget[field]:
+                line.copy(default={'budget_id': dest_budget.id})
+
+    def _copy_merged_budgets(self, source_budget, dest_budget):
+        """Recursively copy merged budgets and their lines"""
+        for child_budget in source_budget.merged_budget_ids:
+            # Create new child budget
+            new_child = child_budget.copy(default={
+                'merged_from_budget_id': dest_budget.id,
+                'revised_from_id': child_budget.id,
+                'state': 'draft',
+            })
+
+            # Copy child's line items
+            self._copy_budget_lines(child_budget, new_child)
+
+            # Recursively handle nested merged budgets
+            self._copy_merged_budgets(child_budget, new_child)
 
     def _compute_finish_product_line_count(self):
         for record in self:
@@ -446,18 +597,15 @@ class BudgetManagement(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        # First create all records
         records = super().create(vals_list)
-
-        # Then update names based on actual budget_type values
         for record in records:
             if not record.name or record.name == _('New'):
                 if record.budget_type == 'product':
                     sequence_code = 'cost.management'
-                else:  # Default to project budget type
+                else:
                     sequence_code = 'budget.management'
-                record.write({'name': self.env['ir.sequence'].next_by_code(sequence_code) or _('New')})
-
+                # Format as BU/0001 style
+                record.name = self.env['ir.sequence'].next_by_code(sequence_code) or _('New')
         return records
 
     def action_merge_budgets(self):
@@ -1550,17 +1698,18 @@ class BudgetRawMaterialLine(models.Model):
     _name = 'budget.raw.material.line'
     _description = 'Budget Raw Material Line'
 
+
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
-    product_id = fields.Many2one('product.product', string='Product')
+    product_id = fields.Many2one('product.product', string='Product' , tracking=True)
     item_origin = fields.Selection(
         [('local', 'Local'), ('foreign', 'Foreign')],
         string='Item Origin',
         default='local',
-        help='Indicates whether this product is Local or Foreign'
+        help='Indicates whether this product is Local or Foreign', tracking=True
     )
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True)
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
-    unit_price = fields.Float(string='Cost Price')
+    unit_price = fields.Float(string='Cost Price', tracking=True)
     sale_price = fields.Float(string='Sales Price')
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
 
@@ -1713,10 +1862,10 @@ class BudgetFinishProductLine(models.Model):
     _description = 'Budget Finish Product Line'
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
-    product_id = fields.Many2one('product.product', string='Product')
-    quantity = fields.Float(string='Quantity', default=1.0)
+    product_id = fields.Many2one('product.product', string='Product', tracking=True)
+    quantity = fields.Float(string='Quantity', default=1.0, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
-    unit_price = fields.Float(string='Cost Price', digits='Product Price', compute='_compute_cost_price', store=True)
+    unit_price = fields.Float(string='Cost Price', digits='Product Price', compute='_compute_cost_price', store=True, tracking=True)
 
     # Fields for user input
     margin_price = fields.Float(
@@ -1728,6 +1877,7 @@ class BudgetFinishProductLine(models.Model):
         string='Margin (%)',
         digits='Discount',
         help="Enter margin as percentage",
+        tracking = True
     )
     # Computed fields
     sale_price = fields.Float(
@@ -1847,9 +1997,9 @@ class BudgetOtherProductLine(models.Model):
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product')
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True)
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
-    unit_price = fields.Float(string='Cost Price', digits='Product Price')
+    unit_price = fields.Float(string='Cost Price', digits='Product Price', tracking=True)
 
     # Fields for user input
     margin_price = fields.Float(
@@ -1861,6 +2011,7 @@ class BudgetOtherProductLine(models.Model):
         string='Margin (%)',
         digits='Discount',
         help="Enter margin as percentage",
+        tracking = True
     )
     # Computed fields
     sale_price = fields.Float(
@@ -2014,22 +2165,22 @@ class BudgetOtherCostLine(models.Model):
         'product.product',
         string='Cost Item',
         domain="[('type', '=', 'service')]",
-        help="Select a service-type product"
+        help="Select a service-type product", tracking=True
     )
     cost_type = fields.Many2one(
         'budget.costing.type',
         string='Cost Type',
-        help='Select a costing type'
+        help='Select a costing type', tracking=True
     )
     account_id = fields.Many2one(
         'account.account',
         string='Expense Account',
         domain="[('account_type', 'in', ('expense', 'expense_depreciation', 'expense_direct_cost'))]",
-        help="Accounting entry for this cost"
+        help="Accounting entry for this cost", tracking=True
     )
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True)
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
-    unit_price = fields.Float(string='Cost Price', digits='Product Price')
+    unit_price = fields.Float(string='Cost Price', digits='Product Price', tracking=True)
 
 
     subtotal = fields.Float(
@@ -2199,20 +2350,20 @@ class BudgetMaterialConsumptionLine(models.Model):
     budget_id = fields.Many2one('budget.management', string='Budget Reference', ondelete='cascade')
     product_id = fields.Many2one(
         'product.product',
-        string='Material Item',
+        string='Material Item', tracking=True
     )
     item_origin = fields.Selection(
         [('local', 'Local'), ('foreign', 'Foreign')],
         string='Item Origin',
         default='local',
-        help='Indicates whether this product is Local or Foreign'
+        help='Indicates whether this product is Local or Foreign', tracking=True
     )
     from_date = fields.Date(string='From Date', required=True)
     to_date = fields.Date(string='To Date', required=True)
 
-    quantity = fields.Float(string='Quantity', default=1.0)
+    quantity = fields.Float(string='Quantity', default=1.0, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
-    unit_price = fields.Float(string='Cost Price', digits='Product Price')
+    unit_price = fields.Float(string='Cost Price', digits='Product Price', tracking=True)
 
 
     subtotal = fields.Float(
@@ -2248,27 +2399,27 @@ class OtherCostBudgetedLine(models.Model):
     cost_type = fields.Many2one(
         'budget.costing.type',
         string='Cost Type',
-        help='Select a costing type'
+        help='Select a costing type', tracking=True
     )
     product_id = fields.Many2one(
         'product.product',
         string='Cost Item',
         domain="[('type', '=', 'service')]",
-        help="Select a service-type product"
+        help="Select a service-type product", tracking=True
     )
 
     account_id = fields.Many2one(
         'account.account',
         string='Expense Account',
         domain="[('account_type', 'in', ('expense', 'expense_depreciation', 'expense_direct_cost'))]",
-        help="Accounting entry for this cost"
+        help="Accounting entry for this cost", tracking=True
     )
     date_from = fields.Date(string='From Date', default=lambda self: date.today().replace(day=1))
     date_to = fields.Date(string='To Date', default=lambda self: date.today())
 
-    quantity = fields.Float(string='Quantity', default=1.0)
+    quantity = fields.Float(string='Quantity', default=1.0, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
-    unit_price = fields.Float(string='Cost Price', digits='Product Price')
+    unit_price = fields.Float(string='Cost Price', digits='Product Price', tracking=True)
 
 
     subtotal = fields.Float(
