@@ -85,30 +85,30 @@ class MrpProduction(models.Model):
             mo.repair_order_count = len(mo.repair_order_ids)
 
     # Uncomment if you want to create a repair order from the MO
-    # def action_create_repair(self):
-    #     self.ensure_one()
-    #     # Create repair order
-    #     repair = self.env['repair.order'].create({
-    #         'product_id': self.product_id.id,
-    #         # 'product_qty': 1,  # Default to 1, can be changed
-    #         # 'product_uom': self.product_uom_id.id,
-    #         'production_id': self.id,
-    #         # 'location_id': self.location_src_id.id,
-    #         # 'location_dest_id': self.location_dest_id.id,
-    #         # 'partner_id': self.partner_id.id if self.partner_id else False,
-    #         # 'name': f"Repair for {self.name}",
-    #         # 'invoice_method': 'none',  # Change as needed
-    #     })
-    #
-    #     # Open the repair order
-    #     return {
-    #         'type': 'ir.actions.act_window',
-    #         'res_model': 'repair.order',
-    #         'view_mode': 'form',
-    #         'res_id': repair.id,
-    #         'target': 'current',
-    #         'context': {'default_production_id': self.id},
-    #     }
+    def action_create_repair(self):
+        self.ensure_one()
+        # Create repair order
+        repair = self.env['repair.order'].create({
+            'product_id': self.product_id.id,
+            # 'product_qty': 1,  # Default to 1, can be changed
+            # 'product_uom': self.product_uom_id.id,
+            'production_id': self.id,
+            # 'location_id': self.location_src_id.id,
+            # 'location_dest_id': self.location_dest_id.id,
+            # 'partner_id': self.partner_id.id if self.partner_id else False,
+            # 'name': f"Repair for {self.name}",
+            # 'invoice_method': 'none',  # Change as needed
+        })
+
+        # Open the repair order
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'repair.order',
+            'view_mode': 'form',
+            'res_id': repair.id,
+            'target': 'current',
+            'context': {'default_production_id': self.id},
+        }
 
     def action_create_budget_store_requisition(self):
         RequisitionMaster = self.env['requisition.master']
@@ -172,6 +172,91 @@ class MrpProduction(models.Model):
         action['domain'] = [('production_id', '=', self.id)]
         action['context'] = {'default_production_id': self.id}
         return action
+
+    def _post_inventory(self, cancel_backorder=False):
+        res = super(MrpProduction, self)._post_inventory(cancel_backorder=cancel_backorder)
+
+        for production in self:
+            if production.state == 'done':
+                try:
+                    self._prepare_post_production_transfer(production)
+                except Exception as e:
+                    _logger.error("Failed to create post-production transfer: %s", str(e))
+
+        return res
+
+    def _prepare_post_production_transfer(self, production):
+        """Create transfer from post-production to same warehouse's stock"""
+        StockPicking = self.env['stock.picking']
+
+        # Get the warehouse's main stock location (same warehouse as production)
+        stock_location = production.location_dest_id.warehouse_id.lot_stock_id
+        if not stock_location:
+            raise UserError(_("No stock location found for production warehouse"))
+
+        # Check if transfer already exists
+        existing_transfer = StockPicking.search([
+            ('group_id', '=', production.procurement_group_id.id),
+            ('origin', '=', production.name),
+            ('location_id', '=', production.location_dest_id.id),
+            ('location_dest_id', '=', stock_location.id),
+            ('state', 'not in', ['done', 'cancel'])
+        ], limit=1)
+
+        if existing_transfer:
+            return existing_transfer
+
+        # Get internal transfer picking type for this warehouse
+        picking_type = self.env['stock.picking.type'].search([
+            ('code', '=', 'internal'),
+            ('warehouse_id', '=', production.picking_type_id.warehouse_id.id)
+        ], limit=1)
+
+        if not picking_type:
+            raise UserError(_("No internal transfer operation type found for this warehouse"))
+
+        # Get actual quantity from finished moves
+        finished_move = production.move_finished_ids.filtered(
+            lambda m: m.product_id == production.product_id and m.state == 'done'
+        )
+        product_qty = finished_move.quantity if finished_move else production.product_qty
+
+        # Prepare transfer
+        move_vals = {
+            'name': production.name,
+            'product_id': production.product_id.id,
+            'product_uom_qty': product_qty,
+            'product_uom': production.product_uom_id.id,
+            'location_id': production.location_dest_id.id,  # Post-production
+            'location_dest_id': stock_location.id,  # Same warehouse's stock
+            'picking_type_id': picking_type.id,
+            'group_id': production.procurement_group_id.id,
+            'origin': production.name,
+        }
+
+        picking = StockPicking.create({
+            'picking_type_id': picking_type.id,
+            'location_id': production.location_dest_id.id,
+            'location_dest_id': stock_location.id,
+            'origin': production.name,
+            'move_ids_without_package': [(0, 0, move_vals)],
+            'group_id': production.procurement_group_id.id,
+        })
+
+        picking.action_confirm()
+        picking.action_assign()
+
+        return picking
+
+    def button_mark_done(self):
+        """Ensure transfer is created before completion"""
+        for order in self:
+            try:
+                self._prepare_post_production_transfer(order)
+            except Exception as e:
+                raise UserError(_("Failed to create post-production transfer: %s") % str(e))
+
+        return super(MrpProduction, self).button_mark_done()
 
 class InheritMasterRequisitionLine(models.Model):
     _inherit = 'requisition.product.service'
