@@ -247,7 +247,7 @@
                                        domain="[('id', 'in', master_requisition_linked_domain_ids)]"
                                        widget="many2many_tags"
                                        force_save="1"
-                                       invisible="requisition_type in ('use')"
+                                       invisible="requisition_type in ('use', 'general')"
                                        readonly="state == 'approved' or is_from_sr_wizard"/>
 
 
@@ -723,9 +723,9 @@
                           (0, 0, {'view_mode': 'list', 'view_id': ref('requisition_master_list_only_master')}),
                           (0, 0, {'view_mode': 'kanban', 'view_id': ref('requisition_kanban_view')}),
                           ]"/>
-            <field name="domain">[('requisition_type', '=', 'use'),('is_general_requisition', '=', True)]</field>
+            <field name="domain">[('requisition_type', '=', 'general'),('is_general_requisition', '=', True)]</field>
             <field name="context">
-                {'default_requisition_type': 'use',
+                {'default_requisition_type': 'general',
                 'search_default_draft': 1,
                 'search_default_confirmed': 1,
                 'search_default_approved': 1,'requisition_type':'use',
