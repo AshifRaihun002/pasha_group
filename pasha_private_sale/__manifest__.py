@@ -26,7 +26,6 @@
         'views/inherited_stock_picking_delivery_view.xml',
         'views/sale_order_line_inherit_view.xml',
         'views/inherited_repair_order_view.xml',
-
         'data/sales_stage_data.xml',
         'data/mail_template_layout_custom.xml',
         'report/report_custom_quotation.xml',
