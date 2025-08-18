@@ -1,6 +1,6 @@
 {
     'name': 'Pasha Private Sale',
-    'version': '18.0.1.2.1',
+    'version': '18.0.1.2.2',
     'summary': 'Manage private sales for Pasha Group.',
     'description': 'This module allows the Pasha Group to manage private sales, including customer-specific offers and discounts.',
     'category': 'Sales',
@@ -26,7 +26,7 @@
         'views/inherited_stock_picking_delivery_view.xml',
         'views/sale_order_line_inherit_view.xml',
         'views/inherited_repair_order_view.xml',
-        'views/sale_order_view_inherit.xml',
+
         'data/sales_stage_data.xml',
         'data/mail_template_layout_custom.xml',
         'report/report_custom_quotation.xml',
