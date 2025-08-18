@@ -55,8 +55,28 @@ class RequisitionMain(models.Model):
     is_general_requisition = fields.Boolean(string='Is-General-Requisition', default=False)
     project_id = fields.Many2one(
         'project.project',
-        string='Project'
+        string='Project',
+        domain="[('id', 'in', approved_project_ids)]"
     )
+
+    approved_project_ids = fields.Many2many(
+        'project.project',
+        compute="_compute_approved_projects",
+        store=False
+    )
+
+    @api.depends('company_id')
+    def _compute_approved_projects(self):
+        today = date.today()
+        for rec in self:
+            approved_budgets = self.env['budget.management'].search([
+                ('company_id', '=', rec.company_id.id),
+                ('budget_type', '=', 'project'),
+                ('date_from', '<=', today),
+                ('date_to', '>=', today),
+                ('state', '=', 'approved'),
+            ])
+            rec.approved_project_ids = approved_budgets.mapped('project_id')
 
     is_from_sr_wizard = fields.Boolean(string='Is From SR Wizard', default=False)
 
@@ -151,9 +171,9 @@ class RequisitionMain(models.Model):
                 'default_is_internal': True,
                 # 'default_location_id': self.source_location_id.id if self.source_location_id else False,
                 'default_location_id': self.env["stock.location"].search([
-                                                                                ('usage', '=', 'internal')
-                                                                                ], order='id asc', limit=1).id
-                                                                                if self.company_id else False,
+                    ('usage', '=', 'internal')
+                ], order='id asc', limit=1).id
+                if self.company_id else False,
                 'default_location_dest_id': self.location_id.id if self.location_id else False,
                 'default_picking_type_id': self.warehouse_id.int_type_id.id
 
