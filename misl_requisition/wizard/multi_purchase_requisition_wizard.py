@@ -40,6 +40,7 @@ class RequisitionWizard(models.TransientModel):
     requisition_type = fields.Selection(
         [
             ("use", "Store"),
+            ("general", "General"),
             ("inventory", "Inventory"),
             ("purchase", "Purchase"),
             ("recruit", "Manpower"),
@@ -55,7 +56,7 @@ class RequisitionWizard(models.TransientModel):
     @api.onchange("master_requisition_ids")
     def onchange_master_requisition_ids(self):
         for rec in self:
-            if rec.requisition_type != "use":
+            if rec.requisition_type not in ("use", "general"):
                 req_type = rec.requisition_type
                 if rec.master_requisition_ids:
                     # rec.method = rec.master_requisition_ids[0].method
