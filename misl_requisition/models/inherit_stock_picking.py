@@ -82,7 +82,7 @@ class StockPicking(models.Model):
 
                 # rec.picking_type_id = requisition.warehouse_id.int_type_id.id
                 rec.origin = requisition.name
-                rec.is_internal = True if requisition.requisition_type in ('use', 'inventory') else False
+                rec.is_internal = True if requisition.requisition_type in ('use', 'general', 'inventory') else False
 
                 # rec.location_dest_id = requisition.requester_operating_unit.warehouse_id.int_type_id.default_location_dest_id.id
                 # rec.location_dest_id = requisition.warehouse_id.int_type_id.default_location_dest_id.id

@@ -119,26 +119,28 @@
                         <button name="action_create_internal_transfer"
                                 type="object"
                                 string="Create Transfer"
-                                invisible="requisition_type not in ('use','inventory') or is_fully_received or
+                                invisible="requisition_type not in ('use','inventory', 'general') or is_fully_received or
                                 state in ('draft', 'confirmed', 'cancel')"
                                 groups="misl_requisition.misl_requisition_inventory"
                                 class="oe_highlight"/>
-                        <button name="set_recruit"
-                                type="object"
-                                string="Start Recruitment"
-                                class="oe_highlight"
-                                invisible="requisition_type  != 'recruit' or recruitment_status"/>
-                        <button name="stop_recruit"
-                                type="object"
-                                string="Stop Recruitment"
-                                class="oe_highlight"
-                                invisible="requisition_type != 'recruit' or not recruitment_status"/>
+
+<!--                        todo: comment section will be removed-->
+<!--                        <button name="set_recruit"-->
+<!--                                type="object"-->
+<!--                                string="Start Recruitment"-->
+<!--                                class="oe_highlight"-->
+<!--                                invisible="requisition_type  != 'recruit' or recruitment_status"/>-->
+<!--                        <button name="stop_recruit"-->
+<!--                                type="object"-->
+<!--                                string="Stop Recruitment"-->
+<!--                                class="oe_highlight"-->
+<!--                                invisible="requisition_type != 'recruit' or not recruitment_status"/>-->
 
                         <button name="create_purchase_requisition"
                                 type="object"
                                 string="Create Purchase Requisition"
                                 class="oe_highlight"
-                                invisible="state  in ('draft', 'confirmed', 'cancel') or requisition_type != 'use'
+                                invisible="state  in ('draft', 'confirmed', 'cancel') or requisition_type not in ('use', 'general')
                                  or receiving_status == 'full'"
                                 groups="misl_requisition.misl_requisition_purchase"/>
                     </header>
@@ -161,7 +163,7 @@
                                     class="oe_stat_button"
                                     style="height: 60px;"
                                     icon="fa-list-alt"
-                                    invisible="requisition_type != 'use' or sr_stock_transfer_count == 0"
+                                    invisible="requisition_type not in ('use', 'general') or sr_stock_transfer_count == 0"
                                     groups="misl_requisition.misl_requisition_inventory">
                                 <div class="o_field_widget o_stat_info px-2">
                                     <field name="sr_stock_transfer_count" widget="statinfo" nolabel="1"/>
@@ -327,7 +329,7 @@
                                                options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
                                                string="Store Requisition" force_save="1" column_invisible="1"/>
                                         <field name="master_requisition_id"
-                                               column_invisible="parent.requisition_type == 'use'" width="30"
+                                               column_invisible="parent.requisition_type in ('use', 'general')" width="30"
                                                force_save="1"/>
 
                                         <field name="default_code" optional="hide" width="30"/>
@@ -369,7 +371,7 @@
                                                column_invisible="parent.requisition_type == 'budget'" optional="hide"/>
 
                                         <field name="on_hand_qty"
-                                               column_invisible="parent.requisition_type not in ['use']"/>
+                                               column_invisible="parent.requisition_type not in ['use', 'general']"/>
                                         <field name="reason" string="Remarks" width="40" optional="show"/>
                                         <button name="action_open_quants"
                                                 type="object"
@@ -900,7 +902,7 @@
                             class="oe_stat_button"
                             style="height: 60px;"
                             icon="fa-list-alt"
-                            invisible="purchase_requisition_count == 0 or requisition_type != 'use'"
+                            invisible="purchase_requisition_count == 0 or requisition_type not in ('use', 'general')"
                             groups="misl_requisition.misl_requisition_purchase">
                         <div class="o_field_widget o_stat_info px-2">
                             <field name="purchase_requisition_count" widget="statinfo" nolabel="1"/>
@@ -915,7 +917,7 @@
                             class="oe_stat_button"
                             style="height: 60px;"
                             icon="fa-list-alt"
-                            invisible="inventory_requisition_count == 0 or requisition_type != 'use'">
+                            invisible="inventory_requisition_count == 0 or requisition_type not in ('use', 'general')">
                         <!--                            attrs="{'invisible': ['|', ('inventory_requisition_count', '=', 0), ('requisition_type', '!=', 'use')]}">-->
                         <div class="o_field_widget o_stat_info">
                             <field name="inventory_requisition_count" widget="statinfo" nolabel="1"/>
@@ -930,7 +932,7 @@
                             class="oe_stat_button"
                             style="height: 60px;"
                             icon="fa-list-alt"
-                            invisible="manpower_requisition_count == 0 or requisition_type != 'use'">
+                            invisible="manpower_requisition_count == 0 or requisition_type not in ('use', 'general')">
                         <div class="o_field_widget o_stat_info">
                             <field name="manpower_requisition_count" widget="statinfo" nolabel="1"/>
                             <span class="o_stat_text">Manpower</span>
@@ -944,7 +946,7 @@
                             class="oe_stat_button"
                             style="height: 60px;"
                             icon="fa-money"
-                            invisible="money_requisition_count == 0 or requisition_type != 'use'">
+                            invisible="money_requisition_count == 0 or requisition_type not in ('use', 'general')">
                         <div class="o_field_widget o_stat_info">
                             <field name="money_requisition_count" widget="statinfo" nolabel="1"/>
                             <span class="o_stat_text">Money</span>
