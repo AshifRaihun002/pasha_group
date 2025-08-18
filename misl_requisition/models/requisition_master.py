@@ -55,8 +55,28 @@ class RequisitionMain(models.Model):
     is_general_requisition = fields.Boolean(string='Is-General-Requisition', default=False)
     project_id = fields.Many2one(
         'project.project',
-        string='Project'
+        string='Project',
+        domain="[('id', 'in', approved_project_ids)]"
     )
+
+    approved_project_ids = fields.Many2many(
+        'project.project',
+        compute="_compute_approved_projects",
+        store=False
+    )
+
+    @api.depends('company_id')
+    def _compute_approved_projects(self):
+        today = date.today()
+        for rec in self:
+            approved_budgets = self.env['budget.management'].search([
+                ('company_id', '=', rec.company_id.id),
+                ('budget_type', '=', 'project'),
+                ('date_from', '<=', today),
+                ('date_to', '>=', today),
+                ('state', '=', 'approved'),
+            ])
+            rec.approved_project_ids = approved_budgets.mapped('project_id')
 
     is_from_sr_wizard = fields.Boolean(string='Is From SR Wizard', default=False)
 
@@ -151,9 +171,9 @@ class RequisitionMain(models.Model):
                 'default_is_internal': True,
                 # 'default_location_id': self.source_location_id.id if self.source_location_id else False,
                 'default_location_id': self.env["stock.location"].search([
-                                                                                ('usage', '=', 'internal')
-                                                                                ], order='id asc', limit=1).id
-                                                                                if self.company_id else False,
+                    ('usage', '=', 'internal')
+                ], order='id asc', limit=1).id
+                if self.company_id else False,
                 'default_location_dest_id': self.location_id.id if self.location_id else False,
                 'default_picking_type_id': self.warehouse_id.int_type_id.id
 
@@ -839,7 +859,6 @@ class RequisitionMain(models.Model):
                 if line.product_qty <= 0:
                     raise ValidationError("Requesting Quantity can not be Zero or negative")
 
-
     # Step 6: Validate quantities against both budget line types
     def validate_budget_lines(self, req_line, budget_lines, line_type_label, product_qty_map, consumed_product_qty_map):
 
@@ -865,8 +884,6 @@ class RequisitionMain(models.Model):
 
                 budget_line.sudo().write({'store_consumed_qty': consumed_qty})
                 # req_line.sudo().write({'store_consumed_qty': consumed_qty})
-
-
 
     def confirm(self):
         for requisition in self:
@@ -909,8 +926,6 @@ class RequisitionMain(models.Model):
                 # Step 4: Collect all budgeted product IDs
                 budget_product_ids = raw_products.union(other_products)
 
-
-
                 # Step 5: Ensure all products in requisition are defined in budget
                 for req_line in requisition.product_service_req_id:
                     if req_line.product_id.id not in budget_product_ids and not self.is_general_requisition:
@@ -921,12 +936,13 @@ class RequisitionMain(models.Model):
 
                     else:
                         if req_line.product_id.id in raw_products:
-                            self.validate_budget_lines(req_line, requisition.budget_id.raw_material_line_ids, "Raw Material",
+                            self.validate_budget_lines(req_line, requisition.budget_id.raw_material_line_ids,
+                                                       "Raw Material",
                                                        product_qty_map, consumed_product_qty_map)
 
                         elif req_line.product_id.id in other_products:
                             self.validate_budget_lines(req_line, requisition.budget_id.other_product_line_ids,
-                                                  "Other Product")
+                                                       "Other Product")
 
             # Final state update
             requisition.sudo().write({"state": "confirmed"})
