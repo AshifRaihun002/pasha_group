@@ -33,7 +33,7 @@
                 <attribute name="force_save">1</attribute>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="attributes">
-                <attribute name="readonly">requisition_type in ("use", "inventory")</attribute>
+                <attribute name="readonly">requisition_type in ("use", "general", "inventory")</attribute>
             </xpath>
 
 
