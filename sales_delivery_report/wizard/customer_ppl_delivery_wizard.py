@@ -4,13 +4,13 @@ from datetime import datetime
 
 class SalesCustomerReportWizard(models.TransientModel):
     _name = 'sales.delivery.customer.report.wizard'
-    _description = 'Customer-wise Sales Delivery Report Wizard'
+    _description = 'Customer-wise Sales Delivery Report'
 
     date_from = fields.Date(string='From Date', required=True)
     date_to = fields.Date(string='To Date', required=True)
-    # company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, required=True)
-    company_id = fields.Many2one('res.company', string='Company',
-                                 default=lambda self: self._context.get('allowed_company_ids', []), required=True)
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, required=True)
+    # company_id = fields.Many2one('res.company', string='Company',
+    #                              default=lambda self: self._context.get('allowed_company_ids', []), required=True)
     product_id = fields.Many2one('product.template', string='Product Template', required=True)
     product_ids = fields.Many2many('product.product', string='Products Variants', required=True)
 
