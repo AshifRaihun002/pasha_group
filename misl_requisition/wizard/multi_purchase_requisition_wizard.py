@@ -190,7 +190,7 @@ class RequisitionWizard(models.TransientModel):
             'res_id': purchase_requisition.id,
             'view_id': self.env.ref('misl_requisition.requisition_master_form').id,
             'domain': [('id', '=', purchase_requisition.id), ('requisition_type', '=', 'purchase')],
-            'target': 'main',
+            'target': 'current',
             # 'tag': 'reload'
         }
 
