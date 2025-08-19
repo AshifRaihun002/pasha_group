@@ -1124,6 +1124,13 @@ class RequisitionMain(models.Model):
                     "misl_requisition.misl_requisition_master"
             ):
                 raise UserError(_("You dont have access to create Store Requisition"))
+
+            # General Requisition creation validation (below)
+            if record.get("requisition_type") == "general" and not self.env.user.has_group(
+                    "misl_requisition.misl_general_requisition_master"
+            ):
+                raise UserError(_("You dont have access to create General Requisition"))
+
             if record.get("requisition_type") == "inventory" and not self.env.user.has_group(
                     "misl_requisition.misl_requisition_inventory"
             ):
