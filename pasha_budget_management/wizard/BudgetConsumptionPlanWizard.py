@@ -54,8 +54,8 @@ class BudgetConsumptionPlanWizard(models.TransientModel):
         period_count = len(periods)
 
         for line in budget.raw_material_line_ids:
-            if line.is_section:
-                continue
+            # if line.is_section:
+            #     continue
 
             total_qty = int(line.quantity)
             if period_count == 0:
