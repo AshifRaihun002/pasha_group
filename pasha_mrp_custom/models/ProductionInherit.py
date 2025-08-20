@@ -181,7 +181,7 @@ class MrpProduction(models.Model):
                 try:
                     self._prepare_post_production_transfer(production)
                 except Exception as e:
-                    _logger.error("Failed to create post-production transfer: %s", str(e))
+                    raise UserError(_("Failed to create post-production transfer: %s", str(e)))
 
         return res
 
