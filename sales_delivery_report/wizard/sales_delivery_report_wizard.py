@@ -8,7 +8,7 @@ from odoo.tools.date_utils import get_fiscal_year
 
 class SalesReportWizard(models.TransientModel):
     _name = 'sales.delivery.report.wizard'
-    _description = 'Sales Delivery Report Wizard'
+    _description = 'Sales Delivery Report'
 
     def _default_from_date(self):
         """Default from_date to current fiscal year start"""
@@ -25,18 +25,20 @@ class SalesReportWizard(models.TransientModel):
     # year_ids = fields.Many2many('delivery.report.year', string='Years', required=True)
     product_ids = fields.Many2many('product.product', string='Products', required=True)
     project_ids = fields.Many2many('project.project', string='Projects')
-    # company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company,readonly=True)
-    company_id = fields.Many2one('res.company', string='Company',
-                                 default=lambda self: self._context.get('allowed_company_ids', []), required=True)
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
+    # company_id = fields.Many2one('res.company', string='Company',
+    #                              default=lambda self: self._context.get('allowed_company_ids', []), required=True)
 
-    @api.onchange('product_ids')
+    @api.onchange('product_ids', 'company_id')
     def _onchange_product_ids(self):
         if self.product_ids:
             project_ids = self.env['sale.order.line'].sudo().search([
                 ('product_id', 'in', self.product_ids.ids),
                 ('order_id.state', 'in', ['sale', 'done']),
-                ('order_id.company_id', '=', self.company_id.id)
+                ('order_id.company_id', '=', self.company_id.id),
             ]).mapped('order_id.project_id')
+
+            project_ids = project_ids.search([('company_id', '=', self.company_id.id)])
 
             self.project_ids = project_ids
         else:
@@ -103,12 +105,17 @@ class SalesReportWizard(models.TransientModel):
                     ]
                     lines = SaleOrderLine.search(domain)
 
+                    # inspection_domain = [
+                    #     ('product_id', '=', product.id),
+                    #     ('sale_stock_picking_id.state', 'in', ['sale', 'done']),
+                    #     ('sale_stock_picking_id.origin', '=', lines.order_id.name),
+                    # ]
+
                     inspection_domain = [
                         ('product_id', '=', product.id),
                         ('sale_stock_picking_id.state', 'in', ['sale', 'done']),
-                        ('sale_stock_picking_id.origin', '=', lines.order_id.name),
+                        ('sale_stock_picking_id.origin', 'in', lines.mapped('order_id.name')),
                     ]
-
                     inspection_lines = StockPickingLine.search(inspection_domain)
 
                     contract_qty = sum(lines.mapped('product_uom_qty'))

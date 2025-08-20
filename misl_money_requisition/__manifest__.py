@@ -33,6 +33,7 @@
         'views/inherited_account_payment_register_view.xml',
         'views/inherited_account_journal_view.xml',
         'views/inherited_requisition_master_view.xml',
+        'views/vendor_pay_menu_rename_view.xml',
         'report/print_money_requisition_view.xml',
         'wizard/multi_purchase_to_money_req_wizard_view.xml',
         'wizard/sent_back_money_wizard_view.xml',

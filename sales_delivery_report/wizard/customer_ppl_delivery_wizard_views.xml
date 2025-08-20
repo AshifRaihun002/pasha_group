@@ -29,7 +29,7 @@
 
     <!--    ppl customer delivery action report    -->
     <record id="action_ppl_customer_sales_delivery_report_wizard" model="ir.actions.act_window">
-        <field name="name">PPL Customer Delivery Report Wizard</field>
+        <field name="name">PPL Customer Delivery Report</field>
         <field name="res_model">sales.delivery.customer.report.wizard</field>
         <field name="view_mode">form</field>
         <field name="view_id" ref="view_ppl_customer_delivery_report_wizard_form"/>
