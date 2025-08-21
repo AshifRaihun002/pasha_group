@@ -45,7 +45,7 @@ class BudgetManagement(models.Model):
     other_cost_budgeted_line_ids = fields.One2many('other.cost.budgeted.line', 'budget_id', string='Other Cost Budgeted Lines')
 
 
-    total_raw_material_cost = fields.Float(string='Total Raw Material Cost', compute='_compute_totals', store=True, copy=True, auto_join=True)
+    total_raw_material_cost = fields.Float(string='Total Raw Material Cost', compute='_compute_totals', store=True)
     total_finish_product_cost = fields.Float(string='Total Manufacturing Products Cost', compute='_compute_totals', store=True)
     total_other_product_cost = fields.Float(string='Total Other Products Cost', compute='_compute_totals', store=True)
     total_other_cost = fields.Float(string='Total Others Cost',compute='_compute_totals', store=True)
@@ -2536,7 +2536,7 @@ class BudgetOtherCostLine(models.Model):
 class BudgetMaterialConsumptionLine(models.Model):
     _name = 'budget.material.consumption.line'
     _description = 'Budget Material Consumption Line'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'mail.activity.mixin']
 
 
     budget_id = fields.Many2one('budget.management', string='Budget Reference', ondelete='cascade')
@@ -2550,8 +2550,8 @@ class BudgetMaterialConsumptionLine(models.Model):
         default='local',
         help='Indicates whether this product is Local or Foreign', tracking=True
     )
-    from_date = fields.Date(string='From Date', required=True)
-    to_date = fields.Date(string='To Date', required=True)
+    from_date = fields.Date(string='From Date', required=True, tracking=True)
+    to_date = fields.Date(string='To Date', required=True, tracking=True)
 
     quantity = fields.Float(string='Quantity', default=1.0, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
@@ -2586,7 +2586,7 @@ class BudgetMaterialConsumptionLine(models.Model):
 class OtherCostBudgetedLine(models.Model):
     _name = 'other.cost.budgeted.line'
     _description = 'Budgeted Cost Line (Services & Expenses)'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'mail.activity.mixin']
 
 
     budget_id = fields.Many2one('budget.management', string='Budget Reference', ondelete='cascade')
@@ -2608,8 +2608,8 @@ class OtherCostBudgetedLine(models.Model):
         domain="[('account_type', 'in', ('expense', 'expense_depreciation', 'expense_direct_cost'))]",
         help="Accounting entry for this cost", tracking=True
     )
-    date_from = fields.Date(string='From Date', default=lambda self: date.today().replace(day=1))
-    date_to = fields.Date(string='To Date', default=lambda self: date.today())
+    date_from = fields.Date(string='From Date', default=lambda self: date.today().replace(day=1), tracking=True)
+    date_to = fields.Date(string='To Date', default=lambda self: date.today(), tracking=True)
 
     quantity = fields.Float(string='Quantity', default=1.0, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')

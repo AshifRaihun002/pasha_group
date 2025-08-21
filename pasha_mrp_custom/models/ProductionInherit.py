@@ -1,9 +1,13 @@
+from openpyxl.styles.builtins import total
+
+from odoo import models, fields, api, _
+from odoo.api import readonly
+from odoo.exceptions import UserError
+import math
 import logging
 
-from odoo import models, fields, _
-from odoo.exceptions import UserError
-
 _logger = logging.getLogger(__name__)
+
 
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
@@ -117,35 +121,19 @@ class MrpProduction(models.Model):
         for production in self:
             product_lines = []
 
-            for move in production.move_raw_ids.filtered(lambda m: m.product_id.type in ['consu']):
+            for move in production.move_raw_ids.filtered(lambda m: m.product_id.type in ['product', 'consu']):
                 product = move.product_id
 
-                # Get forecasted availability specifically from the production's source location
-                product_with_location = product.with_context(
-                    location=production.location_src_id.id,
-                    compute_child=False
-                )
+                # product_qty_required = move.product_uom_qty
+                # Get virtual_available (via forecast report logic)
+                # forecast = product.with_context(
+                #     warehouse=production.location_src_id.warehouse_id.id).action_product_forecast_report()
+                # virtual_available = forecast.get('virtual_available', 0.0)
+                # required_qty = product_qty_required - virtual_available
 
-                # Calculate available quantity at the specific source location
-                available_qty = product_with_location.qty_available
+                required_qty = abs(move.forecast_availability)
 
-                # Get incoming quantities to this location
-                incoming_qty = product_with_location.incoming_qty
-
-                # Get outgoing quantities from this location
-                outgoing_qty = product_with_location.outgoing_qty
-
-                # Calculate forecasted availability at source location
-                forecasted_qty_at_source = available_qty + incoming_qty - outgoing_qty
-
-                # Calculate required quantity for this specific move line
-                move_qty_required = move.product_uom_qty
-
-                # Calculate shortage for this specific move line
-                if forecasted_qty_at_source < move_qty_required:
-                    # Only request the shortage for this move, not the total shortage at location
-                    required_qty = move_qty_required - max(0, forecasted_qty_at_source)
-
+                if required_qty > 0 and (move.forecast_availability < 0):
                     product_lines.append((0, 0, {
                         'product_id': product.id,
                         'mo_origin': production.name,
@@ -155,11 +143,8 @@ class MrpProduction(models.Model):
 
                     production.is_sr_created = True
 
-                # Reduce available quantity for subsequent moves of same product
-                forecasted_qty_at_source = max(0, forecasted_qty_at_source - move_qty_required)
-
             if not product_lines:
-                raise UserError(_("All required raw materials are available at the source location. No requisition necessary."))
+                raise UserError(_("All required raw materials are available. No requisition necessary."))
 
             requisition = RequisitionMaster.create({
                 'requisition_type': 'use',
@@ -267,15 +252,40 @@ class MrpProduction(models.Model):
 
         return picking
 
+    def _should_skip_transfer(self, production):
+        """Check if we should skip transfer creation for this MO"""
+        # Skip if this is a parent MO for serial products (has child MOs)
+        if production.product_tracking == 'serial' and production.backorder_ids:
+            return True
+
+        # Skip if this MO was created as a backorder for serial production
+        if production.origin and 'serial' in production.origin.lower():
+            return True
+
+        return False
+
     def button_mark_done(self):
         """Ensure transfer is created before completion"""
         for order in self:
-            try:
-                self._prepare_post_production_transfer(order)
-            except Exception as e:
-                raise UserError(_("Failed to create post-production transfer: %s") % str(e))
+            # Skip transfer creation for parent MOs of serial products
+            if not self._should_skip_transfer(order):
+                try:
+                    self._prepare_post_production_transfer(order)
+                except Exception as e:
+                    # For button_mark_done, we should raise error to prevent completion
+                    raise UserError(_("Failed to create post-production transfer: %s") % str(e))
 
         return super(MrpProduction, self).button_mark_done()
+
+    # def button_mark_done(self):
+    #     """Ensure transfer is created before completion"""
+    #     for order in self:
+    #         try:
+    #             self._prepare_post_production_transfer(order)
+    #         except Exception as e:
+    #             raise UserError(_("Failed to create post-production transfer: %s") % str(e))
+    #
+    #     return super(MrpProduction, self).button_mark_done()
 
 class InheritMasterRequisitionLine(models.Model):
     _inherit = 'requisition.product.service'
