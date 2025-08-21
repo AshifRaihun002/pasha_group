@@ -6,7 +6,7 @@
             <field name="inherit_id" ref="stock.view_picking_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//notebook/page[@name='note']" position="after">
-                    <page string="Primary Inspection" name="primary_inspection"
+                    <page string="Pre Delivery Inspection" name="primary_inspection"
                           invisible="picking_type_code != 'outgoing'">
                         <group>
                             <group>
@@ -27,7 +27,7 @@
                         </group>
                     </page>
 
-                    <page string="Secondary Inspection" name="secondary_inspection"
+                    <page string="Post Landing Inspection" name="secondary_inspection"
                           invisible="picking_type_code != 'outgoing'">
                         <group>
                             <group>
