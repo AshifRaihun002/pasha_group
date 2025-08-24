@@ -194,4 +194,4 @@ class AdvanceAdjustmentHistory(models.Model):
     adjustment_amount = fields.Float(string='Adjustment Amount')
     invoice_id = fields.Many2one('account.move', string='Invoice')
     sale_order_id = fields.Many2one('sale.order', string='Sales Order')
-    purchase_order_id = fields.Many2one('purchase.order', string='Sales Order')
+    purchase_order_id = fields.Many2one('purchase.order', string="Sale's Order")
