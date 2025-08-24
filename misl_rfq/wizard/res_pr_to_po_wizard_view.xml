@@ -19,11 +19,11 @@
                                     <list editable="bottom" create="false" edit="true">
                                         <field name="requisition_id" column_invisible="1"/>
                                         <field name="requisition_line_id" column_invisible="1"/>
-                                        <field name="cs_ref_id"/>
+                                        <field name="cs_ref_id" readonly="1" force_save="1"/>
                                         <field name="product_id" readonly="1" force_save="1"/>
-                                        <field name="product_qty"/>
+                                        <field name="product_qty" readonly="cs_ref_id" force_save="1"/>
                                         <field name="product_uom" readonly="1" force_save="1"/>
-                                        <field name="price_unit"/>
+                                        <field name="price_unit" readonly="cs_ref_id" force_save="1"/>
                                         <field name="purchase_currency_type" readonly="1" force_save="1"/>
                                         <field name="price_subtotal" readonly="1" force_save="1"/>
                                         <field name="payment_type" readonly="1" force_save="1"/>

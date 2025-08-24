@@ -4,6 +4,10 @@ from odoo import models, fields, api, _
 from odoo.api import readonly
 from odoo.exceptions import UserError
 import math
+import logging
+
+_logger = logging.getLogger(__name__)
+
 
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
@@ -181,7 +185,7 @@ class MrpProduction(models.Model):
                 try:
                     self._prepare_post_production_transfer(production)
                 except Exception as e:
-                    _logger.error("Failed to create post-production transfer: %s", str(e))
+                    raise UserError(_("Failed to create post-production transfer: %s", str(e)))
 
         return res
 
@@ -248,15 +252,40 @@ class MrpProduction(models.Model):
 
         return picking
 
+    def _should_skip_transfer(self, production):
+        """Check if we should skip transfer creation for this MO"""
+        # Skip if this is a parent MO for serial products (has child MOs)
+        if production.product_tracking == 'serial' and production.backorder_ids:
+            return True
+
+        # Skip if this MO was created as a backorder for serial production
+        if production.origin and 'serial' in production.origin.lower():
+            return True
+
+        return False
+
     def button_mark_done(self):
         """Ensure transfer is created before completion"""
         for order in self:
-            try:
-                self._prepare_post_production_transfer(order)
-            except Exception as e:
-                raise UserError(_("Failed to create post-production transfer: %s") % str(e))
+            # Skip transfer creation for parent MOs of serial products
+            if not self._should_skip_transfer(order):
+                try:
+                    self._prepare_post_production_transfer(order)
+                except Exception as e:
+                    # For button_mark_done, we should raise error to prevent completion
+                    raise UserError(_("Failed to create post-production transfer: %s") % str(e))
 
         return super(MrpProduction, self).button_mark_done()
+
+    # def button_mark_done(self):
+    #     """Ensure transfer is created before completion"""
+    #     for order in self:
+    #         try:
+    #             self._prepare_post_production_transfer(order)
+    #         except Exception as e:
+    #             raise UserError(_("Failed to create post-production transfer: %s") % str(e))
+    #
+    #     return super(MrpProduction, self).button_mark_done()
 
 class InheritMasterRequisitionLine(models.Model):
     _inherit = 'requisition.product.service'

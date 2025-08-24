@@ -6,6 +6,8 @@ from datetime import date
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import date_utils
+from markupsafe import Markup
+
 try:
     from odoo.tools.misc import xlsxwriter
 except ImportError:
@@ -116,40 +118,6 @@ class BudgetManagement(models.Model):
         string='Revisions',
         compute='_compute_revision_count'
     )
-
-    # def action_revise(self):
-    #     self.ensure_one()
-    #
-    #     # Create a new budget (skip One2many auto-copy)
-    #     new_budget = self.copy(default={
-    #         'name': f"{self.name} (REV-{fields.Date.today()})",
-    #         'revised_from_id': self.id,
-    #         'state': 'draft',
-    #         'raw_material_line_ids': [],
-    #         'finish_product_line_ids': [],
-    #         'other_product_line_ids': [],
-    #         'other_cost_line_ids': [],
-    #         'material_consumption_line_ids': [],
-    #         'other_cost_budgeted_line_ids': [],
-    #         'merged_budget_ids': [],  # Prevent auto-copy
-    #     })
-    #
-    #     # Copy all related records (including merged budgets)
-    #     self._copy_related_records(self, new_budget)
-    #
-    #     # Link merged budgets to the NEW revised budget (not original)
-    #     for child_budget in self.merged_budget_ids:
-    #         child_budget.copy(default={
-    #             'merged_from_budget_id': new_budget.id,  # Link to new parent
-    #         })
-    #
-    #     return {
-    #         'type': 'ir.actions.act_window',
-    #         'res_model': 'budget.management',
-    #         'res_id': new_budget.id,
-    #         'view_mode': 'form',
-    #         'target': 'current',
-    #     }
 
     def _compute_revision_count(self):
         for budget in self:
@@ -465,7 +433,7 @@ class BudgetManagement(models.Model):
 
     def action_update_prices(self):
         for budget in self:
-            for line in budget.raw_material_line_ids.filtered(lambda l: not l.is_section and l.product_id):
+            for line in budget.raw_material_line_ids.filtered(lambda l: not l.product_id):
                 line.write({
                     'unit_price': line.product_id.standard_price,
                     'sale_price': line.product_id.list_price,
@@ -1697,7 +1665,7 @@ class BudgetManagement(models.Model):
 class BudgetRawMaterialLine(models.Model):
     _name = 'budget.raw.material.line'
     _description = 'Budget Raw Material Line'
-
+    _inherit = ['mail.thread']
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product' , tracking=True)
@@ -1713,9 +1681,6 @@ class BudgetRawMaterialLine(models.Model):
     sale_price = fields.Float(string='Sales Price')
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
 
-    # Section handling fields
-    is_section = fields.Boolean(string='Is Section', default=False)
-    finished_product_id = fields.Many2one('product.product', string='Finished Product')
     sale_order_line_id = fields.Many2one('sale.order.line', string='Sale Order Line')
 
     created_budgeted_line_ids = fields.One2many(
@@ -1788,6 +1753,12 @@ class BudgetRawMaterialLine(models.Model):
                         raw_line.unlink()
                     else:
                         raw_line.quantity = current_qty
+            msg = Markup(
+                f"<p><b>Raw Material Line removed:</b></p>"
+                f"<ul><li>{line.product_id.display_name or 'Unnamed'} "
+                f"(Qty {line.quantity}, Unit Price {line.unit_price})</li></ul>"
+            )
+            line.budget_id.message_post(body=msg)
 
         result = super().unlink()
         return result
@@ -1817,15 +1788,20 @@ class BudgetRawMaterialLine(models.Model):
         if parent_updates:
             self.env['budget.raw.material.line'].create(parent_updates)
 
+        for record in records:
+            if record.budget_id:
+               msg = Markup(
+                   f"<p><b>New Raw Material Line added:</b></p>"
+                   f"<ul><li>{record.product_id.display_name or 'Unnamed'} "
+                   f"(Qty {record.quantity}, Unit Price {record.unit_price})</li></ul>"
+               )
+               record.budget_id.message_post(body=msg)
         return records
 
     @api.depends('quantity', 'unit_price', 'unit_price')
     def _compute_subtotal(self):
         for line in self:
-            if line.is_section:
-                line.subtotal = 0
-            else:
-                line.subtotal = line.quantity * line.unit_price
+            line.subtotal = line.quantity * line.unit_price
 
     @api.onchange('product_id')
     def _onchange_product_id(self):
@@ -1857,9 +1833,49 @@ class BudgetRawMaterialLine(models.Model):
             }
         }
 
+    # --------------------------
+    # WRITE (track changes)
+    # --------------------------
+    def write(self, vals):
+        for rec in self:
+            old_values = rec.read(list(vals.keys()))[0]  # snapshot before change
+            res = super(BudgetRawMaterialLine, rec).write(vals)
+
+            changes = []
+            for field, new_val in vals.items():
+                field_desc = rec._fields[field].string  # human readable label
+                old_val = old_values.get(field)
+
+                # Resolve relational fields to names
+                if field in ['product_id', 'item_origin'] and new_val:
+                    if isinstance(new_val, int):  # many2one id
+                        new_val = self.env[rec._fields[field].comodel_name].browse(new_val).display_name
+                    if old_val and isinstance(old_val, int):
+                        old_val = self.env[rec._fields[field].comodel_name].browse(old_val).display_name
+
+                # Only track if changed
+                if old_val != new_val:
+                    changes.append(f"{field_desc}: {old_val} → {new_val}")
+
+            if changes and rec.budget_id:
+                msg = (
+                    f"<p><b>Raw Material Line ({rec.product_id.display_name}) updated:</b></p>"
+                    f"<ul>{''.join([f'<li>{c}</li>' for c in changes])}</ul>"
+                )
+                rec.budget_id.message_post(
+                    body=Markup(
+                        f"<p><b>Raw Material Line ({rec.product_id.display_name}) updated:</b></p>"
+                        f"<ul>{''.join([f'<li>{c}</li>' for c in changes])}</ul>"
+                    )
+                )
+
+        return True
+
 class BudgetFinishProductLine(models.Model):
     _name = 'budget.finish.product.line'
     _description = 'Budget Finish Product Line'
+    _inherit = ['mail.thread']
+
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product', tracking=True)
@@ -1990,10 +2006,78 @@ class BudgetFinishProductLine(models.Model):
             if line.margin_price < -line.unit_price:
                 raise ValidationError(_("Margin amount cannot make sales price negative"))
 
+        # --------------------------
+        # Tracking: Create
+        # --------------------------
+
+    @api.model_create_multi
+    def create(self, vals):
+        rec = super().create(vals)
+        for r in rec:
+            if r.budget_id:
+                msg = Markup(
+                    f"<p><b>New Finished Product Line added:</b></p>"
+                    f"<ul><li>{r.product_id.display_name or 'Unnamed'} "
+                    f"(Qty {r.quantity}, Cost Price {r.unit_price}, "
+                    f"Sale Price {r.sale_price})</li></ul>"
+                )
+                rec.budget_id.message_post(body=msg)
+        return rec
+
+    # --------------------------
+    # Tracking: Write
+    # --------------------------
+    def write(self, vals):
+        for rec in self:
+            old_values = rec.read(list(vals.keys()))[0]  # snapshot before change
+            res = super(BudgetFinishProductLine, rec).write(vals)
+
+            changes = []
+            for field, new_val in vals.items():
+                field_def = rec._fields[field]
+                field_desc = field_def.string
+                old_val = old_values.get(field)
+
+                # Resolve Many2one names
+                if field_def.type == 'many2one':
+                    if old_val:
+                        old_val = self.env[field_def.comodel_name].browse(old_val).display_name
+                    if new_val:
+                        new_val = self.env[field_def.comodel_name].browse(new_val).display_name
+
+                if old_val != new_val:
+                    changes.append(f"{field_desc}: {old_val} → {new_val}")
+
+            if changes and rec.budget_id:
+                msg = Markup(
+                    f"<p><b>Finished Product Line ({rec.product_id.display_name}) updated:</b></p>"
+                    f"<ul>{''.join([f'<li>{c}</li>' for c in changes])}</ul>"
+                )
+                rec.budget_id.message_post(body=msg)
+
+        return res
+
+    # --------------------------
+    # Tracking: Delete
+    # --------------------------
+    def unlink(self):
+        for rec in self:
+            if rec.budget_id:
+                msg = Markup(
+                    f"<p><b>Finished Product Line removed:</b></p>"
+                    f"<ul><li>{rec.product_id.display_name or 'Unnamed'} "
+                    f"(Qty {rec.quantity}, Cost Price {rec.unit_price}, "
+                    f"Sale Price {rec.sale_price})</li></ul>"
+                )
+                rec.budget_id.message_post(body=msg)
+        return super().unlink()
+
 
 class BudgetOtherProductLine(models.Model):
     _name = 'budget.other.product.line'
     _description = 'Budget Other Product Line'
+    _inherit = ['mail.thread']
+
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product')
@@ -2039,13 +2123,24 @@ class BudgetOtherProductLine(models.Model):
             rec.unit_price = rec.product_id.standard_price
 
     def unlink(self):
+        """Keep your existing unlink behavior + chatter logging"""
         for line in self:
+            # log before deleting
+            if line.budget_id:
+                line.budget_id.message_post(
+                    body=Markup(
+                        f"<p><b>Other Product Line removed:</b> "
+                        f"[{line.product_id.display_name}] "
+                        f"(Qty: {line.quantity}, Price: {line.unit_price})</p>"
+                    )
+                )
+
+            # keep your parent update logic
             product_info = {
                 'id': line.product_id,
                 'qty': line.quantity
             }
             parent = line.budget_id.merged_from_budget_id
-
             if parent:
                 for other_line in parent.other_product_line_ids:
                     if other_line.product_id == product_info['id']:
@@ -2061,7 +2156,18 @@ class BudgetOtherProductLine(models.Model):
     def create(self, vals_list):
         records = super().create(vals_list)
 
-        # Prepare all parent updates in a single operation
+        # chatter log for each created record
+        for rec in records:
+            if rec.budget_id:
+                rec.budget_id.message_post(
+                    body=Markup(
+                        f"<p><b>Other Product Line added:</b> "
+                        f"[{rec.product_id.display_name}] "
+                        f"(Qty: {rec.quantity}, Price: {rec.unit_price})</p>"
+                    )
+                )
+
+        # keep your existing parent update logic
         parent_updates = []
         for record, vals in zip(records, vals_list):
             parent = record.budget_id.merged_from_budget_id
@@ -2079,11 +2185,39 @@ class BudgetOtherProductLine(models.Model):
                     'budget_id': parent.id
                 })
 
-        # Create all missing lines in one operation
         if parent_updates:
             self.env['budget.other.product.line'].create(parent_updates)
 
         return records
+
+    def write(self, vals):
+        res = super().write(vals)
+
+        # chatter logging after update
+        for rec in self:
+            changes = []
+            tracked_fields = {
+                'quantity': _('Quantity'),
+                'unit_price': _('Cost Price'),
+                'margin_percent': _('Margin (%)'),
+            }
+            for field, label in tracked_fields.items():
+                if field in vals:
+                    old_val = self._origin[field] if self._origin else rec[field]
+                    new_val = rec[field]
+                    if old_val != new_val:
+                        changes.append(f"{label}: {old_val} → {new_val}")
+
+            if changes and rec.budget_id:
+                rec.budget_id.message_post(
+                    body=Markup(
+                        f"<p><b>Other Product Line "
+                        f"([{rec.product_id.display_name}]) updated:</b></p>"
+                        f"<ul>{''.join(f'<li>{c}</li>' for c in changes)}</ul>"
+                    )
+                )
+
+        return res
 
     @api.depends('budget_id.merged_budget_ids.other_product_line_ids.product_id',
                  'budget_id.merged_budget_ids.other_product_line_ids.quantity',
@@ -2159,6 +2293,8 @@ class BudgetOtherProductLine(models.Model):
 class BudgetOtherCostLine(models.Model):
     _name = 'budget.other.cost.line'
     _description = 'Budget Cost Line (Services & Expenses)'
+    _inherit = ['mail.thread']
+
 
     budget_id = fields.Many2one('budget.management', string='Budget Reference', ondelete='cascade')
     product_id = fields.Many2one(
@@ -2198,6 +2334,17 @@ class BudgetOtherCostLine(models.Model):
 
     def unlink(self):
         for line in self:
+
+            for line in self:
+                # log before deleting
+                if line.budget_id:
+                    line.budget_id.message_post(
+                        body=Markup(
+                            f"<p><b>Other Cost Line removed:</b> "
+                            f"[{line.product_id.display_name}] "
+                            f"(Qty: {line.quantity}, Price: {line.unit_price})</p>"
+                        )
+                    )
             cost_info = {
                 'product_id': line.product_id.id,
                 'cost_type': line.cost_type.id,
@@ -2247,6 +2394,16 @@ class BudgetOtherCostLine(models.Model):
         if parent_updates:
             self.env['budget.other.cost.line'].create(parent_updates)
 
+        for rec in records:
+            if rec.budget_id:
+                rec.budget_id.message_post(
+                    body=Markup(
+                        f"<p><b>Other Cost Line added:</b> "
+                        f"[{rec.product_id.display_name}] "
+                        f"(Qty: {rec.quantity}, Price: {rec.unit_price})</p>"
+                    )
+                )
+
         return records
 
     @api.depends('budget_id.merged_budget_ids.other_cost_line_ids.product_id',
@@ -2264,6 +2421,7 @@ class BudgetOtherCostLine(models.Model):
                 first_account_id = None
                 cost_type_conflict = False
                 account_id_conflict = False
+                child_have_item_track = 0
 
                 for child_budget in line.budget_id.merged_budget_ids:
                     child_lines = child_budget.other_cost_line_ids.filtered(
@@ -2274,6 +2432,7 @@ class BudgetOtherCostLine(models.Model):
                         fq += fp.quantity
                     sum_cost = 0
                     for child_line in child_lines:
+                        child_have_item_track += 1
                         sum_cost += child_line.unit_price
 
                         # Check cost_type consistency
@@ -2294,11 +2453,11 @@ class BudgetOtherCostLine(models.Model):
                 # Only update unit_price if we have values from merged budgets
                 if sum_price != 0:
                     line.unit_price = sum_price
-
-                # Set cost_type - only if all children have same value
-                line.cost_type = first_cost_type if not cost_type_conflict else False
-                # Set account_id - only if all children have same value
-                line.account_id = first_account_id if not account_id_conflict else False
+                if child_have_item_track > 0:
+                    # Set cost_type - only if all children have same value
+                    line.cost_type = first_cost_type if not cost_type_conflict else False
+                    # Set account_id - only if all children have same value
+                    line.account_id = first_account_id if not account_id_conflict else False
             else:
                 # If there are no merged budgets, keep the manually entered value
                 if not line.unit_price:
@@ -2343,9 +2502,42 @@ class BudgetOtherCostLine(models.Model):
             }
         }
 
+    def write(self, vals):
+        res = super().write(vals)
+
+        # chatter logging after update
+        for rec in self:
+            changes = []
+            tracked_fields = {
+                'product_id': _('Product'),
+                'cost_type': _('Cost Type'),
+                'account_id': _('Expense Account'),
+                'quantity': _('Quantity'),
+                'unit_price': _('Cost Price'),
+            }
+            for field, label in tracked_fields.items():
+                if field in vals:
+                    old_val = self._origin[field] if self._origin else rec[field]
+                    new_val = rec[field]
+                    if old_val != new_val:
+                        changes.append(f"{label}: {old_val} → {new_val}")
+
+            if changes and rec.budget_id:
+                rec.budget_id.message_post(
+                    body=Markup(
+                        f"<p><b>Other Cost Line "
+                        f"([{rec.product_id.display_name}]) updated:</b></p>"
+                        f"<ul>{''.join(f'<li>{c}</li>' for c in changes)}</ul>"
+                    )
+                )
+
+        return res
+
 class BudgetMaterialConsumptionLine(models.Model):
     _name = 'budget.material.consumption.line'
     _description = 'Budget Material Consumption Line'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+
 
     budget_id = fields.Many2one('budget.management', string='Budget Reference', ondelete='cascade')
     product_id = fields.Many2one(
@@ -2358,8 +2550,8 @@ class BudgetMaterialConsumptionLine(models.Model):
         default='local',
         help='Indicates whether this product is Local or Foreign', tracking=True
     )
-    from_date = fields.Date(string='From Date', required=True)
-    to_date = fields.Date(string='To Date', required=True)
+    from_date = fields.Date(string='From Date', required=True, tracking=True)
+    to_date = fields.Date(string='To Date', required=True, tracking=True)
 
     quantity = fields.Float(string='Quantity', default=1.0, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
@@ -2394,6 +2586,8 @@ class BudgetMaterialConsumptionLine(models.Model):
 class OtherCostBudgetedLine(models.Model):
     _name = 'other.cost.budgeted.line'
     _description = 'Budgeted Cost Line (Services & Expenses)'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+
 
     budget_id = fields.Many2one('budget.management', string='Budget Reference', ondelete='cascade')
     cost_type = fields.Many2one(
@@ -2414,8 +2608,8 @@ class OtherCostBudgetedLine(models.Model):
         domain="[('account_type', 'in', ('expense', 'expense_depreciation', 'expense_direct_cost'))]",
         help="Accounting entry for this cost", tracking=True
     )
-    date_from = fields.Date(string='From Date', default=lambda self: date.today().replace(day=1))
-    date_to = fields.Date(string='To Date', default=lambda self: date.today())
+    date_from = fields.Date(string='From Date', default=lambda self: date.today().replace(day=1), tracking=True)
+    date_to = fields.Date(string='To Date', default=lambda self: date.today(), tracking=True)
 
     quantity = fields.Float(string='Quantity', default=1.0, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
