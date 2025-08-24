@@ -9,7 +9,7 @@
             <xpath expr="//page[@name='primary_inspection']/group[@name='primary_inspection_group']" position="after">
                 <notebook>
 <!--                    <page string="Inspection Summary" invisible="not check_ids">-->
-                    <page string="Inspection Summary" invisible="not check_ids">
+                    <page string="Inspection Summary">
                         <field name="inspection_line_ids">
                             <list editable="bottom" delete="0">
                                 <field name="product_id"
