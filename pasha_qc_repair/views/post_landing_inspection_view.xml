@@ -39,8 +39,7 @@
             </xpath>
 
             <!-- External Lab Inspection Notebook: Page-->
-            <xpath expr="//page[@name='secondary_inspection']"
-                   position="before">
+            <xpath expr="//page[@name='secondary_inspection']" position="before">
                 <page string="External Lab Inspection">
                     <group name="external_inspection_group">
                         <group>
