@@ -10,6 +10,47 @@ class InspectionSummary(models.Model):
         string="Inspection Summary Lines"
     )
 
+    #External Inspection Summary:
+
+    _sql_constraints = [
+        (
+            'external_attachment_name_uniq', 'unique (external_attachment_name)', 'The Attachment Document name must be unique !',
+        ),
+    ]
+
+    # external inspection data:
+    external_attachment_ids = fields.One2many('ir.attachment', 'uploaded_ext_doc_id',
+                                              string="External documents", copy=True)
+
+    external_inspection_date = fields.Datetime(string='External Inspection Date',
+                                                default=lambda self: fields.Datetime.now(),
+                                                help='This id for External Inspection Date')
+    external_inspector_name = fields.Char(string="External Inspector Name")
+    external_inspect_organization = fields.Char(string="External Organization Name")
+    external_inspection_description = fields.Char(string="External Description")
+
+    external_attachment_name = fields.Char(string='External Attachment Document name')
+    external_delivery_status = fields.Selection(
+        [
+            ('pass', 'Pass'),
+            ('fail', 'Fail'),
+        ], string='External Delivery Status'
+    )
+
+    def action_upload_file(self):
+        ext_attachment_obj = self.env['ir.attachment']
+
+        # External Ids Preparation:
+        if self.external_attachment_ids:
+            ext_attachment_obj.create([{
+                'name': self.external_attachment_name or self.name,
+                'type': 'binary',
+                'datas': self.external_attachment_ids,
+                'res_model': 'document.upload',
+                'res_id': self.id,
+            }])
+
+
     def action_confirm(self):
         res = super().action_confirm()
 
