@@ -24,6 +24,7 @@
         'views/inherited_repair_order_view.xml',
         'views/inherited_stock_picking.xml',
         'views/inherited_stock_move_view.xml',
+        'views/post_landing_inspection_view.xml',
         'wizard/qc_scrap_wizard_view.xml',
         'wizard/qc_repair_wizard_view.xml',
     ],

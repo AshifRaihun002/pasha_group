@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_order_form_inherit_post_inspection" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.post.inspection</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <!--            <xpath expr="//page[last()]" position="after">-->
+            <xpath expr="//page[@name='secondary_inspection']/group[@name='secondary_inspection_group']"
+                   position="after">
+                <notebook>
+                    <page string="Post Inspection Summary">
+                        <field name="post_inspection_line_ids">
+                            <list editable="bottom" delete="0">
+                                <field name="product_id"
+                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
+                                       readonly="1" width="20"/>
+                                <field name="product_uom_qty"
+                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
+                                       readonly="1" width="20"/>
+                                <field name="quantity"
+                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
+                                       readonly="1" width="30"/>
+                                <!--                            <field name="uom_id"-->
+                                <!--                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}" readonly="1"-->
+                                <!--                                   width="30"/>-->
+                                <field name="post_inspected_pass_qty"
+                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
+                                       readonly="parent.state in ('done','close','cancel')"
+                                       width="30"/>
+                                <field name="post_inspected_fail_qty"
+                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
+                                       readonly="parent.state in ('done','close','cancel')"
+                                       width="30"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+
+            <!-- External Lab Inspection Notebook: Page-->
+            <xpath expr="//page[@name='secondary_inspection']"
+                   position="before">
+                <page string="External Lab Inspection">
+                    <group name="external_inspection_group">
+                        <group>
+                            <field name="external_inspection_date" readonly="state == 'done' and is_locked"/>
+                            <field name="external_inspector_name" placeholder="Mandatory input from inspector"
+                                   readonly="state == 'done' and is_locked"/>
+                            <field name="external_inspect_organization" readonly="state == 'done' and is_locked"/>
+                            <field name="external_inspection_description" readonly="state == 'done' and is_locked"/>
+                        </group>
+
+                        <group>
+                            <field name="external_attachment_name"/>
+                            <field name="external_attachment_ids" class="o_website_sale_image_list"
+                                   context="{'default_name': name}" mode="kanban" add-label="Upload More Docs"/>
+                            <field name="external_delivery_status" readonly="state == 'done' and is_locked"
+                                   widget="selection_badge"/>
+                        </group>
+                    </group>
+
+                    <field name="external_inspection_line_ids">
+                        <list editable="bottom" delete="0">
+                            <field name="product_id"
+                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
+                                   readonly="1" width="20"/>
+                            <field name="product_uom_qty"
+                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
+                                   readonly="1" width="20"/>
+                            <field name="quantity"
+                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
+                                   readonly="1" width="30"/>
+                            <!--                            <field name="uom_id"-->
+                            <!--                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}" readonly="1"-->
+                            <!--                                   width="30"/>-->
+                            <field name="external_inspected_pass_qty"
+                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
+                                   readonly="parent.state in ('done','close','cancel')"
+                                   width="30"/>
+                            <field name="external_inspected_fail_qty"
+                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
+                                   readonly="parent.state in ('done','close','cancel')"
+                                   width="30"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+
+    <record id="inherit_ir_attachment_form_view" model="ir.ui.view">
+        <field name="name">inherit.ir.attachment.form.view</field>
+        <field name="model">ir.attachment</field>
+        <field name="inherit_id" ref="base.view_attachment_form"/>
+        <field name="arch" type="xml">
+            <!-- Make fields readonly -->
+            <field name="res_model" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="res_field" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="res_id" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="res_name" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="company_id" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+        </field>
+    </record>
+
+</odoo>

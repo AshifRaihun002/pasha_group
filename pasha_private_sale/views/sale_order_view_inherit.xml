@@ -12,7 +12,7 @@
                     <button name="action_view_returned_deliveries"
                             type="object"
                             class="oe_stat_button"
-                            icon="fa-undo">
+                            icon="fa-undo" invisible="returned_delivery_count == 0">
                         <field name="returned_delivery_count" widget="statinfo"
                                string="Returned Deliveries"/>
                     </button>

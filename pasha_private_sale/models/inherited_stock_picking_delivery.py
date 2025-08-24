@@ -9,6 +9,7 @@ class InheritedStockPicking(models.Model):
     date = fields.Datetime(string='Date', default=lambda self: fields.Datetime.now(),
                            help='Primary Inspection Date')
     name_of_inspector = fields.Char(string="Inspector Name")
+    pre_inspector_designation = fields.Char(string="Designation")
     name_of_organization = fields.Char(string="Organization Name")
     description = fields.Char(string="Description")
 
@@ -27,29 +28,6 @@ class InheritedStockPicking(models.Model):
                                      string="Attached documents", copy=True)
     secondary_attachment_ids = fields.One2many('ir.attachment', 'uploaded_secondary_doc_id',
                                      string="Attached Secondary documents", copy=True)
-
-    def action_upload_file(self):
-        attachment_obj = self.env['ir.attachment']
-        secondary_attachment_obj = self.env['ir.attachment']
-        if self.attachment_ids:
-            attachment_obj.create([{
-                'name': self.attachment_name or self.name,
-                'type': 'binary',
-                'datas': self.attachment_ids,
-                'res_model': 'document.upload',
-                'res_id': self.id,
-            }])
-
-        if self.secondary_attachment_ids:
-            secondary_attachment_obj.create([{
-                'name': self.secondary_attachment_name or self.name,
-                'type': 'binary',
-                'datas': self.secondary_attachment_ids,
-                'res_model': 'document.upload',
-                'res_id': self.id,
-            }])
-
-
     delivery_status = fields.Selection(
         [
             ('pass', 'Pass'),
@@ -71,6 +49,30 @@ class InheritedStockPicking(models.Model):
             ('fail', 'Fail'),
         ], string='Secondary Delivery Status'
     )
+
+    def action_upload_file(self):
+        attachment_obj = self.env['ir.attachment']
+        secondary_attachment_obj = self.env['ir.attachment']
+        ext_attachment_obj = self.env['ir.attachment']
+
+        if self.attachment_ids:
+            attachment_obj.create([{
+                'name': self.attachment_name or self.name,
+                'type': 'binary',
+                'datas': self.attachment_ids,
+                'res_model': 'document.upload',
+                'res_id': self.id,
+            }])
+
+        if self.secondary_attachment_ids:
+            secondary_attachment_obj.create([{
+                'name': self.secondary_attachment_name or self.name,
+                'type': 'binary',
+                'datas': self.secondary_attachment_ids,
+                'res_model': 'document.upload',
+                'res_id': self.id,
+            }])
+
 
 class IrAttachment(models.Model):
     _inherit = 'ir.attachment'

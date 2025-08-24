@@ -8,10 +8,12 @@
                 <xpath expr="//notebook/page[@name='note']" position="after">
                     <page string="Pre Delivery Inspection" name="primary_inspection"
                           invisible="picking_type_code != 'outgoing'">
-                        <group>
+                        <group name="primary_inspection_group">
                             <group>
                                 <field name="date" readonly="state == 'done' and is_locked"/>
                                 <field name="name_of_inspector" placeholder="Mandatory input from inspector"
+                                       readonly="state == 'done' and is_locked"/>
+                                <field name="pre_inspector_designation"
                                        readonly="state == 'done' and is_locked"/>
                                 <field name="name_of_organization" readonly="state == 'done' and is_locked"/>
                                 <field name="description" readonly="state == 'done' and is_locked"/>
@@ -29,7 +31,7 @@
 
                     <page string="Post Landing Inspection" name="secondary_inspection"
                           invisible="picking_type_code != 'outgoing'">
-                        <group>
+                        <group name="secondary_inspection_group">
                             <group>
                                 <field name="secondary_inspection_date" readonly="state == 'done' and is_locked"/>
                                 <field name="secondary_inspector_name" placeholder="Mandatory input from inspector"
