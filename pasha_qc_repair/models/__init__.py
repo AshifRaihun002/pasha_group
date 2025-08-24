@@ -3,3 +3,4 @@
 from . import inherited_quality_check
 from . import inspection_summary
 from . import inherite_dstock_move
+from . import post_landing_inspection

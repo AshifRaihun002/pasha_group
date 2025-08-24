@@ -9,6 +9,7 @@ class InheritedStockPicking(models.Model):
     date = fields.Datetime(string='Date', default=lambda self: fields.Datetime.now(),
                            help='Primary Inspection Date')
     name_of_inspector = fields.Char(string="Inspector Name")
+    pre_inspector_designation = fields.Char(string="Designation")
     name_of_organization = fields.Char(string="Organization Name")
     description = fields.Char(string="Description")
 
@@ -28,9 +29,51 @@ class InheritedStockPicking(models.Model):
     secondary_attachment_ids = fields.One2many('ir.attachment', 'uploaded_secondary_doc_id',
                                      string="Attached Secondary documents", copy=True)
 
+    # secondary inspection data:
+    secondary_inspection_date = fields.Datetime(string='Secondary Inspection Date', default=lambda self: fields.Datetime.now(),
+                                                help='This id for Secondary Inspection Date')
+    secondary_inspector_name = fields.Char(string="Secondary Inspector Name")
+    secondary_inspect_organization = fields.Char(string="Secondary Organization Name")
+    secondary_inspection_description = fields.Char(string="Secondary Description")
+
+    secondary_attachment_name = fields.Char(string='Secondary Attachment Document name')
+    secondary_delivery_status = fields.Selection(
+        [
+            ('pass', 'Pass'),
+            ('fail', 'Fail'),
+        ], string='Secondary Delivery Status'
+    )
+
+    # external inspection data:
+    external_attachment_ids = fields.One2many('ir.attachment', 'uploaded_ext_doc_id',
+                                              string="External documents", copy=True)
+
+    delivery_status = fields.Selection(
+        [
+            ('pass', 'Pass'),
+            ('fail', 'Fail'),
+        ], string='Primary Delivery Status'
+    )
+    external_inspection_date = fields.Datetime(string='External Inspection Date',
+                                                default=lambda self: fields.Datetime.now(),
+                                                help='This id for External Inspection Date')
+    external_inspector_name = fields.Char(string="External Inspector Name")
+    external_inspect_organization = fields.Char(string="External Organization Name")
+    external_inspection_description = fields.Char(string="External Description")
+
+    external_attachment_name = fields.Char(string='External Attachment Document name')
+    external_delivery_status = fields.Selection(
+        [
+            ('pass', 'Pass'),
+            ('fail', 'Fail'),
+        ], string='External Delivery Status'
+    )
+
     def action_upload_file(self):
         attachment_obj = self.env['ir.attachment']
         secondary_attachment_obj = self.env['ir.attachment']
+        ext_attachment_obj = self.env['ir.attachment']
+
         if self.attachment_ids:
             attachment_obj.create([{
                 'name': self.attachment_name or self.name,
@@ -49,31 +92,21 @@ class InheritedStockPicking(models.Model):
                 'res_id': self.id,
             }])
 
+        # External Ids Preparation:
 
-    delivery_status = fields.Selection(
-        [
-            ('pass', 'Pass'),
-            ('fail', 'Fail'),
-        ], string='Primary Delivery Status'
-    )
+        if self.external_attachment_ids:
+            ext_attachment_obj.create([{
+                'name': self.external_attachment_name or self.name,
+                'type': 'binary',
+                'datas': self.external_attachment_ids,
+                'res_model': 'document.upload',
+                'res_id': self.id,
+            }])
 
-    # secondary inspection data:
-    secondary_inspection_date = fields.Datetime(string='Secondary Inspection Date', default=lambda self: fields.Datetime.now(),
-                                                help='This id for Secondary Inspection Date')
-    secondary_inspector_name = fields.Char(string="Secondary Inspector Name")
-    secondary_inspect_organization = fields.Char(string="Secondary Organization Name")
-    secondary_inspection_description = fields.Char(string="Secondary Description")
-
-    secondary_attachment_name = fields.Char(string='Secondary Attachment Document name')
-    secondary_delivery_status = fields.Selection(
-        [
-            ('pass', 'Pass'),
-            ('fail', 'Fail'),
-        ], string='Secondary Delivery Status'
-    )
 
 class IrAttachment(models.Model):
     _inherit = 'ir.attachment'
 
     uploaded_doc_id = fields.Many2one('stock.picking', string='Attaches')
     uploaded_secondary_doc_id = fields.Many2one('stock.picking', string='Secondary Attaches')
+    uploaded_ext_doc_id = fields.Many2one('stock.picking', string='External Attaches')
