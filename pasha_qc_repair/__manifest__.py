@@ -9,8 +9,8 @@
     'author': "MISL Team",
     'website': "https://mirinfosys.com/",
 
-    'category': 'Uncategorized',
-    'version': '18.0.1.0.6',
+    'category': 'ERP',
+    'version': '18.0.1.0.7',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'quality_repair', 'stock'],
