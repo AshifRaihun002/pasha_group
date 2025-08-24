@@ -39,7 +39,7 @@ class AdvanceManagement(models.Model):
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, tracking=True)
 
     # purchase order definitions:
-    purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order')
+    purchase_order_id = fields.Many2one('purchase.order', string='Purchase Orders')
     purchase_order_total = fields.Float(string='Purchase Order Total', readonly=True, store=True)
     advance_type = fields.Selection([
         ('sales', 'Sales'),
