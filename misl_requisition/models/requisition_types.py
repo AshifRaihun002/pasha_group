@@ -31,7 +31,7 @@ class ProductServiceRequisition(models.Model):
     # store_consumed_qty = fields.Float(string="SR Consumed Qty") :
     # storing false due to update previous requisition's store_consumed_qty to total store_consumed_qty(except cancel)
     store_consumed_qty = fields.Float(
-        string="SR Qty(Total)",
+        string="SR Qty(Total Reserved)",
         compute="_compute_store_consumed_qty",
         store=False,
         readonly=True

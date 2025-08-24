@@ -402,7 +402,7 @@ class RequisitionMain(models.Model):
             'context': {
                 'default_requisition_type': 'purchase'
             },
-            'target': 'currentz',
+            'target': 'current',
             # 'tag': 'reload'
         }
 
