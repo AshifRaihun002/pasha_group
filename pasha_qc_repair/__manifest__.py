@@ -13,7 +13,7 @@
     'version': '18.0.1.0.7',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'quality_repair', 'stock'],
+    'depends': ['base', 'quality_repair', 'stock', 'pasha_private_sale'],
 
     # always loaded
     'data': [
