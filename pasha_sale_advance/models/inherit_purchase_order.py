@@ -4,7 +4,7 @@ from odoo import models, fields, api, _
 class InheritPurchaseOrder(models.Model):
     _inherit = 'purchase.order'
 
-    advance_ids = fields.One2many('pasha.advance.management', 'purchase_order_id', string='Advance Payments')
+    advance_ids = fields.One2many('pasha.advance.management', 'purchase_order_id', string='Advance-Payments')
     advance_count = fields.Integer(compute='_compute_advance_count', string='Advance Payments (Total)', store=True)
     total_advance = fields.Float(compute='_compute_total_advance', string='Total Advance', store=True)
 

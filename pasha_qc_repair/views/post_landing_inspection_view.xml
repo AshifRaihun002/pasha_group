@@ -3,7 +3,7 @@
     <record id="view_order_form_inherit_post_inspection" model="ir.ui.view">
         <field name="name">stock.picking.form.inherit.post.inspection</field>
         <field name="model">stock.picking</field>
-        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="inherit_id" ref="pasha_private_sale.stock_picking_delivery_inherit_form_view"/>
         <field name="arch" type="xml">
             <!--            <xpath expr="//page[last()]" position="after">-->
             <xpath expr="//page[@name='secondary_inspection']/group[@name='secondary_inspection_group']"
@@ -39,8 +39,7 @@
             </xpath>
 
             <!-- External Lab Inspection Notebook: Page-->
-            <xpath expr="//page[@name='secondary_inspection']"
-                   position="before">
+            <xpath expr="//page[@name='secondary_inspection']" position="before">
                 <page string="External Lab Inspection">
                     <group name="external_inspection_group">
                         <group>

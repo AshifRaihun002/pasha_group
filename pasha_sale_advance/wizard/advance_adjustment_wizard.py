@@ -7,7 +7,7 @@ class AdvanceAdjustmentWizard(models.TransientModel):
     _description = 'Advance Adjustment Wizard'
 
     sale_order_id = fields.Many2one('sale.order', string='Sales Order')
-    purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order')
+    purchase_order_id = fields.Many2one('purchase.order', string='Purchase-Orders')
 
     advance_ids = fields.Many2many('pasha.advance.management', string='Advance References', required=True)
     partner_id = fields.Many2one('res.partner', string='Customer')

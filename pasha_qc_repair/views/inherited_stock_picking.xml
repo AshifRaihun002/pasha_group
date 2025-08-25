@@ -3,7 +3,7 @@
     <record id="view_order_form_inherit_inspection" model="ir.ui.view">
         <field name="name">stock.picking.form.inherit.inspection</field>
         <field name="model">stock.picking</field>
-        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="inherit_id" ref="pasha_private_sale.stock_picking_delivery_inherit_form_view"/>
         <field name="arch" type="xml">
             <!--            <xpath expr="//page[last()]" position="after">-->
             <xpath expr="//page[@name='primary_inspection']/group[@name='primary_inspection_group']" position="after">

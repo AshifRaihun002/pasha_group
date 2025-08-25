@@ -21,7 +21,7 @@ class AccountMove(models.Model):
         'move_id', 'advance_id',
         string='Purchase Advance References'
     )
-    purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order')
+    purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order Id')
 
     def button_adjust_advance(self):
         self.ensure_one()
