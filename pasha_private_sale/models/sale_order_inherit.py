@@ -38,13 +38,22 @@ class SaleOrder(models.Model):
     quotation_title = fields.Char(string='Quotation Title', required=True, default='Quotation')
     is_revised = fields.Boolean(string='Is Revised', default=False, copy=False)
     parent_so_id = fields.Many2one('sale.order', string='Parent Sales Order', ondelete='cascade')
+    warranty_days = fields.Integer(string='Warranty (Days)')
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        for rec in vals_list:
-            if not rec.get("order_line"):
+    # @api.model_create_multi
+    # def create(self, vals_list):
+    #     for rec in vals_list:
+    #         if not rec.get("order_line"):
+    #             raise UserError(_("No Order Line is added. Hence, You cannot create an empty Sale Order!"))
+    #     return super(SaleOrder, self).create(vals_list)
+
+    @api.constrains('order_line')
+    def _check_order_line_existence(self):
+        for order in self:
+            if not order.order_line:
                 raise UserError(_("No Order Line is added. Hence, You cannot create an empty Sale Order!"))
-        return super(SaleOrder, self).create(vals_list)
+        return True
+
 
     def action_draft(self):
         """Override action_draft to reset sales stage and approval fields"""

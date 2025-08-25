@@ -11,6 +11,9 @@
             <xpath expr="//field[@name='order_line']//list//field[@name='product_uom']" position="attributes">
                 <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
             </xpath>
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="warranty_days" readonly="state in ['sale', 'cancel']" force_save="1"/>
+            </xpath>
         </field>
     </record>
 </odoo>
