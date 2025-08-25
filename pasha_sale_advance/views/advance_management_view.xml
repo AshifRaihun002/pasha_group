@@ -38,7 +38,7 @@
                     </div>
                     <group>
                         <group string="General Information">
-                            <field name="advance_type"/>
+                            <field name="advance_type" readonly="1"/>
                             <field name="partner_id" readonly="state in ('post', 'adjusted', 'cancel')"
                                    string="Customer" invisible="advance_type != 'sales'"
                                    domain="[('is_customer', '=', True)]"
@@ -63,10 +63,12 @@
                             <field name="date_of_advance" readonly="state in ('post', 'adjusted', 'cancel')"/>
 
                             <field name="account_id" readonly="state in ('post', 'adjusted', 'cancel')"
-                                   domain="[('account_type', '=', 'asset_receivable')]" invisible="advance_type != 'sales'"/>
+                                   domain="[('account_type', '=', 'asset_receivable')]"
+                                   invisible="advance_type != 'sales'"/>
 
                             <field name="account_id" readonly="state in ('post', 'adjusted', 'cancel')"
-                                   domain="[('account_type', '=', 'liability_payable')]" invisible="advance_type != 'purchase'"/>
+                                   domain="[('account_type', '=', 'liability_payable')]"
+                                   invisible="advance_type != 'purchase'"/>
 
                             <field name="journal_id" readonly="state in ('post', 'adjusted', 'cancel')"
                                    string="Receiving Journal" invisible="advance_type != 'sales'"
@@ -115,8 +117,8 @@
             <list>
                 <field name="name"/>
                 <field name="partner_id"/>
-                <field name="sale_order_id"/>
-                <field name="purchase_order_id"/>
+                <field name="sale_order_id" invisible="advance_type != 'sales'"/>
+                <field name="purchase_order_id" invisible="advance_type != 'purchase'"/>
                 <field name="date_of_advance"/>
                 <field name="account_id"/>
                 <field name="journal_id"/>
@@ -132,10 +134,33 @@
         <field name="name">Sale Advance</field>
         <field name="res_model">pasha.advance.management</field>
         <field name="view_mode">list,form</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                Create an Advance
-            </p>
+        <field name="view_ids"
+               eval="[(5, 0, 0),
+                          (0, 0, {'view_mode': 'list', 'view_id': ref('advance_management_view_list')}),
+                          (0, 0, {'view_mode': 'form', 'view_id': ref('advance_management_view_pasha')}),
+                          ]"/>
+        <field name="domain">[('advance_type', '=', 'sales')]</field>
+        <field name="context">
+            {
+            'default_advance_type': 'sales',
+            }
+        </field>
+    </record>
+
+    <record id="purchase_advance_management_act_window" model="ir.actions.act_window">
+        <field name="name">Purchase Advance</field>
+        <field name="res_model">pasha.advance.management</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids"
+               eval="[(5, 0, 0),
+                          (0, 0, {'view_mode': 'list', 'view_id': ref('advance_management_view_list')}),
+                          (0, 0, {'view_mode': 'form', 'view_id': ref('advance_management_view_pasha')}),
+                          ]"/>
+        <field name="domain">[('advance_type', '=', 'purchase')]</field>
+        <field name="context">
+            {
+            'default_advance_type': 'purchase',
+            }
         </field>
     </record>
 
@@ -143,5 +168,11 @@
               name="Sale Advance"
               action="advance_management_act_window"
               parent="account.menu_finance_receivables"
+              sequence="15"/>
+
+    <menuitem id="purchase_advance_management_main_menu"
+              name="Purchase Advance"
+              action="purchase_advance_management_act_window"
+              parent="account.menu_finance_payables"
               sequence="15"/>
 </odoo>

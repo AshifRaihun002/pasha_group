@@ -26,6 +26,8 @@ class InspectionSummary(models.Model):
                                                 default=lambda self: fields.Datetime.now(),
                                                 help='This id for External Inspection Date')
     external_inspector_name = fields.Char(string="External Inspector Name")
+    external_inspector_designation = fields.Char(string="External Designation")
+
     external_inspect_organization = fields.Char(string="External Organization Name")
     external_inspection_description = fields.Char(string="External Description")
 

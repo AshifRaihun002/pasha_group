@@ -36,6 +36,8 @@
                                 <field name="secondary_inspection_date" readonly="state == 'done' and is_locked"/>
                                 <field name="secondary_inspector_name" placeholder="Mandatory input from inspector"
                                        readonly="state == 'done' and is_locked"/>
+                                <field name="secondary_designation"
+                                       readonly="state == 'done' and is_locked"/>
                                 <field name="secondary_inspect_organization" readonly="state == 'done' and is_locked"/>
                                 <field name="secondary_inspection_description" readonly="state == 'done' and is_locked"/>
                             </group>
