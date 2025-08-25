@@ -14,6 +14,7 @@ class ComingTenders(models.Model):
     submission_datetime = fields.Datetime(string='Submission Date & Time', tracking=True)
     description = fields.Char(string='Description of Item', tracking=True)
     product_id = fields.Many2one(comodel_name='product.product', string='Product', ondelete='restrict')
+    capacity = fields.Char(string='Capacity', tracking=True)
     quantity = fields.Float(string='Quantity', tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
     bg_amount = fields.Float(string='Bank Guarantee Amount', tracking=True)

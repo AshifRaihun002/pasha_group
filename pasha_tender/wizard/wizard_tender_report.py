@@ -19,7 +19,7 @@ class TenderReportWizard(models.TransientModel):
             raise UserError(_("Please select a start date."))
 
         all_tenders_to_consider = self.env['tender.opening.status'].search([
-            ('opening_date', '<=', self.date)
+            ('opening_date', '<=', self.date), ('status_decision', '=', 'evaluation_on_going')
         ])
 
         if not all_tenders_to_consider:
