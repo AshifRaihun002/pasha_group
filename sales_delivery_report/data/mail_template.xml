@@ -49,7 +49,7 @@
                                 </strong>
                                 ).
                             </p>
-                            
+
                             <t t-set="lines"
                                t-value="object.move_ids_without_package.filtered(lambda m: (m.quantity or 0) &gt; 0)"/>
                             <t t-set="total_qty" t-value="sum(lines.mapped('quantity')) if lines else 0.0"/>
