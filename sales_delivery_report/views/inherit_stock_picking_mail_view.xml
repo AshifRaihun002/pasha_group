@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+        <record id="view_picking_form_inherit_delivery_email" model="ir.ui.view">
+            <field name="name">stock.picking.form.delivery.email</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.view_picking_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <button name="action_send_delivery_summary_email"
+                            string="Send Delivery Email"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="picking_type_code != 'outgoing' or state not in ['assigned', 'done']"/>
+                </xpath>
+            </field>
+        </record>
+</odoo>

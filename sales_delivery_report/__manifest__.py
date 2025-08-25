@@ -18,13 +18,16 @@ Long description of module's purpose
     'version': '18.0.1.0.3',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'project', 'pasha_qc_repair', 'report_xlsx'],
+    'depends': ['base', 'project', 'pasha_qc_repair', 'report_xlsx', 'stock', 'sale_management', 'mail'],
 
     # always loaded
     'data': [
         'security/ir.model.access.csv',
+        'data/mail_template.xml',
+
         'views/sales_delivery_menu.xml',
         'views/delivery_report_year_views.xml',
+        'views/inherit_stock_picking_mail_view.xml',
         'wizard/customer_ppl_delivery_wizard_views.xml',
         'wizard/ld_calculation_wizard_views.xml',
         'wizard/sales_collection_report_wizard_views.xml',
