@@ -104,4 +104,76 @@
             </div>
         </field>
     </record>
+
+    <record id="performance_certificate_mail_template" model="mail.template">
+        <field name="name">Performance Certificate Notification Mail</field>
+        <field name="model_id" ref="pasha_tender.model_tender_floating"/>
+        <field name="subject">Performance Certificate Reminder for {{ object.tender_name }}</field>
+        <field name="description">Performance Certificate Reminder</field>
+        <field name="body_html" type="html">
+            <div>
+                Dear Sir / Concern,
+                <br/>
+                <br/>
+                This is to inform you for the Performance Certificate for
+                <strong>
+                    <t t-out="object.tender_name"/>.
+                </strong>
+                <br/>
+                Odoo Reference:
+                <strong><t t-out="object.name"/></strong>
+                <br/>
+                <br/>
+                Please take the necessary actions. Thank you for your attention to this matter.
+                <br/>
+                <br/>
+                Warm Regards, <br/>
+                <strong><t t-out="object.company_id.name"/> </strong>
+            </div>
+        </field>
+    </record>
+
+    <record id="mail_template_tender_notification" model="mail.template">
+        <field name="name">Tender: Notification</field>
+        <field name="model_id" ref="pasha_tender.model_tender_floating"/>
+        <field name="subject">Tender Notification: {{ object.name or 'n/a' }} - {{ object.tender_name or '' }}</field>
+        <field name="description">Used to notify clients about Tender Floating updates</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px;">
+                <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                    Dear Sir,
+                    <br/>
+                    <br/>
+
+                    We are pleased to share details about the following tender:
+                    <br/>
+                    <br/>
+                    <strong>Tender Reference:</strong>
+                    <t t-out="object.name or ''"/>
+                    <br/>
+                    <strong>Tender Name:</strong>
+                    <t t-out="object.tender_name or ''"/>
+                    <br/>
+                    <strong>Contract Number:</strong>
+                    <t t-out="object.contract_number or ''"/>
+                    <br/>
+                    <strong>Contract Price:</strong>
+                    <t t-out="format_amount(object.contract_price, object.company_id.currency_id) or ''"/>
+                    <br/>
+                    <strong>NOA Receive Date:</strong>
+                    <t t-out="format_date(object.noa_receive_date) if object.noa_receive_date else ''"/>
+                    <br/>
+                    <br/>
+                    <strong>Contract Description:</strong>
+                    <t t-out="object.contract_description if object.contract_description else '-\'"/>
+                    <br/>
+                    <br/>
+                    Please find attached related documents (NOA File, Agreement, Insurance).
+                    <br/>
+                    <br/>
+                </p>
+            </div>
+        </field>
+    </record>
+
 </odoo>

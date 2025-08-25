@@ -25,7 +25,8 @@
                                 <field name="bid_package_no"/>
                                 <field name="submission_datetime"/>
                                 <field name="description"/>
-                                <field name="product_id"/>
+                                <field name="product_id" options="{'no_create': True}"/>
+                                <field name="capacity"/>
                                 <field name="quantity"/>
                                 <field name="bg_amount"/>
                                 <field name="uom_id"/>
@@ -48,11 +49,14 @@
             <field name="name">UpComing Tenders</field>
             <field name="model">upcoming.tender</field>
             <field name="arch" type="xml">
-                <list string="ModelTitle">
+                <list>
                     <field name="name"/>
                     <field name="bid_package_no"/>
                     <field name="submission_datetime"/>
                     <field name="description"/>
+                    <field name="product_id"/>
+                    <field name="capacity"/>
+                    <field name="submission_datetime"/>
                     <field name="quantity" sum="Total Quantity"/>
                     <field name="bg_amount" sum="Total BG"/>
                     <field name="source_of_fund"/>
