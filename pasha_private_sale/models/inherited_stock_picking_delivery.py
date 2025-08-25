@@ -39,6 +39,7 @@ class InheritedStockPicking(models.Model):
     secondary_inspection_date = fields.Datetime(string='Secondary Inspection Date', default=lambda self: fields.Datetime.now(),
                                                 help='This id for Secondary Inspection Date')
     secondary_inspector_name = fields.Char(string="Secondary Inspector Name")
+    secondary_designation = fields.Char(string="Inspector Designation")
     secondary_inspect_organization = fields.Char(string="Secondary Organization Name")
     secondary_inspection_description = fields.Char(string="Secondary Description")
 
