@@ -6,7 +6,7 @@
     "description": """PASHA Tender.""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.1.3.5",
+    "version": "18.0.1.3.6",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "account", "product", "purchase", "misl_money_requisition", "calendar", "sale", 'misl_rfq'],
     # always loaded
@@ -47,6 +47,7 @@
         "wizard/tl_to_ut_tenders_wizard_view.xml",
         "wizard/wizard_tender_report_view.xml",
         "wizard/all_tender_wizard_for_report_view.xml",
+        "wizard/upcoming_tender_report_wizard_view.xml",
     ],
     "license": "LGPL-3",
 }
