@@ -7,6 +7,23 @@ class BudgetReport(models.AbstractModel):
     _name = 'report.pasha_budget_management.budget_report_template'
     _description = 'Budget Report'
 
+    def _format_number(self, value):
+        """
+        Format number with comma separators and two decimal places
+        """
+        if value is None:
+            return ""
+
+        # Convert to float first to handle both string and numeric values
+        try:
+            num_value = float(value)
+        except (ValueError, TypeError):
+            return value
+
+        # Format with comma separators and two decimal places
+        formatted = "{:,.2f}".format(num_value)
+        return formatted
+
     @api.model
     def _get_report_values(self, docids, data=None):
         budgets = self.env['budget.management'].browse(docids)
@@ -17,6 +34,8 @@ class BudgetReport(models.AbstractModel):
             'report_data': self._report_common_data,
             'get_data': self._get_budget_data,
             'get_totals': self._get_report_totals,
+            'format_number': self._format_number,  # Add the formatting function to template context
+
         }
 
     def _get_budget_data(self, budget):

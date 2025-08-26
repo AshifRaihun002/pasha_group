@@ -24,6 +24,9 @@
                         <field name="planning_count" widget="statinfo" string="Plannings"/>
                     </button>
                 </xpath>
+                <xpath expr="//field[@name='project_id']" position="attributes">
+                    <attribute name="readonly">is_project_created == True</attribute>
+                </xpath>
 
                 <!-- Optional: Add a "Create planning" button in the header -->
                 <xpath expr="//header/button[@name='action_confirm']" position="before">
