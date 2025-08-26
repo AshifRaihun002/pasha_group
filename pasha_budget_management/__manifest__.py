@@ -1,6 +1,6 @@
 {
     'name': 'Budget Management',
-    'version': '18.0.1.4.6',
+    'version': '18.0.1.4.7',
     'summary': 'Manage Budget & Costing',
     'description': """
         Manage Budget & Calculate Costing
