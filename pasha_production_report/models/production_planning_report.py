@@ -18,9 +18,9 @@ class ProductionPlanningReport(models.AbstractModel):
         # Flexible date filtering: apply if either date_from or date_to is set, using 'date' field
         plan_domain = []
         if date_from:
-            plan_domain.append(('date', '>=', date_from))
+            plan_domain.append(('plan_start_date', '>=', date_from))
         if date_to:
-            plan_domain.append(('date', '<=', date_to))
+            plan_domain.append(('plan_end_date', '<=', date_to))
         if plan_ids:
             plan_domain.append(('id', 'in', plan_ids))
         plans = self.env['so.production.planning'].search(plan_domain)
@@ -46,7 +46,7 @@ class ProductionPlanningReport(models.AbstractModel):
         for plan in self.env['so.production.planning'].browse(plan_ids):
             plan_data = {
                 'name': plan.name,
-                'date': plan.date,
+                'date': plan.plan_start_date,
                 'sale_order': plan.sale_order_id.name,
                 'lines': self._get_plan_lines(
                     plan=plan,
