@@ -6,7 +6,14 @@
             <field name="name">Tender Opening Status</field>
             <field name="model">tender.opening.status</field>
             <field name="arch" type="xml">
-                <form string="">
+                <form>
+                    <header>
+                        <button name="button_re_tender" string="Re-Tender" type="object" class="btn-info"
+                                invisible="is_retendered == True"/>
+
+                        <field name="is_retendered" invisible="1"/>
+                    </header>
+
                     <sheet>
                         <group string="Tender Information">
                             <field name="name"/>

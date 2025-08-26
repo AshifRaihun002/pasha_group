@@ -43,6 +43,7 @@
                     <field name="name"/>
                     <field name="bid_package_no"/>
                     <field name="sub_package_no"/>
+                    <field name="tender_opening_date"/>
                     <field name="description"/>
                     <field name="uom_id"/>
                     <field name="quantity" sum="Total Quantity"/>
@@ -61,6 +62,7 @@
                     <field name="name"/>
                     <field name="bid_package_no"/>
                     <field name="sub_package_no"/>
+                    <field name="tender_opening_date"/>
                     <field name="description"/>
                     <field name="uom_id"/>
                     <field name="quantity"/>

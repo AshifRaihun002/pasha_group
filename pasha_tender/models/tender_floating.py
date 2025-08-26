@@ -88,13 +88,13 @@ class TenderFloating(models.Model):
     contract_number = fields.Char(string='Contract Number', tracking=True)
     contract_price = fields.Float(string='Contract Price', tracking=True)
     contract_date = fields.Date(string='Contract Signing Date', tracking=True)
-    agreement = fields.Binary(string='Agreement', tracking=True)
+    agreement = fields.Binary(string='Agreement')
     is_contract_sign_mail_sent = fields.Boolean(string='Contract Sign Mail Sent?', default=False)
     contract_description = fields.Html(string='Contract Description')
     is_pg_mail_sent = fields.Boolean(string='PG Mail Sent?', default=False)
     noa_receive_date = fields.Date(string='NOA Receive Date', tracking=True)
-    insurance = fields.Binary(string='Insurance', tracking=True)
-    warranty = fields.Binary(string='Warranty', tracking=True)
+    insurance = fields.Binary(string='Insurance')
+    warranty = fields.Binary(string='Warranty')
     tender_delivery_schedule_ids = fields.One2many(
         'tender.delivery.schedule', 'tender_id', string='Delivery Schedule')
     preparation_status = fields.Selection([
@@ -133,13 +133,91 @@ class TenderFloating(models.Model):
     warranty_period = fields.Integer(string='Warranty Period (In Years)', tracking=True)
     warranty_expire_date = fields.Date(string='Warranty Expire Date', compute='_compute_warranty_expire_date',
                                        store=True)
-    noa_file = fields.Binary(string='NOA File', tracking=True)
+    noa_file = fields.Binary(string='NOA File')
     performance_certificate_date = fields.Date(string='Performance Certificate Date', tracking=True)
-    performance_certificate = fields.Binary(string='Performance Certificate', tracking=True)
+    performance_certificate = fields.Binary(string='Performance Certificate')
     completion_date = fields.Date(string='Completion Date', tracking=True)
     completion_certificate = fields.Binary(string='Completion Certificate', tracking=True)
     all_tenders_id = fields.Many2one('all.tenders', string='All Tender')
     upcoming_tender_id = fields.Many2one('upcoming.tender', string='Upcoming Tender')
+
+    def action_send_tender_mail(self):
+        self.ensure_one()
+
+        ctx = {
+            'default_model': 'tender.floating',
+            'default_res_ids': [self.id],
+            'default_composition_mode': 'comment',
+            'default_email_layout_xmlid': 'mail.mail_notification_layout_with_responsible_signature',
+            'email_notification_allow_footer': True,
+        }
+
+        # Attach noa_file, agreement, insurance if available
+        attachments = []
+        IrAttachment = self.env['ir.attachment'].sudo()
+
+        if self.noa_file:
+            attachment = IrAttachment.create({
+                'name': 'NOA File',
+                'type': 'binary',
+                'datas': self.noa_file,
+                'res_model': self._name,
+                'res_id': self.id,
+                'mimetype': 'application/pdf',
+            })
+            attachments.append(attachment.id)
+
+        if self.agreement:
+            attachment = IrAttachment.create({
+                'name': 'Agreement',
+                'type': 'binary',
+                'datas': self.agreement,
+                'res_model': self._name,
+                'res_id': self.id,
+                'mimetype': 'application/pdf',
+            })
+            attachments.append(attachment.id)
+
+        if self.insurance:
+            attachment = IrAttachment.create({
+                'name': 'Insurance',
+                'type': 'binary',
+                'datas': self.insurance,
+                'res_model': self._name,
+                'res_id': self.id,
+                'mimetype': 'application/pdf',
+            })
+            attachments.append(attachment.id)
+
+        if attachments:
+            ctx['default_attachment_ids'] = [(6, 0, attachments)]
+
+        # mail_template = self.env.ref('pasha_tender.mail_template_tender_notification', raise_if_not_found=False)
+        # if mail_template:
+        #     ctx['default_template_id'] = mail_template.id
+
+        action = {
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'mail.compose.message',
+            'views': [(False, 'form')],
+            'view_id': False,
+            'target': 'new',
+            'context': ctx,
+        }
+        return action
+
+    def button_release_bank_guarantee(self):
+        self.ensure_one()
+
+        if self.bank_guarantee_ids:
+            for bank_guarantee in self.bank_guarantee_ids:
+                if bank_guarantee.state in ('submitted', 'extended'):
+                    bank_guarantee.button_release_bg()
+                else:
+                    raise UserError("Bank Guarantee is not in submitted or extended stage.")
+        else:
+            raise UserError("No Bank Guarantee found for this Tender.")
 
     def _compute_purchase_order_count(self):
         for rec in self:
@@ -157,11 +235,11 @@ class TenderFloating(models.Model):
             'context': {'default_tender_id': self.id},
         }
 
-    @api.depends('last_delivery_date', 'warranty_period')
+    @api.depends('completion_date', 'warranty_period')
     def _compute_warranty_expire_date(self):
         for rec in self:
-            if rec.last_delivery_date and rec.warranty_period:
-                rec.warranty_expire_date = rec.last_delivery_date + relativedelta(years=rec.warranty_period)
+            if rec.completion_date and rec.warranty_period:
+                rec.warranty_expire_date = rec.completion_date + relativedelta(years=rec.warranty_period)
             else:
                 rec.warranty_expire_date = False
 
@@ -363,6 +441,17 @@ class TenderFloating(models.Model):
 
         for tender in tenders_to_notify:
             mail_template = self.env.ref('pasha_tender.warranty_expire_mail_template')
+            mail_template.send_mail(tender.id, force_send=True)
+
+    def performance_certificate_mail_send(self):
+        today = fields.Date.context_today(self)
+        tenders_to_notify = self.sudo().search([
+            ('state', '=', 'is_won'),
+            ('warranty_expire_date', '=', today),
+        ])
+
+        for tender in tenders_to_notify:
+            mail_template = self.env.ref('pasha_tender.performance_certificate_mail_template')
             mail_template.send_mail(tender.id, force_send=True)
 
     @api.depends('adv_performance_guarantee_ids')
