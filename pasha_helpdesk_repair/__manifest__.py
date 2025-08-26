@@ -17,7 +17,7 @@
     'website': "https://mirinfosys.com/",
 
     'category': 'Services/Helpdesk',
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.0.1',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'helpdesk', 'repair', 'quality_control'],
@@ -33,7 +33,7 @@
     # only loaded in demonstration mode
     'demo': [
     ],
-
+    'license': 'LGPL-3',
     'installable': True,
     'auto_install': False,
     'application': False,
