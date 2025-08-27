@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="sale_delivery_summary_email_template" model="mail.template">
+            <field name="name">Delivery Items Summary (Customer)</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="subject">Delivery {{object.name}} — Items Summary</field>
+            <field name="email_from">{(object.company_id.email or user.email) or ''}</field>
+            <field name="email_to">{{object.partner_id.email or ''}}</field>
+            <field name="description">Sale Delivery Notification</field>
+            <field name="body_html" type="html">
+                <div>
+                    <t t-if="object.picking_type_code == 'outgoing'">
+                        <div style="font-family: Arial, Helvetica, sans-serif; font-size:14px; color:#222;">
+                            <p>
+                                Dear<t t-out="object.partner_id.name or 'Customer'"/>,
+                            </p>
+                            <p>
+                                We would like to inform you that according to
+                                <span>
+                                    <t t-if="object.partner_id">
+                                        <t t-out="object.partner_id.name"/>
+                                    </t>
+                                </span>
+                                , we will be ready for Inspection on
+                                <span>
+                                    <t t-if="object.scheduled_date">
+                                        <t t-out="object.scheduled_date"/>
+                                    </t>
+                                </span>
+                                for Contract No:
+                                <span>
+                                    <t t-if="object.partner_id">
+                                        <t t-out="object.partner_id.phone"/>
+                                    </t>
+                                </span> (For 100% Delivery). We are pleased to share the delivery summary for your order
+                                <span>
+                                    <t t-if="object.sale_id">
+
+                                        <strong>
+                                            <t t-out="object.sale_id.name"/>
+                                        </strong>
+                                    </t>
+                                </span>
+
+                                (Delivery Reference:
+                                <strong>
+                                    <t t-out="object.name"/>
+                                </strong>
+                                ).
+                            </p>
+
+                            <t t-set="lines"
+                               t-value="object.move_ids_without_package.filtered(lambda m: (m.quantity or 0) &gt; 0)"/>
+                            <t t-set="total_qty" t-value="sum(lines.mapped('quantity')) if lines else 0.0"/>
+
+
+                            <t t-if="lines">
+                                <table cellpadding="6" cellspacing="0" border="0" width="100%"
+                                       style="border-collapse:collapse; margin-top:10px;">
+                                    <thead>
+                                        <tr>
+                                            <th align="left" style="border-bottom:1px solid #ccc;">Item</th>
+                                            <th align="left" style="border-bottom:1px solid #ccc;">UoM</th>
+                                            <th align="right" style="border-bottom:1px solid #ccc;">Delivered Qty</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="lines" t-as="l">
+                                            <tr>
+                                                <td style="border-bottom:1px solid #eee;">
+                                                    <t t-out="l.product_id.display_name"/>
+                                                </td>
+                                                <td style="border-bottom:1px solid #eee;">
+                                                    <t t-out="l.product_uom.name"/>
+                                                </td>
+                                                <td align="right" style="border-bottom:1px solid #eee;">
+                                                    <t t-out="round(l.quantity or 0.0, 2)"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="2" align="right"
+                                                style="border-top:2px solid #333; padding-top:6px;">
+                                                <strong>Total Delivered Quantity:</strong>
+                                            </td>
+                                            <td align="right" style="border-top:2px solid #333; padding-top:6px;">
+                                                <strong>
+                                                    <t t-out="round(total_qty, 2)"/>
+                                                </strong>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <p style="margin-top:14px;">
+                                                    Please kindly process for the Inspection for SPC Pole (Contract No:
+                                                    [Contract No]) on [Date].
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </t>
+                            <t t-if="not lines">
+                                <p>No delivered items found yet for this transfer.</p>
+                            </t>
+
+
+                            <p style="margin-top:14px;">Thank you for your business.
+                                <br/>
+                                <t t-out="object.company_id.name"/>
+                            </p>
+                        </div>
+                    </t>
+                </div>
+            </field>
+        </record>
+    </data>
+</odoo>

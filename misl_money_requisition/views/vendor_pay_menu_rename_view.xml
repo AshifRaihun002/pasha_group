@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account.menu_action_account_payments_receivable" model="ir.ui.menu">
+        <field name="name">Collections</field>
+    </record>
+
+    <!-- Form View -->
+    <record id="inherit_account_vendor_customer_payment_view" model="ir.ui.view">
+        <field name="name">inherit.account.payment.collection</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="create">0</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+
