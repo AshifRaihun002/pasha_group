@@ -41,7 +41,7 @@ class ProductionPlanningReport(models.AbstractModel):
         for plan in self.env['so.production.planning'].browse(plan_ids):
             plan_data = {
                 'name': plan.name,
-                'date': plan.date,
+                'date': plan.plan_start_date,
                 'sale_order': plan.sale_order_id.name,
                 'lines': self._get_daily_lines(
                     plan=plan,

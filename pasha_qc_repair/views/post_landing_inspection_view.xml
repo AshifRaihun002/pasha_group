@@ -46,6 +46,8 @@
                             <field name="external_inspection_date" readonly="state == 'done' and is_locked"/>
                             <field name="external_inspector_name" placeholder="Mandatory input from inspector"
                                    readonly="state == 'done' and is_locked"/>
+                            <field name="external_inspector_designation"
+                                   readonly="state == 'done' and is_locked"/>
                             <field name="external_inspect_organization" readonly="state == 'done' and is_locked"/>
                             <field name="external_inspection_description" readonly="state == 'done' and is_locked"/>
                         </group>

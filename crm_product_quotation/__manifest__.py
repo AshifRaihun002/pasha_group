@@ -1,6 +1,6 @@
 {
     "name" : "Pipeline/CRM Product to Quotation",
-    "version" : "18.0.0.0.7",
+    "version" : "18.0.0.0.9",
     "category" : "Sales",
     'summary': 'Pipeline Product to Quotation CRM Product to Sales Order',
     "description": """

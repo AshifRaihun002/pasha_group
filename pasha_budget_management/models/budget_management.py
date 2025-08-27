@@ -119,6 +119,20 @@ class BudgetManagement(models.Model):
         compute='_compute_revision_count'
     )
 
+    @api.onchange('sale_order_id')
+    def change_so_to_project(self):
+        for rec in self:
+            rec.project_id = rec.sale_order_id.id
+
+    def unlink(self):
+        for record in self:
+            if record.state not in ['cancel', 'draft']:
+                raise ValidationError(
+                    "You cannot delete a record that is not in 'Cancel' or 'Draft' state. "
+                    "Please cancel the record first before deleting."
+                )
+        return super().unlink()
+
     def _compute_revision_count(self):
         for budget in self:
             budget.revision_count = self.search_count([
@@ -322,6 +336,7 @@ class BudgetManagement(models.Model):
                                 raw_materials[key] = {
                                     'product_id': bom_line.product_id.id,
                                     'item_origin': bom_line.product_id.item_origin,
+                                    'specification': bom_line.product_id.default_code,
                                     'uom_id': bom_line.product_uom_id.id,
                                     'quantity': bom_line.product_qty * order_line.product_uom_qty,
                                     'unit_price': bom_line.product_id.standard_price,
@@ -353,6 +368,7 @@ class BudgetManagement(models.Model):
                 'product_id': vals['product_id'],
                 'item_origin': vals['item_origin'],
                 'quantity': vals['quantity'],
+                'specification': vals['specification'],
                 'uom_id': vals['uom_id'],
                 'unit_price': vals['unit_price'],
                 'sale_price': vals['sale_price']
@@ -404,6 +420,7 @@ class BudgetManagement(models.Model):
                             raw_materials[key] = {
                                 'product_id': bom_line.product_id.id,
                                 'item_origin': bom_line.product_id.item_origin,
+                                'specification': bom_line.product_id.default_code,
                                 'uom_id': bom_line.product_uom_id.id,
                                 'quantity': bom_line.product_qty,
                                 'unit_price': bom_line.product_id.standard_price,
@@ -415,6 +432,7 @@ class BudgetManagement(models.Model):
             raw_lines = [(0, 0, {
                 'product_id': vals['product_id'],
                 'item_origin': vals['item_origin'],
+                'specification': vals['specification'],
                 'quantity': vals['quantity'],
                 'uom_id': vals['uom_id'],
                 'unit_price': vals['unit_price'],
@@ -616,6 +634,7 @@ class BudgetManagement(models.Model):
                     raw_materials[key] = {
                         'product_id': line.product_id.id,
                         'item_origin': line.product_id.item_origin,
+                        'specification': line.product_id.default_code,
                         'uom_id': line.uom_id.id,
                         'quantity': line.quantity,
                         'unit_price': line.unit_price,
@@ -1036,7 +1055,7 @@ class BudgetManagement(models.Model):
 
         return data
 
-    def _write_report_header(self, sheet, workbook, company_name, quotation_title, product_name):
+    def _write_report_header(self, sheet, workbook, company_name, quotation_title, product_name, cost_state):
         """Write common header for both sheets"""
         title_format = workbook.add_format({
             'bold': True,
@@ -1056,14 +1075,14 @@ class BudgetManagement(models.Model):
             sheet.merge_range('A1:F1', '', title_format)
             sheet.merge_range('A2:F2', company_name, title_format)
             sheet.merge_range('A3:F3', quotation_title, subtitle_format)
-            sheet.merge_range('A4:F4', '', title_format)
+            sheet.merge_range('E4:F4', cost_state.capitalize(), subtitle_format)
             sheet.merge_range('A5:F5', product_name, subtitle_format)
             sheet.merge_range('A6:F6', '', title_format)
         else:  # Cost Vs Actual sheet
             sheet.merge_range('A1:L1', '', title_format)
             sheet.merge_range('A2:L2', company_name, title_format)
             sheet.merge_range('A3:L3', quotation_title, subtitle_format)
-            sheet.merge_range('A4:L4', '', title_format)
+            sheet.merge_range('E4:L4', cost_state.capitalize(), subtitle_format)
             sheet.merge_range('A5:L5', product_name, subtitle_format)
             sheet.merge_range('A6:F6', '', title_format)
 
@@ -1087,6 +1106,7 @@ class BudgetManagement(models.Model):
         company_name = self.company_id.name or 'Company Name'
         quotation_title = self.sale_order_id.quotation_title if self.sale_order_id else 'Costing Report'
         product_name = self.product_id.name
+        cost_state = self.state
 
         # ========== COST SHEET ==========
         sheet1 = workbook.add_worksheet('Cost Sheet')
@@ -1118,7 +1138,7 @@ class BudgetManagement(models.Model):
         sheet1.set_column('F:F', 15)  # Cost
 
         # Write header for Cost Sheet
-        row = self._write_report_header(sheet1, workbook, company_name, quotation_title, product_name)
+        row = self._write_report_header(sheet1, workbook, company_name, quotation_title, product_name, cost_state)
 
         # Write headers for Cost Sheet
         headers = ['Item Name', 'Specification', 'Unit', 'Unit Price', 'Unit Required', 'Cost']
@@ -1250,7 +1270,7 @@ class BudgetManagement(models.Model):
         sheet2.set_column('L:L', 15)  # Cost Variance
 
         # Write header for Cost Vs Actual sheet
-        row = self._write_report_header(sheet2, workbook, company_name, quotation_title, product_name)
+        row = self._write_report_header(sheet2, workbook, company_name, quotation_title, product_name, cost_state)
 
         # Write headers for Cost Vs Actual sheet
         headers = [
@@ -1466,6 +1486,7 @@ class BudgetManagement(models.Model):
         company_name = self.company_id.name or 'Company Name'
         quotation_title = self.sale_order_id.quotation_title if self.sale_order_id else 'Budget Report'
         product_name = self.product_id.name
+        cost_state = self.state
 
         # ========== COST SHEET ==========
         sheet1 = workbook.add_worksheet('Cost Sheet')
@@ -1497,7 +1518,7 @@ class BudgetManagement(models.Model):
         sheet1.set_column('F:F', 15)  # Cost
 
         # Write header
-        row = self._write_report_header(sheet1, workbook, company_name, quotation_title, product_name)
+        row = self._write_report_header(sheet1, workbook, company_name, quotation_title, product_name, cost_state)
 
         # Write headers
         headers = ['Item Name', 'Specification', 'Unit', 'Unit Price', 'Unit Required', 'Cost']
@@ -1675,11 +1696,13 @@ class BudgetRawMaterialLine(models.Model):
         default='local',
         help='Indicates whether this product is Local or Foreign', tracking=True
     )
+    specification = fields.Text(string='Specification')
     quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', tracking=True)
     sale_price = fields.Float(string='Sales Price')
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
+
 
     sale_order_line_id = fields.Many2one('sale.order.line', string='Sale Order Line')
 
@@ -1807,6 +1830,8 @@ class BudgetRawMaterialLine(models.Model):
     def _onchange_product_id(self):
         if self.product_id:
             self.item_origin = self.product_id.item_origin
+            self.uom_id = self.product_id.uom_id.id
+            self.specification = self.product_id.default_code
 
 
     def action_open_plan_consumption_wizard(self):
@@ -2121,6 +2146,7 @@ class BudgetOtherProductLine(models.Model):
     def _onchange_product(self):
         for rec in self:
             rec.unit_price = rec.product_id.standard_price
+            rec.uom_id = rec.product_id.uom_id
 
     def unlink(self):
         """Keep your existing unlink behavior + chatter logging"""
@@ -2306,13 +2332,13 @@ class BudgetOtherCostLine(models.Model):
     cost_type = fields.Many2one(
         'budget.costing.type',
         string='Cost Type',
-        help='Select a costing type', tracking=True
+        help='Select a costing type', tracking=True, required=True
     )
     account_id = fields.Many2one(
         'account.account',
         string='Expense Account',
         domain="[('account_type', 'in', ('expense', 'expense_depreciation', 'expense_direct_cost'))]",
-        help="Accounting entry for this cost", tracking=True
+        help="Accounting entry for this cost", tracking=True, required=True
     )
     quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
@@ -2570,6 +2596,29 @@ class BudgetMaterialConsumptionLine(models.Model):
         string='Original Budget Line',
         readonly=True
     )
+
+    # @api.model_create_multi
+    # def create(self, vals_list):
+    #     for rec in self:
+    #         check = 0
+    #         for material in rec.budget_id.raw_material_line_ids:
+    #             if material.
+    #
+    #     records = super().create(vals_list)
+    #
+    #
+    #
+    #     for record in records:
+    #         if record.budget_id:
+    #             msg = Markup(
+    #                 f"<p><b>New Raw Material Budget Line added:</b></p>"
+    #                 f"<ul><li>{record.product_id.display_name or 'Unnamed'} "
+    #                 f"(Qty {record.quantity}, Unit Price {record.unit_price})</li></ul>"
+    #             )
+    #             record.budget_id.message_post(body=msg)
+    #     return records
+
+
 
 
     @api.depends('quantity', 'unit_price')

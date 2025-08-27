@@ -12,7 +12,7 @@
                                 invisible="state in ('confirmed','purchased','cancel','is_won', 'submitted')"
                                 confirm="Are you sure you want to confirm this Tender?"/>
 
-                        <button name="generate_po" string="Purchase Tender" type="object" class="btn-primary"
+                        <button name="generate_po" string="Purchase Tender Document" type="object" class="btn-primary"
                                 invisible="state in ('draft','purchased','is_won','submitted','cancel') or money_requisition_id == False"
                                 confirm="Are you sure you want to Purchase this Tender?"/>
 
@@ -51,6 +51,9 @@
                                 invisible="state in ('cancel','is_won')"
                                 confirm="Are you sure you want to cancel this tender?"/>
 
+                        <button name="button_release_bank_guarantee" string="Release Bank Guarantee" type="object"
+                                class="btn-outline-info" invisible="state != 'cancel'"/>
+
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,confirmed,purchased,submitted,is_won"/>
                     </header>
@@ -65,7 +68,7 @@
                                     icon="fa-shopping-basket" invisible="purchase_order_count == 0">
                                 <div class="o_stat_info">
                                     <field name="purchase_order_count" class="o_stat_value"/>
-                                    <span class="o_stat_text">Purchase Order</span>
+                                    <span class="o_stat_text">Document Purchase Order</span>
                                 </div>
                             </button>
 
@@ -231,6 +234,9 @@
                                     <field name="agreement"/>
                                     <separator/>
                                     <field name="insurance"/>
+                                    <separator/>
+                                    <button name="action_send_tender_mail" string="Send Mail" type="object"
+                                            class="btn-info" icon="fa-send"/>
                                 </group>
                                 <group string="Contract Description">
                                     <field name="contract_description"/>

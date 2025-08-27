@@ -11,6 +11,9 @@
                         <button name="action_confirmed" string="Confirm" class="btn btn-info" type="object"
                                 invisible="state in ['confirmed']" confirm="Are you sure want to confirm this Tender Opening?"/>
 
+                        <button name="button_re_tender" string="Re-Tender" class="btn-outline-info" type="object"
+                                invisible="state in ['closed']" confirm="Are you sure want to re-tender this Tender Opening?"/>
+
                         <button name="action_close" string="Close" class="btn btn-danger" type="object"
                                 invisible="state in ['closed']" confirm="Are you sure want to close this Tender Opening?"/>
 
@@ -54,7 +57,12 @@
                                         <field name="bidder_id"/>
                                         <field name="quoted_price"/>
                                         <field name="unit_price"/>
-                                        <field name="total_evaluated_loss_capital_price"/>
+                                        <field name="avg_sell_price" optional="hide"/>
+                                        <field name="iron_loss" optional="hide"/>
+                                        <field name="copper_loss" optional="hide"/>
+                                        <field name="evaluated_unit_price" optional="hide"/>
+                                        <field name="evaluated_total_price" optional="hide"/>
+                                        <field name="total_evaluated_loss_capital_price" optional="hide"/>
                                         <field name="estimated_amount"/>
                                         <field name="difference"/>
                                         <field name="status_decision"/>
