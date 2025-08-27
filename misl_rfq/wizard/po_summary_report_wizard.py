@@ -21,7 +21,7 @@ class POSummaryReportWizard(models.TransientModel):
                 raise UserError(_("Please select at least one PO."))
 
             domain = [('id', 'in', self.po_ids.ids)]
-            po_odj_list = PurchaseOrder.search(domain, order='description asc,id desc')
+            po_odj_list = PurchaseOrder.search(domain, order='id desc')
             return po_odj_list
         except Exception as e:
             error_details(e)
