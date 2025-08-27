@@ -9,6 +9,7 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
     def generate_xlsx_report(self, workbook, data, wizard):
         report_data = data['report_data']
         company = data['company']
+        product_unit_id = data['product_unit_id']
 
         worksheet = workbook.add_worksheet("Yearly Delivery Report")
         ongoing_worksheet_2 = workbook.add_worksheet("Ongoing Project")
@@ -38,7 +39,7 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
         worksheet.merge_range(0, 0, 0, 8, company, company_title_format)
         worksheet.merge_range(1, 0, 1, 8, "Completed Project's Delivery Report", title_format)
         headers = [
-            'Year', 'Product Name', 'Project Name', 'Contract Date',
+            'Year', 'Term', 'Pck No.', 'Contract Date',
             'Last Date of Delivery as Per Contract',
             'Contract Qty', 'Inspection Completed', 'Delivered', 'Remaining Qty for Delivery'
         ]
@@ -96,12 +97,12 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
         ongoing_worksheet_2.set_column(2, 3, 20)  # Contract + Last Delivery
         ongoing_worksheet_2.set_column(4, 7, 20)  # Quantity columns
 
-        ongoing_worksheet_2.merge_range(0, 0, 0, 8, company, company_title_format)
-        ongoing_worksheet_2.merge_range(1, 0, 1, 8, "Ongoing Project's Delivery Report", title_format)
+        ongoing_worksheet_2.merge_range(0, 0, 0, 9, company, company_title_format)
+        ongoing_worksheet_2.merge_range(1, 0, 1, 9, "Ongoing Project's Delivery Report", title_format)
 
         ongoing_worksheet_2_headers = [
-            'Product Name', 'Project Name', 'Contract Date',
-            'Last Date of Delivery as Per Contract',
+            'Term', 'Pck No.', 'Contract Date',
+            'Last Date of Delivery 50% as Per Contract','Last Date of Delivery 100% as Per Contract',
             'Contract Qty', 'Inspection Completed', 'Delivered', 'Remaining Qty for Delivery'
         ]
 
@@ -113,7 +114,7 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
         ongoing_worksheet_2.set_row(3, 28)
 
         ongoing_row = 4
-        ongoing_total_contract = ongoing_total_delivered = ongoing_total_remaining = 0
+        ongoing_total_contract = ongoing_total_delivered = ongoing_total_inspection_completed = ongoing_total_remaining = 0
 
         for year, product_map in report_data.items():
             for product_name, project_lines in product_map.items():
@@ -130,13 +131,15 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
                     ongoing_worksheet_2.write(ongoing_row, 1, line['project_name'], center_format)
                     ongoing_worksheet_2.write(ongoing_row, 2, line['contract_date'], center_format)
                     ongoing_worksheet_2.write(ongoing_row, 3, line['last_delivery_date'], center_format)
-                    ongoing_worksheet_2.write(ongoing_row, 4, line['contract_qty'], number_format)
-                    ongoing_worksheet_2.write(ongoing_row, 5, line['inspection_completed'], number_format)
-                    ongoing_worksheet_2.write(ongoing_row, 6, line['delivered'], number_format)
-                    ongoing_worksheet_2.write(ongoing_row, 7, line['remaining_qty'], number_format)
+                    ongoing_worksheet_2.write(ongoing_row, 4, line['last_delivery_date_100'], center_format)
+                    ongoing_worksheet_2.write(ongoing_row, 5, line['contract_qty'], number_format)
+                    ongoing_worksheet_2.write(ongoing_row, 6, line['inspection_completed'], number_format)
+                    ongoing_worksheet_2.write(ongoing_row, 7, line['delivered'], number_format)
+                    ongoing_worksheet_2.write(ongoing_row, 8, line['remaining_qty'], number_format)
 
                     ongoing_total_contract += line['contract_qty']
                     ongoing_total_delivered += line['delivered']
+                    ongoing_total_inspection_completed += line['inspection_completed']
                     ongoing_total_remaining += line['remaining_qty']
 
                     ongoing_worksheet_2.set_row(ongoing_row, 18)
@@ -150,6 +153,13 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
                     ongoing_worksheet_2.write(start_row, 0, product_name, center_format)
                     # ongoing_worksheet_2.write(start_row, 1, product_name, center_format)
 
+        ongoing_worksheet_2.write(row, 4, f'Ongoing Total({product_unit_id})', total_format)
+        ongoing_worksheet_2.merge_range(row, 0, row, 3, '', total_format)
+        ongoing_worksheet_2.write(row, 5, ongoing_total_contract, total_format)
+        ongoing_worksheet_2.write(row, 6, ongoing_total_inspection_completed, total_format)
+        ongoing_worksheet_2.write(row, 7, ongoing_total_delivered, total_format)
+        ongoing_worksheet_2.write(row, 8, ongoing_total_remaining, total_format)
+
 
         ### summary worksheet data and arrangements
         summary_worksheet_3.set_column(0, 0, 30)  # Product
@@ -161,7 +171,7 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
         summary_worksheet_3.merge_range(1, 0, 1, 8, "Summary Project's Delivery Report", title_format)
 
         summary_worksheet_3_headers = [
-            'Product Name', 'Project Name', 'Contract Date',
+            'Term', 'Pck No.', 'Contract Date',
             'Last Date of Delivery as Per Contract',
             'Contract Qty', 'Inspection Completed', 'Delivered', 'Remaining Qty for Delivery'
         ]
