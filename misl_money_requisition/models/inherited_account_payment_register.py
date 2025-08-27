@@ -47,6 +47,15 @@ class InheritedAccountPayRegister(models.TransientModel):
     )
     has_money_requisition = fields.Boolean(string='Has Money Requisition', default=False)
     adjust_with_IOU = fields.Boolean(string='Adjust With IOU?', default=False)
+    cheque_number = fields.Char(string='Cheque Number')
+    cheque_date = fields.Date(string='Cheque Date')
+    is_bank_journal = fields.Boolean(string='Is Bank Journal', compute='_compute_is_bank_journal', store=False)
+    # cheque_bank_name = fields.Char(string='Bank Name')
+
+    @api.depends('journal_id')
+    def _compute_is_bank_journal(self):
+        for rec in self:
+            rec.is_bank_journal = rec.journal_id.type == 'bank' if rec.journal_id else False
 
     @api.depends('journal_id')
     def _compute_available_money_requisition_ids(self):
