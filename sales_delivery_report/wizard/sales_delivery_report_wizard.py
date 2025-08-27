@@ -84,11 +84,11 @@ class SalesReportWizard(models.TransientModel):
     def get_detailed_report_data(self):
         result = defaultdict(lambda: defaultdict(list))
         SaleOrderLine = self.env['sale.order.line'].sudo()
+        Delivery_schedule_line = self.env['sale.delivery.schedule'].sudo()
         StockPickingLine = self.env['stock.picking.inspection.line'].sudo()
 
         # Get fiscal year periods
         periods = self._get_fiscal_year_periods()
-        print(periods, '<<<<<<<<<<<<<<<<<<<')
 
         for period_key, period_data in periods.items():
             period_start = datetime.combine(period_data['start_date'], datetime.min.time())
@@ -96,6 +96,7 @@ class SalesReportWizard(models.TransientModel):
 
             for product in self.product_ids:
                 for project in self.project_ids:
+                    print('projects', project)
                     domain = [
                         ('product_id', '=', product.id),
                         ('order_id.state', 'in', ['sale', 'done']),
@@ -103,13 +104,17 @@ class SalesReportWizard(models.TransientModel):
                         ('order_id.date_order', '>=', period_start),
                         ('order_id.date_order', '<=', period_end),
                     ]
+
                     lines = SaleOrderLine.search(domain)
 
-                    # inspection_domain = [
-                    #     ('product_id', '=', product.id),
-                    #     ('sale_stock_picking_id.state', 'in', ['sale', 'done']),
-                    #     ('sale_stock_picking_id.origin', '=', lines.order_id.name),
-                    # ]
+                    schedule_domain = [
+                        ('sale_order_id.order_line.product_id', '=', product.id),
+                        ('sale_order_id.state', 'in', ['sale', 'done']),
+                        ('sale_order_id.project_id', '=', project.id),
+                        ('sale_order_id.date_order', '>=', period_start),
+                        ('sale_order_id.date_order', '<=', period_end),
+                    ]
+                    delivery_schedule_lines = Delivery_schedule_line.search(schedule_domain)
 
                     inspection_domain = [
                         ('product_id', '=', product.id),
@@ -122,18 +127,42 @@ class SalesReportWizard(models.TransientModel):
                     delivered_qty = sum(lines.mapped('qty_delivered'))
                     inspected_pass_qty = sum(inspection_lines.mapped('inspected_pass_qty'))
 
+                    last_delivery_date = ''
+                    last_delivery_date_100 = ''
+
                     if contract_qty or delivered_qty:
-                        first_line = lines[0]
+                        first_line = lines[:1]
                         contract_date = first_line.order_id.date_order.strftime(
-                            '%d/%m/%Y') if first_line.order_id.date_order else ''
-                        last_delivery_date = first_line.order_id.commitment_date.strftime(
-                            '%d/%m/%Y') if first_line.order_id.commitment_date else ''
+                            '%d/%m/%Y') if first_line and first_line.order_id.date_order else ''
+
+                        # last_delivery_date = first_line.order_id.commitment_date.strftime(
+                        #     '%d/%m/%Y') if first_line.order_id.commitment_date else ''
+
+                        if len(delivery_schedule_lines) >= 1:
+                            if len(delivery_schedule_lines) == 1:
+                                first_schedule_line = delivery_schedule_lines[:1]
+                                last_delivery_date_100 = first_schedule_line.delivery_date.strftime(
+                                    '%d/%m/%Y') if first_schedule_line and first_schedule_line.delivery_date else ''
+                                product_unit_id = lines[:1].product_uom.name
+
+                            else:
+                                first_schedule_line = delivery_schedule_lines[:1]
+                                last_delivery_date = first_schedule_line.delivery_date.strftime(
+                                    '%d/%m/%Y') if first_schedule_line and first_schedule_line.delivery_date else ''
+
+                                first_schedule_line = delivery_schedule_lines[-1]
+                                last_delivery_date_100 = first_schedule_line.delivery_date.strftime(
+                                    '%d/%m/%Y') if first_schedule_line and first_schedule_line.delivery_date else ''
+                                product_unit_id = lines[-1].product_uom.name
+
 
                         result[period_key][product.display_name].append({
                             'project_name': project.name,
                             'contract_date': contract_date,
                             'last_delivery_date': last_delivery_date,
+                            'last_delivery_date_100': last_delivery_date_100,
                             'contract_qty': contract_qty,
+                            'product_unit_id': product_unit_id,
                             'inspection_completed': inspected_pass_qty,
                             'delivered': delivered_qty,
                             'remaining_qty': contract_qty - delivered_qty,
@@ -142,6 +171,7 @@ class SalesReportWizard(models.TransientModel):
         return {
             'report_data': {period: dict(products) for period, products in result.items()},
             'company': self.company_id.name,
+            'product_unit_id': product_unit_id
         }
 
     def download_excel_action(self):

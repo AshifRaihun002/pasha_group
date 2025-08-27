@@ -44,7 +44,7 @@
                                     <div class="row mt-4" style="margin: auto">
                                         <div class="col-8 text-start ps-5" style="font-size: 13px;">
                                             <!--                                            <p style="margin: 0; font-size: 13px;">-->
-                                            <strong>Head Office:</strong>
+                                            <strong>Factory Address:</strong>
                                             <t t-if="company.street">
                                                 <t t-esc="company.street or ''"/>,
                                             </t>
@@ -73,9 +73,7 @@
                                             <p style="margin: 0;">Phone:
                                                 <t t-esc="company.phone or ''"/>
                                             </p>
-                                            <p style="margin: 0;">Fax:
-                                                <!--                                                <t t-esc="company.fax or ''"/>-->
-                                            </p>
+
                                             <p style="margin: 0;">Email:
                                                 <t t-esc="company.email or ''"/>
                                             </p>
@@ -190,7 +188,7 @@
                                     <br/>
                                     <tr>
                                         <td class="py-1">
-                                            <strong>Contract &amp; Contract Date:</strong>
+                                            <strong>Contract Date:</strong>
                                             <span style="border-bottom: 1px dotted black;">
                                                 <t t-esc="doc.scheduled_date.strftime('%d-%m-%Y') if doc.scheduled_date else ''"/>
                                             </span>
@@ -215,6 +213,12 @@
                                                 <t t-esc="doc.driver_name or ''"/>
                                             </span>
                                         </td>
+                                        <td>
+                                            <strong>Contract No.:</strong>
+                                            <span style="border-bottom: 1px dotted black;">
+                                                <t t-esc="doc.partner_id.phone or ''"/>
+                                            </span>
+                                        </td>
                                     </tr>
                                 </table>
 
@@ -226,6 +230,7 @@
                                             <th style="width: 20%; padding: 8px;" class="text-center">SL.No</th>
                                             <th style="width: 20%; padding: 8px;" class="text-center">Description of Goods</th>
                                             <th style="width: 20%; padding: 8px;" class="text-center">Quantity</th>
+                                            <th style="width: 20%; padding: 8px;" class="text-center">Units</th>
                                             <th style="width: 20%; padding: 8px;" class="text-center">Remarks</th>
                                         </tr>
                                     </thead>
@@ -238,7 +243,7 @@
                                                t-value="doc.move_ids.filtered(lambda x: x.product_uom_qty)"/>
                                             <t t-foreach="lines" t-as="line">
                                                 <tr>
-                                                    <td class="px-2">
+                                                    <td class="px-2 text-end">
                                                         <t t-esc="sl_no"/>
                                                         <t t-set="sl_no" t-value="sl_no + 1"/>
                                                     </td>
@@ -250,6 +255,9 @@
                                                     </td>
                                                     <td style="text-align: right;" class="px-2">
                                                         <t t-esc="line.quantity"/>
+                                                    </td>
+                                                    <td style="text-align: right;" class="px-2">
+                                                        <t t-esc="line.product_uom.name"/>
                                                     </td>
                                                     <td class="px-2">
                                                         <t t-esc="line.picking_id.remarks or ''"/>
@@ -337,7 +345,8 @@
                                 </p>
                             </div>
 
-                            <table style="width: 100%; margin-top: 40px; font-size: 14px;">
+                            <table style="width: 100%; margin-top: 40px; font-size: 14px;
+                                          border:0px transparent;">
                                 <tr>
                                     <td style="width: 50%; text-align: left;" class="px-2">
                                         Receiver's Signature:

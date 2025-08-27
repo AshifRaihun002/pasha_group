@@ -51,7 +51,7 @@ class CRMLead(models.Model):
             else:
                 raise UserError('Enter the "Product" and "Description".')
         else:
-            raise UserError('Please select the "Customer".')
+            raise UserError('Please select the "Customer/Contact".')
 
     def open_quotation_from_view_action(self):
         action = self.env["ir.actions.actions"]._for_xml_id(
