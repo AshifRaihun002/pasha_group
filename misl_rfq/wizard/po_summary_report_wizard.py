@@ -1,12 +1,13 @@
 import base64
-import io, sys, os
+import io
 import xlsxwriter
 
+from ..utils.get_error_details import raise_detailed_error as error_details
 
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
-class TenderReportWizard(models.TransientModel):
+class POSummaryReportWizard(models.TransientModel):
     _name = 'po.summary.report.wizard'
     _description = 'Purchase Order Summary Report'
 
@@ -20,12 +21,10 @@ class TenderReportWizard(models.TransientModel):
                 raise UserError(_("Please select at least one PO."))
 
             domain = [('id', 'in', self.po_ids.ids)]
-            po_odj_list = PurchaseOrder.search(domain, order='id desc')
+            po_odj_list = PurchaseOrder.search(domain, order='description asc,id desc')
             return po_odj_list
         except Exception as e:
-            exc_type, exc_obj, exc_tb = sys.exc_info()
-            fname = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
-            raise ValueError(exc_type, fname, exc_tb.tb_lineno)
+            error_details(e)
 
     def generate_xlsx_report(self):
         datas = self.prepare_xls_data()
@@ -101,9 +100,7 @@ class TenderReportWizard(models.TransientModel):
 
                 row += 1
         except Exception as e:
-            exc_type, exc_obj, exc_tb = sys.exc_info()
-            fname = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
-            raise ValueError(exc_type, fname, exc_tb.tb_lineno)
+            error_details(e)
 
     def _get_remarks_based_on_po_received_date(self, po):
         try:
@@ -134,9 +131,6 @@ class TenderReportWizard(models.TransientModel):
             return remarks
 
         except Exception as e:
-            import sys, os
-            exc_type, exc_obj, exc_tb = sys.exc_info()
-            fname = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
-            raise ValueError(f"Error: {exc_type.__name__} in {fname} at line {exc_tb.tb_lineno} → {e}")
+            error_details(e)
 
 
