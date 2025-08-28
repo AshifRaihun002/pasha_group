@@ -77,19 +77,40 @@ class SOProductionPlanning(models.Model):
         for planning in self:
             # Get unique MOs from planning lines
             mo_ids = planning.planning_line_ids.mapped('mrp_id').ids
-            planning.mo_count = len(set(mo_ids))
+
+            # Initialize list for backorder IDs
+            back_mo_ids = []
+
+            # Collect backorder IDs from each manufacturing order
+            for mo in mo_ids:
+                back_mo_ids.extend(mo.backorder_ids.ids)
+
+            planning.mo_count = len(set(mo_ids + back_mo_ids))
 
     def action_view_mrp_orders(self):
         self.ensure_one()
-        mo_ids = self.planning_line_ids.mapped('mrp_id').ids
+        # Get original manufacturing orders from planning lines
+        mo_records = self.planning_line_ids.mapped('mrp_id')
+
+        mo_ids = mo_records.ids
+
+        # Initialize list for backorder IDs
+        back_mo_ids = []
+
+        # Collect backorder IDs from each manufacturing order
+        for mo in mo_records:
+            back_mo_ids.extend(mo.backorder_ids.ids)
+
+        # Combine original MO IDs and backorder IDs, removing duplicates
+        all_mo_ids = list(set(mo_ids + back_mo_ids))
+
         return {
             'name': 'Manufacturing Orders',
             'type': 'ir.actions.act_window',
             'res_model': 'mrp.production',
             'view_mode': 'list,form',
-            'domain': [('id', 'in', mo_ids)],
+            'domain': [('id', 'in', all_mo_ids)],
             'target': 'current',
-
         }
 
     @api.model_create_multi
