@@ -16,6 +16,13 @@
                            invisible="move_type != 'in_invoice'" required="True" force_save="1"/>
                 </xpath>
 
+                <!--                Cheque info -->
+                <xpath expr="//field[@name='ref']" position="after">
+                    <field name="cheque_number" readonly="state == 'posted'"/>
+                    <field name="cheque_date" readonly="state == 'posted'"/>
+                </xpath>
+                <!--                Cheque info(ends) -->
+
                 <xpath expr="//button[@name='action_register_payment']" position="replace">
                     <button name="action_register_payment" id="account_invoice_payment_btn"
                             type="object" class="oe_highlight"
