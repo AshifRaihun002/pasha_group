@@ -226,7 +226,7 @@ class SaleOrder(models.Model):
         self.ensure_one()
         # Logic to create a revised order
         revised_order = self.copy({
-            'name': f"Revised - {self.name}",
+            'name': f"{self.name} - 001",
             'state': 'draft',
             'is_revised': True,
             'parent_so_id': self.id,  # Link to the original order
