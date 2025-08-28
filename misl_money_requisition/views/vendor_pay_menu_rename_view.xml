@@ -33,5 +33,21 @@
             </xpath>
         </field>
     </record>
+
+    <!--    Search view(account payment)-->
+    <record id="view_account_payment_search_inherit" model="ir.ui.view">
+        <field name="name">account.payment.search.inherit.cheque</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_search"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//search" position="inside">
+                <field name="cheque_number" string="Cheque Number"/>
+                <field name="cheque_date" string="Cheque Date"/>
+            </xpath>
+
+        </field>
+    </record>
+
 </odoo>
 
