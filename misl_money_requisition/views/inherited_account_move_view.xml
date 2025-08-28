@@ -48,6 +48,9 @@
                             string="Pay" data-hotkey="g"
                             groups="account.group_account_invoice"/>
                 </xpath>
+                <xpath expr="//field[@name='ref']" position="after">
+                    <field name="expense_type" invisible="not expense_type"/>
+                </xpath>
             </field>
         </record>
 
