@@ -1036,7 +1036,7 @@ class BudgetManagement(models.Model):
 
             unit_price_var = line.unit_price - actual_unit_price
             qty_var = line.quantity - total_finished_qty
-            cost_var = line.subtotal - actual_cost
+            cost_var = line.subtotal - (actual_cost/total_finished_qty)
 
             data['other_costs'].append({
                 'item_name': line.product_id.name if line.product_id else (line.cost_type.name or '-'),
