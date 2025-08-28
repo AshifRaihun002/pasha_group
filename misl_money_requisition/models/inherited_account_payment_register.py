@@ -180,6 +180,7 @@ class InheritedAccountPayRegister(models.TransientModel):
 
         if self.cheque_number or self.cheque_date:
             payment_ids = self.env["account.payment"].search([('memo', '=', self.communication)])
+
             if not payment_ids:
                 return res
 
@@ -189,6 +190,13 @@ class InheritedAccountPayRegister(models.TransientModel):
                         "cheque_number": self.cheque_number,
                         "cheque_date": self.cheque_date,
                     })
+                    # Update the related journal entry (account.move)
+                    if payment.move_id:
+                        payment.move_id.write({
+                            "cheque_number": self.cheque_number,
+                            "cheque_date": self.cheque_date,
+                        })
+
         return res
 
 

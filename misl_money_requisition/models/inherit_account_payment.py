@@ -1,6 +1,7 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
+
 class AccountPaymentInherit(models.Model):
     _inherit = 'account.payment'
 
@@ -48,3 +49,4 @@ class AccountPaymentInherit(models.Model):
                             'original_adjustment_id': adjustment.id,
                         })
         return res
+

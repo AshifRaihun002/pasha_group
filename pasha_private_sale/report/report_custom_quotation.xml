@@ -62,7 +62,7 @@
                             <strong>Ref:</strong>
                             <t t-if="doc.project_id">
                                 <span style="padding-left: 4px; font-weight:bold;"
-                                      t-esc="doc.project_id"/>
+                                      t-esc="doc.project_id.name"/>
                             </t>
                             <br/>
                             <strong>Date:</strong>
