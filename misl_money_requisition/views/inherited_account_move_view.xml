@@ -18,8 +18,8 @@
 
                 <!--                Cheque info -->
                 <xpath expr="//field[@name='ref']" position="after">
-                    <field name="cheque_number" readonly="state == 'posted'"/>
-                    <field name="cheque_date" readonly="state == 'posted'"/>
+                    <field name="cheque_number" readonly="state == 'posted'" invisible="move_type != 'entry'"/>
+                    <field name="cheque_date" readonly="state == 'posted'" invisible="move_type != 'entry'"/>
                 </xpath>
                 <!--                Cheque info(ends) -->
 

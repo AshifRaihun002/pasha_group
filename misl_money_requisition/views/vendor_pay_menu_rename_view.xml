@@ -4,6 +4,11 @@
         <field name="name">Collections</field>
     </record>
 
+    <!-- Change Customer Payments to Customer Collections -->
+    <record id="account.action_account_payments" model="ir.actions.act_window">
+        <field name="name">Customer Collections</field>
+    </record>
+
     <!-- Form View(account payment) -->
     <record id="inherit_account_vendor_customer_payment_view" model="ir.ui.view">
         <field name="name">inherit.account.payment.collection</field>
@@ -50,4 +55,3 @@
     </record>
 
 </odoo>
-
