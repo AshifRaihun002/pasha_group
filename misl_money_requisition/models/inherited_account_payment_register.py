@@ -50,6 +50,7 @@ class InheritedAccountPayRegister(models.TransientModel):
     cheque_number = fields.Char(string='Cheque Number')
     cheque_date = fields.Date(string='Cheque Date')
     is_bank_journal = fields.Boolean(string='Is Bank Journal', compute='_compute_is_bank_journal', store=False)
+
     # cheque_bank_name = fields.Char(string='Bank Name')
 
     @api.depends('journal_id')
@@ -177,4 +178,20 @@ class InheritedAccountPayRegister(models.TransientModel):
 
                     remaining_to_adjust -= adjust_amount  # Deduct from remaining bill amount
 
+        if self.cheque_number or self.cheque_date:
+            payment_ids = self.env["account.payment"].search([('memo', '=', self.communication)])
+            if not payment_ids:
+                return res
+
+            for payment in payment_ids:
+                if self.communication:
+                    payment.write({
+                        "cheque_number": self.cheque_number,
+                        "cheque_date": self.cheque_date,
+                    })
         return res
+
+
+
+
+

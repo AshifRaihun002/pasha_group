@@ -121,19 +121,35 @@ class MrpProduction(models.Model):
         for production in self:
             product_lines = []
 
-            for move in production.move_raw_ids.filtered(lambda m: m.product_id.type in ['product', 'consu']):
+            for move in production.move_raw_ids.filtered(lambda m: m.product_id.type in ['consu']):
                 product = move.product_id
 
-                # product_qty_required = move.product_uom_qty
-                # Get virtual_available (via forecast report logic)
-                # forecast = product.with_context(
-                #     warehouse=production.location_src_id.warehouse_id.id).action_product_forecast_report()
-                # virtual_available = forecast.get('virtual_available', 0.0)
-                # required_qty = product_qty_required - virtual_available
+                # Get forecasted availability specifically from the production's source location
+                product_with_location = product.with_context(
+                    location=production.location_src_id.id,
+                    compute_child=False
+                )
 
-                required_qty = abs(move.forecast_availability)
+                # Calculate available quantity at the specific source location
+                available_qty = product_with_location.qty_available
 
-                if required_qty > 0 and (move.forecast_availability < 0):
+                # Get incoming quantities to this location
+                incoming_qty = product_with_location.incoming_qty
+
+                # Get outgoing quantities from this location
+                outgoing_qty = product_with_location.outgoing_qty
+
+                # Calculate forecasted availability at source location
+                forecasted_qty_at_source = available_qty + incoming_qty - outgoing_qty
+
+                # Calculate required quantity for this specific move line
+                move_qty_required = move.product_uom_qty
+
+                # Calculate shortage for this specific move line
+                if forecasted_qty_at_source < move_qty_required:
+                    # Only request the shortage for this move, not the total shortage at location
+                    required_qty = move_qty_required - max(0, forecasted_qty_at_source)
+
                     product_lines.append((0, 0, {
                         'product_id': product.id,
                         'mo_origin': production.name,
@@ -143,8 +159,11 @@ class MrpProduction(models.Model):
 
                     production.is_sr_created = True
 
+                # Reduce available quantity for subsequent moves of same product
+                forecasted_qty_at_source = max(0, forecasted_qty_at_source - move_qty_required)
+
             if not product_lines:
-                raise UserError(_("All required raw materials are available. No requisition necessary."))
+                raise UserError(_("All required raw materials are available at the source location. No requisition necessary."))
 
             requisition = RequisitionMaster.create({
                 'requisition_type': 'use',
