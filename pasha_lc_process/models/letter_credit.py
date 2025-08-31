@@ -1345,6 +1345,9 @@ class LetterCreditLine(models.Model):
     _rec_name = "product_id"
     _order = "id desc"
 
+    po_id = fields.Many2one("purchase.order", string="Purchase Order")
+    purchase_line_id = fields.Many2one("purchase.order.line", string="Purchase Order Line",readonly=False, copy=True)
+
     lc_id = fields.Many2one(
         "letter.credit",
         string="L/C",

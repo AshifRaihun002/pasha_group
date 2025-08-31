@@ -42,3 +42,36 @@ class StockMoveLine(models.Model):
         related='move_id.shipment_line_id',
         store=True
     )
+
+
+class AccountMoveInherit(models.Model):
+    _inherit = 'account.move'
+
+    lc_shipment_id = fields.Many2one(
+        'lc.shipment',
+        string='LC Shipment',
+        copy=False,
+        ondelete='set null',
+        index=True
+    )
+
+
+class AccountMoveLineInherit(models.Model):
+    _inherit = 'account.move.line'
+
+    lc_shipment_id = fields.Many2one(
+        'lc.shipment',
+        string='LC Shipment',
+        related='move_id.lc_shipment_id',
+        store=True,
+        readonly=True,
+        index=True
+    )
+
+    lc_shipment_line_id = fields.Many2one(
+        'lc.shipment.line',
+        string='Shipment Line',
+        copy=False,
+        ondelete='set null',
+        index=True
+    )

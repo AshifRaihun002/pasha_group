@@ -23,6 +23,19 @@ class LCShipment(models.Model):
         readonly=True,
         ondelete="cascade"
     )
+    vendor_bill_id = fields.Many2one(
+        'account.move',
+        string='Vendor Bill',
+        copy=False,
+        readonly=False,
+    )
+
+    po_id = fields.Many2one(
+        related='lc_id.po_id',
+        string='Purchase Order',
+        readonly=False,
+        store=True
+    )
 
     shipment_date = fields.Datetime(
         string="Shipment Date",
@@ -80,13 +93,26 @@ class LCShipment(models.Model):
     )
     ship_margin_journal = fields.Many2one(
         'account.journal',
-        string="Margin Journal",
+        string="Payment Journal",
         domain="[('type', 'in', ['bank', 'cash'])]"
     )
     ship_margin_acc = fields.Many2one(
         'account.account',
         string="Shipment Margin Acc",
         domain="[('account_type', '=', 'asset_current')]"
+    )
+    payment_date = fields.Date(string="Payment Date")
+
+    payment_type = fields.Selection([
+        ('upass', 'U-Pass'),
+        ('sight', 'Sight'),
+    ], string='Payment Type', default='sight', tracking=True)
+
+    ship_payment_amount = fields.Float(
+        string="Shipment Payment Amount",
+        compute="_compute_ship_payment_amount",
+        store=True,
+        currency_field="company_currency_id"
     )
     ship_margin_payment = fields.Many2one('account.move', string="Shipment Payment", readonly=False)
 
@@ -141,6 +167,8 @@ class LCShipment(models.Model):
         copy=False,
         readonly=True,
     )
+
+
     add_charge_vendor_bill = fields.Many2many(
         'account.move',
         'lc_shipment_vendor_bill_rel',  # Changed relation table name
@@ -159,6 +187,35 @@ class LCShipment(models.Model):
         string="Vendor Bill Count",
         compute="_compute_add_charge_vendor_bill_count"
     )
+    landed_cost_count = fields.Integer(
+        string="Landed Costs",
+        compute="_compute_landed_cost_count",
+    )
+    vendor_bill_count = fields.Integer(
+        string='Vendor Bill Count',
+        compute='_compute_vendor_bill_count'
+    )
+
+    def _compute_vendor_bill_count(self):
+        for shipment in self:
+            shipment.vendor_bill_count = 1 if shipment.vendor_bill_id else 0
+    def _compute_landed_cost_count(self):
+        for shipment in self:
+            shipment.landed_cost_count = self.env["stock.landed.cost"].search_count(
+                [("shipment_id", "=", shipment.id)]
+            )
+
+    @api.depends('amount_total_bdt', 'ship_margin_amount')
+    def _compute_ship_payment_amount(self):
+        for rec in self:
+            rec.ship_payment_amount = rec.amount_total_bdt - rec.ship_margin_amount
+    def action_view_landed_costs(self):
+        """Smart button to view related landed costs"""
+        self.ensure_one()
+        action = self.env.ref("stock_landed_costs.action_stock_landed_cost").read()[0]
+        action["domain"] = [("shipment_id", "=", self.id)]
+        action["context"] = {"default_shipment_id": self.id}
+        return action
 
     def action_new_landed_cost(self):
         self.ensure_one()
@@ -189,6 +246,82 @@ class LCShipment(models.Model):
                 "default_company_id": self.company_id.id,
                 "default_cost_lines": shipment_lines,
             },
+        }
+
+    def action_create_vendor_bill(self):
+        """Create vendor bill for the shipment linked to PO"""
+        self.ensure_one()
+
+        if not self.po_id:
+            raise UserError(_("No Purchase Order linked to this shipment!"))
+
+        if self.vendor_bill_id and self.vendor_bill_id.state != 'cancel':
+            raise UserError(_("Vendor bill already exists for this shipment!"))
+
+        # Prepare invoice lines from shipment lines
+        invoice_line_vals = []
+        for line in self.shipment_line_ids:
+            # Find corresponding PO line
+            po_line = self.env['purchase.order.line'].search([
+                ('order_id', '=', self.po_id.id),
+                ('product_id', '=', line.product_id.id)
+            ], limit=1)
+
+            if not po_line:
+                raise UserError(_("Product %s not found in Purchase Order!") % line.product_id.name)
+
+            invoice_line_vals.append((0, 0, {
+                'product_id': line.product_id.id,
+                'quantity': line.quantity,
+                'price_unit': po_line.price_unit,  # Use PO price
+                'purchase_line_id': po_line.id,  # Link to PO line
+                'name': line.product_id.name,
+                'account_id': line.product_id.property_account_expense_id.id or
+                              line.product_id.categ_id.property_account_expense_categ_id.id,
+                'lc_shipment_line_id': line.id,
+
+            }))
+
+        # Create vendor bill
+        invoice_vals = {
+            'move_type': 'in_invoice',
+            'partner_id': self.partner_id.id,
+            'invoice_origin': self.name,
+            'custom_conversion_rate':self.local_currency,
+            'manual_currency_rate':True,
+            'invoice_date': fields.Date.today(),
+            'currency_id': self.currency_id.id,
+            'purchase_id': self.po_id.id,  # Link to PO
+            'invoice_line_ids': invoice_line_vals,
+            'lc_shipment_id': self.id,  # Link to shipment
+        }
+
+        vendor_bill = self.env['account.move'].create(invoice_vals)
+        self.vendor_bill_id = vendor_bill.id
+
+        # Open the created bill
+        return {
+            'name': _('Vendor Bill'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'account.move',
+            'res_id': vendor_bill.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
+
+    def action_view_vendor_bill(self):
+        """View the linked vendor bill"""
+        self.ensure_one()
+        if not self.vendor_bill_id:
+            raise UserError(_("No vendor bill exists for this shipment!"))
+
+        return {
+            'name': _('Vendor Bill'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'account.move',
+            'res_id': self.vendor_bill_id.id,
+            'view_mode': 'form,list',
+            'target': 'current',
         }
 
     @api.depends('custom_duty_journals')
@@ -300,50 +433,50 @@ class LCShipment(models.Model):
         }
 
 
-    def _create_picking(self):
-        """Create a stock picking for the shipment"""
-        self.ensure_one()
-
-        # Check if we have products to move
-        if not self.shipment_line_ids:
-            raise UserError(_("Please add some products to the shipment before confirming."))
-
-        # Get the stock picking type (incoming shipment)
-        picking_type = self.env['stock.picking.type'].search([
-            ('code', '=', 'incoming'),
-            ('warehouse_id.company_id', '=', self.company_id.id),
-        ], limit=1)
-
-        if not picking_type:
-            raise UserError(_("No incoming picking type found for this company."))
-
-        # Prepare picking values
-        picking_vals = {
-            'picking_type_id': picking_type.id,
-            'partner_id': self.lc_id.partner_id.id if self.lc_id.partner_id else False,
-            'location_id': picking_type.default_location_src_id.id,
-            'location_dest_id': picking_type.default_location_dest_id.id,
-            'origin': self.name,
-            'scheduled_date': self.shipment_date,
-            'company_id': self.company_id.id,
-            'lc_shipment_id': self.id,  # Optional: add a reference to this shipment
-            'move_ids_without_package': [(0, 0, {
-                'name': line.product_id.display_name if line.product_id.type == 'consu' else False,
-                'product_id': line.product_id.id if line.product_id.type == 'consu' else False,
-                'product_uom_qty': line.quantity,
-                'product_uom': line.product_id.uom_id.id,
-                'location_id': picking_type.default_location_src_id.id,
-                'location_dest_id': picking_type.default_location_dest_id.id,
-                'shipment_id': self.id,
-                'shipment_line_id': line.id,
-            }) for line in self.shipment_line_ids],
-        }
-
-        # Create the picking
-        picking = self.env['stock.picking'].create(picking_vals)
-        picking.action_assign()
-
-        return picking
+    # def _create_picking(self):
+    #     """Create a stock picking for the shipment"""
+    #     self.ensure_one()
+    #
+    #     # Check if we have products to move
+    #     if not self.shipment_line_ids:
+    #         raise UserError(_("Please add some products to the shipment before confirming."))
+    #
+    #     # Get the stock picking type (incoming shipment)
+    #     picking_type = self.env['stock.picking.type'].search([
+    #         ('code', '=', 'incoming'),
+    #         ('warehouse_id.company_id', '=', self.company_id.id),
+    #     ], limit=1)
+    #
+    #     if not picking_type:
+    #         raise UserError(_("No incoming picking type found for this company."))
+    #
+    #     # Prepare picking values
+    #     picking_vals = {
+    #         'picking_type_id': picking_type.id,
+    #         'partner_id': self.lc_id.partner_id.id if self.lc_id.partner_id else False,
+    #         'location_id': picking_type.default_location_src_id.id,
+    #         'location_dest_id': picking_type.default_location_dest_id.id,
+    #         'origin': self.name,
+    #         'scheduled_date': self.shipment_date,
+    #         'company_id': self.company_id.id,
+    #         'lc_shipment_id': self.id,  # Optional: add a reference to this shipment
+    #         'move_ids_without_package': [(0, 0, {
+    #             'name': line.product_id.display_name if line.product_id.type == 'consu' else False,
+    #             'product_id': line.product_id.id if line.product_id.type == 'consu' else False,
+    #             'product_uom_qty': line.quantity,
+    #             'product_uom': line.product_id.uom_id.id,
+    #             'location_id': picking_type.default_location_src_id.id,
+    #             'location_dest_id': picking_type.default_location_dest_id.id,
+    #             'shipment_id': self.id,
+    #             'shipment_line_id': line.id,
+    #         }) for line in self.shipment_line_ids],
+    #     }
+    #
+    #     # Create the picking
+    #     picking = self.env['stock.picking'].create(picking_vals)
+    #     picking.action_assign()
+    #
+    #     return picking
 
     def action_confirm(self):
         for shipment in self:
@@ -351,11 +484,141 @@ class LCShipment(models.Model):
                 raise UserError(_("Only draft shipments can be confirmed."))
 
             # Create picking when confirming
-            picking = shipment._create_picking()
+            picking = shipment._split_picking()
 
             shipment.state = 'confirmed'
 
         return True
+
+    # def _split_picking(self):
+    #     picking_ids = self.lc_id.po_id.picking_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
+    #     picking_wise_move_ids = {picking.id: {'split': False,
+    #                                           'move_ids': {move.id: {'quantity': move.quantity, 'change': False} for
+    #                                                        move in picking.move_ids}} for picking in picking_ids}
+    #
+    #     for product_line in self.shipment_line_ids:
+    #         product_count = 0
+    #         for picking in picking_ids:
+    #             for move in picking.move_ids:
+    #                 if product_line.product_id == move.product_id and product_line.quantity <= move.quantity:
+    #                     if product_line.quantity < move.quantity:
+    #                         # Update move with shipment line information
+    #                         move.write({
+    #                             'quantity': product_line.quantity,
+    #                             'shipment_line_id': product_line.id,  # Add shipment line reference
+    #                             'shipment_id': self.id  # Add shipment reference
+    #                         })
+    #                         product_count += product_line.quantity
+    #                         picking_wise_move_ids[picking.id]['move_ids'][move.id]['quantity'] -= product_line.quantity
+    #                         picking_wise_move_ids[picking.id]['move_ids'][move.id]['change'] = True
+    #                         picking_wise_move_ids[picking.id]['split'] = True
+    #
+    #     # Store original picking IDs before splitting
+    #     original_picking_ids = picking_ids.ids
+    #
+    #     for picking_id in picking_wise_move_ids:
+    #         for move_id in picking_wise_move_ids[picking_id]['move_ids']:
+    #             move = self.env['stock.move'].browse(move_id)
+    #             if not picking_wise_move_ids[picking_id]['move_ids'][move_id]['change']:
+    #                 move.write({'quantity': 0})
+    #             else:
+    #                 # Ensure shipment_id is set on all changed moves
+    #                 move.write({'shipment_id': self.id})
+    #
+    #         if picking_wise_move_ids[picking_id]['split']:
+    #             picking = self.env['stock.picking'].browse(picking_id)
+    #             # Split the picking and get the new picking(s)
+    #             new_pickings = picking.action_split_transfer()
+    #
+    #             # Find the newly created picking(s) (those not in original list)
+    #             if new_pickings:
+    #                 # If action_split_transfer returns picking IDs
+    #                 new_picking_ids = [pid for pid in new_pickings if pid not in original_picking_ids]
+    #                 new_pickings = self.env['stock.picking'].browse(new_picking_ids)
+    #             else:
+    #                 # If it doesn't return IDs, search for new pickings created after our operation
+    #                 new_pickings = self.env['stock.picking'].search([
+    #                     ('id', 'not in', original_picking_ids),
+    #                     ('origin', '=', picking.origin),
+    #                     ('state', 'not in', ('done', 'cancel'))
+    #                 ], order='id desc', limit=1)
+    #
+    #             # Set shipment_id only on the new picking(s)
+    #             if new_pickings:
+    #                 new_pickings.write({'lc_shipment_id': self.id})
+
+    def _split_picking(self):
+        picking_ids = self.lc_id.po_id.picking_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
+        picking_wise_move_ids = {picking.id: {'split': False,
+                                              'move_ids': {move.id: {'quantity': move.quantity, 'change': False} for
+                                                           move in picking.move_ids}} for picking in picking_ids}
+
+        # Track if we're taking all quantities (no split needed)
+        takes_all_quantities = True
+
+        for product_line in self.shipment_line_ids:
+            product_count = 0
+            for picking in picking_ids:
+                for move in picking.move_ids:
+                    if product_line.product_id == move.product_id and product_line.quantity <= move.quantity:
+                        if product_line.quantity < move.quantity:
+                            # Partial quantity - will need split
+                            takes_all_quantities = False
+                            move.write({
+                                'quantity': product_line.quantity,
+                                'shipment_line_id': product_line.id,
+                                'shipment_id': self.id
+                            })
+                            product_count += product_line.quantity
+                            picking_wise_move_ids[picking.id]['move_ids'][move.id]['quantity'] -= product_line.quantity
+                            picking_wise_move_ids[picking.id]['move_ids'][move.id]['change'] = True
+                            picking_wise_move_ids[picking.id]['split'] = True
+                        elif product_line.quantity == move.quantity:
+                            # Taking exact quantity - no split needed
+                            move.write({
+                                'shipment_line_id': product_line.id,
+                                'shipment_id': self.id
+                            })
+                            picking_wise_move_ids[picking.id]['move_ids'][move.id]['change'] = True
+
+        # Store original picking IDs before splitting
+        original_picking_ids = picking_ids.ids
+
+        for picking_id in picking_wise_move_ids:
+            for move_id in picking_wise_move_ids[picking_id]['move_ids']:
+                move = self.env['stock.move'].browse(move_id)
+                if not picking_wise_move_ids[picking_id]['move_ids'][move_id]['change']:
+                    move.write({'quantity': 0})
+                else:
+                    move.write({'shipment_id': self.id})
+
+            if picking_wise_move_ids[picking_id]['split']:
+                # Partial quantity - split and set shipment_id on new picking
+                picking = self.env['stock.picking'].browse(picking_id)
+                new_pickings = picking.action_split_transfer()
+
+                # Find the newly created picking(s)
+                if new_pickings:
+                    new_picking_ids = [pid for pid in new_pickings if pid not in original_picking_ids]
+                    new_pickings = self.env['stock.picking'].browse(new_picking_ids)
+                else:
+                    new_pickings = self.env['stock.picking'].search([
+                        ('id', 'not in', original_picking_ids),
+                        ('origin', '=', picking.origin),
+                        ('state', 'not in', ('done', 'cancel'))
+                    ], order='id desc', limit=1)
+
+                if new_pickings:
+                    new_pickings.write({'lc_shipment_id': self.id})
+
+            elif takes_all_quantities:
+                # Taking all quantities - set shipment_id on original picking
+                picking = self.env['stock.picking'].browse(picking_id)
+                picking.write({'lc_shipment_id': self.id})
+
+
+
+
 
     def action_create_shipment_payment_entry(self):
         for shipment in self:
@@ -487,10 +750,16 @@ class LCShipment(models.Model):
                 'default_journal_id': False,  # You can set a default journal if needed
             }
         }
+
     def action_view_picking(self):
-        """Action to view related pickings"""
+        """Action to view related pickings with shipment_id filter"""
         self.ensure_one()
-        pickings = self.env['stock.picking'].search([('origin', '=', self.name)])
+        # Search for pickings that have this shipment_id or origin matching name
+        pickings = self.env['stock.picking'].search([
+            '|',
+            ('lc_shipment_id', '=', self.id),
+            ('origin', '=', self.name)
+        ])
 
         action = {
             'name': _('Shipment Transfers'),
@@ -498,7 +767,10 @@ class LCShipment(models.Model):
             'res_model': 'stock.picking',
             'view_mode': 'list,form',
             'domain': [('id', 'in', pickings.ids)],
-            'context': {'create': False},
+            'context': {
+                'create': False,
+                'default_shipment_id': self.id,  # Set default shipment_id when creating new picking
+            },
         }
 
         if len(pickings) == 1:

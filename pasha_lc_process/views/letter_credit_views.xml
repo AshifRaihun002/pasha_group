@@ -274,6 +274,7 @@
                                     <field name="company_id" column_invisible="1"/>
                                     <field name="product_uom_category_id" column_invisible="1"/>
                                     <field name="requisition_line_id" column_invisible="1"/>
+                                    <field name="purchase_line_id" column_invisible="1"/>
                                     <field name="product_id" options="{'no_create': True}"/>
                                     <field name="requisition_id" readonly="1" force_save="1"/>
                                     <field name="product_qty" string="Quantity"/>

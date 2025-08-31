@@ -41,6 +41,12 @@
                                 type="object"
                                 class="btn-primary"
                                 invisible="state in('draft','cancelled')"/>
+                        <button
+                                name="action_create_vendor_bill"
+                                type="object"
+                                string="Create Vendor Bill"
+                                class="btn-primary"
+                                invisible="payment_type != 'upass'"/>
 
 
                         <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,received,cancelled"/>
@@ -55,6 +61,20 @@
                                     icon="fa-truck"
                                     invisible="picking_count == 0">
                                 <field name="picking_count" widget="statinfo" string="Receipts"/>
+                            </button>
+                            <button
+                                    name="action_view_vendor_bill"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-file-text-o"
+                                    string="Shipment Vendor Bills">
+                                <field name="vendor_bill_count" string="Vendor Bills" widget="statinfo"/>
+                            </button>
+                            <button name="action_view_landed_costs"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-cubes">
+                                <field string="Landed Costs" name="landed_cost_count" widget="statinfo"/>
                             </button>
                             <button name="action_view_custom_duty_journals"
                                     type="object"
@@ -74,6 +94,7 @@
                             <group>
                                 <field name="name" readonly="1"/>
                                 <field name="lc_id" readonly="1"/>
+                                <field name="po_id" readonly="1" force_save="1"/>
                                 <field name="shipment_date"/>
                                 <field name="partner_id"/>
                             </group>
@@ -172,14 +193,20 @@
                                 </field>
                             </page>
 
-                            <page string="Margin Shipment">
+                            <page string="Shipment Payment Info">
                                 <group>
                                     <group>
                                         <field name="ship_margin_amount"/>
                                         <field name="amount_total_bdt"/>
-                                        <field name="ship_margin_journal"/>
                                         <field name="ship_margin_acc"/>
+                                    </group>
+
+                                    <group>
+                                        <field name="ship_margin_journal"/>
                                         <field name="ship_margin_payment" readonly="1" force_save="1"/>
+                                        <field name="payment_date"/>
+                                        <field name="payment_type"/>
+                                        <field name="ship_payment_amount"/>
                                     </group>
                                 </group>
 

@@ -75,22 +75,27 @@ class PurchaseOrder(models.Model):
             'warehouse_id': self.picking_type_id.warehouse_id.id,
             'state': 'draft',
         })
+
         lc_lines = [
             (0, 0, {
                 'lc_id': lc.id,
+                'po_id': self.id,  # pass purchase order id
+                'purchase_line_id': po_line.id,  # pass purchase order line id
                 'product_id': po_line.product_id.id,
                 'product_uom': po_line.product_uom.id,
                 'product_qty': po_line.product_qty,
                 'requisition_id': po_line.requisition_id.id,
                 'price_unit': po_line.price_unit,
                 'foreign_currency': po_line.foreign_currency,
-                'foreign_price_subtotal':po_line.foreign_price_subtotal,
-                # 'price_subtotal':po_line.price_subtotal,
+                'foreign_price_subtotal': po_line.foreign_price_subtotal,
                 'requisition_line_id': po_line.requisition_line_id.id if po_line.requisition_line_id else False,
             }) for po_line in self.order_line
         ]
         lc.lc_lines = lc_lines
+
+        # Link LC back to PO
         self.lc_id = lc.id
+
         return {
             'type': 'ir.actions.act_window',
             'name': 'Letter of Credit',
