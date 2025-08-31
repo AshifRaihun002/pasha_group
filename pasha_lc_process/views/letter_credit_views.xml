@@ -75,12 +75,12 @@
                             invisible="1"
                             groups="pasha_lc_process.group_lc_manager"/>
 
-                    <button name="action_create_loan"
-                            string="Create Loan"
-                            type="object"
-                            class="btn-primary"
-                            groups="pasha_lc_process.group_lc_manager"
-                            invisible="loan_id != False or lc_vendor_voucher != False or state in ('draft','approve','done','lc_document')"/>
+                    <!--                    <button name="action_create_loan"-->
+                    <!--                            string="Create Loan"-->
+                    <!--                            type="object"-->
+                    <!--                            class="btn-primary"-->
+                    <!--                            groups="pasha_lc_process.group_lc_manager"-->
+                    <!--                            invisible="loan_id != False or lc_vendor_voucher != False or state in ('draft','approve','done','lc_document')"/>-->
 
                     <button name="action_create_vendor_payment"
                             string="Custom Duty Payment"
@@ -111,6 +111,14 @@
                             string="Create Custom Duty payment"
                             class="btn-primary"
                             invisible="state in ('draft','confirm','done','cancel','lc_open')"/>
+                    <button name="action_payment_lc_insurance" string="LC Insurance Payment" type="object"
+                            class="btn-primary"
+                            invisible="state in ('draft','done','cancel')"/>
+                    <button name="action_create_shipment"
+                            string="Create Shipment"
+                            type="object"
+                            class="btn-primary"
+                    />
 
                     <button name="get_lc_cost_line_values" string="Populated Cost Line" type="object" class="btn-info"
                             invisible="state in ('draft', 'done','lc_document', 'cancel')"/>
@@ -139,6 +147,16 @@
                                 </span>
                             </div>
                         </button>
+
+                        <button name="action_view_shipments"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-truck"
+                                invisible="shipment_count == 0">
+                            <field name="shipment_count" widget="statinfo" string="Shipments"/>
+                        </button>
+
+
 
                         <button name="action_view_picking" type="object" class="oe_stat_button" icon="fa-truck"
                                 groups="stock.group_stock_user">
@@ -171,18 +189,18 @@
                                 </span>
                             </div>
                         </button>
-                        <field name="loan_id" invisible="1"/>
+                        <!--                        <field name="loan_id" invisible="1"/>-->
 
                         <div class="oe_button_box" name="button_box">
-                            <button name="action_open_related_loan"
-                                    type="object"
-                                    class="oe_stat_button"
-                                    icon="fa-money"
-                                    invisible="loan_id == False">
-                                <div class="o_stat_info">
-                                    <span class="o_stat_text">Loan</span>
-                                </div>
-                            </button>
+                            <!--                            <button name="action_open_related_loan"-->
+                            <!--                                    type="object"-->
+                            <!--                                    class="oe_stat_button"-->
+                            <!--                                    icon="fa-money"-->
+                            <!--                                    invisible="loan_id == False">-->
+                            <!--                                <div class="o_stat_info">-->
+                            <!--                                    <span class="o_stat_text">Loan</span>-->
+                            <!--                                </div>-->
+                            <!--                            </button>-->
                             <button name="action_view_vendor_payments"
                                     type="object"
                                     class="oe_stat_button"
@@ -259,6 +277,8 @@
                                     <field name="product_id" options="{'no_create': True}"/>
                                     <field name="requisition_id" readonly="1" force_save="1"/>
                                     <field name="product_qty" string="Quantity"/>
+                                    <field name="remaining_qty" string="Remaining QTY"/>
+                                    <field name="shipped_qty" string="Shipment QTY"/>
                                     <field name="price_unit" readonly="1" force_save="1"/>
                                     <field name="foreign_currency" readonly="1" force_save="1"/>
                                     <field name="foreign_price_subtotal" readonly="1" force_save="1"/>
@@ -276,6 +296,77 @@
                                 </group>
                             </group>
                         </page>
+                        <page string="LC Margin">
+                            <group>
+                                <group>
+                                    <field name="lc_margin_currency_rate" string="Currency Rate for Margin"
+                                           readonly="state in ('lc_open','lc_document','done')"/>
+                                    <field name="lc_margin"
+                                           string="LC Margin (%)"
+                                           widget="percent"
+                                           readonly="state in ('lc_document','done')"
+                                           class="oe_inline"/>
+                                </group>
+                                <group>
+                                    <field name="lc_margin_value"
+                                           string="Margin Amount"
+                                           readonly="1"
+                                           force_save="1"/>
+                                </group>
+                                <group>
+                                    <field name="margin_value_bdt"
+                                           string="Margin Amount BDT"
+                                           readonly="1"
+                                           force_save="1"/>
+                                </group>
+                                <group>
+                                    <field name="lc_total_amount_bdt"
+                                           string="Total LC Amount BDT"
+                                           readonly="0"
+                                           force_save="1"/>
+                                </group>
+                                <group>
+                                    <field name="lc_margin_acc"
+                                           string="LC Margin Acc"
+                                           readonly="state in ('done','cancel','lc_document')"
+                                           force_save="1"/>
+                                </group>
+                                <group>
+                                    <field name="lc_margin_journal"
+                                           string="LC Margin Journal"
+                                           readonly="state in ('done','cancel')"
+                                           force_save="1"/>
+                                </group>
+                                <group>
+                                    <field name="lc_margin_voucher_number"
+                                           string="LC Margin Payment Journal"
+                                           readonly="1"
+                                           force_save="1"/>
+                                </group>
+
+                            </group>
+                        </page>
+
+                        <page string="LC Insurance">
+                            <group>
+                                <group>
+                                    <field name="insurance_no" readonly="state in('draft')"/>
+                                    <field name="insurance_amount" readonly="state in('draft')"/>
+                                    <field name="insurance_company" readonly="state in('draft')"/>
+                                    <field name="ins_cover_date" readonly="state in('draft')"/>
+                                </group>
+                                <group>
+                                    <field name="ins_cover_note" readonly="state in('draft')"/>
+                                    <field name="ins_acc_no" readonly="state in('draft')"/>
+                                    <field name="lc_ins_journal" readonly="state in('draft')"/>
+                                    <field name="insurance_payment_entry" readonly="1" force_save="1"/>
+                                </group>
+
+                            </group>
+
+                        </page>
+
+
                         <page string="Landed Cost Lines" name="lc_cost_line_page" readonly="state in ('done')">
                             <group>
                                 <field name="lc_journal_id" readonly="state=='done'" invisible="1"/>
@@ -309,54 +400,56 @@
                         <page string="Description">
                             <field name="description" placeholder="Add Description" readonly="state=='done'"/>
                         </page>
-                        <page string="LC Open">
-                            <group>
-                                <group>
-                                    <field name="lc_margin"
-                                           string="LC Margin (%)"
-                                           widget="percent"
-                                           readonly="state in ('lc_document','done')"
-                                           class="oe_inline"/>
-                                </group>
-                                <group>
-                                    <field name="lc_margin_value"
-                                           string="Margin Amount"
-                                           readonly="1"
-                                           force_save="1"/>
-                                </group>
-                                <group>
-                                    <field name="margin_value_bdt"
-                                           string="Margin Amount BDT"
-                                           readonly="1"
-                                           force_save="1"/>
-                                </group>
-                                <group>
-                                    <field name="lc_total_amount_bdt"
-                                           string="Total LC Amount BDT"
-                                           readonly="1"
-                                           force_save="1"/>
-                                </group>
-                                <group>
-                                    <field name="lc_margin_acc"
-                                           string="LC Margin Acc"
-                                           readonly="state in ('done','cancel','lc_document')"
-                                           force_save="1"/>
-                                </group>
-                                <group>
-                                    <field name="lc_margin_journal"
-                                           string="LC Margin Journal"
-                                           readonly="state in ('done','cancel')"
-                                           force_save="1"/>
-                                </group>
-                                <group>
-                                    <field name="lc_margin_voucher_number"
-                                           string="LC Margin Payment"
-                                           readonly="1"
-                                           force_save="1"/>
-                                </group>
+                        <!--                        <page string="LC Margin">-->
+                        <!--                            <group>-->
+                        <!--                                <group>-->
+                        <!--                                    <field name="lc_margin_currency_rate" string="Currency Rate for Margin" -->
+                        <!--                                           readonly="state in ['lc_open','lc_document','done']"/>-->
+                        <!--                                    <field name="lc_margin"-->
+                        <!--                                           string="LC Margin (%)"-->
+                        <!--                                           widget="percent"-->
+                        <!--                                           readonly="state in ('lc_document','done')"-->
+                        <!--                                           class="oe_inline"/>-->
+                        <!--                                </group>-->
+                        <!--                                <group>-->
+                        <!--                                    <field name="lc_margin_value"-->
+                        <!--                                           string="Margin Amount"-->
+                        <!--                                           readonly="1"-->
+                        <!--                                           force_save="1"/>-->
+                        <!--                                </group>-->
+                        <!--                                <group>-->
+                        <!--                                    <field name="margin_value_bdt"-->
+                        <!--                                           string="Margin Amount BDT"-->
+                        <!--                                           readonly="1"-->
+                        <!--                                           force_save="1"/>-->
+                        <!--                                </group>-->
+                        <!--                                <group>-->
+                        <!--                                    <field name="lc_total_amount_bdt"-->
+                        <!--                                           string="Total LC Amount BDT"-->
+                        <!--                                           readonly="1"-->
+                        <!--                                           force_save="1"/>-->
+                        <!--                                </group>-->
+                        <!--                                <group>-->
+                        <!--                                    <field name="lc_margin_acc"-->
+                        <!--                                           string="LC Margin Acc"-->
+                        <!--                                           readonly="state in ('done','cancel','lc_document')"-->
+                        <!--                                           force_save="1"/>-->
+                        <!--                                </group>-->
+                        <!--                                <group>-->
+                        <!--                                    <field name="lc_margin_journal"-->
+                        <!--                                           string="LC Margin Journal"-->
+                        <!--                                           readonly="state in ('done','cancel')"-->
+                        <!--                                           force_save="1"/>-->
+                        <!--                                </group>-->
+                        <!--                                <group>-->
+                        <!--                                    <field name="lc_margin_voucher_number"-->
+                        <!--                                           string="LC Margin Payment"-->
+                        <!--                                           readonly="1"-->
+                        <!--                                           force_save="1"/>-->
+                        <!--                                </group>-->
 
-                            </group>
-                        </page>
+                        <!--                            </group>-->
+                        <!--                        </page>-->
                         <page string="LC Payment Entry">
 
                             <group>

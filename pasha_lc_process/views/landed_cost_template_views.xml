@@ -42,7 +42,7 @@
 
                     <notebook>
                         <page string="Additional Cost Lines" name="cost_lines">
-                            <field name="cost_lines" context="{'default_company_id': company_id}">
+                            <field name="cost_lines">
                                 <list string="Cost Lines" editable="bottom" create="True">
                                     <field name="company_id" column_invisible="1"/>
                                     <field name="template_id" column_invisible="1"/>

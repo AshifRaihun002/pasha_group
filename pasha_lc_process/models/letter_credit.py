@@ -146,7 +146,8 @@ class LetterOfCredit(models.Model):
     )
     lc_margin_journal = fields.Many2one(
         'account.journal',
-        string="Margin Journal"
+        string="Margin Journal",
+        domain = "[('type', 'in', ['bank', 'cash'])]"
     )
     lc_vendor_payment_journal = fields.Many2one(
         'account.journal',
@@ -161,6 +162,20 @@ class LetterOfCredit(models.Model):
                                               compute="_compute_incoming_picking_count")
     landed_cost_actual_count = fields.Integer(string="Landed Cost Actual Count",
                                               compute="_compute_incoming_picking_count")
+
+    shipment_ids = fields.One2many(
+        "lc.shipment",
+        "lc_id",
+        string="Shipments",
+        copy=False
+    )
+
+    shipment_count = fields.Integer(
+        string="Shipment Count",
+        compute="_compute_shipment_count"
+    )
+
+
 
     def get_lc_cost_line_values(self):
         """Auto-fill those fields that are related to the LC product"""
@@ -202,6 +217,64 @@ class LetterOfCredit(models.Model):
             'type': 'ir.actions.act_window'
         }
 
+    def _compute_shipment_count(self):
+        for lc in self:
+            lc.shipment_count = len(lc.shipment_ids)
+
+    def action_create_shipment(self):
+        self.ensure_one()
+
+        # Prepare wizard lines with available quantities
+        wizard_lines = []
+        for line in self.lc_lines:
+            if line.remaining_qty > 0:
+                wizard_lines.append((0, 0, {
+                    'lc_line_id': line.id,
+                    'quantity': 0.0  # Default to 0
+                }))
+
+        if not wizard_lines:
+            raise UserError(_("No products available for shipment."))
+
+        # Create and return wizard action
+        wizard = self.env['lc.shipment.wizard'].create({
+            'lc_id': self.id,
+            'shipment_line_ids': wizard_lines
+        })
+
+        return {
+            'name': _('Create LC Shipment'),
+            'view_mode': 'form',
+            'res_model': 'lc.shipment.wizard',
+            'res_id': wizard.id,
+            'type': 'ir.actions.act_window',
+            'target': 'new',
+            'context': self.env.context,
+        }
+
+    def action_view_shipments(self):
+        self.ensure_one()
+        action = {
+            'name': _('LC Shipments'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'lc.shipment',
+            'view_mode': 'list,form',
+            'domain': [('lc_id', '=', self.id)],
+            'context': {
+                'default_lc_id': self.id,
+                'create': True,
+                'edit': True,
+            },
+        }
+
+        # If there's only one shipment, open it in form view directly
+        if self.shipment_count == 1:
+            action['view_mode'] = 'form'
+            action['res_id'] = self.shipment_ids[0].id
+            action['views'] = [(False, 'form')]
+
+        return action
+
     @api.depends('lc_lines.price_subtotal')
     def _compute_amount_total(self):
         for lc in self:
@@ -226,6 +299,7 @@ class LetterOfCredit(models.Model):
         default=0.0,
         tracking=True,
     )
+    lc_margin_currency_rate = fields.Float(string="Margin Conversion Rate", default=0.0, tracking=True)
 
     lc_margin_value = fields.Monetary(
         string="LC Margin Amount",
@@ -237,7 +311,7 @@ class LetterOfCredit(models.Model):
     margin_value_bdt = fields.Monetary(
         string="Margin Value in BDT",
         compute="_compute_margin_value_bdt",
-        store=True,
+        store=False,
         currency_field="company_currency_id",
     )
 
@@ -261,13 +335,14 @@ class LetterOfCredit(models.Model):
     lc_total_amount_bdt = fields.Float(
         string="Total Amount (BDT)",
         compute="_compute_lc_total_amount_bdt",
+        readonly=False,
         store=True,
         tracking=True,
     )
     payment_id = fields.Many2one('account.payment', string="Vendor Payment Info")
     add_partner_id = fields.Many2one('res.partner', string='Vendor for Additional Charge')
 
-    loan_id = fields.Many2one('loan.management', string="Related Loan", readonly=True, copy=False)
+    # loan_id = fields.Many2one('loan.management', string="Related Loan", readonly=True, copy=False)
 
     payment_ids = fields.Many2many('account.payment', string="Vendor Payments", readonly=True)
 
@@ -300,6 +375,22 @@ class LetterOfCredit(models.Model):
         string="Custom Duty Journal Count",
         compute="_compute_custom_duty_journal_count",
     )
+
+    insurance_no = fields.Char(string="Insurance NO:")
+    insurance_amount = fields.Float(string="Insurance Amount")
+    insurance_company = fields.Many2one("res.partner", string="Insurance Company", tracking=True)
+    ins_cover_date = fields.Date(string="Insurance Cover Date")
+    ins_cover_note = fields.Text(string="Insurance Cover Note")
+    ins_acc_no = fields.Many2one('account.account',
+        string="LC Insurance Acc",
+        domain="[('account_type', '=', 'asset_current')]"
+    )
+    lc_ins_journal = fields.Many2one('account.journal',
+                                     string="Insurance Payment Journal",
+                                     domain="[('type', 'in', ['bank','cash'])]")
+    insurance_payment_entry = fields.Many2one('account.move', string="Insurance Payment", readonly=False)
+
+
 
     @api.depends('lc_cost_line_ids.amount')
     def _compute_total_landed_cost(self):
@@ -398,7 +489,7 @@ class LetterOfCredit(models.Model):
     @api.depends('lc_margin_value', 'local_currency')
     def _compute_margin_value_bdt(self):
         for rec in self:
-            rec.margin_value_bdt = rec.lc_margin_value * rec.local_currency if rec.lc_margin_value and rec.local_currency else 0.0
+            rec.margin_value_bdt = rec.lc_margin_value * rec.lc_margin_currency_rate if rec.lc_margin_value and rec.lc_margin_currency_rate else 0.0
 
     @api.depends('company_id')
     def _compute_company_currency(self):
@@ -502,49 +593,49 @@ class LetterOfCredit(models.Model):
 
         self.write({'state': 'cancel'})
 
-    def action_create_loan(self):
-        self.ensure_one()
+    # def action_create_loan(self):
+    #     self.ensure_one()
+    #
+    #     if self.loan_id:
+    #         return {
+    #             'type': 'ir.actions.act_window',
+    #             'res_model': 'loan.management',
+    #             'view_mode': 'form',
+    #             'res_id': self.loan_id.id,
+    #             'target': 'current',
+    #         }
+    #
+    #     loan = self.env['loan.management'].create({
+    #         'principle_amount': self.lc_total_amount_bdt,
+    #         'company_id': self.company_id.id,
+    #         'date': fields.Date.context_today(self),
+    #         'name': 'New',  # This will trigger default
+    #         # Add more mappings if necessary, like config_id, bank, journal, etc.
+    #     })
+    #
+    #     self.loan_id = loan.id
+    #
+    #     return {
+    #         'type': 'ir.actions.act_window',
+    #         'res_model': 'loan.management',
+    #         'view_mode': 'form',
+    #         'res_id': loan.id,
+    #         'target': 'current',
+    #     }
 
-        if self.loan_id:
-            return {
-                'type': 'ir.actions.act_window',
-                'res_model': 'loan.management',
-                'view_mode': 'form',
-                'res_id': self.loan_id.id,
-                'target': 'current',
-            }
-
-        loan = self.env['loan.management'].create({
-            'principle_amount': self.lc_total_amount_bdt,
-            'company_id': self.company_id.id,
-            'date': fields.Date.context_today(self),
-            'name': 'New',  # This will trigger default
-            # Add more mappings if necessary, like config_id, bank, journal, etc.
-        })
-
-        self.loan_id = loan.id
-
-        return {
-            'type': 'ir.actions.act_window',
-            'res_model': 'loan.management',
-            'view_mode': 'form',
-            'res_id': loan.id,
-            'target': 'current',
-        }
-
-    def action_open_related_loan(self):
-        self.ensure_one()
-        if not self.loan_id:
-            raise UserError(_("No related loan has been created yet."))
-
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Loan'),
-            'res_model': 'loan.management',
-            'view_mode': 'form',
-            'res_id': self.loan_id.id,
-            'target': 'current',
-        }
+    # def action_open_related_loan(self):
+    #     self.ensure_one()
+    #     if not self.loan_id:
+    #         raise UserError(_("No related loan has been created yet."))
+    #
+    #     return {
+    #         'type': 'ir.actions.act_window',
+    #         'name': _('Loan'),
+    #         'res_model': 'loan.management',
+    #         'view_mode': 'form',
+    #         'res_id': self.loan_id.id,
+    #         'target': 'current',
+    #     }
 
     def action_create_vendor_payment(self):
         for record in self:
@@ -971,6 +1062,63 @@ class LetterOfCredit(models.Model):
             except Exception as e:
                 raise UserError(f"Failed to create or post journal entry: {str(e)}")
 
+    def action_payment_lc_insurance(self):
+        for record in self:
+            if not record.lc_ins_journal:
+                raise UserError("Please define a Journal for Insurance Payment")
+            if not record.ins_acc_no:
+                raise UserError("Please Define a Account for Insurance Payment")
+            if not record.insurance_amount:
+                raise UserError("Please Enter a Amount for Insurance Payment")
+
+            credit_account = record.lc_ins_journal.default_account_id
+            if not credit_account:
+                raise UserError("The selected Journal not have default ACC")
+            mov_vals ={
+                'journal_id': record.lc_ins_journal.id,
+                'ref':f'LC Insurance:{record.name}',
+                'date': fields.Date.context_today(self),
+                'line_ids':[
+                    (0,0,{
+                        'name':f"LC Insurance for {record.name}",
+                        'account_id': record.ins_acc_no.id,
+                        'debit': record.insurance_amount,
+                        'credit':0.0,
+                        'currency_id': record.currency_id.id if record.currency_id else False,
+                    }),
+                    (0,0, {
+                        'name':f"LC Insurance for {record.name}",
+                        'account_id': credit_account.id,
+                        'debit':0.0,
+                        'credit': record.insurance_amount,
+                        'currency_id': record.currency_id.id if record.currency_id else False
+                    })
+
+                ]
+
+            }
+            try:
+                move = self.env['account.move'].create(mov_vals)
+                move.action_post()
+
+                record.insurance_payment_entry = move.id
+
+                record.message_post(
+                    body=f"LC Insurance Journal Entry <a href='/web#id={move.id}&model=account.move'>{move.name}</a> created.")
+
+                return {
+                    'name': 'LC Insurance Journal Entry',
+                    'type': 'ir.actions.act_window',
+                    'res_model': 'account.move',
+                    'res_id': move.id,
+                    'view_mode': 'form',
+                }
+
+            except Exception as e:
+                raise UserError(f"Failed to create or post journal entry: {str(e)}")
+
+
+
     # def action_create_lc_payment_entry(self):
     #     for record in self:
     #         if not record.partner_id:
@@ -1261,6 +1409,25 @@ class LetterCreditLine(models.Model):
         store=True,
         currency_field='company_currency_id'
     )
+
+    remaining_qty = fields.Float(
+        string="Remaining Quantity",
+        compute='_compute_remaining_qty',
+        store=True,
+        digits='Product Unit of Measure'
+    )
+
+    # Also add shipped_qty field to track shipped quantities
+    shipped_qty = fields.Float(
+        string="Shipped Quantity",
+        default=0.0,
+        digits='Product Unit of Measure'
+    )
+
+    @api.depends('product_qty', 'shipped_qty')
+    def _compute_remaining_qty(self):
+        for line in self:
+            line.remaining_qty = line.product_qty - line.shipped_qty
 
     @api.depends('product_qty', 'price_unit')
     def _compute_amount(self):

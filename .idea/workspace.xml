@@ -5,11 +5,17 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="1e9fcd9b-c6c4-4c7b-af5d-2d1f1f96847f" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/pasha_hr.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pasha_lc_process/__manifest__.py" beforeDir="false" afterPath="$PROJECT_DIR$/pasha_lc_process/__manifest__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pasha_lc_process/data/lc_sequence.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pasha_lc_process/data/lc_sequence.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pasha_lc_process/models/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/pasha_lc_process/models/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pasha_lc_process/models/letter_credit.py" beforeDir="false" afterPath="$PROJECT_DIR$/pasha_lc_process/models/letter_credit.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pasha_lc_process/models/purchase_order.py" beforeDir="false" afterPath="$PROJECT_DIR$/pasha_lc_process/models/purchase_order.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pasha_lc_process/models/stock_picking.py" beforeDir="false" afterPath="$PROJECT_DIR$/pasha_lc_process/models/stock_picking.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pasha_lc_process/security/ir.model.access.csv" beforeDir="false" afterPath="$PROJECT_DIR$/pasha_lc_process/security/ir.model.access.csv" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pasha_lc_process/views/landed_cost_template_views.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pasha_lc_process/views/landed_cost_template_views.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pasha_lc_process/views/letter_credit_views.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pasha_lc_process/views/letter_credit_views.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pasha_lc_process/wizard/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/pasha_lc_process/wizard/__init__.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -30,7 +36,7 @@
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;pasha__hr&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;pasha__lc&quot;,
     &quot;last_opened_file_path&quot;: &quot;/home/ashif/odoo_18_HR_Pasha/pasha_hr&quot;
   }
 }</component>
