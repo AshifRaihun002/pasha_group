@@ -1,8 +1,12 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
+
 class AccountPaymentInherit(models.Model):
     _inherit = 'account.payment'
+
+    cheque_number = fields.Char(string='Cheque Number')
+    cheque_date = fields.Date(string='Cheque Date')
 
     def action_cancel(self):
         # Call original cancel method first
@@ -45,3 +49,4 @@ class AccountPaymentInherit(models.Model):
                             'original_adjustment_id': adjustment.id,
                         })
         return res
+

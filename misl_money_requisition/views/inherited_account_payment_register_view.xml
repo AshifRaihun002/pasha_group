@@ -27,6 +27,13 @@
                     <field name="has_money_requisition" invisible="1"/>
 <!--                    invisible="1"-->
                 </xpath>
+
+                <xpath expr="//field[@name='communication']" position="after">
+                    <field name="is_bank_journal" invisible="1"/>
+                    <field name="cheque_number" invisible="not is_bank_journal"/>
+                    <field name="cheque_date" invisible="not is_bank_journal"/>
+                </xpath>
+
             </field>
         </record>
 

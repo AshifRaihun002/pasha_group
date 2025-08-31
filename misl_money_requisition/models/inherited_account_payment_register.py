@@ -47,6 +47,16 @@ class InheritedAccountPayRegister(models.TransientModel):
     )
     has_money_requisition = fields.Boolean(string='Has Money Requisition', default=False)
     adjust_with_IOU = fields.Boolean(string='Adjust With IOU?', default=False)
+    cheque_number = fields.Char(string='Cheque Number')
+    cheque_date = fields.Date(string='Cheque Date')
+    is_bank_journal = fields.Boolean(string='Is Bank Journal', compute='_compute_is_bank_journal', store=False)
+
+    # cheque_bank_name = fields.Char(string='Bank Name')
+
+    @api.depends('journal_id')
+    def _compute_is_bank_journal(self):
+        for rec in self:
+            rec.is_bank_journal = rec.journal_id.type == 'bank' if rec.journal_id else False
 
     @api.depends('journal_id')
     def _compute_available_money_requisition_ids(self):
@@ -168,4 +178,28 @@ class InheritedAccountPayRegister(models.TransientModel):
 
                     remaining_to_adjust -= adjust_amount  # Deduct from remaining bill amount
 
+        if self.cheque_number or self.cheque_date:
+            payment_ids = self.env["account.payment"].search([('memo', '=', self.communication)])
+
+            if not payment_ids:
+                return res
+
+            for payment in payment_ids:
+                if self.communication:
+                    payment.write({
+                        "cheque_number": self.cheque_number,
+                        "cheque_date": self.cheque_date,
+                    })
+                    # Update the related journal entry (account.move)
+                    if payment.move_id:
+                        payment.move_id.write({
+                            "cheque_number": self.cheque_number,
+                            "cheque_date": self.cheque_date,
+                        })
+
         return res
+
+
+
+
+

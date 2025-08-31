@@ -33,7 +33,7 @@
                                             <div class="row pt-1" style="margin: auto">
                                                 <div class="text-center" style="font-size: 13px;">
                                                     <!--                                            <p style="margin: 0; font-size: 13px;">-->
-                                                    <strong>Head Office:</strong>
+                                                    <strong>Factory Address:</strong>
                                                     <t t-if="company.street">
                                                         <t t-esc="company.street or ''"/>
                                                     </t>

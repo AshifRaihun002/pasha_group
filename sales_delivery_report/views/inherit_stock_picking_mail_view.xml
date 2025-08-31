@@ -10,7 +10,7 @@
                             string="Send Delivery Email"
                             type="object"
                             class="oe_highlight"
-                            invisible="picking_type_code != 'outgoing' or state not in ['assigned', 'done']"/>
+                            invisible="picking_type_code != 'outgoing' or state in ['done']"/>
                 </xpath>
             </field>
         </record>

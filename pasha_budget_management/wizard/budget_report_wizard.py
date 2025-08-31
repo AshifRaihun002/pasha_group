@@ -6,6 +6,7 @@ from collections import defaultdict
 from datetime import datetime
 import xlsxwriter
 
+
 class BudgetedReportWizard(models.TransientModel):
     _name = 'budgeted.report.wizard'
     _description = 'Budgeted Report Wizard'
@@ -55,7 +56,6 @@ class BudgetedReportWizard(models.TransientModel):
             'bg_color': '#FCE4D6',
             'border': 1,
             'num_format': '#,##0.00',
-
         })
         total_qty_format = workbook.add_format({
             'bold': True,
@@ -70,6 +70,20 @@ class BudgetedReportWizard(models.TransientModel):
             'align': 'center',
             'valign': 'vcenter'
         })
+
+        # Create formats dictionary similar to _get_common_formats
+        formats = {
+            'header_format': header_format,
+            'cell_format': cell_format,
+            'sn_format': sn_format,
+            'money_format': money_format,
+            'qty_format': qty_format,
+            'title_format': title_format,
+            'group_header_format': group_header_format,
+            'total_format': total_format,
+            'total_qty_format': total_qty_format,
+            'total_label_format': total_label_format
+        }
 
         # Column Widths
         sheet.set_column('A:A', 8)  # SL. NO.
@@ -159,7 +173,8 @@ class BudgetedReportWizard(models.TransientModel):
 
         # === MATERIAL TABLES ===
         for item_origin, products in material_data.items():
-            sheet.write(current_row, 0, f"{item_origin.capitalize() or 'Undefined'} Materials Cost Budget", group_header_format)
+            sheet.write(current_row, 0, f"{item_origin.capitalize() or 'Undefined'} Materials Cost Budget",
+                        group_header_format)
             current_row += 1
 
             # Multi-level Header
@@ -258,6 +273,61 @@ class BudgetedReportWizard(models.TransientModel):
             sheet.write(current_row, 2 + len(sorted_months), grand_total, total_format)
             current_row += 2
 
+        # === SUMMARY TABLE FOR BUDGET REPORT ===
+        current_row += 1
+        sheet.write(current_row, 0, 'Budget Summary', group_header_format)
+        current_row += 1
+
+        # Header row
+        sheet.write(current_row, 0, 'Cost Type', header_format)
+        sheet.write(current_row, 1, 'Amount in Tk.', header_format)
+        current_row += 1
+
+        # Initialize summary data
+        summary_data = {
+            'Foreign Material Cost': 0.0,
+            'Local Material Cost': 0.0,
+        }
+
+        # Add all cost types from budget data
+        for cost_type in cost_data.keys():
+            cost_type_name = cost_type.name + " Cost"
+            summary_data[cost_type_name] = 0.0
+
+        # Calculate imported and local material costs from budget data
+        for item_origin, products in material_data.items():
+            origin_name = item_origin.capitalize() + " Material Cost"
+            if origin_name in summary_data:
+                for product, months in products.items():
+                    for month_data in months.values():
+                        if isinstance(month_data, dict):
+                            summary_data[origin_name] += month_data.get('amount', 0.0)
+                        else:
+                            summary_data[origin_name] += month_data
+
+        # Calculate cost type totals from budget data
+        for cost_type, products in cost_data.items():
+            cost_type_name = cost_type.name + " Cost"
+            if cost_type_name in summary_data:
+                for product, months in products.items():
+                    for amount in months.values():
+                        summary_data[cost_type_name] += amount
+
+        # Calculate total budgeted cost
+        total_budget = 0.0
+        for cost_type, amount in summary_data.items():
+            total_budget += amount
+
+        summary_data['Total Budgeted Cost'] = total_budget
+
+        # Write summary table
+        for cost_type, amount in summary_data.items():
+            sheet.write(current_row, 0, cost_type, cell_format)
+            sheet.write(current_row, 1, amount, money_format)
+            current_row += 1
+
+        current_row += 1
+
         workbook.close()
         output.seek(0)
 
@@ -304,6 +374,63 @@ class BudgetedReportWizard(models.TransientModel):
         current_row = self._write_material_table(budget_sheet, current_row, formats, budget_data, "Cost Budget")
         current_row = self._write_cost_table(budget_sheet, current_row, formats, budget_data, "Budget")
 
+        # === SUMMARY TABLE FOR BUDGET REPORT ===
+        current_row += 1
+        budget_sheet.write(current_row, 0, 'Budget Summary', formats['group_header_format'])
+        current_row += 1
+
+        # Header row
+        budget_sheet.write(current_row, 0, 'Cost Type', formats['header_format'])
+        budget_sheet.write(current_row, 1, 'Amount in Tk.', formats['header_format'])
+        current_row += 1
+
+        # Initialize summary data
+        summary_data = {
+            'Foreign Material Cost': 0.0,
+            'Local Material Cost': 0.0,
+        }
+        material_data = budget_data['material_data']
+        cost_data = budget_data.get('cost_data', {})
+
+
+        # Add all cost types from budget data
+        for cost_type in cost_data.keys():
+            cost_type_name = cost_type.name + " Cost"
+            summary_data[cost_type_name] = 0.0
+
+        # Calculate imported and local material costs from budget data
+        for item_origin, products in material_data.items():
+            origin_name = item_origin.capitalize() + " Material Cost"
+            if origin_name in summary_data:
+                for product, months in products.items():
+                    for month_data in months.values():
+                        if isinstance(month_data, dict):
+                            summary_data[origin_name] += month_data.get('amount', 0.0)
+                        else:
+                            summary_data[origin_name] += month_data
+
+        # Calculate cost type totals from budget data
+        for cost_type, products in cost_data.items():
+            cost_type_name = cost_type.name + " Cost"
+            if cost_type_name in summary_data:
+                for product, months in products.items():
+                    for amount in months.values():
+                        summary_data[cost_type_name] += amount
+
+        # Calculate total budgeted cost
+        total_budget = 0.0
+        for cost_type, amount in summary_data.items():
+            total_budget += amount
+
+        summary_data['Total Budgeted Cost'] = total_budget
+
+        # Write summary table
+        for cost_type, amount in summary_data.items():
+            budget_sheet.write(current_row, 0, cost_type, formats['cell_format'])
+            budget_sheet.write(current_row, 1, amount, formats['money_format'])
+            current_row += 1
+
+        current_row += 1
         # === ACTUAL COMPARISON SHEET ===
         compare_sheet = workbook.add_worksheet('Budget vs Actual')
         self._set_common_column_widths(compare_sheet)
@@ -347,15 +474,17 @@ class BudgetedReportWizard(models.TransientModel):
             compare_sheet.merge_range(current_row, 0, current_row + 1, 0, 'SL. NO.', formats['header_format'])
             compare_sheet.merge_range(current_row, 1, current_row + 1, 1, 'Material Name', formats['header_format'])
 
-            # Month headers
+            # Month headers - now with 6 columns per month (budget qty/amt, actual qty/amt, variance qty/amt)
             for idx, month in enumerate(all_months):
-                start_col = 2 + idx * 4
-                compare_sheet.merge_range(current_row, start_col, current_row, start_col + 3, month,
+                start_col = 2 + idx * 6
+                compare_sheet.merge_range(current_row, start_col, current_row, start_col + 5, month,
                                           formats['header_format'])
                 compare_sheet.write(current_row + 1, start_col, 'Budget Qty', formats['header_format'])
                 compare_sheet.write(current_row + 1, start_col + 1, 'Budget Amt', formats['header_format'])
                 compare_sheet.write(current_row + 1, start_col + 2, 'Actual Qty', formats['header_format'])
                 compare_sheet.write(current_row + 1, start_col + 3, 'Actual Amt', formats['header_format'])
+                compare_sheet.write(current_row + 1, start_col + 4, 'Qty Variance', formats['header_format'])
+                compare_sheet.write(current_row + 1, start_col + 5, 'Amt Variance', formats['header_format'])
 
             current_row += 2
 
@@ -365,7 +494,9 @@ class BudgetedReportWizard(models.TransientModel):
                     'budget_qty': 0.0,
                     'budget_amt': 0.0,
                     'actual_qty': 0.0,
-                    'actual_amt': 0.0
+                    'actual_amt': 0.0,
+                    'qty_variance': 0.0,
+                    'amt_variance': 0.0
                 } for month in all_months
             }
 
@@ -375,7 +506,7 @@ class BudgetedReportWizard(models.TransientModel):
                 compare_sheet.write(current_row, 1, product, formats['cell_format'])
 
                 for idx, month in enumerate(all_months):
-                    start_col = 2 + idx * 4
+                    start_col = 2 + idx * 6
 
                     # Budget values
                     budget_qty = budget_data['material_data'].get(item_origin, {}).get(product, {}).get(month, {}).get(
@@ -389,16 +520,24 @@ class BudgetedReportWizard(models.TransientModel):
                     actual_amt = actual_data['material_data'].get(item_origin, {}).get(product, {}).get(month, {}).get(
                         'amount', 0.0)
 
+                    # Calculate variances
+                    qty_variance = budget_qty - actual_qty
+                    amt_variance = budget_amt - actual_amt
+
                     compare_sheet.write(current_row, start_col, budget_qty, formats['qty_format'])
                     compare_sheet.write(current_row, start_col + 1, budget_amt, formats['money_format'])
                     compare_sheet.write(current_row, start_col + 2, actual_qty, formats['qty_format'])
                     compare_sheet.write(current_row, start_col + 3, actual_amt, formats['money_format'])
+                    compare_sheet.write(current_row, start_col + 4, qty_variance, formats['qty_format'])
+                    compare_sheet.write(current_row, start_col + 5, amt_variance, formats['money_format'])
 
                     # Update totals
                     monthly_totals[month]['budget_qty'] += budget_qty
                     monthly_totals[month]['budget_amt'] += budget_amt
                     monthly_totals[month]['actual_qty'] += actual_qty
                     monthly_totals[month]['actual_amt'] += actual_amt
+                    monthly_totals[month]['qty_variance'] += qty_variance
+                    monthly_totals[month]['amt_variance'] += amt_variance
 
                 current_row += 1
                 sl_no += 1
@@ -407,7 +546,7 @@ class BudgetedReportWizard(models.TransientModel):
             compare_sheet.write(current_row, 0, '', formats['total_label_format'])
             compare_sheet.write(current_row, 1, 'TOTAL', formats['total_label_format'])
             for idx, month in enumerate(all_months):
-                start_col = 2 + idx * 4
+                start_col = 2 + idx * 6
                 compare_sheet.write(current_row, start_col, monthly_totals[month]['budget_qty'],
                                     formats['total_qty_format'])
                 compare_sheet.write(current_row, start_col + 1, monthly_totals[month]['budget_amt'],
@@ -415,6 +554,10 @@ class BudgetedReportWizard(models.TransientModel):
                 compare_sheet.write(current_row, start_col + 2, monthly_totals[month]['actual_qty'],
                                     formats['total_qty_format'])
                 compare_sheet.write(current_row, start_col + 3, monthly_totals[month]['actual_amt'],
+                                    formats['total_format'])
+                compare_sheet.write(current_row, start_col + 4, monthly_totals[month]['qty_variance'],
+                                    formats['total_qty_format'])
+                compare_sheet.write(current_row, start_col + 5, monthly_totals[month]['amt_variance'],
                                     formats['total_format'])
 
             current_row += 2
@@ -436,6 +579,93 @@ class BudgetedReportWizard(models.TransientModel):
             "Budget vs Actual",
             is_comparison=True
         )
+
+        # === SUMMARY TABLE ===
+        compare_sheet.merge_range(current_row, 0, current_row, 2, 'Cost Break-up Summary',
+                                  formats['group_header_format'])
+        current_row += 1
+
+        # Header row
+        compare_sheet.write(current_row, 0, 'Cost Type', formats['header_format'])
+        compare_sheet.write(current_row, 1, 'Budget Amount', formats['header_format'])
+        compare_sheet.write(current_row, 2, 'Actual Amount', formats['header_format'])
+        compare_sheet.write(current_row, 3, 'Variance', formats['header_format'])
+        current_row += 1
+
+        # Initialize summary data
+        summary_data = {
+            'Foreign Material Cost': {'budget': 0.0, 'actual': 0.0},
+            'Local Material Cost': {'budget': 0.0, 'actual': 0.0},
+        }
+
+        # Add all cost types from budget data
+        for cost_type in budget_data['cost_data'].keys():
+            cost_type_name = cost_type.name + " Cost"
+            summary_data[cost_type_name] = {'budget': 0.0, 'actual': 0.0}
+
+        # Calculate imported and local material costs from budget data
+        for item_origin, products in budget_data['material_data'].items():
+            origin_name = item_origin.capitalize() + " Material Cost"
+            if origin_name in summary_data:
+                for product, months in products.items():
+                    for month_data in months.values():
+                        if isinstance(month_data, dict):
+                            summary_data[origin_name]['budget'] += month_data.get('amount', 0.0)
+                        else:
+                            summary_data[origin_name]['budget'] += month_data
+
+        # Calculate imported and local material costs from actual data
+        for item_origin, products in actual_data['material_data'].items():
+            origin_name = item_origin.capitalize() + " Material Cost"
+            if origin_name in summary_data:
+                for product, months in products.items():
+                    for month_data in months.values():
+                        if isinstance(month_data, dict):
+                            summary_data[origin_name]['actual'] += month_data.get('amount', 0.0)
+                        else:
+                            summary_data[origin_name]['actual'] += month_data
+
+        # Calculate cost type totals from budget data
+        for cost_type, products in budget_data['cost_data'].items():
+            cost_type_name = cost_type.name + " Cost"
+            if cost_type_name in summary_data:
+                for product, months in products.items():
+                    for amount in months.values():
+                        summary_data[cost_type_name]['budget'] += amount
+
+        # Calculate cost type totals from actual data
+        for cost_type, products in actual_data['cost_data'].items():
+            cost_type_name = cost_type.name + " Cost"
+            if cost_type_name in summary_data:
+                for product, months in products.items():
+                    for amount in months.values():
+                        summary_data[cost_type_name]['actual'] += amount
+
+        # Write summary table
+        total_budget = 0.0
+        total_actual = 0.0
+
+        for cost_type, amounts in summary_data.items():
+            budget_amt = amounts['budget']
+            actual_amt = amounts['actual']
+            variance = budget_amt - actual_amt
+
+            compare_sheet.write(current_row, 0, cost_type, formats['cell_format'])
+            compare_sheet.write(current_row, 1, budget_amt, formats['money_format'])
+            compare_sheet.write(current_row, 2, actual_amt, formats['money_format'])
+            compare_sheet.write(current_row, 3, variance, formats['money_format'])
+
+            total_budget += budget_amt
+            total_actual += actual_amt
+            current_row += 1
+
+        # Add total row
+        total_variance = total_budget - total_actual
+        compare_sheet.write(current_row, 0, 'Total Budgeted Cost', formats['total_label_format'])
+        compare_sheet.write(current_row, 1, total_budget, formats['total_format'])
+        compare_sheet.write(current_row, 2, total_actual, formats['total_format'])
+        compare_sheet.write(current_row, 3, total_variance, formats['total_format'])
+        current_row += 2
 
         workbook.close()
         output.seek(0)
@@ -767,20 +997,21 @@ class BudgetedReportWizard(models.TransientModel):
             current_row += 1
 
             if is_comparison:
-                # Comparison sheet format - merged month headers with budget/actual columns
+                # Comparison sheet format - merged month headers with budget/actual/variance columns
                 sheet.write(current_row, 0, 'SL. NO.', formats['header_format'])
                 sheet.write(current_row, 1, 'Particulars', formats['header_format'])
 
                 # Write merged month headers
                 for idx, month in enumerate(sorted_months):
-                    start_col = 2 + idx * 2
-                    sheet.merge_range(current_row, start_col, current_row, start_col + 1, month,
+                    start_col = 2 + idx * 3  # Changed from 2 to 3 columns per month (Budget, Actual, Variance)
+                    sheet.merge_range(current_row, start_col, current_row, start_col + 2, month,
                                       formats['header_format'])
                     sheet.write(current_row + 1, start_col, 'Budget', formats['header_format'])
                     sheet.write(current_row + 1, start_col + 1, 'Actual', formats['header_format'])
+                    sheet.write(current_row + 1, start_col + 2, 'Variance', formats['header_format'])
 
                 # Write 'Total' header
-                total_col = 2 + len(sorted_months) * 2
+                total_col = 2 + len(sorted_months) * 3
                 sheet.merge_range(current_row, total_col, current_row + 1, total_col, 'Total', formats['header_format'])
 
                 current_row += 2  # Move past the header rows
@@ -794,7 +1025,7 @@ class BudgetedReportWizard(models.TransientModel):
                 current_row += 1
 
             # Initialize totals
-            monthly_totals = defaultdict(lambda: {'budget': 0.0, 'actual': 0.0})
+            monthly_totals = defaultdict(lambda: {'budget': 0.0, 'actual': 0.0, 'variance': 0.0})
             grand_total = 0.0
             sl_no = 1
 
@@ -806,17 +1037,20 @@ class BudgetedReportWizard(models.TransientModel):
                 row_total = 0.0
 
                 if is_comparison:
-                    # Comparison sheet - two columns per month (budget/actual)
+                    # Comparison sheet - three columns per month (budget/actual/variance)
                     for idx, month in enumerate(sorted_months):
-                        start_col = 2 + idx * 2
+                        start_col = 2 + idx * 3
                         budget_amt = months.get(month, 0.0)
                         actual_amt = actual_cost_data.get(cost_type, {}).get(product, {}).get(month, 0.0)
+                        variance = budget_amt - actual_amt
 
                         sheet.write(current_row, start_col, budget_amt, formats['money_format'])
                         sheet.write(current_row, start_col + 1, actual_amt, formats['money_format'])
+                        sheet.write(current_row, start_col + 2, variance, formats['money_format'])
 
                         monthly_totals[month]['budget'] += budget_amt
                         monthly_totals[month]['actual'] += actual_amt
+                        monthly_totals[month]['variance'] += variance
                         row_total += budget_amt
                 else:
                     # Budget sheet - single column per month
@@ -827,7 +1061,7 @@ class BudgetedReportWizard(models.TransientModel):
                         row_total += amount
 
                 # Write row total
-                total_col = 2 + len(sorted_months) * 2 if is_comparison else 2 + len(sorted_months)
+                total_col = 2 + len(sorted_months) * 3 if is_comparison else 2 + len(sorted_months)
                 sheet.write(current_row, total_col, row_total, formats['money_format'])
                 grand_total += row_total
                 current_row += 1
@@ -840,16 +1074,17 @@ class BudgetedReportWizard(models.TransientModel):
             if is_comparison:
                 # Comparison sheet totals
                 for idx, month in enumerate(sorted_months):
-                    start_col = 2 + idx * 2
+                    start_col = 2 + idx * 3
                     sheet.write(current_row, start_col, monthly_totals[month]['budget'], formats['total_format'])
                     sheet.write(current_row, start_col + 1, monthly_totals[month]['actual'], formats['total_format'])
+                    sheet.write(current_row, start_col + 2, monthly_totals[month]['variance'], formats['total_format'])
             else:
                 # Budget sheet totals
                 for idx, month in enumerate(sorted_months):
                     sheet.write(current_row, 2 + idx, monthly_totals[month]['budget'], formats['total_format'])
 
             # Write grand total
-            total_col = 2 + len(sorted_months) * 2 if is_comparison else 2 + len(sorted_months)
+            total_col = 2 + len(sorted_months) * 3 if is_comparison else 2 + len(sorted_months)
             sheet.write(current_row, total_col, grand_total, formats['total_format'])
             current_row += 2
 
