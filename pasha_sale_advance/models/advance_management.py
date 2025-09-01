@@ -95,12 +95,10 @@ class AdvanceManagement(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            sequence = '/'
             # if vals.get('name', _("New")) == _("New"):
-
+            sequence = '/'
             if vals.get('advance_type') == 'sales':
                 sequence = self.env['ir.sequence'].next_by_code('advance.payment.sale') or "/"
-
             elif vals.get('advance_type') == 'purchase':
                 sequence = self.env["ir.sequence"].next_by_code("advance.payment.purchase") or "/"
             vals["name"] = sequence
