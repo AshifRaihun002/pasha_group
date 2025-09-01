@@ -1,7 +1,7 @@
 {
     'name': 'LC Management',
 
-    'version': '18.0.1.5.6',
+    'version': '18.0.1.5.7',
 
     'category': 'Purchase',
     'sequence': 1,
@@ -19,8 +19,12 @@
         'wizard/add_custom_payment_wizard_view.xml',
         'wizard/add_vendor_bill_view.xml',
         'wizard/custom_duty_wizard_vew.xml',
+        'wizard/lc_wizard_view.xml',
+        'wizard/shipment_wizard_custom_duty_view.xml',
+        'wizard/shipment_vendor_bill_wizard_view.xml',
         'views/menu_items.xml',
         'views/letter_credit_views.xml',
+        'views/lc_shipment_view.xml',
         'views/purchase_order_view.xml',
         'views/account_move_custom.xml',
         'views/landed_cost_template_views.xml',
