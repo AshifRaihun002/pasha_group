@@ -38,7 +38,7 @@ class SaleOrder(models.Model):
             'context': {
                 'default_sale_order_id': self.id,
                 'default_advance_type': 'sales',
-                'default_partner_id': self.partner_id.id,
+                'default_partner_id': self.partner_invoice_id.id,
                 'default_date_of_advance': fields.Date.context_today(self),
             }
         }
