@@ -38,7 +38,7 @@
                     </div>
                     <group>
                         <group string="General Information">
-                            <field name="advance_type" readonly="1"/>
+                            <field name="advance_type" invisible="1"/>
                             <field name="partner_id" readonly="state in ('post', 'adjusted', 'cancel')"
                                    string="Customer" invisible="advance_type != 'sales'"
                                    domain="[('is_customer', '=', True)]"

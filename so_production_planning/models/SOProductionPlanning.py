@@ -75,16 +75,18 @@ class SOProductionPlanning(models.Model):
     @api.depends('planning_line_ids.mrp_id')
     def _compute_mo_count(self):
         for planning in self:
-            # Get unique MOs from planning lines
-            mo_ids = planning.planning_line_ids.mapped('mrp_id').ids
+            # Get MO records from planning lines
+            mo_records = planning.planning_line_ids.mapped('mrp_id')
+            mo_ids = mo_records.ids
 
             # Initialize list for backorder IDs
             back_mo_ids = []
 
-            # Collect backorder IDs from each manufacturing order
-            for mo in mo_ids:
+            # Collect backorder IDs from each manufacturing order record
+            for mo in mo_records:
                 back_mo_ids.extend(mo.backorder_ids.ids)
 
+            # Combine original MO IDs and backorder IDs, removing duplicates
             planning.mo_count = len(set(mo_ids + back_mo_ids))
 
     def action_view_mrp_orders(self):
