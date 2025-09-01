@@ -7,22 +7,13 @@ class AdvanceManagement(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Advance Management'
 
-
-    def _get_default_account(self):
-        # return self.env.company.advance_account_id
-        if self.advance_type == 'sales':
-            return self.partner_id.property_account_receivable_id.id
-
-        elif self.advance_type == 'purchase':
-            return self.partner_id.property_account_payable_id.id
-
     name = fields.Char(string='Name', readonly=True, default='New', copy=False)
     partner_id = fields.Many2one('res.partner', string='Customer')
 
     sale_order_id = fields.Many2one('sale.order', string='Sale Order')
     sale_order_total = fields.Float(string='Sale Order Total', readonly=True, store=True)
     # account_id = fields.Many2one('account.account', string="Account", tracking=True, default=_get_default_account,domain="[('account_type', '=', 'liability_payable')]")
-    account_id = fields.Many2one('account.account', string="Account", tracking=True, default=_get_default_account)
+    account_id = fields.Many2one('account.account', string="Account", tracking=True, store=True, compute='_get_default_account')
     journal_id = fields.Many2one('account.journal', string="Receiving Journal", tracking=True,
                                  domain="[('type', 'in', ['cash', 'bank'])]")
     date_of_advance = fields.Date(string="Date of Advance", default=fields.Date.context_today)
@@ -45,6 +36,15 @@ class AdvanceManagement(models.Model):
         ('sales', 'Sales'),
         ('purchase', 'Purchase'),
     ], string='Advance Type')
+
+    @api.onchange('partner_id')
+    def _get_default_account(self):
+        # return self.env.company.advance_account_id
+        if self.advance_type == 'sales':
+            self.account_id = self.partner_id.property_account_receivable_id.id
+
+        elif self.advance_type == 'purchase':
+            self.account_id = self.partner_id.property_account_payable_id.id
 
     @api.onchange('sale_order_id')
     def _onchange_sale_order_id(self):
