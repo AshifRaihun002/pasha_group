@@ -70,8 +70,8 @@ class InspectionSummary(models.Model):
                 order.inspection_line_ids = [(5, 0, 0)] + inspection_lines
         return res
 
-    def _create_backorder(self):
-        backorders = super()._create_backorder()
+    def _create_backorder(self, **kwargs):
+        backorders = super()._create_backorder(**kwargs)
 
         for backorder in backorders:
             inspection_lines = []
