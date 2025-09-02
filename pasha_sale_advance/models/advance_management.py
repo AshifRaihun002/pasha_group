@@ -25,6 +25,7 @@ class AdvanceManagement(models.Model):
     advance_amount = fields.Float(string="Advance Amount", required=True)
     adjusted_amount = fields.Float(string="Adjusted Amount")
     account_move_id = fields.Many2one('account.move', string='Journal Entries')
+    account_reverse_move_id = fields.Many2one('account.move', string='Reverse Journal Entries')
     advance_adjustment_history_line_ids = fields.One2many('advance.adjustment.history', 'advance_id',
                                                           string='Advance Adjustment History')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, tracking=True)
@@ -64,11 +65,14 @@ class AdvanceManagement(models.Model):
                     ) % (total_advances, rec.sale_order_id.amount_total))
 
     # onchange purchase_order_id: purchase_order_total calculation
-    @api.onchange('purchase_order_id')
+    @api.onchange('purchase_order_id', 'purchase_process', 'local_currency')
     def _onchange_purchase_order_id(self):
         for rec in self:
             if rec.purchase_order_id:
-                rec.purchase_order_total = rec.purchase_order_id.amount_total
+                if rec.purchase_order_id.purchase_process == 'foreign_purchase' and rec.purchase_order_id.local_currency > 0:
+                    rec.purchase_order_total = rec.purchase_order_id.amount_total * rec.purchase_order_id.local_currency
+                else:
+                    rec.purchase_order_total = rec.purchase_order_id.amount_total
 
     @api.constrains('advance_amount', 'purchase_order_id')
     def _check_total_advance_does_not_exceed_po_total(self):
@@ -89,6 +93,18 @@ class AdvanceManagement(models.Model):
             'res_model': 'account.move',
             'type': 'ir.actions.act_window',
             'domain': [('id', '=', self.account_move_id.id)],
+            'context': {'create': False, 'delete': False},
+        }
+
+    # reverse so journal advance smart view
+    def action_view_reverse_account_move(self):
+        self.ensure_one()
+        return {
+            'name': _('Reverse Journal Items'),
+            'view_mode': 'list,form',
+            'res_model': 'account.move',
+            'type': 'ir.actions.act_window',
+            'domain': [('id', '=', self.account_reverse_move_id.id)],
             'context': {'create': False, 'delete': False},
         }
 
@@ -181,6 +197,21 @@ class AdvanceManagement(models.Model):
     def button_cancel_advance(self):
         for rec in self:
             rec.state = 'cancel'
+
+    #return so advance
+    def button_return_so_advance(self):
+        self.ensure_one()
+        return {
+            "name": _("Return Sale Advance"),
+            "type": "ir.actions.act_window",
+            "res_model": "advance.return.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_advance_id": self.id,
+                "default_return_amount": self.advance_amount,
+            },
+        }
 
 
 class AdvanceAdjustmentHistory(models.Model):
