@@ -389,7 +389,17 @@ class LetterOfCredit(models.Model):
                                      string="Insurance Payment Journal",
                                      domain="[('type', 'in', ['bank','cash'])]")
     insurance_payment_entry = fields.Many2one('account.move', string="Insurance Payment", readonly=False)
+    bank_charge_amount = fields.Float(string="Bank Charge Amount")
+    bank_acc_no = fields.Many2one('account.account',
+                                 string="LC Bank Charge Acc",
+                                 )
 
+    bank_charge_journal = fields.Many2one(
+        'account.journal',
+        string="Bank Charge Journal",
+        domain = "[('type', 'in', ['bank', 'cash'])]"
+    )
+    bank_charge_payment_entry = fields.Many2one('account.move', string="Bank Payment Entry", readonly=False)
 
 
     @api.depends('lc_cost_line_ids.amount')
@@ -541,7 +551,7 @@ class LetterOfCredit(models.Model):
         purchases = self.po_id.filtered(lambda po: po.state in ("purchase", "done"))
         pickings = purchases.picking_ids.filtered(lambda pi: pi.state != "cancel")
 
-        if not purchases or not pickings or self.state != "done":
+        if not purchases or not pickings or self.state != "lc_open":
             return
 
         return purchases[0]._get_action_view_picking(pickings)
@@ -593,49 +603,67 @@ class LetterOfCredit(models.Model):
 
         self.write({'state': 'cancel'})
 
-    # def action_create_loan(self):
-    #     self.ensure_one()
-    #
-    #     if self.loan_id:
-    #         return {
-    #             'type': 'ir.actions.act_window',
-    #             'res_model': 'loan.management',
-    #             'view_mode': 'form',
-    #             'res_id': self.loan_id.id,
-    #             'target': 'current',
-    #         }
-    #
-    #     loan = self.env['loan.management'].create({
-    #         'principle_amount': self.lc_total_amount_bdt,
-    #         'company_id': self.company_id.id,
-    #         'date': fields.Date.context_today(self),
-    #         'name': 'New',  # This will trigger default
-    #         # Add more mappings if necessary, like config_id, bank, journal, etc.
-    #     })
-    #
-    #     self.loan_id = loan.id
-    #
-    #     return {
-    #         'type': 'ir.actions.act_window',
-    #         'res_model': 'loan.management',
-    #         'view_mode': 'form',
-    #         'res_id': loan.id,
-    #         'target': 'current',
-    #     }
+    def action_payment_lc_bank_charge(self):
+        for record in self:
+            # Validate required fields
+            if not record.bank_charge_journal:
+                raise UserError("Please define a Journal for Bank Charge Payment")
+            if not record.bank_acc_no:
+                raise UserError("Please Define an Account for Bank Charge Payment")
+            if not record.bank_charge_amount:
+                raise UserError("Please Enter an Amount for Bank Charge Payment")
 
-    # def action_open_related_loan(self):
-    #     self.ensure_one()
-    #     if not self.loan_id:
-    #         raise UserError(_("No related loan has been created yet."))
-    #
-    #     return {
-    #         'type': 'ir.actions.act_window',
-    #         'name': _('Loan'),
-    #         'res_model': 'loan.management',
-    #         'view_mode': 'form',
-    #         'res_id': self.loan_id.id,
-    #         'target': 'current',
-    #     }
+            credit_account = record.bank_charge_journal.default_account_id
+            if not credit_account:
+                raise UserError("The selected Bank Charge Journal does not have a default Account")
+
+            # Prepare move values
+            mov_vals = {
+                'journal_id': record.bank_charge_journal.id,
+                'ref': f'LC Bank Charge: {record.name}',
+                'date': fields.Date.context_today(self),
+                'line_ids': [
+                    (0, 0, {
+                        'name': f"LC Bank Charge for {record.name}",
+                        'account_id': record.bank_acc_no.id,
+                        'debit': record.bank_charge_amount,
+                        'credit': 0.0,
+                        'currency_id': record.currency_id.id if record.currency_id else False,
+                    }),
+                    (0, 0, {
+                        'name': f"LC Bank Charge for {record.name}",
+                        'account_id': credit_account.id,
+                        'debit': 0.0,
+                        'credit': record.bank_charge_amount,
+                        'currency_id': record.currency_id.id if record.currency_id else False,
+                    }),
+                ]
+            }
+
+            try:
+                # Create and post journal entry
+                move = self.env['account.move'].create(mov_vals)
+                move.action_post()
+
+                # Save reference to the record
+                record.bank_charge_payment_entry = move.id
+
+                # Post message
+                record.message_post(
+                    body=f"LC Bank Charge Journal Entry <a href='/web#id={move.id}&model=account.move'>{move.name}</a> created."
+                )
+
+                # Return form view of created move
+                return {
+                    'name': 'LC Bank Charge Journal Entry',
+                    'type': 'ir.actions.act_window',
+                    'res_model': 'account.move',
+                    'res_id': move.id,
+                    'view_mode': 'form',
+                }
+
+            except Exception as e:
+                raise UserError(f"Failed to create or post bank charge journal entry: {str(e)}")
 
     def action_create_vendor_payment(self):
         for record in self:
