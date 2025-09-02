@@ -14,7 +14,9 @@
         'project',
         'misl_partner',
         'repair',
-        'stock'
+        'stock',
+        'sale_management',
+        'sale'
     ],
     'data': [
         'security/ir.model.access.csv',

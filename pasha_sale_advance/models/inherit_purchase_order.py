@@ -21,7 +21,8 @@ class InheritPurchaseOrder(models.Model):
     @api.depends('advance_ids.advance_amount', 'advance_ids.state')
     def _compute_total_advance(self):
         for order in self:
-            order.total_advance = sum(order.advance_ids.filtered(lambda a: a.state in ['post', 'adjusted']).mapped('advance_amount')) if order.advance_ids else 0
+            order.total_advance = sum(order.advance_ids.filtered(lambda a: a.state in ['post', 'adjusted']).mapped(
+                'advance_amount')) if order.advance_ids else 0
 
     @api.depends('advance_ids')
     def _compute_advance_count(self):

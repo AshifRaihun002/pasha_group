@@ -4,7 +4,12 @@
         <field name="name">Collections</field>
     </record>
 
-    <!-- Form View -->
+    <!-- Change Customer Payments to Customer Collections -->
+    <record id="account.action_account_payments" model="ir.actions.act_window">
+        <field name="name">Customer Collections</field>
+    </record>
+
+    <!-- Form View(account payment) -->
     <record id="inherit_account_vendor_customer_payment_view" model="ir.ui.view">
         <field name="name">inherit.account.payment.collection</field>
         <field name="model">account.payment</field>
@@ -13,7 +18,40 @@
             <xpath expr="//form" position="attributes">
                 <attribute name="create">0</attribute>
             </xpath>
+
+            <xpath expr="//field[@name='journal_id']" position="after">
+                <field name="cheque_number" invisible="not cheque_number" readonly="cheque_number"/>
+                <field name="cheque_date" invisible="not cheque_date" readonly="cheque_date"/>
+            </xpath>
         </field>
     </record>
-</odoo>
 
+    <!--    List view(account payment)-->
+    <record id="inherit_acc_vendor_customer_pay_list_view" model="ir.ui.view">
+        <field name="name">inherit.account.list.view</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list//field[@name='state']" position="after">
+                <field name="cheque_number" optional="show"/>
+                <field name="cheque_date" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!--    Search view(account payment)-->
+    <record id="view_account_payment_search_inherit" model="ir.ui.view">
+        <field name="name">account.payment.search.inherit.cheque</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_search"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//search" position="inside">
+                <field name="cheque_number" string="Cheque Number"/>
+                <field name="cheque_date" string="Cheque Date"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

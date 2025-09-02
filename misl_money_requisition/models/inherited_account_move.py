@@ -1,7 +1,4 @@
-from email.policy import default
-
-from odoo import api, models, fields, _
-from odoo.exceptions import UserError
+from odoo import api, models, fields
 
 
 class InheritedAccountMove(models.Model):
@@ -15,15 +12,30 @@ class InheritedAccountMove(models.Model):
     )
     purchase_requisition_type = fields.Selection(
         [('cash_purchase', 'Cash Purchase'), ('credit_purchase', 'Credit Purchase'),
-            ('local_purchase', 'Local Purchase')], string="Purchase Type", tracking=True)
+         ('local_purchase', 'Local Purchase')], string="Purchase Type", tracking=True)
     # adjust_with_IOU = fields.Boolean(string='Adjust With IOU?', default=False)
 
     has_money_requisition = fields.Boolean(string='Has Money Requisition', default=False)
+
+    # cheque references for cheque pay if exists:
+    cheque_number = fields.Char("Cheque Number")
+    cheque_date = fields.Date("Cheque Date")
+    expense_type = fields.Selection([('iou', 'IOU')], compute='_compute_expense_type', store=True)
+
+    @api.depends('expense_sheet_id')
+    def _compute_expense_type(self):
+        for rec in self:
+            if rec.expense_sheet_id:
+                rec.expense_type = 'iou'
+            else:
+                rec.expense_type = False
+
     def action_register_payment(self):
         result = super().action_register_payment()
 
         result['context']['default_has_money_requisition'] = True if self.all_money_requisitions_ids else False
-        result['context']['default_journal_id'] = self.all_money_requisitions_ids.iou_journal_id.id if self.all_money_requisitions_ids.iou_journal_id else False
+        result['context'][
+            'default_journal_id'] = self.all_money_requisitions_ids.iou_journal_id.id if self.all_money_requisitions_ids.iou_journal_id else False
         return result
 
     def _compute_money_req_to_bill(self):
@@ -73,5 +85,3 @@ class InheritedAccountMove(models.Model):
                     else:
                         requisition.state = 'closed'
         return res
-
-

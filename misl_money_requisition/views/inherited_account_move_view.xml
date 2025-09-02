@@ -16,6 +16,13 @@
                            invisible="move_type != 'in_invoice'" required="True" force_save="1"/>
                 </xpath>
 
+                <!--                Cheque info -->
+                <xpath expr="//field[@name='ref']" position="after">
+                    <field name="cheque_number" readonly="state == 'posted'" invisible="move_type != 'entry'"/>
+                    <field name="cheque_date" readonly="state == 'posted'" invisible="move_type != 'entry'"/>
+                </xpath>
+                <!--                Cheque info(ends) -->
+
                 <xpath expr="//button[@name='action_register_payment']" position="replace">
                     <button name="action_register_payment" id="account_invoice_payment_btn"
                             type="object" class="oe_highlight"
@@ -40,6 +47,9 @@
                             context="{'dont_redirect_to_payments': True, 'display_account_trust': True}"
                             string="Pay" data-hotkey="g"
                             groups="account.group_account_invoice"/>
+                </xpath>
+                <xpath expr="//field[@name='ref']" position="after">
+                    <field name="expense_type" invisible="not expense_type"/>
                 </xpath>
             </field>
         </record>
