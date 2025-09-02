@@ -17,10 +17,25 @@ class SaleOrder(models.Model):
             })
         return invoice_vals
 
-    @api.depends('advance_ids.advance_amount', 'advance_ids.state')
+    # @api.depends('advance_ids.advance_amount', 'advance_ids.state')
+    # def _compute_total_advance(self):
+    #     for order in self:
+    #         order.total_advance = sum(order.advance_ids.filtered(lambda a: a.state in ['post', 'adjusted']).mapped('advance_amount')) if order.advance_ids else 0
+
+    @api.depends('advance_ids.advance_amount', 'advance_ids.state',
+                 'advance_ids.advance_adjustment_history_line_ids.adjustment_amount')
     def _compute_total_advance(self):
         for order in self:
-            order.total_advance = sum(order.advance_ids.filtered(lambda a: a.state in ['post', 'adjusted']).mapped('advance_amount')) if order.advance_ids else 0
+            total = 0.0
+            for adv in order.advance_ids:
+                if adv.state in ['post', 'adjusted']:
+                    adv_total = adv.advance_amount
+                    adjustments = sum(adv.advance_adjustment_history_line_ids.mapped('adjustment_amount'))
+                    adv_total += adjustments
+                    total += adv_total
+                    adv.advance_amount = total
+
+            order.total_advance = total
 
     @api.depends('advance_ids')
     def _compute_advance_count(self):
