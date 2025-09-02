@@ -40,7 +40,7 @@ class InheritPurchaseOrder(models.Model):
             'context': {
                 'default_purchase_order_id': self.id,
                 'default_advance_type': 'purchase',
-                'default_partner_id': self.partner_invoice_id.id,
+                'default_partner_id': self.partner_id.id,
                 'default_date_of_advance': fields.Date.context_today(self),
             }
         }
