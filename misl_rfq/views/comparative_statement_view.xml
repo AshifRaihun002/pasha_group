@@ -10,6 +10,8 @@
                             invisible="state in ('cancel', 'approved')"/>
                     <button name="button_sent_back" type="object" string="Sent Back" class="btn-info"
                             invisible="state in ('cancel', 'approved')"/>
+                    <button name="reverse_state" type="object" string="Reverse" class="btn-success"
+                            invisible="state in ('draft', 'approval_pending', 'cancel')"/>
                     <button name="button_cancel" type="object" string="Cancel" class="btn-danger"
                             invisible="state in ('cancel', 'approved')" confirm="Are you sure you want to cancel this Comparative Statement?"/>
                     <button name="action_compare_quotation_lines" type="object" string="Compare &amp; Choose Vendor"
@@ -46,6 +48,7 @@
                         </group>
                         <group string="Lowest Bid">
                             <field name="requisition_master_ids" string="Purchase Requisitions" widget="many2many_tags" readonly="1" force_save="1"/>
+                            <field name="delivery_date" readonly="state in ('approved','cancel')" force_save="1"/>
                         </group>
                     </group>
                     <notebook>
@@ -107,6 +110,7 @@
                 <field name="user_id"/>
                 <field name="rfq_id"/>
                 <field name="state"/>
+                <field name="delivery_date" width="100px"/>
                 <field name="approval_stage_id"/>
             </list>
         </field>
