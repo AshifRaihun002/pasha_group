@@ -50,7 +50,7 @@ class PurchaseOrder(models.Model):
         if self.local_currency > 0 and self.currency_id != self.company_id.currency_id:
             invoice_vals.update({
                 'custom_conversion_rate': self.local_currency,
-                'invoice_currency_rate': self.local_currency,
+                'invoice_currency_rate': 1 / self.local_currency,
                 'manual_currency_rate': True,  # Set to True when using custom rate
             })
         else:
