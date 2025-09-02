@@ -25,6 +25,7 @@ class StockLandedCost(models.Model):
     )
 
     lc_id = fields.Many2one('letter.credit', string='Letter of Credit')
+    shipment_id = fields.Many2one('lc.shipment', string='LC Shipment Landed Cost')
 
     # date = fields.Date(
     #     states={"done": [("readonly", True)], "actual": [("readonly", True)]}

@@ -75,22 +75,27 @@ class PurchaseOrder(models.Model):
             'warehouse_id': self.picking_type_id.warehouse_id.id,
             'state': 'draft',
         })
+
         lc_lines = [
             (0, 0, {
                 'lc_id': lc.id,
+                'po_id': self.id,  # pass purchase order id
+                'purchase_line_id': po_line.id,  # pass purchase order line id
                 'product_id': po_line.product_id.id,
                 'product_uom': po_line.product_uom.id,
                 'product_qty': po_line.product_qty,
                 'requisition_id': po_line.requisition_id.id,
                 'price_unit': po_line.price_unit,
                 'foreign_currency': po_line.foreign_currency,
-                'foreign_price_subtotal':po_line.foreign_price_subtotal,
-                # 'price_subtotal':po_line.price_subtotal,
+                'foreign_price_subtotal': po_line.foreign_price_subtotal,
                 'requisition_line_id': po_line.requisition_line_id.id if po_line.requisition_line_id else False,
             }) for po_line in self.order_line
         ]
         lc.lc_lines = lc_lines
+
+        # Link LC back to PO
         self.lc_id = lc.id
+
         return {
             'type': 'ir.actions.act_window',
             'name': 'Letter of Credit',
@@ -318,41 +323,6 @@ class AccountPaymentInherit(models.Model):
 
     custom_currency_rate = fields.Float(string="Custom Conversion Rate", default=1.0)
 
-    # def _prepare_move_line_default_vals(self, write_off_line_vals=None, force_balance=None):
-    #     """
-    #     Override the method to apply custom logic after calling the super method.
-    #     """
-    #     self.ensure_one()
-    #
-    #     # Call the super method
-    #     line_vals_list = super(AccountPaymentInherit, self)._prepare_move_line_default_vals(write_off_line_vals,
-    #                                                                                         force_balance)
-    #     account_move_line_id = self.env.context.get('active_id', )
-    #     if not account_move_line_id:
-    #         return line_vals_list
-    #
-    #     account_move_obj = self.env['account.move'].browse(account_move_line_id)
-    #     # account_move = account_move_line_obj
-    #
-    #     for line_vals in line_vals_list:
-    #         if account_move_obj.move_type == 'in_invoice' and account_move_obj.line_ids.purchase_line_id.order_id.purchase_process == 'foreign_purchase':
-    #
-    #             if account_move_obj.custom_conversion_rate != 1.0 and self.currency_id != self.company_id.currency_id:
-    #                 if (abs(line_vals['amount_currency']) not in [0.0, line_vals['debit']] and abs(
-    #                         line_vals['amount_currency']) not in [0.0, line_vals['credit']]):
-    #                     if line_vals['debit'] > 0.0:
-    #                         line_vals['debit'] = abs(
-    #                             line_vals['amount_currency']) * account_move_obj.custom_conversion_rate
-    #                     if line_vals['credit'] > 0.0:
-    #                         line_vals['credit'] = abs(
-    #                             line_vals['amount_currency']) * account_move_obj.custom_conversion_rate
-    #                 else:
-    #                     line_vals[
-    #                         'debit'] *= account_move_obj.custom_conversion_rate  # line_vals['debit'] = line_vals['debit']*account_move_obj.custom_conversion_rate
-    #                     line_vals['credit'] *= account_move_obj.custom_conversion_rate
-    #
-    #     return line_vals_list
-
     def _prepare_move_line_default_vals(self, write_off_line_vals=None, force_balance=None):
         """
         Override to apply custom currency conversion on foreign purchases.
@@ -415,8 +385,8 @@ class CurrencyRateInherited(models.Model):
     def _convert(self, from_amount, to_currency, company=None, date=None, round=True):
         res = super()._convert(from_amount, to_currency, company=company, date=date, round=round)
 
-        # Try to resolve purchase order from context (any source)
         po = None
+        lc_shipment = None
 
         # Check if directly from purchase.order
         if self.env.context.get('active_model') == 'purchase.order':
@@ -432,9 +402,19 @@ class CurrencyRateInherited(models.Model):
             letter = self.env['letter.credit'].browse(self.env.context.get('active_id'))
             po = letter.po_id if letter else None
 
-        # If PO found and matches currency logic, apply local_currency conversion
+        # If from LC Shipment, resolve related LC for conversion
+        elif self.env.context.get('active_model') == 'lc.shipment':
+            lc_shipment = self.env['lc.shipment'].browse(self.env.context.get('active_id'))
+
+        # ----- Apply custom conversion -----
         if po and from_amount and to_currency.id == po.company_id.currency_id.id:
+            # Use PO's local_currency
             to_amount = from_amount * po.local_currency
+            res = to_currency.round(to_amount) if round else to_amount
+
+        elif lc_shipment and from_amount and to_currency.id == lc_shipment.company_id.currency_id.id:
+            # Use LC Shipment's related local_currency (via lc_id)
+            to_amount = from_amount * lc_shipment.local_currency
             res = to_currency.round(to_amount) if round else to_amount
 
         return res
