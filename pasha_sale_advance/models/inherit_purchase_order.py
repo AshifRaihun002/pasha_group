@@ -40,6 +40,13 @@ class InheritPurchaseOrder(models.Model):
             'context': {
                 'default_purchase_order_id': self.id,
                 'default_advance_type': 'purchase',
+
+                'default_purchase_process': self.purchase_process,
+                'default_local_currency': self.local_currency if self.purchase_process == 'foreign_purchase' else 0.0,
+                'default_po_amount_foreign_total': self.amount_total,
+                'default_currency_id': self.currency_id.id,
+
+
                 'default_partner_id': self.partner_id.id,
                 'default_date_of_advance': fields.Date.context_today(self),
             }

@@ -8,7 +8,7 @@
     "website": "https://www.mirinfosys.com",
     "version": "18.0.0.4",
     # any module necessary for this one to work correctly
-    "depends": ["base", "mail", "portal", "purchase", "sale", "misl_partner", "account"],
+    "depends": ["base", "mail", "portal", "purchase", "sale", "misl_partner", "account", 'pasha_lc_process'],
     # always loaded
     "data": [
         'security/security.xml',
