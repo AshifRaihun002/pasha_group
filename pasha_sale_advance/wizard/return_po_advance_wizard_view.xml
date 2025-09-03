@@ -9,7 +9,8 @@
                     <field name="advance_id" readonly="1"/>
                     <field name="return_amount"/>
                     <field name="advance_type" invisible="1"/>
-                    <field name="local_currency" invisible="not local_currency" readonly="1" force_save="1"/>
+                    <field name="local_currency"/>
+<!--                    invisible="not local_currency" readonly="1" force_save="1"-->
                 </group>
                 <footer>
                     <button string="Confirm" type="object" name="action_po_confirm_return" class="btn-primary"/>
