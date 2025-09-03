@@ -37,7 +37,8 @@
                             </div>
                         </button>
 
-                        <!--   Reverse SO  Journal smart vews -->
+                        <!--   Reverse SO  Journal smart views -->
+
                         <button name="action_view_reverse_account_move" type="object"
                                 groups="pasha_sale_advance.sale_advance_journal"
                                 class="oe_stat_button text-warning bg-secondary" icon="fa-money"
@@ -45,6 +46,18 @@
                             <div class="o_stat_info">
                                 <span class="o_stat_text">
                                     Reverse Journal Entry
+                                </span>
+                            </div>
+                        </button>
+
+                        <!--   Reverse PO (Local/Foreign)  Journal smart views -->
+                        <button name="action_view_po_reverse_account_move" type="object"
+                                groups="pasha_sale_advance.sale_advance_journal"
+                                class="oe_stat_button text-warning bg-secondary" icon="fa-money"
+                                invisible="account_po_reverse_move_id == False">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">
+                                    Reverse PO Journal Entry
                                 </span>
                             </div>
                         </button>
@@ -60,6 +73,9 @@
                             <field name="advance_type" invisible="1"/>
                             <field name="account_reverse_move_id"
                                    string="Reverse SO Account Id" invisible="1"
+                                   options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
+                            <field name="account_po_reverse_move_id"
+                                   string="Reverse PO Account Id" invisible="1"
                                    options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
 
                             <field name="partner_id" readonly="state in ('post', 'adjusted', 'cancel')"
