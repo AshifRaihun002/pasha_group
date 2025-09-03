@@ -35,14 +35,14 @@ class AdvanceManagement(models.Model):
     # purchase order definitions:
     purchase_order_id = fields.Many2one('purchase.order', string='Purchase Orders')
     purchase_order_total = fields.Float(string='Purchase Order Total', readonly=True, store=True)
-    po_amount_foreign_total = fields.Float(string='PO Total(Foreign)')
 
     advance_type = fields.Selection([
         ('sales', 'Sales'),
         ('purchase', 'Purchase'),
     ], string='Advance Type')
 
-    # for lc operations:
+    # For LC Operations:
+    po_amount_foreign_total = fields.Float(string='PO Total(Foreign)')
     purchase_process = fields.Selection(
         [
             ('local_purchase', 'Local'),
@@ -103,7 +103,7 @@ class AdvanceManagement(models.Model):
     def _check_total_advance_does_not_exceed_po_total(self):
         for rec in self:
             if rec.purchase_order_id:
-                valid_advances = rec.purchase_order_id.advance_ids.filtered(lambda a: a.state == 'post')
+                valid_advances = rec.purchase_order_id.advance_ids.filtered(lambda a: a.state == 'post' or a == rec)
                 purchase_total_advances = sum(valid_advances.mapped('advance_amount'))
                 if purchase_total_advances > rec.purchase_order_id.amount_total:
                     raise UserError(_(
@@ -253,7 +253,7 @@ class AdvanceManagement(models.Model):
         for rec in self:
             rec.state = 'cancel'
 
-    #return so advance
+    #return SO advance
     def button_return_so_advance(self):
         self.ensure_one()
         return {
@@ -265,6 +265,26 @@ class AdvanceManagement(models.Model):
             "context": {
                 "default_advance_id": self.id,
                 "default_return_amount": self.advance_amount,
+                "default_advance_type": self.advance_type,
+            },
+        }
+
+   # return PO advance
+    def button_return_po_advance(self):
+
+        self.ensure_one()
+        return {
+            "name": _("Return Purchase Advance"),
+            "type": "ir.actions.act_window",
+            "res_model": "advance.po.return.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_advance_id": self.id,
+                "default_return_amount": self.advance_amount,
+                "default_advance_type": self.advance_type,
+                "default_purchase_process": self.purchase_process,
+                "default_local_currency": self.local_currency,
             },
         }
 

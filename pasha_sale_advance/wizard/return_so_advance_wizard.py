@@ -8,6 +8,10 @@ class AdvanceReturnWizard(models.TransientModel):
 
     advance_id = fields.Many2one("pasha.advance.management", string="Advance Reference", required=True, readonly=True)
     return_amount = fields.Float(string="Return Amount", required=True)
+    advance_type = fields.Selection([
+        ('sales', 'Sales'),
+        ('purchase', 'Purchase'),
+    ], string='Advance Type')
 
     @api.constrains("return_amount")
     def _check_return_amount(self):
@@ -51,7 +55,7 @@ class AdvanceReturnWizard(models.TransientModel):
         advance.account_reverse_move_id = reversal_move.id
 
 
-        # Create history entry
+        # Create history entry -- SO Reverse entry history
         self.env["advance.adjustment.history"].create({
             "advance_id": advance.id,
             "adjustment_date": fields.Date.context_today(self),

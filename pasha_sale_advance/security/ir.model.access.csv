@@ -7,3 +7,5 @@ pasha_sale_advance.access_advance_adjustment_history,access_advance_adjustment_h
 
 pasha_sale_advance.access_advance_return_wizard,access_advance_return_wizard,pasha_sale_advance.model_advance_return_wizard,base.group_user,1,1,1,1
 
+pasha_sale_advance.access_advance_po_return_wizard,access_advance_po_return_wizard,pasha_sale_advance.model_advance_po_return_wizard,base.group_user,1,1,1,1
+
