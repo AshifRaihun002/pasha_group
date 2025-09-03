@@ -2,7 +2,7 @@
 {
     'name': 'MISL RFQ',
 
-    'version': '18.0.1.5.5',
+    'version': '18.0.1.5.6',
 
     'category': 'Purchase',
     'summary': 'Requisition For Quotation',
@@ -37,5 +37,7 @@
         'wizard/purchase_req_wizard_view.xml',
         'wizard/purchase_order_wizard_view.xml',
         'wizard/res_pr_to_po_wizard_view.xml',
+        'wizard/po_summary_report_wizard_view.xml',
+        'wizard/monthly_procurement_summary_view.xml',
     ],
 }
