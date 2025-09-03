@@ -42,6 +42,7 @@ class AdvancePOReturnWizard(models.TransientModel):
 
         # Reverse journal entry (partial or full)
         if self.purchase_process == 'foreign_purchase':
+            debit_or_credit_line_val =  self.return_amount * advance.local_currency
             reversal_move = self.env['account.move'].sudo().create({
                 "ref": _("Return of %s") % advance.name,
                 'date': fields.Date.context_today(self),
@@ -51,21 +52,21 @@ class AdvancePOReturnWizard(models.TransientModel):
                         'partner_id': advance.partner_id.id,
                         'account_id': advance.journal_id.default_account_id.id,
                         "name": _("Return of %s") % advance.name,
-                        'debit': self.return_amount * self.local_currency,
+                        'debit': debit_or_credit_line_val,
                         'credit': 0.0,
 
                         'amount_currency': self.return_amount,
-                        # 'currency_id': self.currency_id.id if self.currency_id else self.env.company.currency_id.id,
+                        'currency_id': advance.currency_id.id if advance.currency_id else self.env.company.currency_id.id,
                     }),
                     (0, 0, {
                         'partner_id': advance.partner_id.id,
                         'account_id': advance.account_id.id,
                         "name": _("Return of %s") % advance.name,
                         'debit': 0.0,
-                        'credit': self.return_amount * self.local_currency,
+                        'credit': debit_or_credit_line_val,
 
                         'amount_currency': -self.return_amount,
-                        # 'currency_id': self.currency_id.id if self.currency_id else self.env.company.currency_id.id,
+                        'currency_id': advance.currency_id.id if advance.currency_id else self.env.company.currency_id.id,
                     }),
                 ],
             })
@@ -95,7 +96,7 @@ class AdvancePOReturnWizard(models.TransientModel):
             ],
         })
         reversal_move.action_post()
-        advance.account_reverse_move_id = reversal_move.id
+        advance.account_po_reverse_move_id = reversal_move.id
 
 
         # Create history entry -- SO Reverse entry history

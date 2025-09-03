@@ -28,6 +28,7 @@ class AdvanceManagement(models.Model):
     adjusted_amount = fields.Float(string="Adjusted Amount")
     account_move_id = fields.Many2one('account.move', string='Journal Entries')
     account_reverse_move_id = fields.Many2one('account.move', string='Reverse Journal Entries')
+    account_po_reverse_move_id = fields.Many2one('account.move', string='Reverse PO Journal Entries')
     advance_adjustment_history_line_ids = fields.One2many('advance.adjustment.history', 'advance_id',
                                                           string='Advance Adjustment History')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, tracking=True)
@@ -130,6 +131,19 @@ class AdvanceManagement(models.Model):
             'res_model': 'account.move',
             'type': 'ir.actions.act_window',
             'domain': [('id', '=', self.account_reverse_move_id.id)],
+            'context': {'create': False, 'delete': False},
+        }
+
+
+    # reverse PO(Local/Foreign) journal advance smart view
+    def action_view_po_reverse_account_move(self):
+        self.ensure_one()
+        return {
+            'name': _('Reverse PO Journal Items'),
+            'view_mode': 'list,form',
+            'res_model': 'account.move',
+            'type': 'ir.actions.act_window',
+            'domain': [('id', '=', self.account_po_reverse_move_id.id)],
             'context': {'create': False, 'delete': False},
         }
 
