@@ -8,9 +8,11 @@
                 <group>
                     <field name="advance_id" readonly="1"/>
                     <field name="return_amount"/>
+                    <field name="advance_type" invisible="1"/>
                 </group>
                 <footer>
-                    <button string="Confirm" type="object" name="action_confirm_return" class="btn-primary"/>
+                    <button string="Confirm" type="object" name="action_confirm_return" class="btn-primary"
+                            />
                     <button string="Cancel" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>
