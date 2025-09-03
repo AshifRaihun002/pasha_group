@@ -41,6 +41,7 @@
             <field name="inherit_id" ref="purchase.purchase_order_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='partner_id']" position="attributes">
+                    <attribute name="domain">[('is_vendor', '=', True)]</attribute>
                     <attribute name="readonly">state in ('purchase','done','cancel')</attribute>
                     <attribute name="force_save">1</attribute>
                     <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
@@ -184,6 +185,11 @@
                     <filter string="Group by Purchase Payment Type" name="group_payment_type" context="{'group_by': 'purchase_payment_type'}"/>
                 </xpath>
             </field>
+        </record>
+
+        <!-- Rename Purchase to Supply Chain -->
+        <record id="purchase.menu_purchase_root" model="ir.ui.menu">
+            <field name="name">Supply Chain</field>
         </record>
 
     </data>

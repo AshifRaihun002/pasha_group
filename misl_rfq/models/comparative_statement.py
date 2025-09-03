@@ -10,6 +10,7 @@ class ComparativeStatement(models.Model):
 
     name = fields.Char(string="Name", readonly=True, default="New", copy=False)
     date = fields.Date(string="Date", default=fields.Date.context_today, tracking=True)
+    delivery_date = fields.Date(string="Delivery Date", default=fields.Date.context_today, tracking=True)
     company_id = fields.Many2one("res.company", string="Company", default=lambda self: self.env.company)
     user_id = fields.Many2one("res.users", string="Requested By", default=lambda self: self.env.user)
     rfq_id = fields.Many2one("request.for.quotation", string="Request for Quotation")
@@ -49,6 +50,17 @@ class ComparativeStatement(models.Model):
     purchase_order_id = fields.Many2one("purchase.order", string="Purchase Order")
     requisition_master_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
     cs_product_line_ids = fields.One2many("cs.product.line", "cs_id", string="CS Product Lines")
+
+    def reverse_state(self):
+        self.ensure_one()
+        first_stage = self.env["approval.line"].sudo().search(
+            [("config_id.approval_type", "=", "cs")],
+            order="sequence asc", limit=1,
+        )
+
+        self.state = 'approval_pending'
+        self.approval_stage_id = first_stage.id
+
 
     @api.depends('company_id')
     def _compute_approval_config_id(self):
