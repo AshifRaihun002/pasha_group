@@ -13,6 +13,11 @@
             <xpath expr="//field[@name='location_id']" position="after">
                 <field name="mo_origin" invisible="not mo_origin or requisition_type != 'use'"/>
             </xpath>
+            <xpath expr="//field[@name='project_id']" position="attributes">
+                <attribute name="readonly">
+                    mo_origin and  requisition_type == 'use'
+                </attribute>
+            </xpath>
         </field>
     </record>
 </odoo>

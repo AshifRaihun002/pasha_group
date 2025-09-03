@@ -35,6 +35,8 @@ class AdvanceManagement(models.Model):
     # purchase order definitions:
     purchase_order_id = fields.Many2one('purchase.order', string='Purchase Orders')
     purchase_order_total = fields.Float(string='Purchase Order Total', readonly=True, store=True)
+    po_amount_foreign_total = fields.Float(string='PO Total(Foreign)')
+
     advance_type = fields.Selection([
         ('sales', 'Sales'),
         ('purchase', 'Purchase'),
@@ -51,7 +53,6 @@ class AdvanceManagement(models.Model):
         required=True
     )
     local_currency = fields.Float(string="Conversion Rate", default=0.0)
-    po_amount_foreign_total = fields.Float(string='PO Total(Foreign)')
     currency_id = fields.Many2one('res.currency', string='Currency')
 
     @api.depends('local_currency', 'advance_amount')
@@ -92,7 +93,9 @@ class AdvanceManagement(models.Model):
         for rec in self:
             if rec.purchase_order_id:
                 if rec.purchase_order_id.purchase_process == 'foreign_purchase' and rec.purchase_order_id.local_currency > 0:
-                    rec.purchase_order_total = rec.purchase_order_id.amount_total * rec.purchase_order_id.local_currency
+                    rec.purchase_order_total = ((rec.purchase_order_id.amount_total_cc / rec.purchase_order_id.local_currency)
+                                                * rec.purchase_order_id.local_currency)
+
                 else:
                     rec.purchase_order_total = rec.purchase_order_id.amount_total
 
