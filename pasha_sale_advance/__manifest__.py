@@ -21,6 +21,7 @@
         'views/inherit_purchase_order_view.xml',
         'wizard/advance_adjustment_wizard.xml',
         'wizard/return_so_advance_wizard_view.xml',
+        'wizard/return_po_advance_wizard_view.xml',
     ],
     "license": "LGPL-3",
 }

@@ -17,7 +17,11 @@
                             invisible="state == 'post'"/>
                     <button name="button_return_so_advance" type="object" string="Return Sale Advance"
                             class="btn-outline-warning"
-                            invisible="state != 'post'"/>
+                            invisible="state != 'post' or advance_type != 'sales'"/>
+
+                    <button name="button_return_po_advance" type="object" string="Return Purchase Advance"
+                            class="btn-outline-warning"
+                            invisible="state != 'post' or advance_type != 'purchase'"/>
 
                     <field name="state" widget="statusbar"/>
                 </header>
