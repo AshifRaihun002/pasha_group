@@ -314,9 +314,14 @@
                                            class="oe_inline"/>
                                 </group>
                                 <group>
-                                    <field name="lc_margin_value"
-                                           string="Margin Amount"
+                                    <field name="lc_margin_amount"
                                            readonly="1"
+                                           force_save="1"/>
+                                </group>
+                                <group>
+                                    <field name="lc_value"
+                                           readonly="0"
+                                           required="1"
                                            force_save="1"/>
                                 </group>
                                 <group>
@@ -328,13 +333,25 @@
                                 <group>
                                     <field name="lc_total_amount_bdt"
                                            string="Total LC Amount BDT"
-                                           readonly="0"
+                                           readonly="1"
+                                           force_save="1"/>
+                                </group>
+
+                                <group>
+                                    <field name="lc_value_bdt"
+                                           readonly="1"
                                            force_save="1"/>
                                 </group>
                                 <group>
                                     <field name="lc_margin_acc"
                                            string="LC Margin Acc"
                                            readonly="state in ('done','cancel','lc_document')"
+                                           force_save="1"/>
+                                </group>
+                                <group>
+                                    <field name="lc_margin_amount"
+                                           string="Margin Amount"
+                                           readonly="1"
                                            force_save="1"/>
                                 </group>
                                 <group>

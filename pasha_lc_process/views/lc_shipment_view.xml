@@ -21,7 +21,7 @@
                                 string="Create Shipment Payment"
                                 class="btn-primary"
                                 type="object"
-                                invisible="state in('draft','cancelled')"/>
+                                invisible="state in('draft','cancelled') or payment_type != 'sight'"/>
                         <button
                                 name="open_shipment_custom_duty_wizard"
                                 string="Create Custom Duty Entry"
@@ -197,6 +197,8 @@
                                 <group>
                                     <group>
                                         <field name="ship_margin_amount"/>
+                                        <field name="lc_advance_amount"/>
+                                        <field name="ship_advance_acc"/>
                                         <field name="amount_total_bdt"/>
                                         <field name="ship_margin_acc"/>
                                     </group>
