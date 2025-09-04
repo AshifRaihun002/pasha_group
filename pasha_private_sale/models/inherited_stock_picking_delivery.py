@@ -51,10 +51,17 @@ class InheritedStockPicking(models.Model):
         ], string='Secondary Delivery Status'
     )
 
+    #For Receiving Reports:
+    receiving_report_attach_ids = fields.One2many('ir.attachment', 'receiving_report_doc_id',
+                                                  string="Receiving Reports Docs", copy=True)
+    receiving_attachment_name = fields.Char(string='Receiving Attachment Document name')
+    receiving_date = fields.Date(string='Receiving Date', tracking=True)
+
+
     def action_upload_file(self):
         attachment_obj = self.env['ir.attachment']
         secondary_attachment_obj = self.env['ir.attachment']
-        ext_attachment_obj = self.env['ir.attachment']
+        receiving_attachment_obj = self.env['ir.attachment']
 
         if self.attachment_ids:
             attachment_obj.create([{
@@ -74,9 +81,18 @@ class InheritedStockPicking(models.Model):
                 'res_id': self.id,
             }])
 
+        if self.receiving_report_attach_ids:
+            receiving_attachment_obj.create([{
+                'name': self.receiving_attachment_name or self.name,
+                'type': 'binary',
+                'datas': self.receiving_report_attach_ids,
+                'res_model': 'document.upload',
+                'res_id': self.id,
+            }])
 
 class IrAttachment(models.Model):
     _inherit = 'ir.attachment'
 
     uploaded_doc_id = fields.Many2one('stock.picking', string='Attaches')
     uploaded_secondary_doc_id = fields.Many2one('stock.picking', string='Secondary Attaches')
+    receiving_report_doc_id = fields.Many2one('stock.picking', string='Receiving Attaches')
