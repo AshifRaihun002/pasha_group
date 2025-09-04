@@ -39,7 +39,8 @@
                                 <field name="secondary_designation"
                                        readonly="state == 'done' and is_locked"/>
                                 <field name="secondary_inspect_organization" readonly="state == 'done' and is_locked"/>
-                                <field name="secondary_inspection_description" readonly="state == 'done' and is_locked"/>
+                                <field name="secondary_inspection_description"
+                                       readonly="state == 'done' and is_locked"/>
                             </group>
 
                             <group>
@@ -48,6 +49,14 @@
                                        context="{'default_name': name}" mode="kanban" add-label="Upload More Docs"/>
                                 <field name="secondary_delivery_status" readonly="state == 'done' and is_locked"
                                        widget="selection_badge"/>
+                            </group>
+                        </group>
+                    </page>
+                    <page string="Receiving Report" invisible="picking_type_code != 'outgoing'">
+                        <group>
+                            <group string="Receiving Certificate">
+                                <field name="receiving_date"/>
+                                <field name="receiving_report_attach_ids"/>
                             </group>
                         </group>
                     </page>
