@@ -65,7 +65,7 @@
                             type="object"
                             string="Create LC Payment Entry"
                             class="btn-primary"
-                            invisible="state in ('draft', 'done','lc_document','cancel',)"
+                            invisible="1"
                             groups="pasha_lc_process.group_lc_manager"/>
 
                     <button name="action_draft"
@@ -74,6 +74,11 @@
                             class="btn-secondary"
                             invisible="1"
                             groups="pasha_lc_process.group_lc_manager"/>
+                    <button name="action_payment_lc_bank_charge"
+                            string="Bank Charge Payment"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state in ('draft','cancel','confirm')"/>
 
                     <!--                    <button name="action_create_loan"-->
                     <!--                            string="Create Loan"-->
@@ -121,7 +126,7 @@
                     />
 
                     <button name="get_lc_cost_line_values" string="Populated Cost Line" type="object" class="btn-info"
-                            invisible="state in ('draft', 'done','lc_document', 'cancel')"/>
+                            invisible="1"/>
                 </header>
                 <sheet>
 
@@ -368,7 +373,7 @@
                         </page>
 
 
-                        <page string="Landed Cost Lines" name="lc_cost_line_page" readonly="state in ('done')">
+                        <page string="Landed Cost Lines" name="lc_cost_line_page" readonly="state in ('done')" invisible="1">
                             <group>
                                 <field name="lc_journal_id" readonly="state=='done'" invisible="1"/>
                                 <field name="add_journal_id" readonly="state=='done'" invisible="1"/>
@@ -451,7 +456,7 @@
 
                         <!--                            </group>-->
                         <!--                        </page>-->
-                        <page string="LC Payment Entry">
+                        <page string="LC Payment Entry" invisible="1">
 
                             <group>
                                 <field name="lc_vendor_payment_journal"
@@ -462,6 +467,30 @@
                             <group>
                                 <field name="lc_vendor_voucher"
                                        string="LC Vendor Payment"
+                                       readonly="1"
+                                       force_save="1"/>
+                            </group>
+
+                        </page>
+                        <page string="Bank Payment Entry" invisible="0">
+
+                            <group>
+                                <field name="bank_charge_amount"
+                                       readonly="state in ('done','cancel')"
+                                       force_save="1"/>
+                            </group>
+                            <group>
+                                <field name="bank_acc_no"
+                                       readonly="0"
+                                       force_save="1"/>
+                            </group>
+                            <group>
+                                <field name="bank_charge_journal"
+                                       readonly="state in ('cancel','done')"
+                                       force_save="1"/>
+                            </group>
+                            <group>
+                                <field name="bank_charge_payment_entry"
                                        readonly="1"
                                        force_save="1"/>
                             </group>

@@ -18,11 +18,15 @@ class InheritPurchaseOrder(models.Model):
             })
         return bill_vals
 
-    @api.depends('advance_ids.advance_amount', 'advance_ids.state')
+    @api.depends('advance_ids.advance_amount', 'advance_ids.advance_amount_from_foreign', 'advance_ids.state')
     def _compute_total_advance(self):
         for order in self:
+            # if order.purchase_process == 'foreign_purchase':
+            #     order.total_advance = sum(order.advance_ids.filtered(lambda a: a.state in ['post', 'adjusted']).mapped(
+            #         'advance_amount_from_foreign')) if order.advance_ids else 0
+            # else:
             order.total_advance = sum(order.advance_ids.filtered(lambda a: a.state in ['post', 'adjusted']).mapped(
-                'advance_amount')) if order.advance_ids else 0
+            'advance_amount')) if order.advance_ids else 0
 
     @api.depends('advance_ids')
     def _compute_advance_count(self):
@@ -40,6 +44,15 @@ class InheritPurchaseOrder(models.Model):
             'context': {
                 'default_purchase_order_id': self.id,
                 'default_advance_type': 'purchase',
+
+                'default_purchase_process': self.purchase_process,
+                'default_local_currency': self.local_currency if self.purchase_process == 'foreign_purchase' else 0.0,
+                'default_po_amount_foreign_total': self.amount_total_cc / self.local_currency
+                                                    if self.local_currency > 0 and self.purchase_process == 'foreign_purchase'
+                else self.amount_total,
+                'default_currency_id': self.currency_id.id,
+
+
                 'default_partner_id': self.partner_id.id,
                 'default_date_of_advance': fields.Date.context_today(self),
             }

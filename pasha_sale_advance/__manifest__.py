@@ -6,9 +6,9 @@
     "description": """PASHA Sales Advance Management""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.0.3",
+    "version": "18.0.0.4",
     # any module necessary for this one to work correctly
-    "depends": ["base", "mail", "portal", "purchase", "sale", "misl_partner", "account"],
+    "depends": ["base", "mail", "portal", "purchase", "sale", "misl_partner", "account", 'pasha_lc_process'],
     # always loaded
     "data": [
         'security/security.xml',
@@ -19,7 +19,9 @@
         'views/account_move_view.xml',
         'views/res_config_settings.xml',
         'views/inherit_purchase_order_view.xml',
-        'wizard/advance_adjustment_wizard.xml'
+        'wizard/advance_adjustment_wizard.xml',
+        'wizard/return_so_advance_wizard_view.xml',
+        'wizard/return_po_advance_wizard_view.xml',
     ],
     "license": "LGPL-3",
 }
