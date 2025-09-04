@@ -175,6 +175,25 @@ class LetterOfCredit(models.Model):
         compute="_compute_shipment_count"
     )
 
+    lc_value = fields.Monetary(string="LC value(foreign)", tracking=True, currency_field='currency_id')
+    lc_value_bdt = fields.Float(string="LC Value(BDT)", tracking=True, compute='_compute_lc_value_bdt')
+    lc_margin_amount = fields.Monetary(string="LC Margin Value based on LC Value", compute="_compute_lc_margin", store=True, currency_field="currency_id")
+
+    @api.depends('lc_margin', 'lc_value')
+    def _compute_lc_margin(self):
+        for rec in self:
+            rec.lc_margin_amount = (
+                                          rec.lc_value * rec.lc_margin) / 100.0 if rec.lc_value and rec.lc_margin else 0.0
+
+
+    @api.depends('lc_margin_currency_rate', 'lc_value')
+    def _compute_lc_value_bdt(self):
+        for record in self:
+            record.lc_value_bdt = record.lc_margin_currency_rate * record.lc_value
+
+
+
+
 
 
     def get_lc_cost_line_values(self):
@@ -499,7 +518,7 @@ class LetterOfCredit(models.Model):
     @api.depends('lc_margin_value', 'local_currency')
     def _compute_margin_value_bdt(self):
         for rec in self:
-            rec.margin_value_bdt = rec.lc_margin_value * rec.lc_margin_currency_rate if rec.lc_margin_value and rec.lc_margin_currency_rate else 0.0
+            rec.margin_value_bdt = rec.lc_margin_amount * rec.lc_margin_currency_rate if rec.lc_margin_amount and rec.lc_margin_currency_rate else 0.0
 
     @api.depends('company_id')
     def _compute_company_currency(self):
@@ -582,6 +601,14 @@ class LetterOfCredit(models.Model):
                 _(
                     "You cannot confirm without product lines. %s"
                     % without_lc_lines.mapped("name")
+                )
+            )
+        invalid_lc_value = self.filtered(lambda rec: rec.lc_value <= 0)
+        if invalid_lc_value:
+            raise UserError(
+                _(
+                    "You cannot confirm with LC Value less than or equal to zero. %s"
+                    % ", ".join(invalid_lc_value.mapped("name"))
                 )
             )
 
