@@ -13,3 +13,4 @@ from . import cs_history
 from . import po_history
 
 from . import res_config_settings
+from . import po_terms_condition

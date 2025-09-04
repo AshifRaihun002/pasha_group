@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_po_terms_condition_form" model="ir.ui.view">
+        <field name="name">PO Terms And Condition</field>
+        <field name="model">po.terms.condition</field>
+        <field name="arch" type="xml">
+            <form create="true" edit="true" string="Terms And Condition">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="company_id"/>
+                        <field name="assign_user_ids" widget="many2many_tags"/>
+                        <field name="terms_condition" widget="html"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_po_terms_condition_list" model="ir.ui.view">
+        <field name="name">PO Terms And Condition List</field>
+        <field name="model">po.terms.condition</field>
+        <field name="arch" type="xml">
+            <list string="Terms And Condition">
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="assign_user_ids"/>
+            </list>
+        </field>
+    </record>
+    <!-- Action to open the views -->
+    <record id="action_po_terms_condition" model="ir.actions.act_window">
+        <field name="name">PO Terms And Condition</field>
+        <field name="res_model">po.terms.condition</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_po_terms_condition_list"/>
+    </record>
+    <!-- Menu Item to access BRAC Evaluation Criteria -->
+    <menuitem action="action_po_terms_condition" id="menu_po_terms_condition" name="Terms And Condition"
+              parent="purchase.menu_purchase_config" sequence="17"/>
+</odoo>
