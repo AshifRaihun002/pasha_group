@@ -167,15 +167,19 @@ class RequisitionMain(models.Model):
                 'default_custom_requisition_id': self.id,
                 'default_user_id': self.env.uid,
                 'default_partner_id': self.employee_id.user_id.partner_id.id
-                if self.employee_id.user_id.partner_id and self.employee_id.company_id == self.company_id else False,
+                                        if self.employee_id.user_id.partner_id
+                                           and self.employee_id.company_id == self.company_id else False,
                 'default_is_internal': True,
-                # 'default_location_id': self.source_location_id.id if self.source_location_id else False,
-                'default_location_id': self.env["stock.location"].search([
-                    ('usage', '=', 'internal')
-                ], order='id asc', limit=1).id
-                if self.company_id else False,
+                'default_location_id': self.source_location_id.id if self.source_location_id
+                                                                    else self.requesting_warehouse.lot_stock_id.id,
+                # 'default_location_id': self.env["stock.location"].search([
+                #     ('usage', '=', 'internal')
+                # ], order='id asc', limit=1).id
+                # if self.company_id else False,
                 'default_location_dest_id': self.location_id.id if self.location_id else False,
-                'default_picking_type_id': self.warehouse_id.int_type_id.id
+                # 'default_picking_type_id': self.warehouse_id.int_type_id.id
+                'default_picking_type_id': self.requesting_warehouse.int_type_id.id
+                                            if self.requesting_warehouse.int_type_id else False
 
             },
             'domain': [('custom_requisition_id', '=', self.id)],
