@@ -28,3 +28,5 @@ access_res_purchase_order_line_wizard,access_res_purchase_order_line_wizard,mode
 
 access_po_summary_report_wizard,access_po_summary_report_wizard,model_po_summary_report_wizard,base.group_user,1,1,1,1
 access_monthly_procurement_summary_wizard,access_monthly_procurement_summary_wizard,model_monthly_procurement_summary_wizard,base.group_user,1,1,1,1
+
+access_po_terms_condition,access_po_terms_condition,model_po_terms_condition,base.group_user,1,1,1,1

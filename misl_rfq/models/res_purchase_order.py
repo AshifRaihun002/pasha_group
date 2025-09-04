@@ -61,6 +61,13 @@ class InheritPurchaseOrder(models.Model):
             ('local_purchase', 'Local Purchase')
         ], string="Purchase Types", default="cash_purchase"
     )
+    terms_and_conditions_id = fields.Many2one('po.terms.condition', string="PO Terms and Conditions")
+    terms_and_conditions = fields.Html(string="Terms and Conditions")
+
+    @api.onchange('terms_and_conditions_id')
+    def onchange_terms_and_conditions_id(self):
+        for rec in self:
+            rec.terms_and_conditions = rec.terms_and_conditions_id.terms_condition if rec.terms_and_conditions_id else ''
 
     @api.model_create_multi
     def create(self, vals_list):
