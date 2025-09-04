@@ -210,7 +210,7 @@
                                                 <t t-esc="line.product_uom.name"/>
                                             </td>
                                             <td style="border: 1px solid #000; text-align: right;">
-                                                <t t-esc="'%.0f' % line.price_subtotal"/>
+                                                <t t-esc="'{:,}'.format(int(line.price_subtotal or 0))"/>
                                             </td>
                                         </tr>
                                         <t t-set="counter" t-value="counter + 1"/>
@@ -218,8 +218,8 @@
                                 </tbody>
                             </table>
                             <p style="text-align: right; font-weight: bold; margin-top: 5px;">
-                                Sub Total Amount in Taka<t t-esc="part_key"/>:
-                                <t t-esc="'%.0f' % part_subtotals.get(part_key, 0)"/>
+                                Sub Total Amount in Taka <t t-esc="part_key"/>:
+                                <t t-esc="'{:,}'.format(int(part_subtotals.get(part_key, 0)))"/>
                             </p>
 
 
@@ -251,7 +251,7 @@
                                         <t t-esc="part_descriptions.get(part_key)"/>
                                     </td>
                                     <td style="border: 1px solid #000; text-align: right;">
-                                        <t t-esc="'%.0f' % subtotal"/>
+                                        <t t-esc="'{:,}'.format(int(subtotal))"/>
                                     </td>
                                 </tr>
                                 <t t-set="grand_total" t-value="grand_total + subtotal"/>
@@ -261,7 +261,7 @@
                                     Grand Total Amount in Taka (All Parts) Including VAT &amp; AIT:
                                 </td>
                                 <td style="text-align: right; border: 1px solid #000;">
-                                    <t t-esc="'%.2f' % grand_total"/>
+                                    <t t-esc="'{:,}'.format(int(grand_total))"/>
                                 </td>
                             </tr>
                         </table>

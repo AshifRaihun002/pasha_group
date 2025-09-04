@@ -196,6 +196,15 @@ class LCShipment(models.Model):
         compute='_compute_vendor_bill_count'
     )
 
+    lc_advance_amount = fields.Float(
+        string="LC Advance Amount",
+        readonly=False
+    )
+    ship_advance_acc = fields.Many2one(
+        'account.account',
+        string="LC Advance Acc",
+    )
+
     def _compute_vendor_bill_count(self):
         for shipment in self:
             shipment.vendor_bill_count = 1 if shipment.vendor_bill_id else 0
@@ -616,10 +625,6 @@ class LCShipment(models.Model):
                 picking = self.env['stock.picking'].browse(picking_id)
                 picking.write({'lc_shipment_id': self.id})
 
-
-
-
-
     def action_create_shipment_payment_entry(self):
         for shipment in self:
             # Check if we have the required fields
@@ -640,15 +645,17 @@ class LCShipment(models.Model):
 
             # Get amounts
             margin_amount_bdt = shipment.ship_margin_amount or 0.0
+            lc_advance_amount_bdt = shipment.lc_advance_amount or 0.0
             total_amount_bdt = shipment.amount_total_bdt
-            bank_amount_bdt = total_amount_bdt - margin_amount_bdt
+            bank_amount_bdt = total_amount_bdt - margin_amount_bdt - lc_advance_amount_bdt
 
             if bank_amount_bdt < 0:
-                raise UserError("Bank amount cannot be negative. Check margin or total amounts.")
+                raise UserError("Bank amount cannot be negative. Check margin, advance, or total amounts.")
 
             # Compute foreign amounts
             total_amount_foreign = total_amount_bdt / shipment.local_currency
             margin_amount_foreign = margin_amount_bdt / shipment.local_currency if margin_amount_bdt else 0.0
+            lc_advance_amount_foreign = lc_advance_amount_bdt / shipment.local_currency if lc_advance_amount_bdt else 0.0
             bank_amount_foreign = bank_amount_bdt / shipment.local_currency
 
             bank_account = shipment.ship_margin_journal.default_account_id
@@ -685,6 +692,22 @@ class LCShipment(models.Model):
                     'debit': 0.0,
                     'credit': margin_amount_bdt,
                     'amount_currency': -margin_amount_foreign,
+                    'currency_id': shipment.currency_id.id if shipment.currency_id else self.env.company.currency_id.id,
+                }))
+
+            # CREDIT: LC Advance (if applicable)
+            if lc_advance_amount_bdt > 0:
+                if not shipment.ship_advance_acc:
+                    raise UserError(
+                        "Shipment Advance Account must be defined when LC Advance amount is greater than 0.")
+
+                move_vals['line_ids'].append((0, 0, {
+                    'name': f"Shipment Advance for {shipment.name}",
+                    'account_id': shipment.ship_advance_acc.id,
+                    'partner_id': partner.id,
+                    'debit': 0.0,
+                    'credit': lc_advance_amount_bdt,
+                    'amount_currency': -lc_advance_amount_foreign,
                     'currency_id': shipment.currency_id.id if shipment.currency_id else self.env.company.currency_id.id,
                 }))
 
