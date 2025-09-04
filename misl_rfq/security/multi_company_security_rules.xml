@@ -29,5 +29,12 @@
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
         </record>
+
+        <record id="po_terms_condition_multi_company_rule" model="ir.rule">
+            <field name="name">T &amp; C: multi-company</field>
+            <field name="model_id" ref="misl_rfq.model_po_terms_condition"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
     </data>
 </odoo>
