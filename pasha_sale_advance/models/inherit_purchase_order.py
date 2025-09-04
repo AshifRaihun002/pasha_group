@@ -18,15 +18,22 @@ class InheritPurchaseOrder(models.Model):
             })
         return bill_vals
 
-    @api.depends('advance_ids.advance_amount', 'advance_ids.advance_amount_from_foreign', 'advance_ids.state')
+    # @api.depends('advance_ids.advance_amount', 'advance_ids.advance_amount_from_foreign', 'advance_ids.state')
+    @api.depends(
+        'advance_ids.advance_amount',
+        'advance_ids.state',
+        'advance_ids.advance_adjustment_history_line_ids.adjustment_amount'
+    )
     def _compute_total_advance(self):
         for order in self:
-            # if order.purchase_process == 'foreign_purchase':
-            #     order.total_advance = sum(order.advance_ids.filtered(lambda a: a.state in ['post', 'adjusted']).mapped(
-            #         'advance_amount_from_foreign')) if order.advance_ids else 0
-            # else:
-            order.total_advance = sum(order.advance_ids.filtered(lambda a: a.state in ['post', 'adjusted']).mapped(
-            'advance_amount')) if order.advance_ids else 0
+            po_total_advance = 0.0
+            for adv in order.advance_ids:
+                if adv.state in ['post', 'adjusted']:
+                    adv_total = adv.advance_amount
+                    adjustments = sum(adv.advance_adjustment_history_line_ids.mapped('adjustment_amount'))
+                    adv_total += adjustments
+                    po_total_advance += adv_total
+            order.total_advance = po_total_advance
 
     @api.depends('advance_ids')
     def _compute_advance_count(self):
