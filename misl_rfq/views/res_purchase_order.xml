@@ -175,7 +175,8 @@
                         <group>
                             <field name="terms_and_conditions_id" readonly="state in ('purchase','done','cancel')"
                                        force_save="1"/>
-                            <field name="terms_and_conditions" readonly="1" force_save="1"/>
+                            <field name="terms_and_conditions" readonly="state in ('purchase','done','cancel')"
+                                   force_save="1"/>
                         </group>
                     </page>
                 </xpath>
