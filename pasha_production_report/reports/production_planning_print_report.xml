@@ -47,6 +47,7 @@
                                     <th>Product</th>
                                     <th>Start Date</th>
                                     <th>End Date</th>
+                                    <th>Shift</th>
                                     <th>Target Qty</th>
                                     <th>MO Ref</th>
                                     <th>Status</th>
@@ -63,6 +64,7 @@
                                         <td t-esc="line['product']"/>
                                         <td class="text-center" t-esc="line['start_date'].strftime('%d/%m/%Y')"/>
                                         <td class="text-center" t-esc="line['end_date'].strftime('%d/%m/%Y')"/>
+                                        <td class="text-center" t-esc="line['shift']"/>
                                         <td class="text-end" t-esc="line['target_quantity']"/>
                                         <t t-set="total_target_quantity"
                                            t-value="total_target_quantity + line['target_quantity']"/>

@@ -2,6 +2,7 @@ from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 from datetime import timedelta
 from odoo.exceptions import UserError, ValidationError
+from datetime import date
 
 
 class SOProductionPlanning(models.Model):
@@ -71,6 +72,27 @@ class SOProductionPlanning(models.Model):
         required=True,
         index=True
     )
+
+    def print_plan_excel_report(self):
+        self.ensure_one()
+
+        wizard = self.env['production.planning.print.report.wizard'].create({
+            'plan_ids': [(6, 0, [self.id])],
+            'date_from': self.plan_start_date or date.today().replace(day=1),
+            'date_to': self.plan_end_date or fields.Date.context_today(self),
+        })
+        return wizard.print_xl()
+
+    def print_plan_pdf_report(self):
+        self.ensure_one()
+        # Create wizard record and call its PDF function
+        wizard = self.env['production.planning.print.report.wizard'].create({
+            'plan_ids': [(6, 0, [self.id])],
+            'date_from': self.plan_start_date or date.today().replace(day=1),
+            'date_to': self.plan_end_date or fields.Date.context_today(self),
+        })
+        return wizard.print_pdf()
+
 
     @api.depends('planning_line_ids.mrp_id')
     def _compute_mo_count(self):
@@ -279,6 +301,7 @@ class SOProductionPlanningLine(models.Model):
         digits='Product Unit of Measure',
         required=True
     )
+    shift = fields.Many2one('planning.slot.template', string='Shift', required=True)
     initial_quantity = fields.Float(
         string='Initial Qty',
         digits='Product Unit of Measure'

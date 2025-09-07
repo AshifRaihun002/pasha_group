@@ -40,9 +40,9 @@ class ManufacturingMonthlyPlanWizard(models.TransientModel):
 
         workbook.close()
         output.seek(0)
-        output.read()
+        # Remove this line: output.read()  # This consumes the buffer!
         attachment_id = self.env['ir.attachment'].create([{
-            'name': f"{_('Manufacturing Monthly Plan Report')}",
+            'name': f"{_('Manufacturing Monthly Plan Report')}.xlsx",  # Add .xlsx extension
             'datas': base64.encodebytes(output.getvalue())
         }])
         return {
@@ -71,7 +71,7 @@ class ManufacturingMonthlyPlanWizard(models.TransientModel):
                 months_set.add(month_key)
                 week = self.get_week_of_month(current)
                 product_data[line.product_id.id][(month_key, week)] += line.target_quantity / (
-                            (line.to_date - line.from_date).days + 1)
+                        (line.to_date - line.from_date).days + 1)
                 current += timedelta(days=1)
 
             # 📊 Compute total planned qty for each product across all relevant plannings
@@ -81,7 +81,6 @@ class ManufacturingMonthlyPlanWizard(models.TransientModel):
             planned_qty_by_product = defaultdict(float)
             for planned in planned_products:
                 planned_qty_by_product[planned.product_id.id] += planned.quantity
-
 
             # store meta info per product
             meta = product_meta.get(line.product_id.id)
@@ -100,32 +99,137 @@ class ManufacturingMonthlyPlanWizard(models.TransientModel):
         months = sorted(months_set, reverse=True)
         sheet = workbook.add_worksheet("Manufacturing Plan")
 
-        header_fmt = workbook.add_format({'bold': True, 'bg_color': '#DCE6F1', 'border': 1, 'align': 'center'})
-        cell_fmt = workbook.add_format({'border': 1})
-        total_fmt = workbook.add_format({'bold': True, 'bg_color': '#F4CCCC', 'border': 1})
+        # Format definitions
+        header_fmt = workbook.add_format({
+            'bold': True,
+            'bg_color': '#DCE6F1',
+            'border': 1,
+            'align': 'center',
+            'valign': 'vcenter'
+        })
+        cell_fmt = workbook.add_format({'border': 1, 'align': 'center'})
+        total_fmt = workbook.add_format({
+            'bold': True,
+            'bg_color': '#F4CCCC',
+            'border': 1,
+            'align': 'center'
+        })
+        title_format = workbook.add_format({
+            "bold": True,
+            "font_size": 16,
+            "align": "center",
+            "valign": "vcenter"
+        })
+        company_format = workbook.add_format({
+            "bold": True,
+            "font_size": 14,
+            "align": "center"
+        })
+        info_format = workbook.add_format({
+            "font_size": 12,
+            "align": "center"
+        })
+
+        # Company header information
+        company = self.env.company
+        row = 0
+
+        # Company Logo (if available)
+        if company.logo:
+            try:
+                image_data = base64.b64decode(company.logo)
+                image_io = io.BytesIO(image_data)
+                sheet.insert_image(row, 5, 'company_logo.png', {
+                    'image_data': image_io,
+                    'x_scale': 0.05,
+                    'y_scale': 0.05
+                })
+            except:
+                pass
+            row += 5
+
+        # Company Name and Address
+        sheet.merge_range(row, 0, row, 10, company.name or '', company_format)
+        row += 1
+        address_lines = []
+        if company.street:
+            address_lines.append(company.street)
+        if company.street2:
+            address_lines.append(company.street2)
+        if company.city or company.state_id.name or company.zip:
+            city_state_zip = f"{company.city or ''}, {company.state_id.name or ''} {company.zip or ''}".strip()
+            address_lines.append(city_state_zip)
+        if company.country_id:
+            address_lines.append(company.country_id.name or '')
+
+        for address_line in address_lines:
+            sheet.merge_range(row, 0, row, 10, address_line, info_format)
+            row += 1
+
+        row += 1  # Empty row
+
+        # Report Title
+        sheet.merge_range(row, 0, row, 10, 'MANUFACTURING MONTHLY PLAN REPORT', title_format)
+        row += 1
+
+        # Report Period (if available in context)
+        if hasattr(self, 'date_from') and hasattr(self, 'date_to'):
+            period_info = f"Period: {self.date_from.strftime('%d/%m/%Y')} to {self.date_to.strftime('%d/%m/%Y')}"
+            sheet.merge_range(row, 0, row, 10, period_info, info_format)
+            row += 1
+
+        row += 2  # Space before table headers
+
+        # Set column widths
+        sheet.set_column(0, 0, 8)  # Sl No.
+        sheet.set_column(1, 1, 30)  # Product
+        sheet.set_column(2, 2, 12)  # Order Qty
+        sheet.set_column(3, 3, 15)  # NOA Date
+        sheet.set_column(4, 4, 20)  # Last Delivery Date
+
+        # Set dynamic column widths for months/weeks
+        week_col_width = 10
+        month_total_col_width = 15
+        grand_total_col_width = 25
 
         # 📄 Static headers
         static_headers = ["Sl No.", "Product", "Order Qty", "NOA Date", "Last Delivery Date"]
         col = 0
         for h in static_headers:
-            sheet.write(0, col, h, header_fmt)
+            sheet.write(row, col, h, header_fmt)
             col += 1
 
         # 📅 Dynamic month/week headers
         month_start_col = col
         month_weeks = {}
         for month in months:
-            sheet.merge_range(0, col, 0, col + 4, month, header_fmt)
+            # Set column widths for week columns
             for w in range(1, 5):
-                sheet.write(1, col, f"W{w}", header_fmt)
-                month_weeks[(month, w)] = col
+                sheet.set_column(col, col, week_col_width)
                 col += 1
-            sheet.write(1, col, "Total in Month", header_fmt)
+            sheet.set_column(col, col, month_total_col_width)  # Month total column
             col += 1
 
-        sheet.merge_range(0, col, 1, col, "Total Production Under Specific Package", header_fmt)
+            # Write month header (centered across 5 columns)
+            sheet.merge_range(row, month_start_col, row, month_start_col + 4, month, header_fmt)
 
-        row = 2
+            # Write week headers
+            week_col = month_start_col
+            for w in range(1, 5):
+                sheet.write(row + 1, week_col, f"W{w}", header_fmt)
+                month_weeks[(month, w)] = week_col
+                week_col += 1
+
+            # Write month total header
+            sheet.write(row + 1, week_col, "Month Total", header_fmt)
+            month_weeks[(month, 'total')] = week_col
+            month_start_col = week_col + 1
+
+        # Set width for grand total column
+        sheet.set_column(col, col, grand_total_col_width)
+        sheet.merge_range(row, col, row + 1, col, "Total Production", header_fmt)
+
+        row += 2  # Move to data rows
         sl_no = 1
         grand_totals = defaultdict(float)
 
@@ -135,42 +239,50 @@ class ManufacturingMonthlyPlanWizard(models.TransientModel):
             sheet.write(row, 0, sl_no, cell_fmt)
             sheet.write(row, 1, meta['name'], cell_fmt)
             sheet.write(row, 2, meta['order_qty'], cell_fmt)
-            sheet.write(row, 3, str(meta['noa_date']), cell_fmt)
-            sheet.write(row, 4, str(meta['last_delivery']), cell_fmt)
+            sheet.write(row, 3, meta['noa_date'].strftime('%d/%m/%Y') if meta['noa_date'] else '', cell_fmt)
+            sheet.write(row, 4, meta['last_delivery'].strftime('%d/%m/%Y') if meta['last_delivery'] else '', cell_fmt)
 
             month_totals = defaultdict(float)
+            col = 5  # Start after static columns
 
-            for (month, week), qty in weekly_data.items():
-                c = month_weeks.get((month, week))
-                if c:
-                    sheet.write(row, c, round(qty, 2), cell_fmt)
-                    month_totals[month] += qty
-                    grand_totals[(month, week)] += qty
-                    grand_totals[(month, 'month')] += qty
-
-
-            total_qty = 0.0
-
-            # write total per month
             for month in months:
-                c = month_weeks[(month, 4)] + 1  # "Total in Month" col
-                total_qty+=round(month_totals[month], 2)
-                sheet.write(row, c, round(month_totals[month], 2), cell_fmt)
+                month_qty = 0
+                for w in range(1, 5):
+                    week_qty = weekly_data.get((month, w), 0)
+                    sheet.write(row, col, round(week_qty, 2), cell_fmt)
+                    month_qty += week_qty
+                    grand_totals[(month, w)] += week_qty
+                    col += 1
 
-            sheet.write(row, col, total_qty, header_fmt)
+                # Write month total
+                sheet.write(row, col, round(month_qty, 2), cell_fmt)
+                grand_totals[(month, 'total')] += month_qty
+                col += 1
+
+            # Write grand total for the product
+            product_total = sum(month_totals.values())
+            sheet.write(row, col, round(product_total, 2), header_fmt)
 
             row += 1
             sl_no += 1
 
         # 🔷 Totals row
-        all_grand_totals = 0.0
-        sheet.write(row, 0, "Total Production", total_fmt)
-        for month in months:
-            for w in range(1, 5):
-                c = month_weeks[(month, w)]
-                sheet.write(row, c, round(grand_totals[(month, w)], 2), total_fmt)
-            c = month_weeks[(month, 4)] + 1
-            sheet.write(row, c, round(grand_totals[(month, 'month')], 2), total_fmt)
-            all_grand_totals += round(grand_totals[(month, 'month')], 2)
+        sheet.write(row, 0, "Grand Total", total_fmt)
+        sheet.write(row, 1, "", total_fmt)
+        sheet.write(row, 2, "", total_fmt)
+        sheet.write(row, 3, "", total_fmt)
+        sheet.write(row, 4, "", total_fmt)
 
-        sheet.write(row, col, all_grand_totals, header_fmt)
+        col = 5
+        grand_total_all = 0
+        for month in months:
+            month_total = 0
+            for w in range(1, 5):
+                sheet.write(row, col, round(grand_totals[(month, w)], 2), total_fmt)
+                month_total += grand_totals[(month, w)]
+                col += 1
+            sheet.write(row, col, round(month_total, 2), total_fmt)
+            grand_total_all += month_total
+            col += 1
+
+        sheet.write(row, col, round(grand_total_all, 2), total_fmt)

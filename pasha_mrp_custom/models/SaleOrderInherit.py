@@ -60,6 +60,87 @@ class SaleOrderInherit(models.Model):
                 rec.project_id.write({'stage_id': 3})
                 rec.is_project_closed = True
 
+    repair_order_ids = fields.One2many(
+        'repair.order', 'repair_sale_id',
+        string='Repair Orders'
+    )
+    repair_order_count = fields.Integer(
+        string='Repair Orders Count',
+        compute='_compute_repair_order_count'
+    )
+    total_repair_adjustment = fields.Float(
+        string='Total Repair Adjustments',
+        compute='_compute_repair_adjustments',
+        store=True
+    )
+
+    @api.depends('repair_order_ids', 'repair_order_ids.state')
+    def _compute_repair_order_count(self):
+        for order in self:
+            order.repair_order_count = len(order.repair_order_ids.filtered(
+                lambda r: r.state != 'cancel'
+            ))
+
+    @api.depends('repair_order_ids', 'repair_order_ids.repair_adjustment_amount')
+    def _compute_repair_adjustments(self):
+        for order in self:
+            order.total_repair_adjustment = sum(
+                order.repair_order_ids.filtered(
+                    lambda r: r.state in ['done', '2binvoiced']
+                ).mapped('repair_adjustment_amount')
+            )
+
+    def action_view_repair_orders(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('repair.action_repair_order_tree')
+        action['domain'] = [('id', 'in', self.repair_order_ids.ids)]
+        action['context'] = {'default_repair_sale_id': self.id}
+        return action
+
+    def make_repair(self):
+        self.ensure_one()
+
+        # Check if there are product type items in the sale order
+        product_lines = self.order_line.filtered(
+            lambda l: l.product_id.type == 'consu'
+        )
+
+        if not product_lines:
+            raise UserError(_("No products found in this sale order that can be repaired."))
+
+        # If only one product line, create repair directly
+        if len(product_lines) == 1:
+            repair_vals = {
+                'repair_sale_id': self.id,
+                'partner_id': self.partner_id.id,
+                'product_id': product_lines[0].product_id.id,
+                'product_uom': product_lines[0].product_uom.id,
+                'location_id': self.env['stock.location'].search([('usage', '=', 'production')], limit=1).id,
+                'location_dest_id': self.env['stock.location'].search([('usage', '=', 'customer')], limit=1).id,
+                'exception_repair': True
+            }
+
+            repair_order = self.env['repair.order'].create(repair_vals)
+
+            return {
+                'type': 'ir.actions.act_window',
+                'res_model': 'repair.order',
+                'res_id': repair_order.id,
+                'view_mode': 'form',
+                'target': 'current',
+                'context': {'default_repair_sale_id': self.id},
+            }
+        else:
+            # Multiple products - show selection wizard
+            return {
+                'type': 'ir.actions.act_window',
+                'name': _('Select Product for Repair'),
+                'res_model': 'repair.product.selection.wizard',
+                'view_mode': 'form',
+                'target': 'new',
+                'context': {'active_id': self.id},
+            }
+
     # @api.model_create_multi
     # def create(self, vals_list):
     #     # First create the sale orders without handling projects

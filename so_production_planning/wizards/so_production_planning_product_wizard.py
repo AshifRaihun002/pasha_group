@@ -11,6 +11,8 @@ class ProductionPlanningProductWizard(models.TransientModel):
     so_planning_id = fields.Many2one('so.production.planning', string='Manufacturing Planning Reference', readonly=True)
     so_planning_line_id = fields.Many2one('so.production.planning.product', string='Planning Line Reference',
                                           readonly=True)
+    shift = fields.Many2one('planning.slot.template', string='Shift', required=True)
+
     product_id = fields.Many2one('product.product', string='Product', readonly=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', readonly=True)
     quantity = fields.Float(string='Planned Quantity', required=True, default=1.0)
@@ -36,12 +38,12 @@ class ProductionPlanningProductWizard(models.TransientModel):
             else:
                 wizard.remaining_quantity = 0.0
 
-    @api.constrains('date_from', 'date_to')
-    def _check_same_month(self):
-        for wizard in self:
-            if wizard.date_from and wizard.date_to:
-                if wizard.date_from.month != wizard.date_to.month or wizard.date_from.year != wizard.date_to.year:
-                    raise ValidationError(_("The 'From Date' and 'To Date' must be in the same month and year."))
+    # @api.constrains('date_from', 'date_to')
+    # def _check_same_month(self):
+    #     for wizard in self:
+    #         if wizard.date_from and wizard.date_to:
+    #             if wizard.date_from.month != wizard.date_to.month or wizard.date_from.year != wizard.date_to.year:
+    #                 raise ValidationError(_("The 'From Date' and 'To Date' must be in the same month and year."))
 
     @api.model
     def default_get(self, fields_list):
@@ -122,7 +124,8 @@ class ProductionPlanningProductWizard(models.TransientModel):
         overlapping_lines = existing_lines.filtered(
             lambda l: (
                     (self.date_from <= l.to_date) and
-                    (self.date_to >= l.from_date)
+                    (self.date_to >= l.from_date) and
+                    (self.shift.id == l.shift.id)
             )
         )
 
@@ -136,6 +139,7 @@ class ProductionPlanningProductWizard(models.TransientModel):
             'target_quantity': self.quantity,
             'from_date': self.date_from,
             'to_date': self.date_to,
+            'shift': self.shift.id
         })
 
         return {'type': 'ir.actions.act_window_close'}
