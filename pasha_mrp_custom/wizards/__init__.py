@@ -1,1 +1,1 @@
-from . import sale_order_create_project_wizard
+from . import sale_order_create_project_wizard, repair_production_wizard
