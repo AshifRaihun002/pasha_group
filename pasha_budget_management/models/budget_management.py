@@ -378,8 +378,6 @@ class BudgetManagement(models.Model):
             self.finish_product_line_ids = finish_lines
             self.other_product_line_ids = other_product_lines
 
-
-
     @api.onchange('product_id')
     def _onchange_product_id(self):
         """Load BOM components when product is selected for product-wise budgets"""
