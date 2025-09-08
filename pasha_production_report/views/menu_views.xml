@@ -52,5 +52,12 @@
         sequence="3"
         groups="mrp.group_mrp_manager"
     />
+     <!-- Menu Item -->
+    <record id="menu_location_inventory_report" model="ir.ui.menu">
+        <field name="name">Location Inventory Report</field>
+        <field name="parent_id" ref="mrp.menu_mrp_reporting"/>
+        <field name="action" ref="action_location_inventory_wizard"/>
+        <field name="sequence">100</field>
+    </record>
 </odoo>
 

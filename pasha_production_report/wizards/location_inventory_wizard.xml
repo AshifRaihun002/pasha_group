@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_location_inventory_wizard_form" model="ir.ui.view">
+        <field name="name">location.inventory.wizard.form</field>
+        <field name="model">location.inventory.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Location Inventory Report">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="warehouse_id" required="1"/>
+                            <field name="location_id"/>
+                        </group>
+                        <group>
+                            <field name="category_id"/>
+<!--                            <field name="show_zero_quantity"/>-->
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_print_report" string="Generate Report" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_location_inventory_wizard" model="ir.actions.act_window">
+        <field name="name">Location Inventory Report</field>
+        <field name="res_model">location.inventory.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="view_id" ref="view_location_inventory_wizard_form"/>
+    </record>
+</odoo>
