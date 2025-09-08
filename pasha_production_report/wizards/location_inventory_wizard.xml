@@ -13,7 +13,7 @@
                         </group>
                         <group>
                             <field name="category_id"/>
-                            <field name="show_zero_quantity"/>
+<!--                            <field name="show_zero_quantity"/>-->
                         </group>
                     </group>
                 </sheet>

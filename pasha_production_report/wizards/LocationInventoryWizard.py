@@ -16,10 +16,10 @@ class LocationInventoryWizard(models.TransientModel):
         string='Location',
         domain="[('warehouse_id', '=', warehouse_id), ('usage', '=', 'internal')]"
     )
-    show_zero_quantity = fields.Boolean(
-        string='Show Items with Zero Quantity',
-        default=False
-    )
+    # show_zero_quantity = fields.Boolean(
+    #     string='Show Items with Zero Quantity',
+    #     default=False
+    # )
     category_id = fields.Many2one(
         'product.category',
         string='Product Category'
@@ -43,7 +43,7 @@ class LocationInventoryWizard(models.TransientModel):
             'warehouse': self.warehouse_id,
             'location_id': self.location_id.id,
             'location': self.location_id,
-            'show_zero_quantity': self.show_zero_quantity,
+            # 'show_zero_quantity': self.show_zero_quantity,
             'category_id': self.category_id.id if self.category_id else False,
             'doc_ids': self.ids,
             'doc_model': self._name,
@@ -59,7 +59,6 @@ class LocationInventoryWizard(models.TransientModel):
     def _get_inventory_data(self):
         domain = [
             ('location_id.warehouse_id', '=', self.warehouse_id.id),
-            ('quantity', '!=', 0) if not self.show_zero_quantity else []
         ]
 
         if self.location_id:
