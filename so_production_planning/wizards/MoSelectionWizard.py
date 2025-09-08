@@ -1,5 +1,7 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
+from datetime import datetime, time
+
 
 
 class MoSelectionWizard(models.TransientModel):
@@ -63,7 +65,7 @@ class MoSelectionWizard(models.TransientModel):
 
             if not planning_lines:
                 continue
-
+            print(min(planning_lines.mapped('from_date')), '*************')
             # Create MO with aggregated data
             mo = self.env['mrp.production'].create({
                 'product_id': product.id,
@@ -114,12 +116,21 @@ class MoSelectionWizard(models.TransientModel):
         # Prepare split lines based on planning lines
         split_lines = []
         for line in planning_lines:
+            # Convert float start_time to hours and minutes (Odoo ensures valid values)
+            start_hours = int(line.shift.start_time)
+            start_minutes = int(line.shift.start_time - start_hours)
+
+            # Create time object from hours and minutes
+            start_time_obj = time(start_hours, start_minutes)
+
+            # Combine date and time to create datetime
+            combined_datetime = datetime.combine(line.from_date, start_time_obj)
+
             split_lines.append((0, 0, {
                 'quantity': line.target_quantity,
-                'date': line.from_date or fields.Date.today(),
+                'date': combined_datetime,
                 'user_id': self.env.user.id,
             }))
-
         # Update the split wizard with our prepared lines
         split_wizard.write({
             'counter': len(split_lines) if split_lines else 2,

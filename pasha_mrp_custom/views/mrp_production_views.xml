@@ -21,10 +21,10 @@
             </xpath>
 
             <xpath expr="//field[@name='user_id']" position="after">
-                <field name="picking_type_id" options="{'no_open': True}"/>
+                <field name="picking_type_id" options="{'no_open': True}" readonly="1"/>
             </xpath>
             <xpath expr="//field[@name='user_id']" position="after">
-                <field name="project_id" options="{'no_open': True}"/>
+                <field name="project_id" options="{'no_open': True}" readonly="1"/>
             </xpath>
             <xpath expr="//field[@name='user_id']" position="after">
                 <field name="is_sr_created" invisible="1"/>
