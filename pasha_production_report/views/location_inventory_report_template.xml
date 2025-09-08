@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <template id="report_location_inventory">
+    <t t-call="web.html_container">
+      <t t-set="company" t-value="docs.warehouse_id.company_id.sudo() if docs and docs.warehouse_id else env.company.sudo()"/>
+      <t t-call="web.external_layout">
+
+        <div class="report-container" style="font-family: 'Times New Roman';">
+
+          <!-- Report Header -->
+          <div class="header" style="text-align: center; margin-bottom: 30px;">
+            <h1 style="font-size: 24px; font-weight: bold; margin-bottom: 5px;">
+              Location Inventory Report
+            </h1>
+            <div style="font-size: 14px; margin-bottom: 10px;">
+              <span t-esc="company.name"/>
+            </div>
+            <div style="font-size: 12px;">
+              <strong>Warehouse:</strong> <span t-esc="docs.warehouse_id.name"/>
+              <t t-if="docs.location_id">
+                <br/>
+                <strong>Location:</strong> <span t-esc="docs.location_id.complete_name"/>
+              </t>
+              <br/>
+              <strong>Report Date:</strong> <span t-esc="current_date"/>
+            </div>
+          </div>
+
+          <!-- Main Report Content -->
+          <div class="content" style="font-size: 12px;">
+
+            <t t-if="report_data">
+              <table style="width: 100%; border-collapse: collapse; border: 1px solid #333; margin-bottom: 20px;">
+                <thead>
+                  <tr style="background-color: #e6e6e6;">
+                    <th style="border: 1px solid #333; padding: 8px; text-align: left;">Product Code</th>
+                    <th style="border: 1px solid #333; padding: 8px; text-align: left;">Product Name</th>
+                    <th style="border: 1px solid #333; padding: 8px; text-align: left;">Category</th>
+                    <th style="border: 1px solid #333; padding: 8px; text-align: left;">Location</th>
+                    <th style="border: 1px solid #333; padding: 8px; text-align: right;">Quantity</th>
+                    <th style="border: 1px solid #333; padding: 8px; text-align: right;">Reserved</th>
+                    <th style="border: 1px solid #333; padding: 8px; text-align: right;">Available</th>
+                    <th style="border: 1px solid #333; padding: 8px; text-align: left;">UOM</th>
+                    <th style="border: 1px solid #333; padding: 8px; text-align: right;">Unit Cost</th>
+                    <th style="border: 1px solid #333; padding: 8px; text-align: right;">Total Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <t t-foreach="report_data" t-as="item">
+                    <tr>
+                      <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="item['product_code']"/></td>
+                      <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="item['product_name']"/></td>
+                      <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="item['product_category']"/></td>
+                      <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="item['location_name']"/></td>
+                      <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="item['quantity']"/></td>
+                      <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="item['reserved_quantity']"/></td>
+                      <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="item['available_quantity']"/></td>
+                      <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="item['uom']"/></td>
+                      <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="item['cost_price']"/></td>
+                      <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="item['total_value']"/></td>
+                    </tr>
+                  </t>
+                  <!-- Totals Row -->
+                  <tr style="font-weight: bold; background-color: #f0f0f0;">
+                    <td style="border: 1px solid #ddd; padding: 6px; text-align: right;" colspan="4">Total</td>
+                    <td style="border: 1px solid #ddd; padding: 6px; text-align: right;">
+                      <span t-esc="sum(item['quantity'] for item in report_data)"/>
+                    </td>
+                    <td style="border: 1px solid #ddd; padding: 6px; text-align: right;">
+                      <span t-esc="sum(item['reserved_quantity'] for item in report_data)"/>
+                    </td>
+                    <td style="border: 1px solid #ddd; padding: 6px; text-align: right;">
+                      <span t-esc="sum(item['available_quantity'] for item in report_data)"/>
+                    </td>
+                    <td style="border: 1px solid #ddd; padding: 6px;"></td>
+                    <td style="border: 1px solid #ddd; padding: 6px;"></td>
+                    <td style="border: 1px solid #ddd; padding: 6px; text-align: right;">
+                      <span t-esc="sum(item['total_value'] for item in report_data)"/>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </t>
+
+            <t t-if="not report_data">
+              <p style="text-align: center; margin-top: 20px;">
+                No inventory data found for selected criteria.
+              </p>
+            </t>
+
+          </div>
+        </div>
+
+      </t>
+    </t>
+  </template>
+</odoo>

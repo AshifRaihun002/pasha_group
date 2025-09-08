@@ -9,10 +9,10 @@
                 <field name="plan_start_date"/>
                 <field name="user_id"/>
                 <field name="state" widget="badge"
-                   decoration-danger="state == 'cancel'"
-                   decoration-success="state == 'done'"
-                   decoration-warning="state == 'confirmed'"
-                   decoration-muted="state == 'draft'"/>
+                       decoration-danger="state == 'cancel'"
+                       decoration-success="state == 'done'"
+                       decoration-warning="state == 'confirmed'"
+                       decoration-muted="state == 'draft'"/>
                 <field name="company_id"/>
             </list>
         </field>
@@ -25,21 +25,21 @@
             <form>
                 <header>
                     <button name="action_confirm" string="Confirm" type="object"
-                        class="oe_highlight"
-                        invisible="state!= 'draft'"/>
+                            class="oe_highlight"
+                            invisible="state!= 'draft'"/>
                     <button name="action_done" string="Mark as Done" type="object"
-                        invisible="state != 'confirmed'"/>
+                            invisible="state != 'confirmed'"/>
                     <button name="action_cancel" string="Cancel" type="object"
-                        invisible="state == 'cancel' or state == 'draft'"/>
+                            invisible="state == 'cancel' or state == 'draft'"/>
                     <button name="action_draft" string="Set to Draft" type="object"
-                        invisible="state != 'cancel' or state != 'done'"/>
+                            invisible="state != 'cancel' or state != 'done'"/>
                     <button name="action_create_mo" string="Make Planning Orders" type="object"
-                        class="oe_highlight"
-                        invisible ="state != 'confirmed'"/>
+                            class="oe_highlight"
+                            invisible="state != 'confirmed'"/>
 
-                     <button name="action_open_planning_wizard" string="Prepare Production Plan" type="object"
+                    <button name="action_open_planning_wizard" string="Prepare Production Plan" type="object"
                             class="btn-primary" invisible="state != 'draft'"/>
-                     <button name="reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary"
+                    <button name="reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary"
                             invisible="state not in ['cancel']"/>
                     <field name="state" widget="statusbar"/>
 
@@ -50,21 +50,20 @@
                                 string="Plan PDF Report"
                                 type="object"
                                 icon="fa-print"
-                                class="btn-primary" />
+                                class="btn-primary"/>
                         <button name="print_plan_excel_report"
                                 string="Plan Excel Report"
                                 type="object"
                                 icon="fa-file-excel-o"
                                 class="btn-primary"/>
-                    </div>
-
-                    <div class="oe_button_box" name="button_box">
                         <button name="action_view_mrp_orders"
-                            type="object"
-                            class="oe_stat_button"
-                            icon="fa-wrench" invisible="mo_count == 0">
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-wrench" invisible="mo_count == 0">
                             <div class="o_field_widget o_stat_info">
-                                <span class="o_stat_value"><field name="mo_count"/></span>
+                                <span class="o_stat_value">
+                                    <field name="mo_count"/>
+                                </span>
                                 <span class="o_stat_text">Manufacturing Orders</span>
                             </div>
                         </button>
@@ -76,9 +75,10 @@
                     </div>
                     <group>
                         <group>
-<!--                            <field name="name" readonly="1"/>-->
+                            <!--                            <field name="name" readonly="1"/>-->
                             <field name="sale_order_id" readonly="state != 'draft'"/>
-                            <field name="project_id" options="{'no_create_edit': True, 'no_create':True}" readonly="state != 'draft'"/>
+                            <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   readonly="state != 'draft'"/>
 
                         </group>
                         <group>
@@ -91,13 +91,14 @@
                     </group>
 
                     <notebook>
-                         <page string="Products to Manufacture">
+                        <page string="Products to Manufacture">
                             <field name="planned_product_ids" readonly="state != 'draft'">
                                 <list>
                                     <field name="product_id"/>
                                     <field name="quantity"/>
                                     <field name="uom_id"/>
-                                    <button name="action_manufacturing_plan_wizard" string="Make Plan" type="object" icon="fa-wrench" class="btn-primary" invisible="parent.state != 'draft'"/>
+                                    <button name="action_manufacturing_plan_wizard" string="Make Plan" type="object"
+                                            icon="fa-wrench" class="btn-primary" invisible="parent.state != 'draft'"/>
                                 </list>
                             </field>
                         </page>
