@@ -16,15 +16,19 @@ class ManufacturingMonthlyPlanWizard(models.TransientModel):
 
     from_date = fields.Date(string="From Date", required=True)
     to_date = fields.Date(string="To Date", required=True)
+    company_id = fields.Many2one("res.company", string="Company", required=True, default=lambda self: self.env.company)
 
     def _prepare_manufacturing_monthly_plan_data(self):
         # Domain
         domain = [
             ('from_date', '>=', self.from_date),
-            ('to_date', '<=', self.to_date)
-        ]
+            ('to_date', '<=', self.to_date),
 
-        lines = self.env['so.production.planning.line'].search(domain, order='product_id')
+        ]
+        if self.company_id:
+            domain.append(('planning_id.company_id', '=', self.company_id.id))
+
+        lines = self.env['so.production.planning.line'].sudo().search(domain, order='product_id')
         if not lines:
             raise UserError("No planning lines found in the selected date range.")
 
@@ -76,7 +80,7 @@ class ManufacturingMonthlyPlanWizard(models.TransientModel):
 
             # 📊 Compute total planned qty for each product across all relevant plannings
             planning_ids = lines.mapped('planning_id').ids
-            planned_products = self.env['so.production.planning'].browse(planning_ids).mapped('planned_product_ids')
+            planned_products = self.env['so.production.planning'].sudo().browse(planning_ids).mapped('planned_product_ids')
 
             planned_qty_by_product = defaultdict(float)
             for planned in planned_products:
