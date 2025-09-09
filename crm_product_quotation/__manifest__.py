@@ -1,6 +1,6 @@
 {
     "name" : "Pipeline/CRM Product to Quotation",
-    "version" : "18.0.0.1.1",
+    "version" : "18.0.1.0.9",
     "category" : "Sales",
     'summary': 'Pipeline Product to Quotation CRM Product to Sales Order',
     "description": """
@@ -17,6 +17,7 @@
         'sale_crm',
         'pasha_private_sale',
         'misl_partner',
+        'crm_iap_mine',
     ],
     "data": [
           'security/ir.model.access.csv',
