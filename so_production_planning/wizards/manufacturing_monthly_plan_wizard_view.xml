@@ -7,6 +7,7 @@
                 <group>
                     <field name="from_date"/>
                     <field name="to_date"/>
+                    <field name="company_id"/>
                 </group>
                 <footer>
                     <button name="generate_xlsx" string="Print XLSX" type="object" class="oe_highlight"/>
