@@ -4,7 +4,7 @@
     <record id="view_crm_lead_kanban_inherited" model="ir.ui.view">
         <field name="name">crm.lead.kanban.inherit.iap.mine.inherited</field>
         <field name="model">crm.lead</field>
-        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="inherit_id" ref="crm_iap_mine.crm_case_kanban_view_leads"/>
         <field name="arch" type="xml">
             <xpath expr="//button[@name='action_generate_leads']" position="attributes">
                 <attribute name="invisible">1</attribute>
@@ -15,7 +15,7 @@
     <record id="view_crm_lead_list_inherited" model="ir.ui.view">
         <field name="name">crm.lead.list.inherit.iap.mine.inherited</field>
         <field name="model">crm.lead</field>
-        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="inherit_id" ref="crm_iap_mine.crm_lead_view_tree_opportunity"/>
         <field name="arch" type="xml">
             <xpath expr="//button[@name='action_generate_leads']" position="attributes">
                 <attribute name="invisible">1</attribute>
@@ -27,7 +27,7 @@
     <record id="crm_lead_view_tree_lead_inherited" model="ir.ui.view">
         <field name="name">crm.lead.view.list.lead.inherit.iap.mine.inherit</field>
         <field name="model">crm.lead</field>
-        <field name="inherit_id" ref="crm.crm_case_tree_view_leads"/>
+        <field name="inherit_id" ref="crm_iap_mine.crm_lead_view_tree_lead"/>
         <field name="arch" type="xml">
             <xpath expr="//button[@name='action_generate_leads']" position="attributes">
                 <attribute name="invisible">1</attribute>
