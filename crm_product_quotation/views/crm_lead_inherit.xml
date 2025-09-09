@@ -102,7 +102,7 @@
             <xpath expr="//field[@name='company_id']" position="after">
                 <field name="is_crm_quotation" invisible='1'/>
             </xpath>
-            <xpath expr="//button[@name='iap_enrich']" position="after">
+            <xpath expr="//button[@name='action_set_won_rainbowman']" position="after">
                 <button string="New Quotation" name="action_quotations_view" type="object" class="oe_highlight"
                         invisible="type == 'lead' or probability == 0 or not active or is_crm_quotation"/>
             </xpath>
