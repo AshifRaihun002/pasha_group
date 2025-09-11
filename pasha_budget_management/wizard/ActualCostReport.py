@@ -29,8 +29,8 @@ class ActualCostPrintReportWizard(models.TransientModel):
         report_data = self._get_budget_actual_data() or []
 
         data = {
-            'company_id': self.company_id.id,
-            'company': self.company_id.sudo(),
+            # 'company_id': self.company_id.id,
+            # 'company': self.company_id.sudo(),
             'partner_id': self.partner_id.id,
             'date_from': self.date_from,
             'date_to': self.date_to,
