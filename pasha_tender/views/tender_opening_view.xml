@@ -121,7 +121,7 @@
 
         <!-- Tender Opening Menu -->
         <menuitem name="Tender Opening" id="tender_opening_menu" parent="pasha_tender.tender_main_menu"
-                  action="tender_opening_act_window" sequence="3" groups="pasha_tender.tender_admin"/>
+                  action="tender_opening_act_window" sequence="3" groups="pasha_tender.group_tender_only_view"/>
 
     </data>
 </odoo>

@@ -92,6 +92,6 @@
         </record>
 
         <menuitem name="Upcoming Tender" id="upcoming_tenders_menu" parent="pasha_tender.tender_list_root"
-                  action="upcoming_tender_action" sequence="2" groups="pasha_tender.tender_admin"/>
+                  action="upcoming_tender_action" sequence="2" groups="pasha_tender.group_tender_only_view"/>
     </data>
 </odoo>

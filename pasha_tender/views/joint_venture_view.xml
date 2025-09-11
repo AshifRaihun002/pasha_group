@@ -105,9 +105,9 @@
         </record>
 
         <menuitem id="tender_main_menu_root" name="Joint Ventures" parent="pasha_tender.tender_main_menu" sequence="3"
-                  groups="pasha_tender.tender_admin"/>
+                  groups="pasha_tender.group_tender_only_view"/>
 
         <menuitem name="Joint Venture" id="joint_venture_menu" parent="pasha_tender.tender_main_menu_root"
-                  action="joint_venture_act_window" sequence="5" groups="pasha_tender.tender_admin"/>
+                  action="joint_venture_act_window" sequence="5" groups="pasha_tender.group_tender_only_view"/>
     </data>
 </odoo>
