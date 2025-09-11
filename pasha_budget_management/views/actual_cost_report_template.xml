@@ -2,7 +2,7 @@
 <odoo>
   <template id="report_actual_cost_print_report">
     <t t-call="web.html_container">
-      <t t-set="company" t-value="docs.company_id.sudo() if docs and docs.company_id else env.company.sudo()"/>
+<!--      <t t-set="company" t-value="docs.company_id.sudo() if docs and docs.company_id else env.company.sudo()"/>-->
       <t t-call="web.external_layout">
 
         <div class="report-container" style="font-family: 'Times New Roman';">
@@ -12,9 +12,9 @@
             <h1 style="font-size: 24px; font-weight: bold; margin-bottom: 5px;">
               Actual Cost Report
             </h1>
-            <div style="font-size: 14px; margin-bottom: 10px;">
-              <span t-esc="company.name"/>
-            </div>
+<!--            <div style="font-size: 14px; margin-bottom: 10px;">-->
+<!--              <span t-esc="company.name"/>-->
+<!--            </div>-->
             <div style="font-size: 12px;">
               <span t-if="docs.date_from or docs.date_to">
                 Period:
@@ -36,6 +36,8 @@
                   <strong>Manufacturing Order:</strong> <span t-esc="mo['mo_name']"/>
                   <br/>
                   <strong>Date:</strong> <span t-esc="mo['date']"/>
+                  <br/>
+                  <strong>Status:</strong> <span t-esc="mo['mo_state']"/>
                 </div>
 
                 <!-- MO Lines Table -->
@@ -53,14 +55,54 @@
                     <t t-foreach="mo['lines']" t-as="line">
                       <tr>
                         <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="line['product']"/></td>
-                        <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="line['quantity']"/></td>
+                        <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="line['quantity']"/></td>
                         <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="line['uom']"/></td>
-                        <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="line['unit_cost']"/></td>
-                        <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="line['subtotal']"/></td>
+                        <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="line['formatted_unit_cost']"/></td>
+                        <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="line['formatted_subtotal']"/></td>
                       </tr>
                     </t>
+                    <!-- Total Row -->
+                    <tr style="font-weight: bold;">
+                      <td style="border: 1px solid #ddd; padding: 6px; text-align: right;" colspan="1">Total</td>
+                      <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="mo['total_qty']"/></td>
+                      <td style="border: 1px solid #ddd; padding: 6px;"></td>
+                      <td style="border: 1px solid #ddd; padding: 6px;"></td>
+                      <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="mo['formatted_total_subtotal']"/></td>
+                    </tr>
                   </tbody>
                 </table>
+
+                <!-- Operations Section -->
+                <div style="margin-bottom: 20px;">
+                  <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 10px;">Operations</h3>
+                  <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+                    <thead>
+                      <tr style="background-color: #e6e6e6;">
+                        <th style="border: 1px solid #333; padding: 8px; text-align: left;">Operation</th>
+                        <th style="border: 1px solid #333; padding: 8px; text-align: left;">Work Center</th>
+                        <th style="border: 1px solid #333; padding: 8px; text-align: left;">Status</th>
+<!--                        <th style="border: 1px solid #333; padding: 8px; text-align: left;">Planned Duration</th>-->
+<!--                        <th style="border: 1px solid #333; padding: 8px; text-align: left;">Actual Duration</th>-->
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <t t-foreach="mo['operations']" t-as="operation">
+                        <tr>
+                          <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="operation['name']"/></td>
+                          <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="operation['workcenter']"/></td>
+                          <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="operation['state']"/></td>
+<!--                          <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="operation['duration_expected']"/></td>-->
+<!--                          <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="operation['duration']"/></td>-->
+                        </tr>
+                      </t>
+                      <t t-if="not mo['operations']">
+                        <tr>
+                          <td style="border: 1px solid #ddd; padding: 6px; text-align: center;" colspan="5">No operations data available</td>
+                        </tr>
+                      </t>
+                    </tbody>
+                  </table>
+                </div>
               </t>
             </t>
 

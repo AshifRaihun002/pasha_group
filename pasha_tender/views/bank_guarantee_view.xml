@@ -75,7 +75,7 @@
                             </group>
                         </group>
 
-                        <group groups="account.group_account_invoice">
+                        <group groups="pasha_tender.tender_accounts">
                             <group string="Account Information">
                                 <field name="date" readonly="state in ('cancel')" force_save="1"/>
                                 <field name="journal_id" readonly="state in ('cancel')" force_save="1" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
@@ -135,7 +135,7 @@
 
         <!-- Bank Guarantee Menu -->
         <menuitem name="Bank Guarantee" id="bank_guarantee_menu" parent="pasha_tender.tender_main_menu"
-                  action="bank_guarantee_act_window" sequence="4" groups="pasha_tender.tender_accounts"/>
+                  action="bank_guarantee_act_window" sequence="4" groups="pasha_tender.tender_bg_pg_apg"/>
 
     </data>
 </odoo>
