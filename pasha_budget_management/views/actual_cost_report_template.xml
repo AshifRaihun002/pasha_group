@@ -2,7 +2,7 @@
 <odoo>
   <template id="report_actual_cost_print_report">
     <t t-call="web.html_container">
-      <t t-set="company" t-value="docs.company_id.sudo() if docs and docs.company_id else env.company.sudo()"/>
+<!--      <t t-set="company" t-value="docs.company_id.sudo() if docs and docs.company_id else env.company.sudo()"/>-->
       <t t-call="web.external_layout">
 
         <div class="report-container" style="font-family: 'Times New Roman';">
@@ -12,9 +12,9 @@
             <h1 style="font-size: 24px; font-weight: bold; margin-bottom: 5px;">
               Actual Cost Report
             </h1>
-            <div style="font-size: 14px; margin-bottom: 10px;">
-              <span t-esc="company.name"/>
-            </div>
+<!--            <div style="font-size: 14px; margin-bottom: 10px;">-->
+<!--              <span t-esc="company.name"/>-->
+<!--            </div>-->
             <div style="font-size: 12px;">
               <span t-if="docs.date_from or docs.date_to">
                 Period:
