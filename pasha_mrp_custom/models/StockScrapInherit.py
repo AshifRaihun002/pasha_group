@@ -124,7 +124,7 @@ class StockScrap(models.Model):
         self.reproduction_mo_id = new_mo.id
 
         # Confirm the new MO
-        new_mo.action_confirm()
+        # new_mo.action_confirm()
 
         # Return view of the new MO
         return {
