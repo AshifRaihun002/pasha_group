@@ -40,6 +40,6 @@
               parent="sale.sale_order_menu"
               action="action_tender_sale_order"
               sequence="99"
-              groups="pasha_tender.tender_admin"/>
+              groups="pasha_tender.group_tender_only_view"/>
 
 </odoo>

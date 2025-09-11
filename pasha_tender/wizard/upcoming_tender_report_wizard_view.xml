@@ -28,6 +28,6 @@
 
         <!-- Tender Opening status Menu -->
         <menuitem name="Upcoming Tenders Report" id="upcoming_tender_report_wizard_menu" parent="pasha_tender.tender_list_root"
-                  action="action_upcoming_tender_report_wizard" sequence="5" groups="pasha_tender.tender_admin"/>
+                  action="action_upcoming_tender_report_wizard" sequence="5" groups="pasha_tender.group_tender_only_view"/>
 
 </odoo>
