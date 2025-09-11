@@ -1,6 +1,6 @@
 {
     'name': 'Pasha Production Report',
-    'version': '18.0.0.0.5',
+    'version': '18.0.0.0.6',
     'summary': 'Pasha Production Report',
     'description': """
         Create production report with detailed information of production.
