@@ -17,4 +17,10 @@
             </xpath>
         </field>
     </record>
+
+    <menuitem name="Inventory"  id="stock.menu_stock_root"
+              groups="stock.group_stock_manager,stock.group_stock_user,pasha_po_invoice.group_grn_only_view"/>
+
+    <menuitem id="stock.in_picking" name="Receipts" parent="stock.menu_stock_transfers"
+                  groups="stock.group_stock_manager,stock.group_stock_user,pasha_po_invoice.group_grn_only_view"/>
 </odoo>

@@ -10,9 +10,10 @@
     "category": "invoice",
     "version": "18.0.1.1.0",
     # any module necessary for this one to work correctly
-    "depends": ['base', 'purchase', 'nm_approval', 'stock', 'purchase_stock', 'account', 'accountant'],
+    "depends": ['base', 'purchase', 'nm_approval', 'stock', 'purchase_stock', 'account', 'accountant', 'mrp'],
     # always loaded
     "data": [
+        "security/pasha_po_invoice_access_group.xml",
         "security/ir.model.access.csv",
         "data/stock_picking_create_invoice_action.xml",
 

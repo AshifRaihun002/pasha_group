@@ -138,7 +138,7 @@
             <field name="name">Admin (View, Edit and Delete)</field>
             <field name="category_id" ref="module_category_po"/>
             <field name="implied_ids"
-                   eval="[(4, ref('misl_rfq.group_po_view_edit')), (4, ref('purchase.group_purchase_manager'))]"/>
+                   eval="[(4, ref('misl_rfq.group_po_view_edit'))]"/>
         </record>
 
         <record id="group_po_send_back_group" model="res.groups">
