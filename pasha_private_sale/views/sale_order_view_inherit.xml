@@ -44,11 +44,14 @@
                     <field name="is_initial_stage" invisible="True"/>
                     <!--                    <button name="button_create_costing" type="object" string="Create Budget" invisible="not is_initial_stage"/>-->
                     <button name="approve_quotation" type="object" string="Approve"
-                            class="btn-primary" invisible="is_approval_toggle"/>
+                            class="btn-primary" invisible="is_approval_toggle"
+                            groups="pasha_private_sale.group_private_sale_approve"/>
                     <button name="button_offer" type="object" string="Offer" class="btn-info"
-                            invisible="not is_offering"/>
+                            invisible="not is_offering"
+                            groups="pasha_private_sale.group_private_sale_offer"/>
                     <button name="action_log_negotiation" type="object" string="Log Negotiation" class="btn-primary"
-                            invisible="not is_negotiation or state == 'sale'"/>
+                            invisible="not is_negotiation or state == 'sale'"
+                            groups="pasha_private_sale.group_private_sale_negotiation"/>
 
                     <button name="action_revise_order" type="object" string="Create Revise Order" class="btn-secondary"
                             invisible="state != 'cancel'"/>
