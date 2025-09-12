@@ -6,9 +6,9 @@
     <menuitem
             id="menu_root"
             name="LC"
-            web_icon="pasha_lc_process,static/description/icon.png"
             sequence="85"
-            groups="pasha_lc_process.group_lc_own"
+            groups="group_lc_ass_manager,group_lc_senior_manager,group_lc_head_scm,group_lc_head_dept,group_pasha_lc_manager"
+            web_icon="pasha_lc_process,static/description/icon.png"
     />
 
     <!-- Configuration Submenu -->
