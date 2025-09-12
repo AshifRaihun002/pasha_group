@@ -14,6 +14,7 @@
     'depends': ['base', 'misl_requisition', 'project_purchase', 'misl_partner'],
 
     'data': [
+        'security/rfq_access_group.xml',
         'security/ir.model.access.csv',
         'security/multi_company_security_rules.xml',
 
