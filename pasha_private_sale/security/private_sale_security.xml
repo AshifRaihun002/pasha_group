@@ -26,6 +26,12 @@
         <field name="comment">Users who can log negotiations in private sales</field>
     </record>
 
+    <record id="group_private_sale_confirm" model="res.groups">
+        <field name="name">Confirm Orders</field>
+        <field name="category_id" ref="module_category_private_sale"/>
+        <field name="comment">Users who can confirm private sale orders</field>
+    </record>
+
     <!-- Legacy Manager Group (updated to use new category) -->
     <record id="pasha_private_sale_group_manager" model="res.groups">
         <field name="name">Private Sale Manager</field>
@@ -33,7 +39,8 @@
         <field name="comment">Full access to Private sale operations</field>
         <field name="implied_ids" eval="[(4, ref('group_private_sale_approve')),
                                           (4, ref('group_private_sale_offer')),
-                                          (4, ref('group_private_sale_negotiation'))]"/>
+                                          (4, ref('group_private_sale_negotiation')),
+                                          (4, ref('group_private_sale_confirm'))]"/>
     </record>
 
     <!-- Record Rules -->

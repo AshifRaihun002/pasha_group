@@ -80,6 +80,7 @@
                     <attribute name="invisible">not (
                         (tender_to_confirm or is_negotiation) and state != 'sale')
                     </attribute>
+                    <attribute name="groups">pasha_private_sale.group_private_sale_confirm</attribute>
                 </xpath>
 
 
