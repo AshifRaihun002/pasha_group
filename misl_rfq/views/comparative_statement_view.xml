@@ -124,5 +124,5 @@
 
     <!--    Menu-->
     <menuitem id="comparative_statement_menu" name="Comparative Statement" action="action_comparative_statement"
-              parent="misl_rfq.root_rfq_menu" sequence="2" groups="misl_rfq.rfq_admin"/>
+              parent="misl_rfq.root_rfq_menu" sequence="2"/>
 </odoo>
