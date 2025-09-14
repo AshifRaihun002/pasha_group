@@ -48,7 +48,7 @@ class InspectionSummary(models.Model):
                 'name': self.external_attachment_name or self.name,
                 'type': 'binary',
                 'datas': self.external_attachment_ids,
-                'res_model': 'document.upload',
+                'res_model': 'stock.picking',
                 'res_id': self.id,
             }])
 
