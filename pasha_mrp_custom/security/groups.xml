@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Operations Group -->
+        <record id="group_manufacturing_operations" model="res.groups">
+            <field name="name">Manufacturing | Operations</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- Production Group -->
+        <record id="group_manufacturing_production" model="res.groups">
+            <field name="name">Manufacturing | Production</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- Assistant Manager (Operation) Group -->
+        <record id="group_assistant_manager_operation" model="res.groups">
+            <field name="name">Assistant Manager (Operation)</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+            <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+        </record>
+
+        <!-- Deputy Manager (Operation) Group -->
+        <record id="group_deputy_manager_operation" model="res.groups">
+            <field name="name">Deputy Manager (Operation)</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- Senior Manager (Operation) Group -->
+        <record id="group_senior_manager_operation" model="res.groups">
+            <field name="name">Senior Manager (Operation)</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- AGM (Operation) Group -->
+        <record id="group_agm_operation" model="res.groups">
+            <field name="name">AGM (Operation)</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- Production Manager Group -->
+        <record id="group_production_manager" model="res.groups">
+            <field name="name">Production Manager</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- Managing Director Group -->
+        <record id="group_managing_director" model="res.groups">
+            <field name="name">Managing Director</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- Head of SCM Group -->
+        <record id="group_head_scm" model="res.groups">
+            <field name="name">Head of SCM</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- Head of Accounts & Finance Group -->
+        <record id="group_head_accounts_finance" model="res.groups">
+            <field name="name">Head of Accounts and Finance</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- Head of Accounts Group -->
+        <record id="group_head_accounts" model="res.groups">
+            <field name="name">Head of Accounts</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- Assistant/Deputy Production Manager Group -->
+        <record id="group_assistant_deputy_production_manager" model="res.groups">
+            <field name="name">Assistant/Deputy Production Manager</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- Store In Charge Group -->
+        <record id="group_store_in_charge" model="res.groups">
+            <field name="name">Store In Charge</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- Head of Admin Group -->
+        <record id="group_head_admin" model="res.groups">
+            <field name="name">Head of Admin</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+    </data>
+</odoo>
