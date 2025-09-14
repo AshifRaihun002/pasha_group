@@ -1,0 +1,21 @@
+<odoo>
+    <data>
+        <!-- Custom security group -->
+        <record id="group_internal_transfer_validate" model="res.groups">
+            <field name="name">Internal Transfer Validate Access</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <!-- Inherit stock.picking form view -->
+        <record id="view_picking_form_inherit_validate" model="ir.ui.view">
+            <field name="name">stock.picking.form.validate.restrict</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.view_picking_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='button_validate']" position="attributes">
+                    <attribute name="groups">sales_delivery_report.group_internal_transfer_validate</attribute>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
