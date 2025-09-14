@@ -99,6 +99,7 @@
                                 type="object"
                                 class="oe_highlight"/>
                         <button string="Approve"
+                                confirm="Are you sure you want to approve this requisition?"
                                 invisible=" state != 'confirmed'"
                                 name="approve"
                                 type="object"
