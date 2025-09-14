@@ -68,7 +68,7 @@ class InheritedStockPicking(models.Model):
                 'name': self.attachment_name or self.name,
                 'type': 'binary',
                 'datas': self.attachment_ids,
-                'res_model': 'document.upload',
+                'res_model': 'stock.picking',
                 'res_id': self.id,
             }])
 
@@ -77,7 +77,7 @@ class InheritedStockPicking(models.Model):
                 'name': self.secondary_attachment_name or self.name,
                 'type': 'binary',
                 'datas': self.secondary_attachment_ids,
-                'res_model': 'document.upload',
+                'res_model': 'stock.picking',
                 'res_id': self.id,
             }])
 
@@ -86,7 +86,7 @@ class InheritedStockPicking(models.Model):
                 'name': self.receiving_attachment_name or self.name,
                 'type': 'binary',
                 'datas': self.receiving_report_attach_ids,
-                'res_model': 'document.upload',
+                'res_model': 'stock.picking',
                 'res_id': self.id,
             }])
 

@@ -10,13 +10,14 @@
     'website': "https://mirinfosys.com/",
 
     'category': 'ERP',
-    'version': '18.0.2.0.1',
+    'version': '18.0.2.0.3',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'quality_repair', 'stock', 'pasha_private_sale'],
 
     # always loaded
     'data': [
+        'security/security.xml',
         'security/ir.model.access.csv',
         'views/inherited_quality_check_views.xml',
         'views/templates.xml',
@@ -29,8 +30,5 @@
         'wizard/qc_repair_wizard_view.xml',
     ],
     # only loaded in demonstration mode
-    'demo': [
-        'demo/demo.xml',
-    ],
     'license': 'LGPL-3',
 }

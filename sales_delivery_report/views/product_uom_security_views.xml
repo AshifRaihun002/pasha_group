@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- UoM Form View -->
+        <record id="view_uom_form_inherit_caps" model="ir.ui.view">
+            <field name="name">uom.uom.form.inherit.matrix</field>
+            <field name="model">uom.uom</field>
+            <field name="inherit_id" ref="uom.product_uom_form_view"/>
+            <field name="arch" type="xml">
+                <!-- Restrict editing -->
+                <xpath expr="//sheet" position="attributes">
+                    <attribute name="readonly">id != False</attribute>
+                    <attribute name="groups">sales_delivery_report.grp_cap_uom_manage</attribute>
+                </xpath>
+                <!-- Restrict Archive/Delete -->
+                <xpath expr="//field[@name='active']" position="attributes">
+                    <attribute name="groups">sales_delivery_report.grp_cap_uom_delete</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- UoM Category Form View -->
+        <record id="view_uom_categ_form_inherit_caps" model="ir.ui.view">
+            <field name="name">uom.category.form.inherit.matrix</field>
+            <field name="model">uom.category</field>
+            <field name="inherit_id" ref="uom.product_uom_categ_form_view"/>
+            <field name="arch" type="xml">
+                <!-- Restrict editing -->
+                <xpath expr="//sheet" position="attributes">
+                    <attribute name="readonly">id != False</attribute>
+                    <attribute name="groups">sales_delivery_report.grp_cap_uom_categ_manage</attribute>
+                </xpath>
+                <!-- Restrict Archive/Delete -->
+                <xpath expr="//field[@name='active']" position="attributes">
+                    <attribute name="groups">sales_delivery_report.grp_cap_uom_categ_delete</attribute>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

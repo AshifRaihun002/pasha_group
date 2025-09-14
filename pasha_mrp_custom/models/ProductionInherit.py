@@ -315,3 +315,25 @@ class InheritMasterRequisition(models.Model):
     _inherit = 'requisition.master'
 
     mo_origin = fields.Char(string='Manufacturing Order Ref', copy=False, readonly=True)
+
+    def action_create_internal_transfer(self):
+        res = super().action_create_internal_transfer()
+        if isinstance(res, dict):
+            ctx = res.get("context", {}) or {}
+            ctx.update({
+                "default_mo_origin_ref": True if self.mo_origin else False
+            })
+            res["context"] = ctx
+        return res
+
+class InheritStockPicking(models.Model):
+    _inherit = 'stock.move'
+
+    mo_origin_ref = fields.Boolean(string='From Manufacturing Order', default=False)
+
+    def unlink(self):
+        for move in self:
+            if move.mo_origin_ref:
+                raise UserError(_("You cannot delete this Move Line because it is linked to an MO Origin"))
+        return super().unlink()
+

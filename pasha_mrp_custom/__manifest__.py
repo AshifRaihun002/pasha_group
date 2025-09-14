@@ -1,6 +1,6 @@
 {
     'name': 'Pasha MRP Custom',
-    'version': '18.0.1.1.9',
+    'version': '18.0.1.2.0',
     'summary': 'Manufacturing Customization',
     'description': """
         Manufacturing customization
@@ -19,6 +19,7 @@
         'views/inherited_store_requisition_view.xml',
         'views/repair_order_inherit.xml',
         'views/product_template_inherit.xml',
+        'views/inherited_stock_picking_view.xml',
         'wizards/mrp_scrap_wizard.xml',
     ],
     'installable': True,

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+    <data>
+        <record id="view_product_form_inherit_caps" model="ir.ui.view">
+            <field name="name">product.template.form.inherit.matrix</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_only_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet" position="attributes">
+                    <attribute name="readonly">id != False</attribute>
+                    <attribute name="groups">sales_delivery_report.grp_cap_product_manage</attribute>
+                </xpath>
+
+                <!-- Hide 'Archive/Delete' only if delete cap exists -->
+                <xpath expr="//field[@name='active']" position="attributes">
+                    <attribute name="groups">sales_delivery_report.grp_cap_product_delete</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_product_variant_form_inherit_caps" model="ir.ui.view">
+            <field name="name">product.variant.form.inherit.matrix</field>
+            <field name="model">product.product</field>
+            <field name="inherit_id" ref="product.product_normal_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet" position="attributes">
+                    <attribute name="readonly">id != False</attribute>
+                    <attribute name="groups">sales_delivery_report.grp_cap_product_manage</attribute>
+                </xpath>
+
+                <!-- Hide 'Archive/Delete' only if delete cap exists -->
+                <xpath expr="//field[@name='active']" position="attributes">
+                    <attribute name="groups">sales_delivery_report.grp_cap_product_delete</attribute>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>
