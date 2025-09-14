@@ -104,6 +104,7 @@
             </xpath>
             <xpath expr="//button[@name='action_set_won_rainbowman']" position="after">
                 <button string="New Quotation" name="action_quotations_view" type="object" class="oe_highlight"
+                        groups="crm_product_quotation.group_crm_new_quotation"
                         invisible="type == 'lead' or probability == 0 or not active or is_crm_quotation"/>
             </xpath>
             <xpath expr="//button[@name='action_schedule_meeting']" position="before">
@@ -143,6 +144,11 @@
                         </list>
                     </field>
                 </page>
+            </xpath>
+
+            <!-- Apply group restriction to Convert to Opportunity button -->
+            <xpath expr="//button[@name='%(crm.action_crm_lead2opportunity_partner)d']" position="attributes">
+                <attribute name="groups">crm_product_quotation.group_crm_convert_opportunity</attribute>
             </xpath>
         </field>
     </record>
