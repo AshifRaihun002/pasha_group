@@ -76,8 +76,10 @@
 
                 <xpath expr="//header/button[@name='button_confirm']" position="after">
                     <button name="approve_po" type="object" string="Approve" class="oe_highlight btn-info"
+                            groups="misl_rfq.group_po_approve_group"
                             invisible="state in ('purchase','done','cancel') or not is_user_approver"/>
                     <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
+                            groups="misl_rfq.group_po_send_back_group"
                             invisible="state not in ('draft','sent')"
                     />
                 </xpath>
@@ -174,7 +176,7 @@
                     <page string="Terms and Conditions" name="terms_and_conditions">
                         <group>
                             <field name="terms_and_conditions_id" readonly="state in ('purchase','done','cancel')"
-                                       force_save="1"/>
+                                   force_save="1"/>
                             <field name="terms_and_conditions" readonly="state in ('purchase','done','cancel')"
                                    force_save="1"/>
                         </group>
@@ -205,8 +207,13 @@
 
         <!-- Rename Purchase to Supply Chain -->
         <record id="purchase.menu_purchase_root" model="ir.ui.menu">
+            <field name="groups_id" eval="[(5, 0, 0)]"/>
+            <!-- Assign access only to the erp_manager group -->
+            <field name="groups_id"
+                   eval="[(6, 0, [ref('misl_rfq.group_misl_po_only_view')])]"/>
             <field name="name">Supply Chain</field>
         </record>
+
 
     </data>
 </odoo>

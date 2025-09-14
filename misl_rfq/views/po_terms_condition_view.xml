@@ -36,7 +36,11 @@
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_po_terms_condition_list"/>
     </record>
-    <!-- Menu Item to access BRAC Evaluation Criteria -->
+
+    <menuitem id="purchase.menu_purchase_config" name="Configuration" parent="purchase.menu_purchase_root" sequence="100" groups="misl_rfq.group_po_view_edit"/>
+
     <menuitem action="action_po_terms_condition" id="menu_po_terms_condition" name="Terms And Condition"
-              parent="purchase.menu_purchase_config" sequence="17"/>
+          groups="misl_rfq.group_po_view_edit"
+          parent="purchase.menu_purchase_config" sequence="17"/>
+
 </odoo>
