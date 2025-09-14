@@ -958,7 +958,7 @@
                     <button string="Store Requisitions" type="object" class="oe_stat_button" icon="fa-list-alt"
                             name="action_requisition_master_list_counted"
                             invisible="master_requisition_count == 0 and requisition_type != 'budget'"
-                            groups="misl_requisition.misl_requisition_master">
+                            groups="misl_requisition.misl_requisition_master,misl_requisition.misl_requisition_viewer_editor,misl_requisition.misl_requisition_reader">
                         <field name="master_requisition_count" string="Store Requisitions" widget="statinfo"/>
                     </button>
                 </xpath>

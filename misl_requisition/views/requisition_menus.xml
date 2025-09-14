@@ -3,7 +3,7 @@
     <data>
 
         <menuitem name="Requisition" id="requisition_main_menu" web_icon="misl_requisition,static/description/icon.png"
-                  groups="misl_requisition_user"/>
+                  groups="misl_requisition_user,misl_requisition_viewer_editor"/>
 
         <menuitem name="Requisition" id="requisition_sidebar_menu" sequence="5" parent="requisition_main_menu"/>
         <!--        <menuitem name="Plan" id="budget_sidebar_menu" sequence="10" parent="requisition_main_menu" action="action_requisition_budget_list" groups="misl_requisition_budget"/>-->
@@ -17,7 +17,7 @@
                   sequence='10' parent="requisition_main_menu" groups="misl_requisition_all"/>
         <menuitem name="Store Requisition" id="requisition_master_type" action="action_requisition_master_type"
                   sequence="1" parent="requisition_main_menu"
-                  groups="misl_requisition_master,misl_requisition_viewer_editor"/>
+                  groups="misl_requisition_master,misl_requisition_viewer_editor,misl_requisition_reader"/>
         <menuitem name="General Requisition" id="general_requisition_master_type"
                   groups="misl_requisition.misl_general_requisition_master"
                   action="action_general_requisition_master_type"
