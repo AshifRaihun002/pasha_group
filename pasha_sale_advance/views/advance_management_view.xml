@@ -146,7 +146,8 @@
                             <field name="note" readonly="state in ('post', 'adjusted', 'cancel')"/>
 
                             <!--   for lc operations(below)-->
-                            <field name="currency_id" groups="base.group_multi_currency" force_save="1" readonly="1"/>
+                            <field name="currency_id" groups="base.group_multi_currency"
+                                   force_save="1" readonly="1" invisible="1"/>
 
                         </group>
                     </group>
