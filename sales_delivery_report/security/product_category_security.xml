@@ -22,7 +22,7 @@
 
         <!--  Extend Role 2 (Store In Charge)  -->
         <record id="grp_role_2_store_incharge_category" model="res.groups">
-            <field name="name">Role 2 / Store In Charge (Production): Product Category Access</field>
+            <field name="name">Role 2/Store In Charge (Production): Product Category(Read And Create/Edit)</field>
             <field name="category_id" ref="base.module_category_inventory"/>
             <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_product_category_read')),
                                              (4, ref('sales_delivery_report.grp_cap_product_category_manage'))]"/>
