@@ -2,7 +2,7 @@
 {
     'name': 'MISL RFQ',
 
-    'version': '18.0.1.5.7',
+    'version': '18.0.1.5.8',
 
     'category': 'Purchase',
     'summary': 'Requisition For Quotation',
@@ -14,6 +14,7 @@
     'depends': ['base', 'misl_requisition', 'project_purchase', 'misl_partner'],
 
     'data': [
+        'security/rfq_access_group.xml',
         'security/ir.model.access.csv',
         'security/multi_company_security_rules.xml',
 
