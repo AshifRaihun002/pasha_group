@@ -6,7 +6,9 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="button_approve_advance" type="object" string="Approve" class="btn-outline-success"
+                    <button name="button_approve_advance" type="object"
+                            confirm="Are you sure you want to approve?"
+                            string="Approve" class="btn-outline-success"
                             invisible="state != 'draft'" groups="pasha_sale_advance.sale_advance_approver"/>
 
                     <button name="button_post_journal_entry" type="object" string="Post Journal Entry"
