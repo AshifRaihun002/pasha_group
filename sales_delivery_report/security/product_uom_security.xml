@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- CAP: Rights for UoM -->
+        <record id="grp_cap_uom_read" model="res.groups">
+            <field name="name">CAP: UoM Read</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <record id="grp_cap_uom_manage" model="res.groups">
+            <field name="name">CAP: UoM Create/Edit</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <record id="grp_cap_uom_delete" model="res.groups">
+            <field name="name">CAP: UoM Delete</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <!-- CAP: Rights for UoM Category -->
+        <record id="grp_cap_uom_categ_read" model="res.groups">
+            <field name="name">CAP: UoM Category Read</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <record id="grp_cap_uom_categ_manage" model="res.groups">
+            <field name="name">CAP: UoM Category Create/Edit</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <record id="grp_cap_uom_categ_delete" model="res.groups">
+            <field name="name">CAP: UoM Category Delete</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <!-- Extend Role 2 (Store Incharge: Read + Manage, but no Delete) -->
+        <record id="grp_role_2_store_incharge" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_uom_read')),
+                                             (4, ref('sales_delivery_report.grp_cap_uom_manage')),
+                                             (4, ref('sales_delivery_report.grp_cap_uom_categ_read')),
+                                             (4, ref('sales_delivery_report.grp_cap_uom_categ_manage'))]"/>
+        </record>
+
+        <!-- Extend Role 8 (DM SCM: Full CRUD) -->
+        <record id="grp_role_8_store_incharge" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_uom_read')),
+                                             (4, ref('sales_delivery_report.grp_cap_uom_manage')),
+                                             (4, ref('sales_delivery_report.grp_cap_uom_delete')),
+
+                                             (4, ref('sales_delivery_report.grp_cap_uom_categ_read')),
+                                             (4, ref('sales_delivery_report.grp_cap_uom_categ_manage')),
+                                             (4, ref('sales_delivery_report.grp_cap_uom_categ_delete'))]"/>
+        </record>
+
+    </data>
+</odoo>

@@ -28,6 +28,18 @@
             <field name="groups" eval="[(4, ref('misl_requisition.misl_requisition_user'))]"/>
         </record>
 
+        <!--   SR  Requisition Viewer/Editor -->
+        <record id="misl_requisition_viewer_editor_rule" model="ir.rule">
+            <field name="name">Requisition View/Edit</field>
+            <field name="model_id" ref="misl_requisition.model_requisition_master"/>
+
+            <field name="domain_force">[
+                ('requisition_type', '=', 'use')
+                ]
+            </field>
+            <field name="groups" eval="[(4, ref('misl_requisition.misl_requisition_viewer_editor'))]"/>
+        </record>
+
         <record id="requisition_operating_unit_rule_admin" model="ir.rule">
             <field name="name">Requisition Admin Rule</field>
             <field name="model_id" ref="misl_requisition.model_requisition_master"/>
