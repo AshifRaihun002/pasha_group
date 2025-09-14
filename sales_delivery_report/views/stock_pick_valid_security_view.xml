@@ -2,7 +2,7 @@
     <data>
         <!-- Custom security group -->
         <record id="group_internal_transfer_validate" model="res.groups">
-            <field name="name">Internal Transfer Validate Access</field>
+            <field name="name">CAP: Internal Transfer Validate Access</field>
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
 
