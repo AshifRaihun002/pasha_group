@@ -1,0 +1,46 @@
+<odoo>
+    <data>
+        <!-- Base group -->
+        <record id="grp_role_2_store_incharge" model="res.groups">
+            <field name="name">Role 2 / Store In Charge (Production)</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+
+        <!-- CAP: Rights: Read -->
+        <record id="grp_cap_product_read" model="res.groups">
+            <field name="name">CAP: Product Read</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+        <!-- Create/Edit -->
+        <record id="grp_cap_product_manage" model="res.groups">
+            <field name="name">CAP: Product Create/Edit</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+        <!--    Delete Rights    -->
+        <record id="grp_cap_product_delete" model="res.groups">
+            <field name="name">CAP: Product Delete</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <!-- Extend Role 2 with implied rights -->
+        <record id="grp_role_2_store_incharge" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_product_manage')),
+                                             (4, ref('sales_delivery_report.grp_cap_product_read'))]"/>
+        </record>
+
+
+        <!--  All access(CRUD) group -->
+        <record id="grp_role_8_store_incharge" model="res.groups">
+            <field name="name">User Role 8 / DM SCM: Can Delete Product</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <!--        Extend Role 8 with implied rights-->
+        <record id="grp_role_8_store_incharge" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_product_read')),
+                                             (4, ref('sales_delivery_report.grp_cap_product_manage')),
+                                             (4, ref('sales_delivery_report.grp_cap_product_delete'))]"/>
+        </record>
+    </data>
+</odoo>

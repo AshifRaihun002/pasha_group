@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Internal Transfer List View Inherit -->
+<!--        <record id="view_internal_transfer_list_inherit_caps" model="ir.ui.view">-->
+<!--            <field name="name">stock.picking.internal.list.inherit.matrix</field>-->
+<!--            <field name="model">stock.picking</field>-->
+<!--            <field name="inherit_id" ref="stock.vpicklist"/>-->
+<!--            <field name="arch" type="xml">-->
+<!--                &lt;!&ndash; Restrict Create/Delete unless user has Manage/Delete rights &ndash;&gt;-->
+<!--                <xpath expr="//list" position="attributes">-->
+<!--                    &lt;!&ndash;                    <attribute name="create">false</attribute>&ndash;&gt;-->
+<!--                    &lt;!&ndash;                    <attribute name="delete">false</attribute>&ndash;&gt;-->
+
+<!--                    <attribute name="readonly">id != False</attribute>-->
+<!--                    <attribute name="groups">-->
+<!--                        sales_delivery_report.grp_cap_internal_transfer_manage,sales_delivery_report.grp_cap_internal_transfer_delete-->
+<!--                    </attribute>-->
+<!--                </xpath>-->
+<!--            </field>-->
+<!--        </record>-->
+
+        <!-- Internal Transfer Form View Inherit -->
+        <record id="view_internal_transfer_form_inherit_caps" model="ir.ui.view">
+            <field name="name">stock.picking.internal.form.inherit.matrix</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.view_picking_form"/>
+            <field name="arch" type="xml">
+                <!-- Restrict editing unless user has Manage rights -->
+                <xpath expr="//sheet" position="attributes">
+                    <attribute name="readonly">id != False</attribute>
+                    <attribute name="groups">sales_delivery_report.grp_cap_internal_transfer_manage</attribute>
+                </xpath>
+
+                <!-- Hide 'Archive/Delete' unless user has Delete rights -->
+                <!--                <xpath expr="//field[@name='active']" position="attributes">-->
+                <!--                    <attribute name="groups">sales_delivery_report.grp_cap_internal_transfer_delete</attribute>-->
+                <!--                </xpath>-->
+            </field>
+        </record>
+
+    </data>
+</odoo>

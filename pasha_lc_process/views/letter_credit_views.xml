@@ -586,9 +586,9 @@
             id="lc_menu"
             name="Letter of Credit"
             parent="pasha_lc_process.menu_root"
-            groups="pasha_lc_process.group_lc_own"
             action="lc_action_window"
-            sequence="10"/>
+            sequence="10"
+            groups="group_lc_ass_manager,group_lc_senior_manager,group_lc_head_scm,group_lc_head_dept,group_pasha_lc_manager"/>
 
 
 </odoo>

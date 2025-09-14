@@ -6,13 +6,13 @@
     "description": """PASHA Tender.""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.1.3.7",
+    "version": "18.0.1.3.9",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "account", "product", "purchase", "misl_money_requisition", "calendar", "sale", 'misl_rfq'],
     # always loaded
     "data": [
-        "security/ir.model.access.csv",
         "security/multi_company_security_rules.xml",
+        "security/ir.model.access.csv",
 
         "data/tender_submission_email_template.xml",
         "data/tender_seq.xml",

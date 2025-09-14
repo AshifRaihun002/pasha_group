@@ -72,7 +72,7 @@
 
         <!-- Tender Opening Menu -->
         <menuitem name="Tender Opening Status" id="tender_opening_status_menu" parent="pasha_tender.tender_list_root"
-                  action="tender_opening_status_act_window" sequence="4" groups="pasha_tender.tender_admin"/>
+                  action="tender_opening_status_act_window" sequence="4" groups="pasha_tender.group_tender_only_view"/>
 
     </data>
 </odoo>

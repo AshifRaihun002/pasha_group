@@ -135,8 +135,7 @@
         </record>
 
         <!-- Menu Item -->
-        <menuitem id="menu_quotation_order" name="Quotation Order"  groups="misl_rfq.rfq_admin"
-                  parent="misl_rfq.root_rfq_menu" action="quotation_order_act_window" sequence="3"/>
+        <menuitem id="menu_quotation_order" name="Quotation Order"  parent="misl_rfq.root_rfq_menu" action="quotation_order_act_window" sequence="3"/>
 
     </data>
 </odoo>

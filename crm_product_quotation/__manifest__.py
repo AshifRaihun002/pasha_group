@@ -1,6 +1,6 @@
 {
     "name" : "Pipeline/CRM Product to Quotation",
-    "version" : "18.0.0.0.9",
+    "version" : "18.0.1.1.2",
     "category" : "Sales",
     'summary': 'Pipeline Product to Quotation CRM Product to Sales Order',
     "description": """
@@ -17,8 +17,10 @@
         'sale_crm',
         'pasha_private_sale',
         'misl_partner',
+        'crm_iap_mine',
     ],
     "data": [
+          'security/security.xml',
           'security/ir.model.access.csv',
           'views/crm_lead_inherit.xml',
           'views/sale_crm_view.xml',          
@@ -28,4 +30,3 @@
     "installable": True,
 
 }
-

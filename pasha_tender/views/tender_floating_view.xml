@@ -405,22 +405,22 @@
         </record>
 
         <menuitem name="Tender Preparation" id="tender_main_menu" web_icon="pasha_tender,static/description/icon.png"
-                  groups="pasha_tender.tender_admin"/>
+                  groups="pasha_tender.group_tender_only_view"/>
 
         <menuitem name="Tender" id="tender_manu" parent="pasha_tender.tender_main_menu" sequence="2"
-                  groups="pasha_tender.tender_admin"/>
+                  groups="pasha_tender.group_tender_only_view"/>
 
         <menuitem name="Tender Floating" id="tender_floating_menu" parent="pasha_tender.tender_manu"
-                  action="tender_floating_act_window" sequence="2" groups="pasha_tender.tender_admin"/>
+                  action="tender_floating_act_window" sequence="2" groups="pasha_tender.group_tender_only_view"/>
 
         <menuitem name="Purchased Tenders" id="tender_purchased_menu" parent="pasha_tender.tender_manu"
-                  action="tender_purchased_act_window" sequence="3" groups="pasha_tender.tender_admin"/>
+                  action="tender_purchased_act_window" sequence="3" groups="pasha_tender.group_tender_only_view"/>
 
         <menuitem name="Selected Tenders" id="tender_selection_state_menu" parent="pasha_tender.tender_manu"
-                  action="tender_selection_state_act_window" sequence="4" groups="pasha_tender.tender_admin"/>
+                  action="tender_selection_state_act_window" sequence="4" groups="pasha_tender.group_tender_only_view"/>
 
         <menuitem name="Awarded Tenders" id="tender_awarded_menu" parent="pasha_tender.tender_manu"
-                  action="tender_awarded_act_window" sequence="1" groups="pasha_tender.tender_admin"/>
+                  action="tender_awarded_act_window" sequence="1" groups="pasha_tender.group_tender_only_view"/>
 
     </data>
 </odoo>

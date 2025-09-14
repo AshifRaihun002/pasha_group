@@ -6,13 +6,31 @@
             <field name="description">Helps you handle your sale advance</field>
         </record>
 
+        <record id="group_tender_only_view" model="res.groups">
+            <field name="name">View</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_tender"/>
+        </record>
+
+        <record id="group_tender_view_edit" model="res.groups">
+            <field name="name">View and Edit</field>
+            <field name="category_id" ref="module_category_tender"/>
+            <field name="implied_ids" eval="[(4, ref('pasha_tender.group_tender_only_view'))]"/>
+        </record>
+
         <record id="tender_admin" model="res.groups">
-            <field name="name">Admin</field>
+            <field name="name">Admin (View Edit and Delete)</field>
             <field name="category_id" ref="pasha_tender.module_category_tender"/>
+            <field name="implied_ids" eval="[(4, ref('pasha_tender.group_tender_view_edit'))]"/>
         </record>
 
         <record id="tender_accounts" model="res.groups">
             <field name="name">Accounts</field>
+            <field name="category_id" ref="pasha_tender.module_category_tender"/>
+        </record>
+
+        <record id="tender_bg_pg_apg" model="res.groups">
+            <field name="name">BG PG &amp; APG</field>
             <field name="category_id" ref="pasha_tender.module_category_tender"/>
         </record>
 

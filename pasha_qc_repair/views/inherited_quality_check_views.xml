@@ -10,7 +10,9 @@
                             string="Repair Orders"
                             type="object"
                             icon="fa-building"
-                            class="oe_stat_button" invisible="repair_order_count == 0">
+                            class="oe_stat_button"
+                            groups="pasha_qc_repair.group_quality_repair_access"
+                            invisible="repair_order_count == 0">
                         <field name="repair_order_count" widget="statinfo" string="Repair Orders"/>
                     </button>
 
@@ -18,7 +20,9 @@
                             string="Scrap Orders"
                             type="object"
                             icon="fa-trash"
-                            class="oe_stat_button" invisible="scrap_order_count == 0">
+                            class="oe_stat_button"
+                            groups="pasha_qc_repair.group_quality_scrap_access"
+                            invisible="scrap_order_count == 0">
                         <field name="scrap_order_count" widget="statinfo" string="Scrap Orders"/>
                     </button>
                 </xpath>

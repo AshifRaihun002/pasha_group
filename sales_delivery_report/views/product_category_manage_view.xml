@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- Product Category Form View Inherit -->
+        <record id="view_product_category_form_inherit_caps" model="ir.ui.view">
+            <field name="name">product.category.form.inherit.matrix</field>
+            <field name="model">product.category</field>
+            <field name="inherit_id" ref="product.product_category_form_view"/>
+            <field name="arch" type="xml">
+                <!-- Restrict editing unless user has Manage rights -->
+                <xpath expr="//sheet" position="attributes">
+                    <attribute name="readonly">id != False</attribute>
+                    <attribute name="groups">sales_delivery_report.grp_cap_product_category_manage</attribute>
+                </xpath>
+
+                <!-- Hide 'Active/Archive/Delete' unless user has Delete rights -->
+<!--                <xpath expr="//field[@name='active']" position="attributes">-->
+<!--                    <attribute name="groups">sales_delivery_report.grp_cap_product_category_delete</attribute>-->
+<!--                </xpath>-->
+            </field>
+        </record>
+    </data>
+</odoo>

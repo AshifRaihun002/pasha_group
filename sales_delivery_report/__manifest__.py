@@ -10,24 +10,30 @@ Long description of module's purpose
 
     'author': "Mazharul Islam Bhuiyan",
     'website': "https://mirinfosys.com/",
-
-    # Categories can be used to filter modules in modules listing
-    # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
-    # for the full list
     'category': 'ERP-Sales',
-    'version': '18.0.1.0.5',
-
-    # any module necessary for this one to work correctly
-    'depends': ['base', 'project', 'pasha_qc_repair', 'report_xlsx', 'stock', 'sale_management', 'mail'],
+    'version': '18.0.1.0.7',
+    'depends': ['base', 'project', 'pasha_qc_repair', 'report_xlsx', 'stock', 'sale_management', 'mail', 'product'],
 
     # always loaded
     'data': [
+        'security/product_category_security.xml',
+        'security/product_management_security.xml',
+        'security/product_uom_security.xml',
+        'security/internal_transfer_security.xml',
+        'security/internal_transfer_rec_rule.xml',
+
         'security/ir.model.access.csv',
         'data/mail_template.xml',
 
         'views/sales_delivery_menu.xml',
         'views/delivery_report_year_views.xml',
         'views/inherit_stock_picking_mail_view.xml',
+        'views/product_management_views.xml',
+        'views/product_category_manage_view.xml',
+        'views/product_uom_security_views.xml',
+        'views/stock_pick_valid_security_view.xml',
+        'views/internal_transfer_security_view.xml',
+
         'wizard/customer_ppl_delivery_wizard_views.xml',
         'wizard/ld_calculation_wizard_views.xml',
         'wizard/sales_collection_report_wizard_views.xml',

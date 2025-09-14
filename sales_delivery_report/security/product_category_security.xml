@@ -1,0 +1,41 @@
+<odoo>
+    <data>
+        <!--  CAP Groups for Product Category  -->
+
+        <!-- CAP: Rights: Read -->
+        <record id="grp_cap_product_category_read" model="res.groups">
+            <field name="name">CAP: Product Category Read</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <!-- Create/Edit -->
+        <record id="grp_cap_product_category_manage" model="res.groups">
+            <field name="name">CAP: Product Category Create/Edit</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <!-- Delete Rights -->
+        <record id="grp_cap_product_category_delete" model="res.groups">
+            <field name="name">CAP: Product Category Delete</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <!--  Extend Role 2 (Store In Charge)  -->
+        <record id="grp_role_2_store_incharge_category" model="res.groups">
+            <field name="name">Role 2 / Store In Charge (Production): Product Category Access</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_product_category_read')),
+                                             (4, ref('sales_delivery_report.grp_cap_product_category_manage'))]"/>
+        </record>
+
+        <!--  Extend Role 8 (DM SCM)  -->
+        <record id="grp_role_8_dm_scm_category" model="res.groups">
+            <field name="name">Role 8 / DM (SCM): Product Category Full Access</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_product_category_read')),
+                                             (4, ref('sales_delivery_report.grp_cap_product_category_manage')),
+                                             (4, ref('sales_delivery_report.grp_cap_product_category_delete'))]"/>
+        </record>
+    </data>
+</odoo>
+

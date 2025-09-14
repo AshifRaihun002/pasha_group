@@ -166,8 +166,8 @@
         </record>
 
         <!-- Menu Item -->
-        <menuitem id="root_rfq_menu" name="RFQ" web_icon="misl_rfq,static/description/icon.png"  groups="misl_rfq.rfq_admin" sequence="40"/>
+        <menuitem id="root_rfq_menu" name="RFQ" web_icon="misl_rfq,static/description/icon.png" sequence="40"/>
         <menuitem id="menu_request_for_quotation" name="Requests for Quotation" parent="misl_rfq.root_rfq_menu"
-                  groups="misl_rfq.rfq_admin" action="action_request_for_quotation" sequence="1"/>
+                   action="action_request_for_quotation" sequence="1"/>
     </data>
 </odoo>
