@@ -31,3 +31,4 @@ sales_delivery_report.cap_internal_transfer_read,Internal Transfer Read,stock.mo
 sales_delivery_report.cap_internal_transfer_manage,Internal Transfer Manage,stock.model_stock_picking,sales_delivery_report.grp_cap_internal_transfer_manage,1,1,1,0
 sales_delivery_report.cap_internal_transfer_delete,Internal Transfer Delete,stock.model_stock_picking,sales_delivery_report.grp_cap_internal_transfer_delete,1,1,1,1
 
+

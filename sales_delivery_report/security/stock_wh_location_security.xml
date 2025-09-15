@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- CAP: Rights for WH Read-->
+        <record id="grp_cap_wh_read" model="res.groups">
+            <field name="name">CAP: Warehouse Read</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <!-- CAP: Rights for WH Create and Edit -->
+        <record id="grp_cap_wh_create_edit" model="res.groups">
+            <field name="name">CAP: Warehouse Credit And Edit</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+
+        <!-- CAP: Rights for Location -->
+        <record id="grp_cap_wh_location_read" model="res.groups">
+            <field name="name">CAP: Warehouse Location Read</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+
+        <!-- CAP: Rights for Location Create and Edit-->
+        <record id="grp_cap_wh_location_create_edit" model="res.groups">
+            <field name="name">CAP: Warehouse Location Create and Edit</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+    </data>
+</odoo>

@@ -11,7 +11,7 @@ Long description of module's purpose
     'author': "Mazharul Islam Bhuiyan",
     'website': "https://mirinfosys.com/",
     'category': 'ERP-Sales',
-    'version': '18.0.1.0.7',
+    'version': '18.0.1.0.8',
     'depends': ['base', 'project', 'pasha_qc_repair', 'report_xlsx', 'stock', 'sale_management', 'mail', 'product'],
 
     # always loaded
@@ -20,6 +20,7 @@ Long description of module's purpose
         'security/product_management_security.xml',
         'security/product_uom_security.xml',
         'security/internal_transfer_security.xml',
+        'security/stock_wh_location_security.xml',
         'security/internal_transfer_rec_rule.xml',
 
         'security/ir.model.access.csv',
@@ -33,7 +34,6 @@ Long description of module's purpose
         'views/product_uom_security_views.xml',
         'views/stock_pick_valid_security_view.xml',
         'views/internal_transfer_security_view.xml',
-
         'wizard/customer_ppl_delivery_wizard_views.xml',
         'wizard/ld_calculation_wizard_views.xml',
         'wizard/sales_collection_report_wizard_views.xml',
