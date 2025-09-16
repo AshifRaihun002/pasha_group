@@ -9,6 +9,13 @@
 
 
         <!-- money requisition security -->
+        <!--        Money/IOU Disbursement access -->
+        <record id="misl_iou_disbursement_admin_group" model="res.groups">
+            <field name="name">IOU/Money Disbursement Admin</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
+        </record>
+        <!--        Money/IOU Disbursement access (Ends) -->
+
         <record id="misl_money_requisitions" model="res.groups">
             <field name="name">Money Requisitions</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>

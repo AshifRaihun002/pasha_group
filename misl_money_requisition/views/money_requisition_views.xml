@@ -53,7 +53,8 @@
                         <!--  iou disburse button -->
                         <button string="Disburse" name="action_create_journal_entry" type="object" class="oe_highlight"
                                 invisible="state in ('confirmed','cancel','draft','disbursed', 'adjusted', 'closed')"
-                                confirm="Are you sure you want to disburse this IOU?"/>
+                                confirm="Are you sure you want to disburse this IOU?"
+                                groups="misl_money_requisition.misl_iou_disbursement_admin_group"/>
                         <!--  iou disburse button(ends) -->
 
                         <!--  adjusting amount(emp-acc)-->
