@@ -17,7 +17,7 @@ class ActualCostPrintReportWizard(models.TransientModel):
     #     'res.partner',
     #     string='Customers',
     # )
-    project_id = fields.Many2one("project.project", string="Project")
+    project_id = fields.Many2one("project.project", string="Project",  required=True)
 
     # date_from = fields.Date(string='From Date', default=lambda self: date.today().replace(day=1))
     # date_to = fields.Date(string='To Date', default=lambda self: date.today())
@@ -68,8 +68,8 @@ class ActualCostPrintReportWizard(models.TransientModel):
     def _get_budget_actual_data(self):
         # Use a more efficient domain construction
         domain = [
-            ('company_id', '=', self.company_id.id),
-            ('state', 'in', ['draft', 'confirmed', 'progress', 'done', 'cancel'])
+            # ('company_id', '=', self.company_id.id),
+            # ('state', 'in', ['draft', 'confirmed', 'progress', 'done', 'cancel'])
         ]
 
         if self.project_id:
