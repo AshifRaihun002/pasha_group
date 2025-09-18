@@ -13,14 +13,14 @@ class ActualCostPrintReportWizard(models.TransientModel):
         default=lambda self: self.env.company,
         required=True  # Make company selection mandatory
     )
-    partner_id = fields.Many2one(
-        'res.partner',
-        string='Customers',
-    )
+    # partner_id = fields.Many2one(
+    #     'res.partner',
+    #     string='Customers',
+    # )
     project_id = fields.Many2one("project.project", string="Project")
 
-    date_from = fields.Date(string='From Date', default=lambda self: date.today().replace(day=1))
-    date_to = fields.Date(string='To Date', default=lambda self: date.today())
+    # date_from = fields.Date(string='From Date', default=lambda self: date.today().replace(day=1))
+    # date_to = fields.Date(string='To Date', default=lambda self: date.today())
 
     def action_print_report(self):
         self.ensure_one()
@@ -32,9 +32,9 @@ class ActualCostPrintReportWizard(models.TransientModel):
             data = {
                 'company_id': self.company_id.id,
                 'company': self.company_id.sudo(),
-                'partner_id': self.partner_id.id,
-                'date_from': self.date_from,
-                'date_to': self.date_to,
+                # 'partner_id': self.partner_id.id,
+                # 'date_from': self.date_from,
+                # 'date_to': self.date_to,
                 'project_id': self.project_id.id,
                 'doc_ids': self.ids,
                 'doc_model': self._name,
@@ -77,11 +77,11 @@ class ActualCostPrintReportWizard(models.TransientModel):
 
         # Optimize date filtering
         date_domain = []
-        if self.date_from:
-            date_domain.extend(
-                ['|', ('date_start', '>=', self.date_from), ('create_date', '>=', self.date_from)])
-        if self.date_to:
-            date_domain.extend(['|', ('date_start', '<=', self.date_to), ('create_date', '<=', self.date_to)])
+        # if self.date_from:
+        #     date_domain.extend(
+        #         ['|', ('date_start', '>=', self.date_from), ('create_date', '>=', self.date_from)])
+        # if self.date_to:
+        #     date_domain.extend(['|', ('date_start', '<=', self.date_to), ('create_date', '<=', self.date_to)])
 
         if date_domain:
             domain.append('&')
