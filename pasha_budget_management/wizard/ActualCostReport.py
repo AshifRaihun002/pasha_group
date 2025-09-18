@@ -103,7 +103,7 @@ class ActualCostPrintReportWizard(models.TransientModel):
                 # Skip empty draft/confirmed orders to reduce report size
                 continue
 
-            # operations = self._get_mo_operations(mo)
+            operations = self._get_mo_operations(mo)
 
             total_qty = sum(line['quantity'] for line in lines)
             total_subtotal = sum(line['subtotal'] for line in lines)
@@ -117,7 +117,7 @@ class ActualCostPrintReportWizard(models.TransientModel):
                 'total_qty': total_qty,
                 'total_subtotal': total_subtotal,
                 'formatted_total_subtotal': self._format_currency(total_subtotal),
-                'operations': [],
+                'operations': operations,
                 'mo_state': mo.state,
                 'has_lines': bool(lines)
             }
