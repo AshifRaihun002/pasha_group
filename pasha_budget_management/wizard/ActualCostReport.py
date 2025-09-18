@@ -13,11 +13,11 @@ class ActualCostPrintReportWizard(models.TransientModel):
         default=lambda self: self.env.company,
         required=True  # Make company selection mandatory
     )
-    # partner_id = fields.Many2one(
-    #     'res.partner',
-    #     string='Customers',
-    # )
-    project_id = fields.Many2one("project.project", string="Project",  required=True)
+    partner_id = fields.Many2one(
+        'res.partner',
+        string='Customers',
+    )
+    project_id = fields.Many2one("project.project", string="Project")
 
     # date_from = fields.Date(string='From Date', default=lambda self: date.today().replace(day=1))
     # date_to = fields.Date(string='To Date', default=lambda self: date.today())
@@ -82,17 +82,17 @@ class ActualCostPrintReportWizard(models.TransientModel):
         #         ['|', ('date_start', '>=', self.date_from), ('create_date', '>=', self.date_from)])
         # if self.date_to:
         #     date_domain.extend(['|', ('date_start', '<=', self.date_to), ('create_date', '<=', self.date_to)])
-
-        if date_domain:
-            domain.append('&')
-            domain.extend(date_domain)
+        #
+        # if date_domain:
+        #     domain.append('&')
+        #     domain.extend(date_domain)
 
         # Use batch processing and limit if needed
         manufacturing_orders = self.env['mrp.production'].search(domain, order='date_start asc')
 
         # Add a safety limit to prevent timeout
-        if len(manufacturing_orders) > 1000:  # Adjust this threshold as needed
-            manufacturing_orders = manufacturing_orders[:1000]
+        if len(manufacturing_orders) > 500:
+            manufacturing_orders = manufacturing_orders[:500]
 
         report_data = []
         for mo in manufacturing_orders:
@@ -103,7 +103,7 @@ class ActualCostPrintReportWizard(models.TransientModel):
                 # Skip empty draft/confirmed orders to reduce report size
                 continue
 
-            operations = self._get_mo_operations(mo)
+            # operations = self._get_mo_operations(mo)
 
             total_qty = sum(line['quantity'] for line in lines)
             total_subtotal = sum(line['subtotal'] for line in lines)
@@ -117,7 +117,7 @@ class ActualCostPrintReportWizard(models.TransientModel):
                 'total_qty': total_qty,
                 'total_subtotal': total_subtotal,
                 'formatted_total_subtotal': self._format_currency(total_subtotal),
-                'operations': operations,
+                'operations': [],
                 'mo_state': mo.state,
                 'has_lines': bool(lines)
             }
