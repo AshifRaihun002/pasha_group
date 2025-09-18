@@ -15,14 +15,14 @@
             <div style="font-size: 14px; margin-bottom: 10px;">
               <span t-esc="company.name"/>
             </div>
-            <div style="font-size: 12px;">
-              <span t-if="docs.date_from or docs.date_to">
-                Period:
-                <span t-if="docs.date_from" t-esc="docs.date_from"/>
-                <span t-if="docs.date_from and docs.date_to"> to </span>
-                <span t-if="docs.date_to" t-esc="docs.date_to"/>
-              </span>
-            </div>
+<!--            <div style="font-size: 12px;">-->
+<!--              <span t-if="docs.date_from or docs.date_to">-->
+<!--                Period:-->
+<!--                <span t-if="docs.date_from" t-esc="docs.date_from"/>-->
+<!--                <span t-if="docs.date_from and docs.date_to"> to </span>-->
+<!--                <span t-if="docs.date_to" t-esc="docs.date_to"/>-->
+<!--              </span>-->
+<!--            </div>-->
           </div>
 
           <!-- Main Report Content -->
