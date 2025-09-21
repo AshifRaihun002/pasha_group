@@ -25,6 +25,8 @@
                             <field name="remarks"/>
                             <field name="convenor"/>
                             <field name="other_committee_member"/>
+                            <field name="tender_id" readonly="1" force_save="1"/>
+                            <field name="tender_opening_id" readonly="1" force_save="1"/>
                         </group>
                         <notebook>
                             <page string="Opening Details">
