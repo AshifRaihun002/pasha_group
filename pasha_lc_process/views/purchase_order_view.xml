@@ -15,7 +15,7 @@
             </xpath>
 
             <xpath expr="//field[@name='partner_id']" position="after">
-<!--                <field name="custom_requisition_id" readonly="True" force_save="1"/>-->
+                <!--                <field name="custom_requisition_id" readonly="True" force_save="1"/>-->
                 <field name="lc_id" readonly="True" force_save="1"/>
             </xpath>
             <xpath expr="//div[@name='button_box']/button[@name='action_view_picking']" position="after">
@@ -32,7 +32,7 @@
             <xpath expr="//header/button[@name='button_confirm']" position="after">
                 <!-- Approve button -->
                 <button name="action_create_lc" type="object" string="LC Create" class="oe_highlight"
-                        invisible="state in ('draft','cancel','sent') or purchase_process!='foreign_purchase' or lc_count > 0"/>
+                        invisible="not (state not in ('draft','cancel','sent') and purchase_process in ('foreign_purchase','local_purchase')  or  lc_id.state == 'cancel')"/>
             </xpath>
 
             <xpath expr="//field[@name='order_line']/list//field[@name='price_unit']" position="after">
@@ -51,11 +51,11 @@
     <record id="view_account_payment_form_inherit" model="ir.ui.view">
         <field name="name">account.payment.form.inherit</field>
         <field name="model">account.payment</field>
-        <field name="inherit_id" ref="account.view_account_payment_form" />
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
         <field name="arch" type="xml">
             <!-- Add the custom_currency_rate field in the payment details section -->
             <xpath expr="//group[@name='group1']" position="inside">
-                <field name="custom_currency_rate"  readonly="1" force_save="1" invisible="payment_type != 'outbound'"/>
+                <field name="custom_currency_rate" readonly="1" force_save="1" invisible="payment_type != 'outbound'"/>
             </xpath>
         </field>
     </record>
@@ -68,11 +68,12 @@
         <field name="arch" type="xml">
             <!-- Insert custom_conversion_rate after the amount field -->
             <xpath expr="//field[@name='amount']" position="after">
-                <field name="custom_conversion_rate" widget="float" options="{'precision': 6}" readonly="1" force_save="1" invisible="payment_type != 'outbound'"/>
+                <field name="custom_conversion_rate" widget="float" options="{'precision': 6}" readonly="1"
+                       force_save="1" invisible="payment_type != 'outbound'"/>
             </xpath>
             <xpath expr="//group[@name='group2']//field[@name='currency_id']" position="attributes">
-                    <attribute name="readonly">payment_type == 'outbound'</attribute>
-                    <attribute name="force_save">1</attribute>
+                <attribute name="readonly">payment_type == 'outbound'</attribute>
+                <attribute name="force_save">1</attribute>
             </xpath>
         </field>
     </record>

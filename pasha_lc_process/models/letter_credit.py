@@ -53,7 +53,7 @@ class LetterOfCredit(models.Model):
         ],
         string='Currency Type',
         default='foreign_purchase',
-        required=True
+        required=False
     )
 
     requisition_id = fields.Many2many(
@@ -179,6 +179,14 @@ class LetterOfCredit(models.Model):
     lc_value_bdt = fields.Float(string="LC Value(BDT)", tracking=True, compute='_compute_lc_value_bdt')
     lc_margin_amount = fields.Monetary(string="LC Margin Value based on LC Value", compute="_compute_lc_margin", store=True, currency_field="currency_id")
 
+    @api.constrains('schedule_date', 'expire_date')
+    def _check_delivery_before_expiration(self):
+        for record in self:
+            if record.schedule_date and record.expire_date:
+                if record.schedule_date > record.expire_date:
+                    raise ValidationError(
+                        "Delivery Date must be before the LC Expire Date!"
+                    )
     @api.depends('lc_margin', 'lc_value')
     def _compute_lc_margin(self):
         for rec in self:
