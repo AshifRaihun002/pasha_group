@@ -56,7 +56,8 @@
                         <group>
                             <group string="Receiving Certificate">
                                 <field name="receiving_date"/>
-                                <field name="receiving_report_attach_ids"/>
+                                <field name="receiving_report_attach_ids" class="o_website_sale_image_list"
+                                       context="{'default_name': name}" mode="kanban" add-label="Upload More Docs"/>
                             </group>
                         </group>
                     </page>
