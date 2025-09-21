@@ -73,7 +73,19 @@ class TenderOpening(models.Model):
         for vals in vals_list:
             if vals.get("name", _("New")) == _("New"):
                 vals["name"] = self.env["ir.sequence"].next_by_code(self._name) or _("New")
-        return super(TenderOpening, self).create(vals_list)
+
+        records = super(TenderOpening, self).create(vals_list)
+
+        for rec in records:
+            self.env['tender.opening.status'].sudo().create({
+                'opening_date': rec.opening_date,
+                'company_id': rec.company_id.id,
+                'tender_id': rec.tender_id.id,
+                'name': rec.pe_name,
+                'quantity': rec.total_quantity,
+                'tender_opening_id': rec.id
+            })
+        return records
 
     def button_re_tender(self):
         self.ensure_one()

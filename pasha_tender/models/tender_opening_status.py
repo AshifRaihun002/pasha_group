@@ -25,6 +25,8 @@ class TenderOpening(models.Model):
     other_committee_member = fields.Text( string='Other Committee Member')
     tender_opening_status_line_ids = fields.One2many('tender.opening.status.line', 'tender_opening_status_id', string='Tender Opening Lines')
     is_retendered = fields.Boolean(string='Is Retendered', default=False)
+    tender_id = fields.Many2one('tender.floating', string='Tender')
+    tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening', ondelete='cascade')
 
     def button_re_tender(self):
         self.ensure_one()
