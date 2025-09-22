@@ -52,7 +52,7 @@
                                 confirm="Are you sure you want to cancel this tender?"/>
 
                         <button name="button_release_bank_guarantee" string="Release Bank Guarantee" type="object"
-                                class="btn-outline-info" invisible="state != 'cancel'"/>
+                                class="btn-outline-info" invisible="state not in ('is_won', 'cancel')"/>
 
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,confirmed,purchased,submitted,is_won"/>

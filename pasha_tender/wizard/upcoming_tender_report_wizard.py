@@ -178,7 +178,7 @@ class UpcomingTenderReportWizard(models.TransientModel):
             for t in recs:
                 ws.write(row, 0, t.name or '', text_fmt)  # [3]
                 ws.write(row, 1, t.bid_package_no or '', text_fmt)  # [3]
-                ws.write(row, 2, t.description or '', text_fmt)  # [3]
+                ws.write(row, 2, t.description or '', center_fmt)  # [3]
 
                 if t.quantity is not None:
                     quality_sum += t.quantity
