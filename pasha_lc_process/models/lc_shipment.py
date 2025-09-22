@@ -112,7 +112,6 @@ class LCShipment(models.Model):
         string="Shipment Payment Amount",
         compute="_compute_ship_payment_amount",
         store=True,
-        currency_field="company_currency_id"
     )
     ship_margin_payment = fields.Many2one('account.move', string="Shipment Payment", readonly=False)
 
@@ -142,12 +141,10 @@ class LCShipment(models.Model):
     amount_total = fields.Float(string="Total Amount",
                                 compute="_compute_amount_total",
                                 store=True,
-                                currency_field="currency_id"
                                 )
     amount_total_bdt = fields.Float(string="Total Amount BDT",
                                 compute="_compute_total_amount_in_bdt",
                                 store=True,
-                                currency_field="company_currency_id"
                                 )
     custom_duty_journals = fields.Many2many(
         'account.move',
@@ -918,7 +915,6 @@ class LCShipmentLine(models.Model):
     price_subtotal = fields.Monetary(
         string='Subtotal',
         readonly=False,
-        currency_field='company_currency_id',
         compute="_compute_subtotal"
     )
 
