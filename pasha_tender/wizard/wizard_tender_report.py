@@ -156,7 +156,7 @@ class TenderReportWizard(models.TransientModel):
                 if item_desc:
                     item_desc += " "
                 item_desc += tender.tender_opening_status_line_ids[0].product_id.name
-            sheet.write(row_num, 2, item_desc, data_format)
+            sheet.write(row_num, 2, item_desc, center_data_format)
 
             quantity_text = f"{int(tender.quantity)} Nos" if tender.quantity else ''
             sheet.write(row_num, 3, quantity_text, center_data_format)
