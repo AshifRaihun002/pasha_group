@@ -193,12 +193,12 @@
                                                 <t t-esc="doc.scheduled_date.strftime('%d-%m-%Y') if doc.scheduled_date else ''"/>
                                             </span>
                                         </td>
-                                        <td class="py-1">
-                                            <strong>L/C No.:</strong>
-                                            <span style="border-bottom: 1px dotted black;">
-                                                <t t-esc="doc.lc_no or ''"/>
-                                            </span>
-                                        </td>
+<!--                                        <td class="py-1">-->
+<!--                                            <strong>L/C No.:</strong>-->
+<!--                                            <span style="border-bottom: 1px dotted black;">-->
+<!--                                                <t t-esc="doc.lc_no or ''"/>-->
+<!--                                            </span>-->
+<!--                                        </td>-->
                                     </tr>
                                     <tr>
                                         <td>
@@ -214,7 +214,7 @@
                                             </span>
                                         </td>
                                         <td>
-                                            <strong>Contract No.:</strong>
+                                            <strong>Contact No.:</strong>
                                             <span style="border-bottom: 1px dotted black;">
                                                 <t t-esc="doc.partner_id.phone or ''"/>
                                             </span>
