@@ -70,6 +70,7 @@ class PurchaseOrder(models.Model):
             'requisition_id': [(6, 0, requisition_ids)],
             'partner_id': self.partner_id.id,
             'company_id': self.company_id.id,
+            'purchase_process': self.purchase_process,
             'local_currency': self.local_currency,
             'currency_id': self.currency_id.id,
             'warehouse_id': self.picking_type_id.warehouse_id.id,

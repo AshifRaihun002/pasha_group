@@ -199,7 +199,7 @@ class TenderReportWizard(models.TransientModel):
                 ws.write(row, 0, t.name or '', text_fmt)
                 ws.write(row, 1, t.bid_package_no or '', text_fmt)
                 ws.write(row, 2, t.sub_package_no or '', text_fmt)
-                ws.write(row, 3, t.description or '', text_fmt)
+                ws.write(row, 3, t.description or '', center_fmt)
                 ws.write(row, 4, t.uom_id.name or '', center_fmt)
 
                 if t.quantity is not None:
