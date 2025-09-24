@@ -59,6 +59,31 @@ class StockLandedCost(models.Model):
 
         return landed_cost_templates
 
+    def button_validate(self):
+        # First, call the original validation
+        result = super(StockLandedCost, self).button_validate()
+
+        # Then add your custom validation
+        for cost in self:
+            # Check if there are any pickings with purchase orders
+            pickings_with_po = cost.picking_ids.filtered(lambda p: p.purchase_id)
+
+            if pickings_with_po:
+                # Get all unique purchase orders from the pickings
+                purchase_orders = pickings_with_po.mapped('purchase_id')
+
+                # Check if any purchase order doesn't have bills
+                pos_without_bills = purchase_orders.filtered(lambda po: not po.invoice_ids)
+
+                if pos_without_bills:
+                    po_names = ", ".join(pos_without_bills.mapped('name'))
+                    raise UserError(_(
+                        'Cannot validate landed cost because the following purchase orders '
+                        'do not have any bills/vendor bills:\n%s\n\n'
+                        'Please create bills for these purchase orders first.'
+                    ) % po_names)
+
+        return result
     @api.depends("picking_ids")
     def _compute_show_populate_cost_line(self):
         for rec in self:

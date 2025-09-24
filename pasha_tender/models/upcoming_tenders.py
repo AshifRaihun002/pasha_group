@@ -20,10 +20,19 @@ class ComingTenders(models.Model):
     bg_amount = fields.Float(string='Bank Guarantee Amount', tracking=True)
     source_of_fund = fields.Char(string='Source of Fund', tracking=True)
     estimated_unit_price = fields.Float(string='Estd. Unit Price (BDT)', tracking=True)
-    estimated_total_price = fields.Float(string='Estimated Total Price (BDT)', tracking=True)
+    estimated_total_price = fields.Float(string='Estimated Total Price (BDT)', tracking=True,
+                                         compute="_compute_total_price", store=True, readonly=False)
     pre_bid_meeting_datetime = fields.Datetime(string='Pre-bid Meeting Date & Time', tracking=True)
     tender_list_id = fields.Many2one('tender.list', string='Tender List', tracking=True)
     floating_tender_ids = fields.One2many('tender.floating', 'upcoming_tender_id', string='Floating Tenders')
+
+    @api.depends('estimated_unit_price', 'quantity')
+    def _compute_total_price(self):
+        for record in self:
+            if record.estimated_unit_price and record.quantity:
+                record.estimated_total_price = record.estimated_unit_price * record.quantity
+            else:
+                record.estimated_total_price = 0
 
     def action_view_tender_floating(self):
         return {

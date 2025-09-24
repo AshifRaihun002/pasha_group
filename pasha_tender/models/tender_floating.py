@@ -754,8 +754,8 @@ class TenderFloatingLine(models.Model):
     estimated_unit_cost = fields.Float(string='Estimated Unit Cost From APP/DPP/BOM', tracking=True)
     estimated_total_cost = fields.Float(string='Estimated Cost From APP/DPP/BOM', tracking=True)
 
-    actual_est_unit_price = fields.Float(string='Actual Unit Price', tracking=True)
-    actual_est_total_price = fields.Float(string='Actual Total Price', tracking=True)
+    actual_est_unit_price = fields.Float(string='Unit Price', tracking=True)
+    actual_est_total_price = fields.Float(string='Total Price', tracking=True)
 
     @api.onchange('product_id')
     def change_uom(self):
