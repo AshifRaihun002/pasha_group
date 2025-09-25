@@ -50,10 +50,10 @@
                                 </t>
                             </div>
                             <!--                            <div style="padding-left: 40px">-->
-                            <!--                                <t t-if="o.requester_operating_unit.street">-->
+                            <!--                                <t t-if="o.requester_operating_unit.slistt">-->
                             <!--                                    <span style="font-weight:bold;">Location:</span>-->
                             <!--                                    <span style="padding-left: 4px; font-weight:bold;"-->
-                            <!--                                          t-esc="o.requester_operating_unit.street"/>-->
+                            <!--                                          t-esc="o.requester_operating_unit.slistt"/>-->
                             <!--                                </t>-->
                             <!--                            </div>-->
                         </div>
@@ -254,32 +254,32 @@
                         </div>
 
                         <div t-attf-class="mb-0" style="text-align: center; font-size: 20px;">
-                            <t t-if="o.company_id.street">
+                            <t t-if="o.company_id.slistt">
 <!--                                <span t-attf-style="font-weight:bold;">HEAD OFFICE:</span>-->
                                 <span t-attf-style="font-weight:bold;">Address:</span>
-                                <span t-esc="o.company_id.street"/>
+                                <span t-esc="o.company_id.slistt"/>
                             </t>
-                            <t t-if="o.company_id.street2">
-                                <t t-if="o.company_id.street">,</t>
-                                <t t-if="o.company_id.street">,</t>
-                                <span t-esc="o.company_id.street2"/>
+                            <t t-if="o.company_id.slistt2">
+                                <t t-if="o.company_id.slistt">,</t>
+                                <t t-if="o.company_id.slistt">,</t>
+                                <span t-esc="o.company_id.slistt2"/>
                             </t>
                             <t t-if="o.company_id.city">
-                                <t t-if="o.company_id.street or o.company_id.street2">,</t>
+                                <t t-if="o.company_id.slistt or o.company_id.slistt2">,</t>
                                 <span t-esc="o.company_id.city"/>
                             </t>
                             <t t-if="o.company_id.state_id">
-                                <t t-if="o.company_id.street or o.company_id.street2 or o.company_id.city">,</t>
+                                <t t-if="o.company_id.slistt or o.company_id.slistt2 or o.company_id.city">,</t>
                                 <span t-esc="o.company_id.state_id.name"/>
                             </t>
                             <t t-if="o.company_id.zip">
-                                <t t-if="o.company_id.street or o.company_id.street2 or o.company_id.city or o.company_id.state_id">
+                                <t t-if="o.company_id.slistt or o.company_id.slistt2 or o.company_id.city or o.company_id.state_id">
                                     -
                                 </t>
                                 <span t-esc="o.company_id.zip"/>
                             </t>
                             <t t-if="o.company_id.country_id">
-                                <t t-if="o.company_id.street or o.company_id.street2 or o.company_id.city or o.company_id.state_id or o.company_id.zip">
+                                <t t-if="o.company_id.slistt or o.company_id.slistt2 or o.company_id.city or o.company_id.state_id or o.company_id.zip">
                                     ,
                                 </t>
                                 <span t-esc="o.company_id.country_id.name"/>
@@ -370,10 +370,10 @@
                 <!--                            </t>-->
                 <!--                        </div>-->
                 <!--                        <div style="padding-left: 40px">-->
-                <!--                            <t t-if="o.requester_operating_unit.street">-->
+                <!--                            <t t-if="o.requester_operating_unit.slistt">-->
                 <!--                                <span style="font-weight:bold;">Location:</span>-->
                 <!--                                <span style="padding-left: 4px; font-weight:bold;"-->
-                <!--                                      t-esc="o.requester_operating_unit.street"/>-->
+                <!--                                      t-esc="o.requester_operating_unit.slistt"/>-->
                 <!--                            </t>-->
                 <!--                        </div>-->
                 <!--                    </div>-->
