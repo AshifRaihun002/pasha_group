@@ -3,7 +3,7 @@
     <data>
 
         <menuitem name="Requisition" id="requisition_main_menu" web_icon="misl_requisition,static/description/icon.png"
-                  groups="misl_requisition_user,misl_requisition_viewer_editor,misl_requisition_pr_viewer_editor,misl_requisition_pr_reader"/>
+                  groups="misl_requisition_user,misl_requisition_viewer_editor,misl_requisition_pr_viewer_editor,misl_requisition_reader,misl_requisition_pr_reader"/>
 
         <menuitem name="Requisition" id="requisition_sidebar_menu" sequence="5" parent="requisition_main_menu"/>
         <!--        <menuitem name="Plan" id="budget_sidebar_menu" sequence="10" parent="requisition_main_menu" action="action_requisition_budget_list" groups="misl_requisition_budget"/>-->
