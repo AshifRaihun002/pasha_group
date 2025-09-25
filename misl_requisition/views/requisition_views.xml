@@ -905,7 +905,7 @@
                             style="height: 60px;"
                             icon="fa-list-alt"
                             invisible="purchase_requisition_count == 0 or requisition_type not in ('use', 'general')"
-                            groups="misl_requisition.misl_requisition_purchase,misl_requisition.misl_requisition_pr_viewer_editor">
+                            groups="misl_requisition.misl_requisition_purchase,misl_requisition.misl_requisition_pr_viewer_editor,misl_requisition.misl_requisition_pr_reader">
                         <div class="o_field_widget o_stat_info px-2">
                             <field name="purchase_requisition_count" widget="statinfo" nolabel="1"/>
                             <span class="o_stat_text">Purchase Requisitions</span>
