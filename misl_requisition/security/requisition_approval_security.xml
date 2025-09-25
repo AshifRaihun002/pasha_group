@@ -19,6 +19,12 @@
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
         </record>
 
+        <!--  PR Requisition Viewer(Read Only) -->
+        <record id="misl_requisition_pr_reader" model="res.groups">
+            <field name="name">PR Requisition Viewer (Read Only)</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
+        </record>
+
         <!--  SR Requisition Viewer/Editor -->
         <record id="misl_requisition_viewer_editor" model="res.groups">
             <field name="name">All SR Requisition Viewer/Editor</field>
@@ -30,7 +36,7 @@
         <record id="misl_requisition_pr_viewer_editor" model="res.groups">
             <field name="name">All PR Requisition Viewer/Editor</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
-            <field name="implied_ids" eval="[(4, ref('misl_requisition_reader'))]"/>
+            <field name="implied_ids" eval="[(4, ref('misl_requisition_pr_reader'))]"/>
         </record>
 
         <record id="misl_requisition_supervisor" model="res.groups">

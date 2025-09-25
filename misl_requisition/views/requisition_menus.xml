@@ -25,7 +25,7 @@
         <!--        groups="misl_general_requisition_master"-->
         <menuitem name="Purchase Requisition" id="requisition_purchase_type"
                   action="action_requisition_purchase_list_menu_action" sequence="2" parent="requisition_main_menu"
-                  groups="misl_requisition_purchase,misl_requisition_pr_viewer_editor"/>
+                  groups="misl_requisition_purchase,misl_requisition_pr_viewer_editor,misl_requisition_pr_reader"/>
         <menuitem name="Inventory Requisition" id="requisition_inventory_type"
                   action="action_requisition_inventory_list_menu_action" sequence="3"
                   parent="requisition_main_menu" groups="misl_requisition_inventory"/>
