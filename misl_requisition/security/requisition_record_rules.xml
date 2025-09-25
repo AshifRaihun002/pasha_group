@@ -11,22 +11,22 @@
         </record>
 
 
-<!--        <record id="requisition_operating_unit_rule" model="ir.rule">-->
-<!--            <field name="name">Requisition Operating Unit Rule</field>-->
-<!--            <field name="model_id" ref="misl_requisition.model_requisition_master"/>-->
-<!--            &lt;!&ndash;            &ndash;&gt;-->
-<!--            &lt;!&ndash;            <field name="domain_force">['&amp;', '|', ('initiator_id', '=', user.id),&ndash;&gt;-->
-<!--            &lt;!&ndash;                ('employee_id.user_id', '=', user.id), '|',&ndash;&gt;-->
-<!--            &lt;!&ndash;                ('requester_operating_unit', '=', False),&ndash;&gt;-->
-<!--            &lt;!&ndash;                ('requester_operating_unit', 'in', operating_unit_ids)]&ndash;&gt;-->
-<!--            &lt;!&ndash;            </field>&ndash;&gt;-->
+        <record id="requisition_operating_unit_rule" model="ir.rule">
+            <field name="name">Requisition Operating Unit Rule</field>
+            <field name="model_id" ref="misl_requisition.model_requisition_master"/>
+            <!--            -->
+            <!--            <field name="domain_force">['&amp;', '|', ('initiator_id', '=', user.id),-->
+            <!--                ('employee_id.user_id', '=', user.id), '|',-->
+            <!--                ('requester_operating_unit', '=', False),-->
+            <!--                ('requester_operating_unit', 'in', operating_unit_ids)]-->
+            <!--            </field>-->
 
-<!--            <field name="domain_force">['&amp;', ('initiator_id', '=', user.id),-->
-<!--                ('employee_id.user_id', '=', user.id)-->
-<!--                ]-->
-<!--            </field>-->
-<!--            <field name="groups" eval="[(4, ref('misl_requisition.misl_requisition_user'))]"/>-->
-<!--        </record>-->
+            <field name="domain_force">['&amp;', ('initiator_id', '=', user.id),
+                ('employee_id.user_id', '=', user.id)
+                ]
+            </field>
+            <field name="groups" eval="[(4, ref('misl_requisition.misl_requisition_user'))]"/>
+        </record>
 
         <!--   SR  Requisition Viewer(Reader Only) -->
         <record id="requisition_master_read_use_only" model="ir.rule">
