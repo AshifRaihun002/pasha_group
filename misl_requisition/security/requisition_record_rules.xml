@@ -41,7 +41,7 @@
         </record>
 
         <!--   PR  Requisition Viewer(Reader Only) -->
-        misl_requisition_pr_reader
+        <!--        misl_requisition_pr_reader-->
         <record id="requisition_pr_read_use_only" model="ir.rule">
             <field name="name">Purchase Requisition Read-Only (Use)</field>
             <field name="model_id" ref="misl_requisition.model_requisition_master"/>
