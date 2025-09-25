@@ -1120,17 +1120,19 @@ class RequisitionMain(models.Model):
             if not record.get("product_service_req_id"):
                 raise UserError(_("You cannot create an empty requisition!"))
 
-            #+PR viewer/editor:
-            if record.get("requisition_type") == "purchase" and (not self.env.user.has_group(
-                    "misl_requisition.misl_requisition_purchase") or self.env.user.has_group("misl_requisition.misl_requisition_pr_viewer_editor")
-            ):
-                raise UserError(_("You dont have access to create Purchase Requisition"))
-            #+SR Viewer/Editor:
-            if (record.get("requisition_type") == "use" and
-                    (not self.env.user.has_group("misl_requisition.misl_requisition_master"))
-                    or self.env.user.has_group("misl_requisition.misl_requisition_viewer_editor")):
-                raise UserError(
-                    _("You dont have access to create Store Requisition !\nPlease Contact With the Administrator."))
+            # +PR viewer/editor:
+            if record.get("requisition_type") == "purchase" and self.env.user.has_group(
+                    "misl_requisition.misl_requisition_pr_viewer_editor"):
+                if not self.env.user.has_group(
+                        "misl_requisition.misl_requisition_purchase"):
+                    raise UserError(_("You dont have access to create Purchase Requisition"))
+
+            # +SR Viewer/Editor:
+            if record.get("requisition_type") == "use" and self.env.user.has_group(
+                    "misl_requisition.misl_requisition_viewer_editor"):
+                if not self.env.user.has_group("misl_requisition.misl_requisition_master"):
+                    raise UserError(
+                        _("You dont have access to create Store Requisition !\nPlease Contact With the Administrator."))
 
             # General Requisition creation validation (below)
             if record.get("requisition_type") == "general" and not self.env.user.has_group(
@@ -1231,7 +1233,8 @@ class RequisitionMain(models.Model):
             if not self.env.user.has_group(
                     "misl_requisition.misl_requisition_send_back_approval"
             ):
-                raise UserError(_("You dont have access to Send Back The Requisition!\nPlease Contact With the Administrator."))
+                raise UserError(
+                    _("You dont have access to Send Back The Requisition!\nPlease Contact With the Administrator."))
 
             else:
                 return {
