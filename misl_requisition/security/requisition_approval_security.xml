@@ -15,13 +15,13 @@
 
         <!--  SR Requisition Viewer(Read Only) -->
         <record id="misl_requisition_reader" model="res.groups">
-            <field name="name">SR Requisition Viewer (Read Only)</field>
+            <field name="name">All SR Requisition Viewer (Read Only)</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
         </record>
 
         <!--  PR Requisition Viewer(Read Only) -->
         <record id="misl_requisition_pr_reader" model="res.groups">
-            <field name="name">PR Requisition Viewer (Read Only)</field>
+            <field name="name">All PR Requisition Viewer (Read Only)</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
         </record>
 
