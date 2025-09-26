@@ -1,6 +1,6 @@
 {
     'name': 'Pasha Production Report',
-    'version': '18.0.0.0.6',
+    'version': '18.0.0.0.7',
     'summary': 'Pasha Production Report',
     'description': """
         Create production report with detailed information of production.
@@ -8,7 +8,7 @@
     'author': 'Md Raihan Alam',
     'website': 'https://mirinfosys.com',
     'category': 'Manufacturing',
-    'depends': ['base','sale_management', 'mrp', 'so_production_planning'],
+    'depends': ['base','sale_management', 'mrp', 'so_production_planning', 'pasha_mrp_custom'],
     'data': [
         'security/ir.model.access.csv',
 
