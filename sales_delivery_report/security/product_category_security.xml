@@ -10,7 +10,7 @@
 
         <!-- Create/Edit -->
         <record id="grp_cap_product_category_manage" model="res.groups">
-            <field name="name">CAP: Product Category Create/Edit</field>
+            <field name="name">CAP: Product Category Create, Edit</field>
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
 
