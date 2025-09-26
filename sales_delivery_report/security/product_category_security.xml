@@ -22,7 +22,7 @@
 
         <!--  Extend Role 2 (Store In Charge)  -->
         <record id="grp_role_2_store_incharge_category" model="res.groups">
-            <field name="name">Role 2/Store In Charge (Production): Product Category(Read And Create/Edit)</field>
+            <field name="name">CAP: Product Category(Read, Create, And Edit)</field>
             <field name="category_id" ref="base.module_category_inventory"/>
             <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_product_category_read')),
                                              (4, ref('sales_delivery_report.grp_cap_product_category_manage'))]"/>
@@ -30,7 +30,7 @@
 
         <!--  Extend Role 8 (DM SCM)  -->
         <record id="grp_role_8_dm_scm_category" model="res.groups">
-            <field name="name">Role 8 / DM (SCM): Product Category Full Access</field>
+            <field name="name">CAP: Product Category Full Access</field>
             <field name="category_id" ref="base.module_category_inventory"/>
             <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_product_category_read')),
                                              (4, ref('sales_delivery_report.grp_cap_product_category_manage')),
