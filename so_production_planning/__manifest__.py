@@ -8,7 +8,7 @@
     'author': 'Md Raihan Alam',
     'website': 'https://mirinfosys.com',
     'category': 'Manufacturing',
-    'depends': ['base', 'sale_management', 'mrp'],
+    'depends': ['base', 'sale_management', 'mrp', 'planning'],
     'data': [
         'security/groups.xml',
         'security/so_production_planning_rules.xml',
