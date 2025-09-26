@@ -2,7 +2,7 @@
     <data>
         <!-- Base group -->
         <record id="grp_role_2_store_incharge" model="res.groups">
-            <field name="name">Role 2 / Store In Charge (Production)</field>
+            <field name="name">Product Manager (Read, Create, Edit)</field>
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
 
@@ -14,7 +14,7 @@
         </record>
         <!-- Create/Edit -->
         <record id="grp_cap_product_manage" model="res.groups">
-            <field name="name">CAP: Product Create/Edit</field>
+            <field name="name">CAP: Product Create And Edit</field>
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
         <!--    Delete Rights    -->
@@ -32,7 +32,7 @@
 
         <!--  All access(CRUD) group -->
         <record id="grp_role_8_store_incharge" model="res.groups">
-            <field name="name">User Role 8 / DM SCM: Can Delete Product</field>
+            <field name="name">Product Admin (Read, Create, Edit, Delete)</field>
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
 
