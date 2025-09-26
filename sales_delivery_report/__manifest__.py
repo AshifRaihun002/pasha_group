@@ -11,7 +11,7 @@ Long description of module's purpose
     'author': "Mazharul Islam Bhuiyan",
     'website': "https://mirinfosys.com/",
     'category': 'ERP-Sales',
-    'version': '18.0.1.0.9',
+    'version': '18.0.2.0.0',
     'depends': ['base', 'project', 'pasha_qc_repair', 'report_xlsx', 'stock', 'sale_management', 'mail', 'product'],
 
     # always loaded
