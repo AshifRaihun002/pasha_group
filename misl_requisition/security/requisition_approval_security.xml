@@ -132,5 +132,14 @@
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
 
+        <!--        WH multi company: ir_rule-->
+        <record id="rule_stock_warehouse_requisition_user" model="ir.rule">
+            <field name="name">Stock Warehouse - Requisition User</field>
+            <field name="model_id" ref="stock.model_stock_warehouse"/>
+            <field name="groups" eval="[(4, ref('misl_requisition.misl_requisition_user'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids.ids)]</field>
+        </record>
+
+
     </data>
 </odoo>
