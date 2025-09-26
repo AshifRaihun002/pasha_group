@@ -69,9 +69,9 @@ class RequisitionMain(models.Model):
     def _compute_approved_projects(self):
         today = date.today()
         for rec in self:
-            user_company_ids = self.env.user.company_ids.ids
+            # user_company_ids = self.env.user.company_ids.ids
             approved_budgets = self.env['budget.management'].sudo().search([
-                ('company_id', 'in', user_company_ids),
+                ('company_id', '=', self.company_id.id),
                 ('budget_type', '=', 'project'),
                 ('date_from', '<=', today),
                 ('date_to', '>=', today),
