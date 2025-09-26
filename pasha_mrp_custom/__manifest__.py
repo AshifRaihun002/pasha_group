@@ -8,7 +8,7 @@
     'author': 'Md Raihan Alam',
     'website': 'https://mirinfosys.com',
     'category': 'Manufacturing',
-    'depends': ['base', 'mrp', 'sale_management', 'sale', 'so_production_planning', 'stock', 'repair', 'misl_requisition', 'pasha_helpdesk_repair', 'pasha_budget_management', 'pasha_production_report'],
+    'depends': ['base', 'mrp', 'sale_management', 'sale', 'so_production_planning', 'stock', 'repair', 'misl_requisition', 'pasha_helpdesk_repair', 'pasha_budget_management'],
     'data': [
         'security/groups.xml',
         'security/ir.model.access.csv',
