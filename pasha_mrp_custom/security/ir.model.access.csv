@@ -18,11 +18,7 @@ access_mrp_workorder_create,mrp.workorder,mrp.model_mrp_workorder,group_manufact
 access_mrp_workorder_update,mrp.workorder,mrp.model_mrp_workorder,group_manufacturing_update,1,1,0,0
 access_mrp_workorder_delete,mrp.workorder,mrp.model_mrp_workorder,group_manufacturing_delete,1,0,0,1
 
-access_mrp_routing_all,mrp.routing,mrp.model_mrp_routing,group_manufacturing_all,1,1,1,1
-access_mrp_routing_read,mrp.routing,mrp.model_mrp_routing,group_manufacturing_read,1,0,0,0
-access_mrp_routing_create,mrp.routing,mrp.model_mrp_routing,group_manufacturing_create,1,0,1,0
-access_mrp_routing_update,mrp.routing,mrp.model_mrp_routing,group_manufacturing_update,1,1,0,0
-access_mrp_routing_delete,mrp.routing,mrp.model_mrp_routing,group_manufacturing_delete,1,0,0,1
+
 
 access_mrp_workcenter_all,mrp.workcenter,mrp.model_mrp_workcenter,group_manufacturing_all,1,1,1,1
 access_mrp_workcenter_read,mrp.workcenter,mrp.model_mrp_workcenter,group_manufacturing_read,1,0,0,0
@@ -30,8 +26,6 @@ access_mrp_workcenter_create,mrp.workcenter,mrp.model_mrp_workcenter,group_manuf
 access_mrp_workcenter_update,mrp.workcenter,mrp.model_mrp_workcenter,group_manufacturing_update,1,1,0,0
 access_mrp_workcenter_delete,mrp.workcenter,mrp.model_mrp_workcenter,group_manufacturing_delete,1,0,0,1
 
-access_mrp_production_report_all,mrp.production.report,mrp.model_mrp_production_report,group_manufacturing_report,1,0,0,0
-access_mrp_workcenter_productivity_all,mrp.workcenter.productivity,mrp.model_mrp_workcenter_productivity,group_manufacturing_report,1,0,0,0
 
 access_mrp_unbuild_all,mrp.unbuild,mrp.model_mrp_unbuild,group_manufacturing_all,1,1,1,1
 access_mrp_unbuild_read,mrp.unbuild,mrp.model_mrp_unbuild,group_manufacturing_read,1,0,0,0
@@ -45,8 +39,6 @@ access_mrp_bom_line_create,mrp.bom.line,mrp.model_mrp_bom_line,group_manufacturi
 access_mrp_bom_line_update,mrp.bom.line,mrp.model_mrp_bom_line,group_manufacturing_update,1,1,0,0
 access_mrp_bom_line_delete,mrp.bom.line,mrp.model_mrp_bom_line,group_manufacturing_delete,1,0,0,1
 
-access_mrp_production_capacity_all,mrp.production.capacity,mrp.model_mrp_production_capacity,group_manufacturing_all,1,1,1,1
-access_mrp_production_capacity_read,mrp.production.capacity,mrp.model_mrp_production_capacity,group_manufacturing_read,1,0,0,0
 
 
 access_repair_product_selection_wizard_all,repair.product.selection.wizard,model_repair_product_selection_wizard,group_repair_all,1,1,1,1
@@ -61,26 +53,13 @@ access_repair_order_create,repair.order,repair.model_repair_order,group_repair_c
 access_repair_order_update,repair.order,repair.model_repair_order,group_repair_update,1,1,0,0
 access_repair_order_delete,repair.order,repair.model_repair_order,group_repair_delete,1,0,0,1
 
-access_repair_line_all,repair.line,repair.model_repair_line,group_repair_all,1,1,1,1
-access_repair_line_read,repair.line,repair.model_repair_line,group_repair_read,1,0,0,0
-access_repair_line_create,repair.line,repair.model_repair_line,group_repair_create,1,0,1,0
-access_repair_line_update,repair.line,repair.model_repair_line,group_repair_update,1,1,0,0
-access_repair_line_delete,repair.line,repair.model_repair_line,group_repair_delete,1,0,0,1
-
-access_repair_fee_all,repair.fee,repair.model_repair_fee,group_repair_all,1,1,1,1
-access_repair_fee_read,repair.fee,repair.model_repair_fee,group_repair_read,1,0,0,0
-access_repair_fee_create,repair.fee,repair.model_repair_fee,group_repair_create,1,0,1,0
-access_repair_fee_update,repair.fee,repair.model_repair_fee,group_repair_update,1,1,0,0
-access_repair_fee_delete,repair.fee,repair.model_repair_fee,group_repair_delete,1,0,0,1
-
 access_repair_tags_all,repair.tags,repair.model_repair_tags,group_repair_all,1,1,1,1
 access_repair_tags_read,repair.tags,repair.model_repair_tags,group_repair_read,1,0,0,0
 access_repair_tags_create,repair.tags,repair.model_repair_tags,group_repair_create,1,0,1,0
 access_repair_tags_update,repair.tags,repair.model_repair_tags,group_repair_update,1,1,0,0
 access_repair_tags_delete,repair.tags,repair.model_repair_tags,group_repair_delete,1,0,0,1
 
-access_repair_report_all,repair.report,repair.model_repair_report,group_repair_report,1,0,0,0
-access_repair_report_read,repair.report,repair.model_repair_report,group_repair_read,1,0,0,0
+
 
 
 
@@ -108,11 +87,6 @@ access_project_task_create,project.task,project.model_project_task,group_project
 access_project_task_update,project.task,project.model_project_task,group_project_update,1,1,0,0
 access_project_task_delete,project.task,project.model_project_task,group_project_delete,1,0,0,1
 
-access_project_update_all,project.update,project.model_project_update,group_project_all,1,1,1,1
-access_project_update_read,project.update,project.model_project_update,group_project_read,1,0,0,0
-access_project_update_create,project.update,project.model_project_update,group_project_create,1,0,1,0
-access_project_update_update,project.update,project.model_project_update,group_project_update,1,1,0,0
-access_project_update_delete,project.update,project.model_project_update,group_project_delete,1,0,0,1
 
 access_project_milestone_all,project.milestone,project.model_project_milestone,group_project_all,1,1,1,1
 access_project_milestone_read,project.milestone,project.model_project_milestone,group_project_read,1,0,0,0
@@ -126,26 +100,7 @@ access_project_tags_create,project.tags,project.model_project_tags,group_project
 access_project_tags_update,project.tags,project.model_project_tags,group_project_update,1,1,0,0
 access_project_tags_delete,project.tags,project.model_project_tags,group_project_delete,1,0,0,1
 
-access_project_task_report_all,project.task.report,project.model_project_task_report,group_project_report,1,0,0,0
-access_project_task_report_read,project.task.report,project.model_project_task_report,group_project_read,1,0,0,0
 
-access_project_project_report_all,project.project.report,project.model_project_project_report,group_project_report,1,0,0,0
-access_project_project_report_read,project.project.report,project.model_project_project_report,group_project_read,1,0,0,0
-
-access_project_role_all,project.role,project.model_project_role,group_project_all,1,1,1,1
-access_project_role_read,project.role,project.model_project_role,group_project_read,1,0,0,0
-access_project_role_create,project.role,project.model_project_role,group_project_create,1,0,1,0
-access_project_role_update,project.role,project.model_project_role,group_project_update,1,1,0,0
-access_project_role_delete,project.role,project.model_project_role,group_project_delete,1,0,0,1
-
-access_project_assignment_all,project.assignment,project.model_project_assignment,group_project_all,1,1,1,1
-access_project_assignment_read,project.assignment,project.model_project_assignment,group_project_read,1,0,0,0
-access_project_assignment_create,project.assignment,project.model_project_assignment,group_project_create,1,0,1,0
-access_project_assignment_update,project.assignment,project.model_project_assignment,group_project_update,1,1,0,0
-access_project_assignment_delete,project.assignment,project.model_project_assignment,group_project_delete,1,0,0,1
-
-access_sale_order_project_all,sale.order,sale.model_sale_order,group_project_all,1,1,0,0
-access_sale_order_project_read,sale.order,sale.model_sale_order,group_project_read,1,0,0,0
 
 
 access_stock_scrap_manufacturing_all,stock.scrap,stock.model_stock_scrap,group_manufacturing_all,1,1,1,1
