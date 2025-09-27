@@ -1,6 +1,6 @@
 {
     'name': 'Pasha MRP Custom',
-    'version': '18.0.1.2.2',
+    'version': '18.0.1.2.3',
     'summary': 'Manufacturing Customization',
     'description': """
         Manufacturing customization
@@ -8,7 +8,7 @@
     'author': 'Md Raihan Alam',
     'website': 'https://mirinfosys.com',
     'category': 'Manufacturing',
-    'depends': ['base', 'mrp', 'sale_management', 'sale', 'so_production_planning', 'stock', 'repair', 'misl_requisition', 'pasha_helpdesk_repair', 'pasha_budget_management'],
+    'depends': ['base', 'mrp', 'sale_management', 'sale', 'so_production_planning', 'stock', 'repair', 'misl_requisition', 'pasha_helpdesk_repair', 'pasha_budget_management', 'project'],
     'data': [
         'security/groups.xml',
         'security/ir.model.access.csv',

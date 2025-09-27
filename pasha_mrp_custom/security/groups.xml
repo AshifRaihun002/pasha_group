@@ -30,53 +30,53 @@
          <!-- Project Groups -->
         <record id="group_project_all" model="res.groups">
             <field name="name">Project | All</field>
-            <field name="category_id" ref="project.module_category_project"/>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
         <record id="group_project_read" model="res.groups">
             <field name="name">Project | Read</field>
-            <field name="category_id" ref="project.module_category_project"/>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
         <record id="group_project_create" model="res.groups">
             <field name="name">Project | Create</field>
-            <field name="category_id" ref="project.module_category_project"/>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
         <record id="group_project_update" model="res.groups">
             <field name="name">Project | Update</field>
-            <field name="category_id" ref="project.module_category_project"/>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
         <record id="group_project_delete" model="res.groups">
             <field name="name">Project | Delete</field>
-            <field name="category_id" ref="project.module_category_project"/>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
         <record id="group_project_report" model="res.groups">
             <field name="name">Project | Report</field>
-            <field name="category_id" ref="project.module_category_project"/>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
 
          <!-- Repair Groups -->
         <record id="group_repair_all" model="res.groups">
             <field name="name">Repair | All</field>
-            <field name="category_id" ref="repair.module_category_repair"/>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
         <record id="group_repair_read" model="res.groups">
             <field name="name">Repair | Read</field>
-            <field name="category_id" ref="repair.module_category_repair"/>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
         <record id="group_repair_create" model="res.groups">
             <field name="name">Repair | Create</field>
-            <field name="category_id" ref="repair.module_category_repair"/>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
         <record id="group_repair_update" model="res.groups">
             <field name="name">Repair | Update</field>
-            <field name="category_id" ref="repair.module_category_repair"/>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
         <record id="group_repair_delete" model="res.groups">
             <field name="name">Repair | Delete</field>
-            <field name="category_id" ref="repair.module_category_repair"/>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
         <record id="group_repair_report" model="res.groups">
             <field name="name">Repair | Report</field>
-            <field name="category_id" ref="repair.module_category_repair"/>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
 
     </data>
