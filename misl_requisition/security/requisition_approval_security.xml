@@ -15,7 +15,13 @@
 
         <!--  SR Requisition Viewer(Read Only) -->
         <record id="misl_requisition_reader" model="res.groups">
-            <field name="name">SR Requisition Viewer (Read Only)</field>
+            <field name="name">All SR Requisition Viewer (Read Only)</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
+        </record>
+
+        <!--  PR Requisition Viewer(Read Only) -->
+        <record id="misl_requisition_pr_reader" model="res.groups">
+            <field name="name">All PR Requisition Viewer (Read Only)</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
         </record>
 
@@ -24,6 +30,13 @@
             <field name="name">All SR Requisition Viewer/Editor</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
             <field name="implied_ids" eval="[(4, ref('misl_requisition_reader'))]"/>
+        </record>
+
+        <!--  PR Requisition Viewer/Editor -->
+        <record id="misl_requisition_pr_viewer_editor" model="res.groups">
+            <field name="name">All PR Requisition Viewer/Editor</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
+            <field name="implied_ids" eval="[(4, ref('misl_requisition_pr_reader'))]"/>
         </record>
 
         <record id="misl_requisition_supervisor" model="res.groups">
@@ -76,6 +89,11 @@
             <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
         </record>
 
+        <record id="misl_requisition_send_back_approval" model="res.groups">
+            <field name="name">Send Back (Requisition)</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
+        </record>
+
         <!-- independent sr-budget groups -->
         <record id="misl_sr_requisition_budget" model="res.groups">
             <field name="name">SR Budget Admin</field>
@@ -99,7 +117,9 @@
             <field name="name">Requisition Admin</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
             <field name="implied_ids" eval="[(4, ref('misl_requisition_all')),
-                                             (4, ref('misl_requisition_manager'))]"/>
+                                             (4, ref('misl_requisition_manager')),
+                                             (4, ref('misl_requisition_send_back_approval')),
+                                             ]"/>
         </record>
 
         <record id="base.group_system" model="res.groups">
@@ -111,6 +131,15 @@
             <field name="model_id" ref="model_requisition_master"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
+
+        <!--        WH multi company: ir_rule-->
+        <record id="rule_stock_warehouse_requisition_user" model="ir.rule">
+            <field name="name">Stock Warehouse - Requisition User</field>
+            <field name="model_id" ref="stock.model_stock_warehouse"/>
+            <field name="groups" eval="[(4, ref('misl_requisition.misl_requisition_user'))]"/>
+            <field name="domain_force">[('company_id', 'in', user.company_ids.ids)]</field>
+        </record>
+
 
     </data>
 </odoo>

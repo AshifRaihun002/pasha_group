@@ -69,8 +69,9 @@ class RequisitionMain(models.Model):
     def _compute_approved_projects(self):
         today = date.today()
         for rec in self:
-            approved_budgets = self.env['budget.management'].search([
-                ('company_id', '=', rec.company_id.id),
+            # user_company_ids = self.env.user.company_ids.ids
+            approved_budgets = self.env['budget.management'].sudo().search([
+                ('company_id', '=', self.company_id.id),
                 ('budget_type', '=', 'project'),
                 ('date_from', '<=', today),
                 ('date_to', '>=', today),
@@ -167,11 +168,11 @@ class RequisitionMain(models.Model):
                 'default_custom_requisition_id': self.id,
                 'default_user_id': self.env.uid,
                 'default_partner_id': self.employee_id.user_id.partner_id.id
-                                        if self.employee_id.user_id.partner_id
-                                           and self.employee_id.company_id == self.company_id else False,
+                if self.employee_id.user_id.partner_id
+                   and self.employee_id.company_id == self.company_id else False,
                 'default_is_internal': True,
                 'default_location_id': self.source_location_id.id if self.source_location_id
-                                                                    else self.requesting_warehouse.lot_stock_id.id,
+                else self.requesting_warehouse.lot_stock_id.id,
                 # 'default_location_id': self.env["stock.location"].search([
                 #     ('usage', '=', 'internal')
                 # ], order='id asc', limit=1).id
@@ -179,7 +180,7 @@ class RequisitionMain(models.Model):
                 'default_location_dest_id': self.location_id.id if self.location_id else False,
                 # 'default_picking_type_id': self.warehouse_id.int_type_id.id
                 'default_picking_type_id': self.requesting_warehouse.int_type_id.id
-                                            if self.requesting_warehouse.int_type_id else False
+                if self.requesting_warehouse.int_type_id else False
 
             },
             'domain': [('custom_requisition_id', '=', self.id)],
@@ -864,7 +865,6 @@ class RequisitionMain(models.Model):
                 if line.product_qty <= 0:
                     raise ValidationError("Requesting Quantity can not be Zero or negative")
 
-
     # Step 6: Validate quantities against both budget line types
     def validate_budget_lines(self, req_line, budget_lines, line_type_label, product_qty_map, consumed_product_qty_map):
 
@@ -890,8 +890,6 @@ class RequisitionMain(models.Model):
 
                 budget_line.sudo().write({'store_consumed_qty': consumed_qty})
                 # req_line.sudo().write({'store_consumed_qty': consumed_qty})
-
-
 
     def confirm(self):
         for requisition in self:
@@ -945,12 +943,13 @@ class RequisitionMain(models.Model):
 
                         else:
                             if req_line.product_id.id in raw_products:
-                                self.validate_budget_lines(req_line, requisition.budget_id.raw_material_line_ids, "Raw Material",
+                                self.validate_budget_lines(req_line, requisition.budget_id.raw_material_line_ids,
+                                                           "Raw Material",
                                                            product_qty_map, consumed_product_qty_map)
 
                             elif req_line.product_id.id in other_products:
                                 self.validate_budget_lines(req_line, requisition.budget_id.other_product_line_ids,
-                                                      "Other Product", product_qty_map, consumed_product_qty_map)
+                                                           "Other Product", product_qty_map, consumed_product_qty_map)
 
             # Final state update
             requisition.sudo().write({"state": "confirmed"})
@@ -1120,15 +1119,20 @@ class RequisitionMain(models.Model):
 
             if not record.get("product_service_req_id"):
                 raise UserError(_("You cannot create an empty requisition!"))
-            if record.get("requisition_type") == "purchase" and not self.env.user.has_group(
-                    "misl_requisition.misl_requisition_purchase"
-            ):
-                raise UserError(_("You dont have access to create Purchase Requisition"))
-            if (record.get("requisition_type") == "use" and
-                    (not self.env.user.has_group("misl_requisition.misl_requisition_master"))
-                    or self.env.user.has_group("misl_requisition.misl_requisition_viewer_editor")):
 
-                raise UserError(_("You dont have access to create Store Requisition !\nPlease Contact With the Administrator."))
+            # +PR viewer/editor:
+            if record.get("requisition_type") == "purchase" and self.env.user.has_group(
+                    "misl_requisition.misl_requisition_pr_viewer_editor"):
+                if not self.env.user.has_group(
+                        "misl_requisition.misl_requisition_purchase"):
+                    raise UserError(_("You dont have access to create Purchase Requisition"))
+
+            # +SR Viewer/Editor:
+            if record.get("requisition_type") == "use" and self.env.user.has_group(
+                    "misl_requisition.misl_requisition_viewer_editor"):
+                if not self.env.user.has_group("misl_requisition.misl_requisition_master"):
+                    raise UserError(
+                        _("You dont have access to create Store Requisition !\nPlease Contact With the Administrator."))
 
             # General Requisition creation validation (below)
             if record.get("requisition_type") == "general" and not self.env.user.has_group(
@@ -1224,15 +1228,24 @@ class RequisitionMain(models.Model):
         return self.env.ref('misl_requisition.report_requisition').report_action(self)
 
     def action_send_back(self):
-        return {
-            'name': "Approval Send Back",
-            'type': 'ir.actions.act_window',
-            'view_type': 'form',
-            'view_mode': 'form',
-            'res_model': 'approval.sent.back.wizard',
-            'view_id': self.env.ref('misl_requisition.sent_back_wizard_form').id,
-            'target': 'new',
-        }
+        # misl_requisition_send_back_approval
+        for record in self:
+            if not self.env.user.has_group(
+                    "misl_requisition.misl_requisition_send_back_approval"
+            ):
+                raise UserError(
+                    _("You dont have access to Send Back The Requisition!\nPlease Contact With the Administrator."))
+
+            else:
+                return {
+                    'name': "Approval Send Back",
+                    'type': 'ir.actions.act_window',
+                    'view_type': 'form',
+                    'view_mode': 'form',
+                    'res_model': 'approval.sent.back.wizard',
+                    'view_id': self.env.ref('misl_requisition.sent_back_wizard_form').id,
+                    'target': 'new',
+                }
 
     def sent_back(self, notes='', is_send_back=False):
         self.ensure_one()
