@@ -7,10 +7,10 @@
             <field name="model_id" ref="stock.model_stock_picking"/>
             <field name="domain_force">[('picking_type_id.code', '=', 'internal')]</field>
             <field name="groups" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_read'))]"/>
-            <field name="perm_read" eval="True"/>
-            <field name="perm_write" eval="False"/>
-            <field name="perm_create" eval="False"/>
-            <field name="perm_unlink" eval="False"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
         </record>
 
         <!-- Manage (Create/Edit) Internal Transfers -->
@@ -19,22 +19,22 @@
             <field name="model_id" ref="stock.model_stock_picking"/>
             <field name="domain_force">[('picking_type_id.code', '=', 'internal')]</field>
             <field name="groups" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_manage'))]"/>
-            <field name="perm_read" eval="True"/>
-            <field name="perm_write" eval="True"/>
-            <field name="perm_create" eval="True"/>
-            <field name="perm_unlink" eval="False"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="0"/>
         </record>
 
         <!-- Delete Internal Transfers -->
         <record id="rule_internal_transfer_delete" model="ir.rule">
-            <field name="name">CAP: Internal Transfer - Delete</field>
+            <field name="name">CAP: Internal Transfer Admin (Read, Create, Edit,Delete)</field>
             <field name="model_id" ref="stock.model_stock_picking"/>
             <field name="domain_force">[('picking_type_id.code', '=', 'internal')]</field>
             <field name="groups" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_delete'))]"/>
-            <field name="perm_read" eval="True"/>
-            <field name="perm_write" eval="True"/>
-            <field name="perm_create" eval="True"/>
-            <field name="perm_unlink" eval="True"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
         </record>
     </data>
 </odoo>
