@@ -11,7 +11,7 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
         company = data['company']
         product_unit_id = data['product_unit_id']
 
-        worksheet = workbook.add_worksheet("Yearly Delivery Report")
+        worksheet = workbook.add_worksheet("Completed (Yearly) Delivery Report")
         ongoing_worksheet_2 = workbook.add_worksheet("Ongoing Project")
         summary_worksheet_3 = workbook.add_worksheet("Summary Project")
 
@@ -39,7 +39,7 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
         worksheet.merge_range(0, 0, 0, 8, company, company_title_format)
         worksheet.merge_range(1, 0, 1, 8, "Completed Project's Delivery Report", title_format)
         headers = [
-            'Year', 'Term', 'Pck No.', 'Contract Date',
+            'Year', 'Product Name', 'Project Id.', 'Contract Date',
             'Last Date of Delivery as Per Contract',
             'Contract Qty', 'Inspection Completed', 'Delivered', 'Remaining Qty for Delivery'
         ]
@@ -101,7 +101,7 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
         ongoing_worksheet_2.merge_range(1, 0, 1, 9, "Ongoing Project's Delivery Report", title_format)
 
         ongoing_worksheet_2_headers = [
-            'Term', 'Pck No.', 'Contract Date',
+            'Product Name', 'Project Id', 'Contract Date',
             'Last Date of Delivery 50% as Per Contract','Last Date of Delivery 100% as Per Contract',
             'Contract Qty', 'Inspection Completed', 'Delivered', 'Remaining Qty for Delivery'
         ]
@@ -171,7 +171,7 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
         summary_worksheet_3.merge_range(1, 0, 1, 8, "Summary Project's Delivery Report", title_format)
 
         summary_worksheet_3_headers = [
-            'Term', 'Pck No.', 'Contract Date',
+            'Product Name', 'Project Id', 'Contract Date',
             'Last Date of Delivery as Per Contract',
             'Contract Qty', 'Inspection Completed', 'Delivered', 'Remaining Qty for Delivery'
         ]
@@ -228,6 +228,7 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
                 else:
                     summary_worksheet_3.write(start_row, 0, product_name, center_format)
 
+        summary_row += 1
         summary_worksheet_3.write(summary_row, 0, 'Total', total_format)
         summary_worksheet_3.merge_range(summary_row, 1, summary_row, 3, '', total_format)
         summary_worksheet_3.write(summary_row, 4, summary_row_total_contract, total_format)

@@ -1,5 +1,4 @@
 from odoo import models, fields, api
-from odoo.api import readonly
 from odoo.exceptions import ValidationError
 from collections import defaultdict
 from datetime import datetime, timedelta
@@ -22,12 +21,9 @@ class SalesReportWizard(models.TransientModel):
 
     from_date = fields.Date(string='From Date', required=True, default=_default_from_date)
     to_date = fields.Date(string='To Date', required=True, default=_default_to_date)
-    # year_ids = fields.Many2many('delivery.report.year', string='Years', required=True)
     product_ids = fields.Many2many('product.product', string='Products', required=True)
     project_ids = fields.Many2many('project.project', string='Projects')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
-    # company_id = fields.Many2one('res.company', string='Company',
-    #                              default=lambda self: self._context.get('allowed_company_ids', []), required=True)
 
     @api.onchange('product_ids', 'company_id')
     def _onchange_product_ids(self):
@@ -129,14 +125,12 @@ class SalesReportWizard(models.TransientModel):
 
                     last_delivery_date = ''
                     last_delivery_date_100 = ''
+                    product_unit_id = ''
 
                     if contract_qty or delivered_qty:
                         first_line = lines[:1]
                         contract_date = first_line.order_id.date_order.strftime(
                             '%d/%m/%Y') if first_line and first_line.order_id.date_order else ''
-
-                        # last_delivery_date = first_line.order_id.commitment_date.strftime(
-                        #     '%d/%m/%Y') if first_line.order_id.commitment_date else ''
 
                         if len(delivery_schedule_lines) >= 1:
                             if len(delivery_schedule_lines) == 1:
@@ -155,18 +149,17 @@ class SalesReportWizard(models.TransientModel):
                                     '%d/%m/%Y') if first_schedule_line and first_schedule_line.delivery_date else ''
                                 product_unit_id = lines[-1].product_uom.name
 
-
-                        result[period_key][product.display_name].append({
-                            'project_name': project.name,
-                            'contract_date': contract_date,
-                            'last_delivery_date': last_delivery_date,
-                            'last_delivery_date_100': last_delivery_date_100,
-                            'contract_qty': contract_qty,
-                            'product_unit_id': product_unit_id,
-                            'inspection_completed': inspected_pass_qty,
-                            'delivered': delivered_qty,
-                            'remaining_qty': contract_qty - delivered_qty,
-                        })
+                    result[period_key][product.display_name].append({
+                        'project_name': project.name,
+                        'contract_date': contract_date,
+                        'last_delivery_date': last_delivery_date,
+                        'last_delivery_date_100': last_delivery_date_100,
+                        'contract_qty': contract_qty,
+                        'product_unit_id': product_unit_id,
+                        'inspection_completed': inspected_pass_qty,
+                        'delivered': delivered_qty,
+                        'remaining_qty': contract_qty - delivered_qty,
+                    })
 
         return {
             'report_data': {period: dict(products) for period, products in result.items()},
