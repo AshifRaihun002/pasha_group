@@ -31,7 +31,9 @@ access_quality_check_edit,access_quality_check_edit,quality.model_quality_check,
 access_quality_check_admin,access_quality_check_admin,quality.model_quality_check,pasha_po_invoice.group_grn_admin,1,1,1,1
 
 
-
+access_mrp_bom_view,access_mrp_bom_view,mrp.model_mrp_bom,pasha_po_invoice.group_grn_only_view,1,0,0,0
+access_mrp_bom_edit,access_mrp_bom_edit,mrp.model_mrp_bom,pasha_po_invoice.group_grn_view_edit,1,1,1,0
+access_mrp_bom_admin,access_mrp_bom_admin,mrp.model_mrp_bom,pasha_po_invoice.group_grn_admin,1,1,1,1
 
 
 
