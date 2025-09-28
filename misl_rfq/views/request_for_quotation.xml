@@ -24,16 +24,15 @@
             <field name="arch" type="xml">
                 <form string="Request for Quotation" readonly="state in ('done', 'cancel', 'closed')">
                     <header>
-                        <button string="Approve"
-                                name="approve_rfq"
-                                type="object"
-                                class="oe_highlight"
+                        <button string="Approve" name="approve_rfq" type="object" class="oe_highlight"
+                                groups="misl_rfq.group_rfq_approve_group"
                                 invisible="state in ('draft', 'done','cancel', 'closed') or not is_user_approver"
                         />
                         <button string="Confirm" name="confirm" type="object" class="oe_highlight"
                                 invisible="state in ('approval_pending','done', 'cancel', 'closed')"
                                 confirm="Are you sure you want to confirm this RFQ?"/>
                         <button string="Send Back" name="rfq_send_back_note" type="object" class="oe_highlight"
+                                groups="misl_rfq.group_rfq_send_back_group"
                                 invisible="state in ('draft', 'done', 'cancel', 'closed') or not is_user_approver"/>
 
                         <button name="button_generate_cs" string="Generate Comparative Statement" type="object"
