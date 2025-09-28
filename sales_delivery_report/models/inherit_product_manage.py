@@ -37,14 +37,14 @@ class InheritProductVariant(models.Model):
         if self.env.user.has_group(
                 'sales_delivery_report.grp_cap_product_read') and not self.env.user.has_group(
             'sales_delivery_report.grp_cap_product_manage'):
-            raise AccessError(_("You do not have permission to create Product Variant !"))
+            raise AccessError(_("You do not have permission to create Product's Variant !"))
         return super(InheritProductVariant, self).create(vals_list)
 
     def write(self, values):
         if self.env.user.has_group(
                 'sales_delivery_report.grp_cap_product_read') and not self.env.user.has_group(
             'sales_delivery_report.grp_cap_product_manage'):
-            raise AccessError(_("You do not have permission to Edit/modify Product Variant !"))
+            raise AccessError(_("You do not have permission to Edit/modify Product's Variant !"))
         return super(InheritProductVariant, self).write(values)
 
     def unlink(self):
@@ -52,7 +52,7 @@ class InheritProductVariant(models.Model):
         if not self.env.is_superuser():
             if not self.env.user.has_group('sales_delivery_report.grp_cap_product_delete'):
                 raise UserError(
-                    _("Oh! You don't have the access right to Delete the Products Variants!\n Please Contact with the Administrator."))
+                    _("Oh! You don't have the access right to Delete the Product's Variant!\n Please Contact with the Administrator."))
         return res
 
 
@@ -64,14 +64,14 @@ class InheritProductCategory(models.Model):
         if self.env.user.has_group(
                 'sales_delivery_report.grp_cap_product_category_read') and not self.env.user.has_group(
             'sales_delivery_report.grp_cap_product_category_manage'):
-            raise AccessError(_("You do not have permission to create Product Category !"))
+            raise AccessError(_("You do not have permission to create Product's Category !"))
         return super(InheritProductCategory, self).create(vals_list)
 
     def write(self, values):
         if self.env.user.has_group(
                 'sales_delivery_report.grp_cap_product_category_read') and not self.env.user.has_group(
             'sales_delivery_report.grp_cap_product_category_manage'):
-            raise AccessError(_("You do not have permission to Edit/modify Product Category !"))
+            raise AccessError(_("You do not have permission to Edit/modify Product's Category !"))
         return super(InheritProductCategory, self).write(values)
 
     def unlink(self):
@@ -79,7 +79,7 @@ class InheritProductCategory(models.Model):
         if not self.env.is_superuser():
             if not self.env.user.has_group('sales_delivery_report.grp_cap_product_category_delete'):
                 raise UserError(
-                    _("Oh! You don't have the access right to Delete the Products Category!\n Please Contact with the Administrator."))
+                    _("Oh! You don't have the access right to Delete the Product's Category!\n Please Contact with the Administrator."))
         return res
 
 
