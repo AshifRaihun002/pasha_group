@@ -1,6 +1,6 @@
 {
     'name': 'SO Production Planning',
-    'version': '18.0.1.1.9',
+    'version': '18.0.1.2.0',
     'summary': 'Single Sales Order Production Planning',
     'description': """
         Create production plans from individual sales orders with detailed planning lines
@@ -8,7 +8,7 @@
     'author': 'Md Raihan Alam',
     'website': 'https://mirinfosys.com',
     'category': 'Manufacturing',
-    'depends': ['base', 'sale_management', 'mrp'],
+    'depends': ['base', 'sale_management', 'mrp', 'planning'],
     'data': [
         'security/groups.xml',
         'security/so_production_planning_rules.xml',

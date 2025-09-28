@@ -8,7 +8,8 @@
                 <form>
                     <header>
                         <button name="button_approve" type="object" string="Approve" class="btn-success"
-                                invisible="state != 'confirm'" confirm="Are you sure you want to approve this Quotation Order?"/>
+                                groups="misl_rfq.group_qo_approve_group" invisible="state != 'confirm'"
+                                confirm="Are you sure you want to approve this Quotation Order?"/>
                         <button name="button_confirm" type="object" string="Confirm" class="btn-info"
                                 invisible="state != 'draft'"/>
                         <button name="button_cancel" type="object" string="Cancel" class="btn-danger"
