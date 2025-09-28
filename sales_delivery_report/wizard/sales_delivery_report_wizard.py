@@ -123,6 +123,7 @@ class SalesReportWizard(models.TransientModel):
                     delivered_qty = sum(lines.mapped('qty_delivered'))
                     inspected_pass_qty = sum(inspection_lines.mapped('inspected_pass_qty'))
 
+                    contract_date = ''
                     last_delivery_date = ''
                     last_delivery_date_100 = ''
                     product_unit_id = ''
