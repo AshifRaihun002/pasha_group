@@ -8,7 +8,7 @@
     "website": "https://www.misl.com",
     # for the full list
     "category": "invoice",
-    "version": "18.0.1.1.2",
+    "version": "18.0.1.1.3",
     # any module necessary for this one to work correctly
     "depends": ['base', 'purchase', 'nm_approval', 'stock', 'purchase_stock', 'account', 'accountant', 'mrp'],
     # always loaded
