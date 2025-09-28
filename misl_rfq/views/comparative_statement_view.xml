@@ -7,8 +7,10 @@
             <form>
                 <header>
                     <button name="action_approve_stage" type="object" string="Approve" class="btn-success"
+                            groups="misl_rfq.group_cs_approve_group"
                             invisible="state in ('cancel', 'approved')"/>
                     <button name="button_sent_back" type="object" string="Sent Back" class="btn-info"
+                            groups="misl_rfq.group_cs_send_back_group"
                             invisible="state in ('cancel', 'approved')"/>
                     <button name="reverse_state" type="object" string="Reverse" class="btn-success"
                             invisible="state in ('draft', 'approval_pending', 'cancel')"/>
