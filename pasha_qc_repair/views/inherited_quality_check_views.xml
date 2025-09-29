@@ -37,11 +37,13 @@
                             string="Create Repair"
                             type="object"
                             class="oe_highlight"
-                            invisible="quality_state not in ('fail',) or custom_state in ('on_scrap', 'scrap')"/>
+                            groups="pasha_qc_repair.group_quality_repair_access"
+                            invisible="quality_state not in ('fail',) or custom_state in ('on_repair', 'repaired')"/>
                     <button name="action_on_scrap"
                             string="Scrap"
                             type="object"
                             class="oe_highlight"
+                            groups="pasha_qc_repair.group_quality_scrap_access"
                             invisible="quality_state not in ('fail',) or custom_state in ('on_scrap', 'scrap')"/>
                 </xpath>
 

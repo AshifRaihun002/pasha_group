@@ -24,7 +24,7 @@ class QualityCheck(models.Model):
     def _compute_repair_order_count(self):
         for rec in self:
             rec.repair_order_count = self.env['repair.order'].sudo().search_count([
-                ('quality_check_id', '=', rec.id)
+                ('quality_check_ids', 'in', rec.id)
             ])
 
     def action_view_scrap_orders(self):
@@ -47,7 +47,7 @@ class QualityCheck(models.Model):
             'name': 'Repair Orders',
             'view_mode': 'list,form',
             'res_model': 'repair.order',
-            'domain': [('quality_check_id', '=', self.id)],
+            'domain': [('quality_check_ids', 'in', self.id)],
             'context': {'default_quality_check_id': self.id,
                         'create': False
                         },
