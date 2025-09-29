@@ -20,6 +20,8 @@ class PostInspectionSummary(models.Model):
         for order in self:
             post_inspection_lines = []
             ext_inspection_lines = []
+            receiving_report_lines = []
+
             for line in order.move_ids_without_package:
                 if line.product_id:
                     post_inspection_lines.append((0, 0, {
@@ -33,15 +35,27 @@ class PostInspectionSummary(models.Model):
                     ext_inspection_lines.append((0, 0, {
                         'product_id': line.product_id.id,
                         'product_uom_qty': line.product_uom_qty,
-                        'quantity': line.quantity,
+                        # 'quantity': line.quantity,
                         'uom_id': line.product_uom.id,
                     }))
+
+                    #receiving_report_lines
+                    receiving_report_lines.append((0, 0, {
+                        'product_id': line.product_id.id,
+                        # 'uom_id': line.product_uom.id,
+                    }))
+
             if post_inspection_lines:
                 order.post_inspection_line_ids = [(5, 0, 0)] + post_inspection_lines
 
             # External Lines data [clear and adding data]
             if ext_inspection_lines:
                 order.external_inspection_line_ids = [(5, 0, 0)] + ext_inspection_lines
+
+            # Receiving Lines data [clear and adding data]
+            if receiving_report_lines:
+                order.receiving_inspection_line_ids = [(5, 0, 0)] + receiving_report_lines
+
         return res
 
 
@@ -64,7 +78,11 @@ class ExternalStockPickingInspectionLine(models.Model):
     external_sale_stock_picking_id = fields.Many2one('stock.picking', string="Sale Orders", ondelete='cascade')
     product_id = fields.Many2one('product.product', string="Product", required=True)
     product_uom_qty = fields.Float(string="Ordered Quantity")
-    quantity = fields.Float(string="Received Quantity")
+
+    sent_to_lab = fields.Float(string="Sent To Lab")
+    quantity = fields.Float(string="Received From Lab")
     external_inspected_pass_qty = fields.Float(string="Inspected Pass")
     external_inspected_fail_qty = fields.Float(string="Inspected Fail")
     uom_id = fields.Many2one('uom.uom', string="Unit of Measure")
+    ext_notes = fields.Char(string='External Notes')
+
