@@ -20,13 +20,19 @@ class RepairOrder(models.Model):
     @api.onchange('repair_sale_id')
     def _compute_project_id(self):
         """
-        Compute project_id from repair_sale_id
+        Compute project_id from repair_sale_id, fallback to picking_id if not found
         """
         for repair in self:
+            project_id = False
+
+            # First try to get project from repair_sale_id
             if repair.repair_sale_id and repair.repair_sale_id.project_id:
-                repair.project_id = repair.repair_sale_id.project_id.id
-            else:
-                repair.project_id = False
+                project_id = repair.repair_sale_id.project_id.id
+            # If not found in repair_sale_id, try picking_id
+            elif repair.picking_id and repair.picking_id.project_id:
+                project_id = repair.picking_id.project_id.id
+
+            repair.project_id = project_id
 
     @api.onchange('picking_id')
     def _onchange_picking_id(self):
