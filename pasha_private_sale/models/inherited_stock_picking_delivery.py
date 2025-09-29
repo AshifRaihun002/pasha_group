@@ -57,6 +57,11 @@ class InheritedStockPicking(models.Model):
     receiving_attachment_name = fields.Char(string='Receiving Attachment Document name')
     receiving_date = fields.Date(string='Receiving Date', tracking=True)
 
+    receiving_inspection_line_ids = fields.One2many(
+        'stock.picking.receiving.report.line', 'receiving_report_stock_picking_id',
+        string="Receiving Inspection Lines"
+    )
+
 
     def action_upload_file(self):
         attachment_obj = self.env['ir.attachment']
@@ -96,3 +101,14 @@ class IrAttachment(models.Model):
     uploaded_doc_id = fields.Many2one('stock.picking', string='Attaches')
     uploaded_secondary_doc_id = fields.Many2one('stock.picking', string='Secondary Attaches')
     receiving_report_doc_id = fields.Many2one('stock.picking', string='Receiving Attaches')
+
+class ReceivingReportStockPickingLine(models.Model):
+    _name = 'stock.picking.receiving.report.line'
+    _description = 'Receiving Report Inspection Line'
+
+    receiving_report_stock_picking_id = fields.Many2one('stock.picking', string="Sale Orders", ondelete='cascade')
+    product_id = fields.Many2one('product.product', string="Product", required=True)
+    quantity = fields.Float(string="Received Quantity")
+    uom_id = fields.Many2one('uom.uom', string="Unit of Measure")
+    receiving_notes = fields.Char(string='Receiving Notes')
+
