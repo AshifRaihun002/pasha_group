@@ -67,22 +67,23 @@
                                    options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                    readonly="1" width="20"/>
                             <field name="product_uom_qty"
-                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                    readonly="1" width="20"/>
+                             <field name="sent_to_lab"
+                                       width="30"/>
                             <field name="quantity"
-                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                   readonly="1" width="30"/>
+                                   width="30"/>
                             <!--                            <field name="uom_id"-->
                             <!--                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}" readonly="1"-->
                             <!--                                   width="30"/>-->
                             <field name="external_inspected_pass_qty"
-                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                    readonly="parent.state in ('done','close','cancel')"
                                    width="30"/>
                             <field name="external_inspected_fail_qty"
-                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                    readonly="parent.state in ('done','close','cancel')"
                                    width="30"/>
+                            <field name="ext_notes"
+                                   readonly="parent.state in ('done','close','cancel')"
+                                   />
                         </list>
                     </field>
                 </page>
