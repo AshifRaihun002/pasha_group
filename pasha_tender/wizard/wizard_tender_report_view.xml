@@ -28,6 +28,6 @@
 
         <!-- Tender Opening status Menu -->
         <menuitem name="Current Issues" id="tender_opening_status_wizard_menu" parent="pasha_tender.tender_list_root"
-                  action="action_open_tender_report_wizard" sequence="5" groups="pasha_tender.tender_admin"/>
+                  action="action_open_tender_report_wizard" sequence="5" groups="pasha_tender.group_all_tenders"/>
 
     </odoo>

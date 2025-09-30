@@ -83,7 +83,11 @@ class TenderOpening(models.Model):
                 'tender_id': rec.tender_id.id,
                 'name': rec.pe_name,
                 'quantity': rec.total_quantity,
-                'tender_opening_id': rec.id
+                'tender_opening_id': rec.id,
+                'tender_opening_status_line_ids': [(0, 0, {
+                    'bidder_id': l.bidder_id.id,
+                    'quoted_price': l.quoted_price
+                }) for l in rec.tender_opening_line_ids]
             })
         return records
 
@@ -115,7 +119,7 @@ class TenderOpeningLine(models.Model):
     status_decision = fields.Selection([
         ('qualified', 'Qualified'),
         ('disqualified', 'Disqualified')
-    ], string='Status Decision')
+    ], string='Status')
     remarks = fields.Text(string='Remarks')
     iron_loss = fields.Float(string='Iron Loss')
     copper_loss = fields.Float(string='Copper Loss')
