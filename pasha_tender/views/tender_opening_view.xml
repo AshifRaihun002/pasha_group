@@ -113,15 +113,59 @@
             </field>
         </record>
 
+        <record id="tender_opening_line_bidder_list" model="ir.ui.view">
+            <field name="name">Tender Opening List (Bidder Wise)</field>
+            <field name="model">tender.opening.line</field>
+            <field name="arch" type="xml">
+                <list duplicate="false" create="false" edit="false" delete="false">
+                    <field name="tender_opening_id" optional="show"/>
+                    <field name="bidder_id"/>
+                    <field name="quoted_price"/>
+                    <field name="unit_price"/>
+                    <field name="total_evaluated_loss_capital_price" optional="hide"/>
+                    <field name="estimated_amount" optional="show"/>
+                    <field name="difference" optional="show"/>
+                    <field name="iron_loss" optional="hide"/>
+                    <field name="copper_loss" optional="hide"/>
+                    <field name="avg_sell_price" optional="hide"/>
+                    <field name="evaluated_unit_price" optional="hide"/>
+                    <field name="evaluated_total_price" optional="hide"/>
+                    <field name="status_decision" optional="show"/>
+                </list>
+            </field>
+        </record>
+
         <record id="tender_opening_act_window" model="ir.actions.act_window">
             <field name="name">Tender Opening</field>
             <field name="res_model">tender.opening</field>
             <field name="view_mode">list,form</field>
         </record>
 
-        <!-- Tender Opening Menu -->
-        <menuitem name="Tender Opening" id="tender_opening_menu" parent="pasha_tender.tender_main_menu"
-                  action="tender_opening_act_window" sequence="3" groups="pasha_tender.group_tender_only_view"/>
+        <record id="tender_opening_bidder_list_view" model="ir.actions.act_window">
+            <field name="name">Tender Opening List (Bidder Wise)</field>
+            <field name="res_model">tender.opening.line</field>
+            <field name="view_mode">list</field>
+        </record>
+
+        <menuitem name="Tender Opening"
+                  id="tender_opening_root_menu"
+                  parent="pasha_tender.tender_main_menu"
+                  sequence="3"
+                  groups="pasha_tender.group_tender_only_view"/>
+
+        <menuitem name="Tender Opening"
+                  id="tender_opening_menu"
+                  parent="pasha_tender.tender_opening_root_menu"
+                  action="tender_opening_act_window"
+                  sequence="3"
+                  groups="pasha_tender.group_tender_only_view"/>
+
+        <menuitem name="Tender Opening List (Bidder Wise)"
+                  id="tender_opening_list_menu"
+                  parent="pasha_tender.tender_opening_root_menu"
+                  action="tender_opening_bidder_list_view"
+                  sequence="4"
+                  groups="pasha_tender.group_tender_only_view"/>
 
     </data>
 </odoo>

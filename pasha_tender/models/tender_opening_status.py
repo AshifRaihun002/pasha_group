@@ -19,7 +19,7 @@ class TenderOpening(models.Model):
         ('tec_done', 'TEC Done'),
         ('get_noa', 'Get NOA'),
         ('evaluation_on_going', 'Evaluation on going'),
-    ], default='evaluation_on_going', string='Status Decision')
+    ], default='evaluation_on_going', string='Status')
     remarks = fields.Text(string='Remarks')
     convenor = fields.Char( string='Convenor')
     other_committee_member = fields.Text( string='Other Committee Member')
