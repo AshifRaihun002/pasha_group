@@ -6,7 +6,8 @@ class StockWarehouse(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if self.env.user.has_group('sales_delivery_report.grp_cap_wh_read') and not self.env.user.has_group('sales_delivery_report.grp_cap_wh_create_edit'):
+        # if self.env.user.has_group('sales_delivery_report.grp_cap_wh_read') and not self.env.user.has_group('sales_delivery_report.grp_cap_wh_create_edit'):
+        if not self.env.user.has_group('sales_delivery_report.grp_cap_wh_create_edit'):
             raise AccessError(_("You do not have permission to create Stock Warehouses !"))
         return super().create(vals_list)
 
@@ -21,7 +22,8 @@ class StockLocation(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if self.env.user.has_group('sales_delivery_report.grp_cap_wh_location_read') and not self.env.user.has_group('sales_delivery_report.grp_cap_wh_location_create_edit'):
+        # if self.env.user.has_group('sales_delivery_report.grp_cap_wh_location_read') and not self.env.user.has_group('sales_delivery_report.grp_cap_wh_location_create_edit'):
+        if not self.env.user.has_group('sales_delivery_report.grp_cap_wh_location_create_edit'):
             raise AccessError(_("You do not have permission to create Stock Locations !"))
         return super().create(vals_list)
 
@@ -35,7 +37,8 @@ class StockPickingInherit(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if self.env.user.has_group('sales_delivery_report.grp_cap_internal_transfer_read') and not self.env.user.has_group('sales_delivery_report.grp_cap_internal_transfer_manage'):
+        # if self.env.user.has_group('sales_delivery_report.grp_cap_internal_transfer_read') and not self.env.user.has_group('sales_delivery_report.grp_cap_internal_transfer_manage'):
+        if not self.env.user.has_group('sales_delivery_report.grp_cap_internal_transfer_manage'):
             raise AccessError(_("You do not have permission to create Stock Transfer !"))
         return super(StockPickingInherit, self).create(vals_list)
 
