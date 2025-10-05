@@ -8,79 +8,44 @@
                 <xpath expr="//notebook/page[@name='note']" position="after">
                     <page string="Pre Delivery Inspection" name="primary_inspection"
                           invisible="picking_type_code != 'outgoing'">
-                        <group name="primary_inspection_group">
+                        <group name="primary_inspection_group" groups="pasha_private_sale.group_pre_delivery_inspection_reader">
                             <group>
-                                <field name="date" readonly="state == 'done' and is_locked"/>
+                                <field name="date" readonly="state == 'done' or not can_edit_pre_delivery_inspection"/>
                                 <field name="name_of_inspector" placeholder="Mandatory input from inspector"
-                                       readonly="state == 'done' and is_locked"/>
-                                <field name="pre_inspector_designation"
-                                       readonly="state == 'done' and is_locked"/>
-                                <field name="name_of_organization" readonly="state == 'done' and is_locked"/>
-                                <field name="description" readonly="state == 'done' and is_locked"/>
+                                       readonly="state == 'done' or not can_edit_pre_delivery_inspection"/>
+                                <field name="name_of_organization" readonly="state == 'done' or not can_edit_pre_delivery_inspection"/>
+                                <field name="description" readonly="state == 'done' or not  can_edit_pre_delivery_inspection"/>
                             </group>
 
                             <group>
-                                <field name="attachment_name"/>
-                                <field name="attachment_ids" class="o_website_sale_image_list"
+                                <field name="attachment_name" readonly="not can_edit_pre_delivery_inspection"/>
+                                <field name="attachment_ids" class="o_website_sale_image_list" readonly="not can_edit_pre_delivery_inspection"
                                        context="{'default_name': name}" mode="kanban" add-label="Upload More Docs"/>
-                                <field name="delivery_status" readonly="state == 'done' and is_locked"
+                                <field name="delivery_status" readonly="state == 'done' or not can_edit_pre_delivery_inspection"
                                        widget="selection_badge"/>
                             </group>
                         </group>
                     </page>
 
-                    <page string="Post Landing Inspection" name="secondary_inspection"
+                    <page string="Secondary Inspection" name="secondary_inspection" groups="pasha_private_sale.group_external_lab_inspection_reader"
                           invisible="picking_type_code != 'outgoing'">
-                        <group name="secondary_inspection_group">
+                        <group>
                             <group>
-                                <field name="secondary_inspection_date" readonly="state == 'done' and is_locked"/>
+                                <field name="secondary_inspection_date" readonly="not can_edit_post_landing_inspection"/>
                                 <field name="secondary_inspector_name" placeholder="Mandatory input from inspector"
-                                       readonly="state == 'done' and is_locked"/>
-                                <field name="secondary_designation"
-                                       readonly="state == 'done' and is_locked"/>
-                                <field name="secondary_inspect_organization" readonly="state == 'done' and is_locked"/>
-                                <field name="secondary_inspection_description"
-                                       readonly="state == 'done' and is_locked"/>
+                                       readonly="not can_edit_post_landing_inspection"/>
+                                <field name="secondary_inspect_organization" readonly="not can_edit_post_landing_inspection"/>
+                                <field name="secondary_inspection_description" readonly="not can_edit_post_landing_inspection"/>
                             </group>
 
                             <group>
                                 <field name="secondary_attachment_name"/>
                                 <field name="secondary_attachment_ids" class="o_website_sale_image_list"
                                        context="{'default_name': name}" mode="kanban" add-label="Upload More Docs"/>
-                                <field name="secondary_delivery_status" readonly="state == 'done' and is_locked"
+                                <field name="secondary_delivery_status" readonly="not can_edit_post_landing_inspection"
                                        widget="selection_badge"/>
                             </group>
                         </group>
-                    </page>
-                    <page string="Receiving Report" invisible="picking_type_code != 'outgoing'">
-                        <group>
-                            <group string="Receiving Certificate">
-                                <field name="receiving_date"/>
-                                <field name="receiving_report_attach_ids" class="o_website_sale_image_list"
-                                       context="{'default_name': name}" mode="kanban" add-label="Upload More Docs"/>
-                            </group>
-                        </group>
-
-                        <!--  Receiving Report Line Section(Receiving Item names and quantity)-->
-                        <field name="receiving_inspection_line_ids">
-                            <list editable="bottom" delete="0">
-                                <field name="product_id"
-                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                       readonly="1" width="40"/>
-<!--                                <field name="product_uom_qty"-->
-<!--                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"-->
-<!--                                       readonly="1" width="20"/>-->
-                                <field name="quantity"
-                                       options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
-                                       width="30"/>
-                                <!--                            <field name="uom_id"-->
-                                <!--                                   options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}" readonly="1"-->
-                                <!--                                   width="30"/>-->
-                                <field name="receiving_notes"
-                                   readonly="parent.state in ('done','close','cancel')"  width="30"/>
-                            </list>
-                        </field>
-
                     </page>
                 </xpath>
             </field>
