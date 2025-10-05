@@ -27,22 +27,26 @@
                         </group>
                     </page>
 
-                    <page string="Secondary Inspection" name="secondary_inspection" groups="pasha_private_sale.group_external_lab_inspection_reader"
+                    <page string="Secondary Inspection" name="secondary_inspection"
+                          groups="pasha_private_sale.group_post_landing_inspection_reader"
                           invisible="picking_type_code != 'outgoing'">
                         <group name="secondary_inspection_group">
                             <group>
-                                <field name="secondary_inspection_date" readonly="not can_edit_post_landing_inspection"/>
+                                <field name="secondary_inspection_date" readonly="not can_edit_secondary_inspection"/>
                                 <field name="secondary_inspector_name" placeholder="Mandatory input from inspector"
-                                       readonly="not can_edit_post_landing_inspection"/>
-                                <field name="secondary_inspect_organization" readonly="not can_edit_post_landing_inspection"/>
-                                <field name="secondary_inspection_description" readonly="not can_edit_post_landing_inspection"/>
+                                       readonly="not can_edit_secondary_inspection"/>
+                                <field name="secondary_inspect_organization"
+                                       readonly="not can_edit_secondary_inspection"/>
+                                <field name="secondary_inspection_description"
+                                       readonly="not can_edit_secondary_inspection"/>
                             </group>
 
                             <group>
-                                <field name="secondary_attachment_name"/>
+                                <field name="secondary_attachment_name" readonly="not can_edit_secondary_inspection"/>
                                 <field name="secondary_attachment_ids" class="o_website_sale_image_list"
+                                       readonly="not can_edit_secondary_inspection"
                                        context="{'default_name': name}" mode="kanban" add-label="Upload More Docs"/>
-                                <field name="secondary_delivery_status" readonly="not can_edit_post_landing_inspection"
+                                <field name="secondary_delivery_status" readonly="not can_edit_secondary_inspection"
                                        widget="selection_badge"/>
                             </group>
                         </group>
