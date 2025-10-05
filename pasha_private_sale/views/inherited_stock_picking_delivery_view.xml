@@ -7,8 +7,8 @@
             <field name="arch" type="xml">
                 <xpath expr="//notebook/page[@name='note']" position="after">
                     <page string="Pre Delivery Inspection" name="primary_inspection"
-                          invisible="picking_type_code != 'outgoing'">
-                        <group name="primary_inspection_group" groups="pasha_private_sale.group_pre_delivery_inspection_reader">
+                          invisible="picking_type_code != 'outgoing'" groups="pasha_private_sale.group_pre_delivery_inspection_reader">
+                        <group name="primary_inspection_group">
                             <group>
                                 <field name="date" readonly="state == 'done' or not can_edit_pre_delivery_inspection"/>
                                 <field name="name_of_inspector" placeholder="Mandatory input from inspector"
