@@ -4,13 +4,13 @@
 
     'summary': "Short (1 phrase/line) summary of the module's purpose",
 
-    'description': """ LFor Pasha Quality Check and Product/Service Repair Purposes. """,
+    'description': """ For Pasha Quality Check and Product/Service Repair Purposes. """,
 
     'author': "MISL Team",
     'website': "https://mirinfosys.com/",
 
     'category': 'ERP',
-    'version': '18.0.2.0.5',
+    'version': '18.0.2.0.6',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'quality_repair', 'stock', 'pasha_private_sale'],

@@ -108,20 +108,20 @@
     </record>
 
     <!-- Secondary Inspection Category and Groups -->
-    <record id="category_secondary_inspection" model="ir.module.category">
-        <field name="name">Secondary Inspection</field>
-        <field name="sequence">40</field>
-    </record>
-    <record id="group_secondary_inspection_reader" model="res.groups">
-        <field name="name">Secondary Inspection Reader</field>
-        <field name="category_id" ref="category_secondary_inspection"/>
-        <field name="comment">Read-only access to Secondary Inspection</field>
-    </record>
-    <record id="group_secondary_inspection_editor" model="res.groups">
-        <field name="name">Secondary Inspection Editor</field>
-        <field name="category_id" ref="category_secondary_inspection"/>
-        <field name="comment">Edit access to Secondary Inspection</field>
-        <field name="implied_ids" eval="[(4, ref('group_secondary_inspection_reader'))]"/>
-    </record>
+<!--    <record id="category_secondary_inspection" model="ir.module.category">-->
+<!--        <field name="name">Secondary Inspection</field>-->
+<!--        <field name="sequence">40</field>-->
+<!--    </record>-->
+<!--    <record id="group_secondary_inspection_reader" model="res.groups">-->
+<!--        <field name="name">Secondary Inspection Reader</field>-->
+<!--        <field name="category_id" ref="category_secondary_inspection"/>-->
+<!--        <field name="comment">Read-only access to Secondary Inspection</field>-->
+<!--    </record>-->
+<!--    <record id="group_secondary_inspection_editor" model="res.groups">-->
+<!--        <field name="name">Secondary Inspection Editor</field>-->
+<!--        <field name="category_id" ref="category_secondary_inspection"/>-->
+<!--        <field name="comment">Edit access to Secondary Inspection</field>-->
+<!--        <field name="implied_ids" eval="[(4, ref('group_secondary_inspection_reader'))]"/>-->
+<!--    </record>-->
 
 </odoo>

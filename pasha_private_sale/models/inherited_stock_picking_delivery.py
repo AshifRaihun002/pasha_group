@@ -74,10 +74,10 @@ class InheritedStockPicking(models.Model):
         string='Can Edit Post Landing Inspection',
         compute='_compute_can_edit_post_landing_inspection',
     )
-    can_edit_secondary_inspection = fields.Boolean(
-        string='Can Edit Secondary Inspection',
-        compute='_compute_can_edit_secondary_inspection',
-    )
+    # can_edit_secondary_inspection = fields.Boolean(
+    #     string='Can Edit Secondary Inspection',
+    #     compute='_compute_can_edit_secondary_inspection',
+    # )
 
     @api.depends_context('uid')
     def _compute_can_edit_pre_delivery_inspection(self):
@@ -97,11 +97,11 @@ class InheritedStockPicking(models.Model):
         for rec in self:
             rec.can_edit_post_landing_inspection = can_edit
 
-    @api.depends_context('uid')
-    def _compute_can_edit_secondary_inspection(self):
-        can_edit = self.env.user.has_group('pasha_private_sale.group_secondary_inspection_editor')
-        for rec in self:
-            rec.can_edit_secondary_inspection = can_edit
+    # @api.depends_context('uid')
+    # def _compute_can_edit_secondary_inspection(self):
+    #     can_edit = self.env.user.has_group('pasha_private_sale.group_secondary_inspection_editor')
+    #     for rec in self:
+    #         rec.can_edit_secondary_inspection = can_edit
 
 
     def action_upload_file(self):
