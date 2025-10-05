@@ -62,6 +62,37 @@ class InheritedStockPicking(models.Model):
         string="Receiving Inspection Lines"
     )
 
+    can_edit_pre_delivery_inspection = fields.Boolean(
+        string='Can Edit Pre Delivery Inspection',
+        compute='_compute_can_edit_pre_delivery_inspection',
+    )
+    can_edit_external_lab_inspection = fields.Boolean(
+        string='Can Edit External Lab Inspection',
+        compute='_compute_can_edit_external_lab_inspection',
+    )
+    can_edit_post_landing_inspection = fields.Boolean(
+        string='Can Edit Post Landing Inspection',
+        compute='_compute_can_edit_post_landing_inspection',
+    )
+
+    @api.depends_context('uid')
+    def _compute_can_edit_pre_delivery_inspection(self):
+        can_edit = self.env.user.has_group('pasha_private_sale.group_pre_delivery_inspection_editor')
+        for rec in self:
+            rec.can_edit_pre_delivery_inspection = can_edit
+
+    @api.depends_context('uid')
+    def _compute_can_edit_external_lab_inspection(self):
+        can_edit = self.env.user.has_group('pasha_private_sale.group_external_lab_inspection_editor')
+        for rec in self:
+            rec.can_edit_external_lab_inspection = can_edit
+
+    @api.depends_context('uid')
+    def _compute_can_edit_post_landing_inspection(self):
+        can_edit = self.env.user.has_group('pasha_private_sale.group_post_landing_inspection_editor')
+        for rec in self:
+            rec.can_edit_post_landing_inspection = can_edit
+
 
     def action_upload_file(self):
         attachment_obj = self.env['ir.attachment']
