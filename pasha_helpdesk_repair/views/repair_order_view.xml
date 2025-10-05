@@ -20,6 +20,7 @@
                 <!-- Change button text from "Create Quotation" to "Quotation/Service Cost" -->
                 <xpath expr="//button[@name='action_create_sale_order']" position="attributes">
                     <attribute name="string">Quotation/Service Cost</attribute>
+                    <attribute name="groups">pasha_helpdesk_repair.group_helpdesk_repair_quotation</attribute>
                 </xpath>
 
                 <field name="partner_id" position="after">

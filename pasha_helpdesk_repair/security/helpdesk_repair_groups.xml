@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Category for Helpdesk/Repair -->
+        <record id="category_helpdesk_repair" model="ir.module.category">
+            <field name="name">Helpdesk/Repair</field>
+            <field name="description">Access rights for Helpdesk Repair operations</field>
+            <field name="sequence">30</field>
+        </record>
+
+        <!-- Group: Helpdesk Repair User (Reader) -->
+        <record id="group_helpdesk_repair_access" model="res.groups">
+            <field name="name">Helpdesk Repair access</field>
+            <field name="category_id" ref="pasha_helpdesk_repair.category_helpdesk_repair"/>
+        </record>
+
+        <!-- Group: Helpdesk Repair Quotation (Editor) -->
+        <record id="group_helpdesk_repair_quotation" model="res.groups">
+            <field name="name">Helpdesk Repair Quotation</field>
+            <field name="category_id" ref="pasha_helpdesk_repair.category_helpdesk_repair"/>
+        </record>
+    </data>
+</odoo>
+

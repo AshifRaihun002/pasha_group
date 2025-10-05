@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="helpdesk_ticket_view_form_inherit_stock_user_pasha" model="ir.ui.view">
+            <field name="name">helpdesk.ticket.form.inherit.repair.stock.user.pasha</field>
+            <field name="model">helpdesk.ticket</field>
+            <field name="inherit_id" ref="helpdesk_repair.helpdesk_ticket_view_form_inherit_stock_user"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='action_repair_order_form']" position="attributes">
+                    <attribute name="groups">pasha_helpdesk_repair.group_helpdesk_repair_access</attribute>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
+

@@ -7,8 +7,8 @@
             <field name="arch" type="xml">
                 <xpath expr="//notebook/page[@name='note']" position="after">
                     <page string="Pre Delivery Inspection" name="primary_inspection"
-                          invisible="picking_type_code != 'outgoing'">
-                        <group name="primary_inspection_group" groups="pasha_private_sale.group_pre_delivery_inspection_reader">
+                          invisible="picking_type_code != 'outgoing'" groups="pasha_private_sale.group_pre_delivery_inspection_reader">
+                        <group name="primary_inspection_group">
                             <group>
                                 <field name="date" readonly="state == 'done' or not can_edit_pre_delivery_inspection"/>
                                 <field name="name_of_inspector" placeholder="Mandatory input from inspector"
@@ -28,25 +28,25 @@
                     </page>
 
                     <page string="Secondary Inspection" name="secondary_inspection"
-                          groups="pasha_private_sale.group_secondary_inspection_reader"
+                          groups="pasha_private_sale.group_post_landing_inspection_reader"
                           invisible="picking_type_code != 'outgoing'">
                         <group name="secondary_inspection_group">
                             <group>
-                                <field name="secondary_inspection_date" readonly="not can_edit_secondary_inspection"/>
+                                <field name="secondary_inspection_date" readonly="not can_edit_post_landing_inspection"/>
                                 <field name="secondary_inspector_name" placeholder="Mandatory input from inspector"
-                                       readonly="not can_edit_secondary_inspection"/>
+                                       readonly="not can_edit_post_landing_inspection"/>
                                 <field name="secondary_inspect_organization"
-                                       readonly="not can_edit_secondary_inspection"/>
+                                       readonly="not can_edit_post_landing_inspection"/>
                                 <field name="secondary_inspection_description"
-                                       readonly="not can_edit_secondary_inspection"/>
+                                       readonly="not can_edit_post_landing_inspection"/>
                             </group>
 
                             <group>
-                                <field name="secondary_attachment_name" readonly="not can_edit_secondary_inspection"/>
+                                <field name="secondary_attachment_name" readonly="not can_edit_post_landing_inspection"/>
                                 <field name="secondary_attachment_ids" class="o_website_sale_image_list"
-                                       readonly="not can_edit_secondary_inspection"
+                                       readonly="not can_edit_post_landing_inspection"
                                        context="{'default_name': name}" mode="kanban" add-label="Upload More Docs"/>
-                                <field name="secondary_delivery_status" readonly="not can_edit_secondary_inspection"
+                                <field name="secondary_delivery_status" readonly="not can_edit_post_landing_inspection"
                                        widget="selection_badge"/>
                             </group>
                         </group>
