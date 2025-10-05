@@ -70,6 +70,7 @@
         <field name="name">Pre Delivery Inspection Editor</field>
         <field name="category_id" ref="category_pre_delivery_inspection"/>
         <field name="comment">Edit access to Pre Delivery Inspection</field>
+        <field name="implied_ids" eval="[(4, ref('group_pre_delivery_inspection_reader'))]"/>
     </record>
 
     <!-- External Lab Inspection Category and Groups -->
@@ -86,6 +87,7 @@
         <field name="name">External Lab Inspection Editor</field>
         <field name="category_id" ref="category_external_lab_inspection"/>
         <field name="comment">Edit access to External Lab Inspection</field>
+        <field name="implied_ids" eval="[(4, ref('group_external_lab_inspection_reader'))]"/>
     </record>
 
     <!-- Post Landing Inspection Category and Groups -->
@@ -102,6 +104,24 @@
         <field name="name">Post Landing Inspection Editor</field>
         <field name="category_id" ref="category_post_landing_inspection"/>
         <field name="comment">Edit access to Post Landing Inspection</field>
+        <field name="implied_ids" eval="[(4, ref('group_post_landing_inspection_reader'))]"/>
+    </record>
+
+    <!-- Secondary Inspection Category and Groups -->
+    <record id="category_secondary_inspection" model="ir.module.category">
+        <field name="name">Secondary Inspection</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="group_secondary_inspection_reader" model="res.groups">
+        <field name="name">Secondary Inspection Reader</field>
+        <field name="category_id" ref="category_secondary_inspection"/>
+        <field name="comment">Read-only access to Secondary Inspection</field>
+    </record>
+    <record id="group_secondary_inspection_editor" model="res.groups">
+        <field name="name">Secondary Inspection Editor</field>
+        <field name="category_id" ref="category_secondary_inspection"/>
+        <field name="comment">Edit access to Secondary Inspection</field>
+        <field name="implied_ids" eval="[(4, ref('group_secondary_inspection_reader'))]"/>
     </record>
 
 </odoo>

@@ -9,8 +9,8 @@
             <xpath expr="//page[@name='secondary_inspection']/group[@name='secondary_inspection_group']"
                    position="after">
                 <notebook>
-                    <page string="Post Inspection Summary">
-                        <field name="post_inspection_line_ids">
+                    <page string="Post Inspection Summary" groups="pasha_private_sale.group_post_landing_inspection_reader">
+                        <field name="post_inspection_line_ids" readonly="not can_edit_post_landing_inspection">
                             <list editable="bottom" delete="0">
                                 <field name="product_id"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
@@ -40,36 +40,39 @@
 
             <!-- External Lab Inspection Notebook: Page-->
             <xpath expr="//page[@name='secondary_inspection']" position="before">
-                <page string="External Lab Inspection">
+                <page string="External Lab Inspection" groups="pasha_private_sale.group_post_landing_inspection_reader">
                     <group name="external_inspection_group">
                         <group>
-                            <field name="external_inspection_date" readonly="state == 'done' and is_locked"/>
+                            <field name="external_inspection_date" readonly="not can_edit_post_landing_inspection"/>
                             <field name="external_inspector_name" placeholder="Mandatory input from inspector"
-                                   readonly="state == 'done' and is_locked"/>
+                                   readonly="not can_edit_post_landing_inspection"/>
                             <field name="external_inspector_designation"
-                                   readonly="state == 'done' and is_locked"/>
-                            <field name="external_inspect_organization" readonly="state == 'done' and is_locked"/>
-                            <field name="external_inspection_description" readonly="state == 'done' and is_locked"/>
+                                   readonly="not can_edit_post_landing_inspection"/>
+                            <field name="external_inspect_organization"
+                                   readonly="not can_edit_post_landing_inspection"/>
+                            <field name="external_inspection_description"
+                                   readonly="not can_edit_post_landing_inspection"/>
                         </group>
 
                         <group>
-                            <field name="external_attachment_name"/>
+                            <field name="external_attachment_name" readonly="not can_edit_post_landing_inspection"/>
                             <field name="external_attachment_ids" class="o_website_sale_image_list"
+                                   readonly="not can_edit_post_landing_inspection"
                                    context="{'default_name': name}" mode="kanban" add-label="Upload More Docs"/>
-                            <field name="external_delivery_status" readonly="state == 'done' and is_locked"
+                            <field name="external_delivery_status" readonly="not can_edit_post_landing_inspection"
                                    widget="selection_badge"/>
                         </group>
                     </group>
 
-                    <field name="external_inspection_line_ids">
+                    <field name="external_inspection_line_ids" readonly="not can_edit_post_landing_inspection">
                         <list editable="bottom" delete="0">
                             <field name="product_id"
                                    options="{'no_create_edit': True, 'no_create': True, 'no_edit':True}"
                                    readonly="1" width="20"/>
                             <field name="product_uom_qty"
                                    readonly="1" width="20"/>
-                             <field name="sent_to_lab"
-                                       width="30"/>
+                            <field name="sent_to_lab"
+                                   width="30"/>
                             <field name="quantity"
                                    width="30"/>
                             <!--                            <field name="uom_id"-->
@@ -83,7 +86,7 @@
                                    width="30"/>
                             <field name="ext_notes"
                                    readonly="parent.state in ('done','close','cancel')"
-                                   />
+                            />
                         </list>
                     </field>
                 </page>
