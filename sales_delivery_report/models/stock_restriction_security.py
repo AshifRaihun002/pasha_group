@@ -26,7 +26,7 @@ class StockLocation(models.Model):
     def create(self, vals_list):
         # if self.env.user.has_group('sales_delivery_report.grp_cap_wh_location_read') and not self.env.user.has_group('sales_delivery_report.grp_cap_wh_location_create_edit'):
         user = self.env.context.get('uid') and self.env['res.users'].browse(self.env.context['uid'])
-        if user and not user.has_group('base.group_user'):
+        if user and not user.has_group('sales_delivery_report.grp_cap_wh_location_create_edit'):
             raise AccessError(_("You do not have permission to create Stock Locations !"))
         return super().create(vals_list)
 
