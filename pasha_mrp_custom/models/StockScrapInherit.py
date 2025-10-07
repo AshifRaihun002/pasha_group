@@ -4,6 +4,7 @@ from odoo.exceptions import UserError
 
 class StockScrap(models.Model):
     _inherit = 'stock.scrap'
+    _order = 'id desc'
 
 
     action_type = fields.Selection([
@@ -117,7 +118,7 @@ class StockScrap(models.Model):
             'product_qty': self.scrap_qty,
             'parent_mo_id': self.production_id.id,
             'origin': f"Reproduction of {self.production_id.name}",
-            'move_raw_ids': False,  # Will be created on confirmation
+            'move_raw_ids': self.production_id.move_raw_ids.ids,
         })
 
         # Link the scrap to the new MO
