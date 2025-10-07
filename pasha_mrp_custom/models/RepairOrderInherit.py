@@ -5,6 +5,7 @@ from odoo import models, fields, api
 # Add to repair.order model
 class RepairOrder(models.Model):
     _inherit = 'repair.order'
+    _order = 'id desc'
 
     production_id = fields.Many2one(
         'mrp.production',
