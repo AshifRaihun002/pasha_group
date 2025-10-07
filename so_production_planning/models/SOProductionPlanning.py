@@ -9,6 +9,7 @@ class SOProductionPlanning(models.Model):
     _name = 'so.production.planning'
     _description = 'Sales Order Production Planning'
     _inherit = ['mail.thread', 'mail.activity.mixin']
+    _order = 'id desc'
 
     name = fields.Char(
         string='Reference',
@@ -100,16 +101,22 @@ class SOProductionPlanning(models.Model):
             # Get MO records from planning lines
             mo_records = planning.planning_line_ids.mapped('mrp_id')
             mo_ids = mo_records.ids
+            print(mo_ids, '***********')
+            # mo_ids.reverse()
 
             # Initialize list for backorder IDs
             back_mo_ids = []
 
             # Collect backorder IDs from each manufacturing order record
-            for mo in mo_records:
+            for mo in mo_ids:
+                self.env['mrp.orders']
                 back_mo_ids.extend(mo.backorder_ids.ids)
+                print(mo.id, '>>',mo.backorder_ids.ids, '############')
 
+            print(back_mo_ids, '&&&&&&&&&&&&&')
             # Combine original MO IDs and backorder IDs, removing duplicates
             planning.mo_count = len(set(mo_ids + back_mo_ids))
+            print(len(set(mo_ids + back_mo_ids)), '++++++++++++++')
 
     def action_view_mrp_orders(self):
         self.ensure_one()

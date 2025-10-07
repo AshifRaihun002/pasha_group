@@ -3,6 +3,7 @@ from odoo import models, fields, api
 
 class ProjectProject(models.Model):
     _inherit = 'project.project'
+    _order = 'id desc'
 
     @api.model_create_multi
     def create(self, vals_list):

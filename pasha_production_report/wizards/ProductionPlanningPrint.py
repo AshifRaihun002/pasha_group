@@ -23,6 +23,7 @@ class ProductionPlanningPrintReportWizard(models.TransientModel):
         relation='prod_plan_wiz_so_plan_rel',
         column1='wizard_id',
         column2='plan_id',
+        domain="[('plan_start_date', '>=', date_from), ('plan_end_date', '<=', date_to)]"
     )
     product_ids = fields.Many2many('product.product', string='Products')
     company_id = fields.Many2one("res.company", string="Company", required=True, default=lambda self: self.env.company)

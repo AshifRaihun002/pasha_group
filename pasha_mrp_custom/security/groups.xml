@@ -1,33 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="1">
-       <!-- Manufacturing Groups -->
-        <record id="group_manufacturing_all" model="res.groups">
-            <field name="name">Manufacturing | All</field>
+        <!-- Production Groups -->
+        <record id="group_production_all" model="res.groups">
+            <field name="name">Production | All</field>
             <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
-        <record id="group_manufacturing_read" model="res.groups">
-            <field name="name">Manufacturing | Read</field>
+        <record id="group_production_read" model="res.groups">
+            <field name="name">Production | Read</field>
             <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
-        <record id="group_manufacturing_create" model="res.groups">
-            <field name="name">Manufacturing | Create</field>
+        <record id="group_production_create" model="res.groups">
+            <field name="name">Production | Create</field>
             <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
-        <record id="group_manufacturing_update" model="res.groups">
-            <field name="name">Manufacturing | Update</field>
+        <record id="group_production_update" model="res.groups">
+            <field name="name">Production | Update</field>
             <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
-        <record id="group_manufacturing_delete" model="res.groups">
-            <field name="name">Manufacturing | Delete</field>
+        <record id="group_production_delete" model="res.groups">
+            <field name="name">Production | Delete</field>
             <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
-        <record id="group_manufacturing_report" model="res.groups">
-            <field name="name">Manufacturing | Report</field>
+        <record id="group_production_report" model="res.groups">
+            <field name="name">Production | Report</field>
             <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
 
-         <!-- Project Groups -->
+
+        <!-- BOM Groups -->
+        <record id="group_bom_all" model="res.groups">
+            <field name="name">BOM | All</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+        <record id="group_bom_read" model="res.groups">
+            <field name="name">BOM | Read</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+        <record id="group_bom_create" model="res.groups">
+            <field name="name">BOM | Create</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+        <record id="group_bom_update" model="res.groups">
+            <field name="name">BOM | Update</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+        <record id="group_bom_delete" model="res.groups">
+            <field name="name">BOM | Delete</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+
+
+
+        <!-- Project Groups -->
         <record id="group_project_all" model="res.groups">
             <field name="name">Project | All</field>
             <field name="category_id" ref="base.module_category_manufacturing"/>
@@ -53,7 +79,7 @@
             <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
 
-         <!-- Repair Groups -->
+        <!-- Repair Groups -->
         <record id="group_repair_all" model="res.groups">
             <field name="name">Repair | All</field>
             <field name="category_id" ref="base.module_category_manufacturing"/>
@@ -76,6 +102,28 @@
         </record>
         <record id="group_repair_report" model="res.groups">
             <field name="name">Repair | Report</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+
+        <!-- Scrap Groups -->
+        <record id="group_scrap_all" model="res.groups">
+            <field name="name">Scrap | All</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+        <record id="group_scrap_read" model="res.groups">
+            <field name="name">Scrap | Read</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+        <record id="group_scrap_create" model="res.groups">
+            <field name="name">Scrap | Create</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+        <record id="group_scrap_update" model="res.groups">
+            <field name="name">Scrap | Update</field>
+            <field name="category_id" ref="base.module_category_manufacturing"/>
+        </record>
+        <record id="group_scrap_delete" model="res.groups">
+            <field name="name">Scrap | Delete</field>
             <field name="category_id" ref="base.module_category_manufacturing"/>
         </record>
 

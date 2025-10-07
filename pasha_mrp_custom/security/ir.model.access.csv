@@ -1,43 +1,60 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 
-access_mrp_production_all,mrp.production,mrp.model_mrp_production,group_manufacturing_all,1,1,1,1
-access_mrp_production_read,mrp.production,mrp.model_mrp_production,group_manufacturing_read,1,0,0,0
-access_mrp_production_create,mrp.production,mrp.model_mrp_production,group_manufacturing_create,1,0,1,0
-access_mrp_production_update,mrp.production,mrp.model_mrp_production,group_manufacturing_update,1,1,0,0
-access_mrp_production_delete,mrp.production,mrp.model_mrp_production,group_manufacturing_delete,1,0,0,1
+access_mrp_production_all,mrp.production,mrp.model_mrp_production,group_production_all,1,1,1,1
+access_mrp_production_read,mrp.production,mrp.model_mrp_production,group_production_read,1,0,0,0
+access_mrp_production_create,mrp.production,mrp.model_mrp_production,group_production_create,1,0,1,0
+access_mrp_production_update,mrp.production,mrp.model_mrp_production,group_production_update,1,1,0,0
+access_mrp_production_delete,mrp.production,mrp.model_mrp_production,group_production_delete,1,0,0,1
 
-access_mrp_bom_all,mrp.bom,mrp.model_mrp_bom,group_manufacturing_all,1,1,1,1
-access_mrp_bom_read,mrp.bom,mrp.model_mrp_bom,group_manufacturing_read,1,0,0,0
-access_mrp_bom_create,mrp.bom,mrp.model_mrp_bom,group_manufacturing_create,1,0,1,0
-access_mrp_bom_update,mrp.bom,mrp.model_mrp_bom,group_manufacturing_update,1,1,0,0
-access_mrp_bom_delete,mrp.bom,mrp.model_mrp_bom,group_manufacturing_delete,1,0,0,1
-
-access_mrp_workorder_all,mrp.workorder,mrp.model_mrp_workorder,group_manufacturing_all,1,1,1,1
-access_mrp_workorder_read,mrp.workorder,mrp.model_mrp_workorder,group_manufacturing_read,1,0,0,0
-access_mrp_workorder_create,mrp.workorder,mrp.model_mrp_workorder,group_manufacturing_create,1,0,1,0
-access_mrp_workorder_update,mrp.workorder,mrp.model_mrp_workorder,group_manufacturing_update,1,1,0,0
-access_mrp_workorder_delete,mrp.workorder,mrp.model_mrp_workorder,group_manufacturing_delete,1,0,0,1
+access_production_bom_read,mrp.bom,mrp.model_mrp_bom,group_production_read,1,0,0,0
+access_production_bom_line_read,mrp.bom.line,mrp.model_mrp_bom_line,group_production_read,1,0,0,0
+access_production_workorder_read,mrp.workorder,mrp.model_mrp_workorder,group_production_read,1,0,0,0
+access_production_workcenter_read,mrp.workcenter,mrp.model_mrp_workcenter,group_production_read,1,0,0,0
+access_production_routing_workcenter_read,mrp.routing.workcenter,mrp.model_mrp_routing_workcenter,group_production_read,1,0,0,0
 
 
 
-access_mrp_workcenter_all,mrp.workcenter,mrp.model_mrp_workcenter,group_manufacturing_all,1,1,1,1
-access_mrp_workcenter_read,mrp.workcenter,mrp.model_mrp_workcenter,group_manufacturing_read,1,0,0,0
-access_mrp_workcenter_create,mrp.workcenter,mrp.model_mrp_workcenter,group_manufacturing_create,1,0,1,0
-access_mrp_workcenter_update,mrp.workcenter,mrp.model_mrp_workcenter,group_manufacturing_update,1,1,0,0
-access_mrp_workcenter_delete,mrp.workcenter,mrp.model_mrp_workcenter,group_manufacturing_delete,1,0,0,1
+access_mrp_bom_all,mrp.bom,mrp.model_mrp_bom,group_bom_all,1,1,1,1
+access_mrp_bom_read,mrp.bom,mrp.model_mrp_bom,group_bom_read,1,0,0,0
+access_mrp_bom_create,mrp.bom,mrp.model_mrp_bom,group_bom_create,1,0,1,0
+access_mrp_bom_update,mrp.bom,mrp.model_mrp_bom,group_bom_update,1,1,0,0
+access_mrp_bom_delete,mrp.bom,mrp.model_mrp_bom,group_bom_delete,1,0,0,1
+
+access_mrp_bom_line_all,mrp.bom.line,mrp.model_mrp_bom_line,group_bom_all,1,1,1,1
+access_mrp_bom_line_read,mrp.bom.line,mrp.model_mrp_bom_line,group_bom_read,1,0,0,0
+access_mrp_bom_line_create,mrp.bom.line,mrp.model_mrp_bom_line,group_bom_create,1,0,1,0
+access_mrp_bom_line_update,mrp.bom.line,mrp.model_mrp_bom_line,group_bom_update,1,1,0,0
+access_mrp_bom_line_delete,mrp.bom.line,mrp.model_mrp_bom_line,group_bom_delete,1,0,0,1
 
 
-access_mrp_unbuild_all,mrp.unbuild,mrp.model_mrp_unbuild,group_manufacturing_all,1,1,1,1
-access_mrp_unbuild_read,mrp.unbuild,mrp.model_mrp_unbuild,group_manufacturing_read,1,0,0,0
-access_mrp_unbuild_create,mrp.unbuild,mrp.model_mrp_unbuild,group_manufacturing_create,1,0,1,0
-access_mrp_unbuild_update,mrp.unbuild,mrp.model_mrp_unbuild,group_manufacturing_update,1,1,0,0
-access_mrp_unbuild_delete,mrp.unbuild,mrp.model_mrp_unbuild,group_manufacturing_delete,1,0,0,1
+access_mrp_workorder_all,mrp.workorder,mrp.model_mrp_workorder,group_production_all,1,1,1,1
+access_mrp_workorder_read,mrp.workorder,mrp.model_mrp_workorder,group_production_read,1,0,0,0
+access_mrp_workorder_create,mrp.workorder,mrp.model_mrp_workorder,group_production_create,1,0,1,0
+access_mrp_workorder_update,mrp.workorder,mrp.model_mrp_workorder,group_production_update,1,1,0,0
+access_mrp_workorder_delete,mrp.workorder,mrp.model_mrp_workorder,group_production_delete,1,0,0,1
 
-access_mrp_bom_line_all,mrp.bom.line,mrp.model_mrp_bom_line,group_manufacturing_all,1,1,1,1
-access_mrp_bom_line_read,mrp.bom.line,mrp.model_mrp_bom_line,group_manufacturing_read,1,0,0,0
-access_mrp_bom_line_create,mrp.bom.line,mrp.model_mrp_bom_line,group_manufacturing_create,1,0,1,0
-access_mrp_bom_line_update,mrp.bom.line,mrp.model_mrp_bom_line,group_manufacturing_update,1,1,0,0
-access_mrp_bom_line_delete,mrp.bom.line,mrp.model_mrp_bom_line,group_manufacturing_delete,1,0,0,1
+
+
+access_mrp_workcenter_all,mrp.workcenter,mrp.model_mrp_workcenter,group_bom_all,1,1,1,1
+access_mrp_workcenter_read,mrp.workcenter,mrp.model_mrp_workcenter,group_bom_read,1,0,0,0
+access_mrp_workcenter_create,mrp.workcenter,mrp.model_mrp_workcenter,group_bom_create,1,0,1,0
+access_mrp_workcenter_update,mrp.workcenter,mrp.model_mrp_workcenter,group_bom_update,1,1,0,0
+access_mrp_workcenter_delete,mrp.workcenter,mrp.model_mrp_workcenter,group_bom_delete,1,0,0,1
+
+
+access_mrp_routing_workcenter_all,mrp.routing.workcenter,mrp.model_mrp_routing_workcenter,group_bom_all,1,1,1,1
+access_mrp_routing_workcenter_read,mrp.routing.workcenter,mrp.model_mrp_routing_workcenter,group_bom_read,1,0,0,0
+access_mrp_routing_workcenter_create,mrp.routing.workcenter,mrp.model_mrp_routing_workcenter,group_bom_create,1,0,1,0
+access_mrp_routing_workcenter_update,mrp.routing.workcenter,mrp.model_mrp_routing_workcenter,group_bom_update,1,1,0,0
+access_mrp_routing_workcenter_delete,mrp.routing.workcenter,mrp.model_mrp_routing_workcenter,group_bom_delete,1,0,0,1
+
+
+access_mrp_unbuild_all,mrp.unbuild,mrp.model_mrp_unbuild,group_production_all,1,1,1,1
+access_mrp_unbuild_read,mrp.unbuild,mrp.model_mrp_unbuild,group_production_read,1,0,0,0
+access_mrp_unbuild_create,mrp.unbuild,mrp.model_mrp_unbuild,group_production_create,1,0,1,0
+access_mrp_unbuild_update,mrp.unbuild,mrp.model_mrp_unbuild,group_production_update,1,1,0,0
+access_mrp_unbuild_delete,mrp.unbuild,mrp.model_mrp_unbuild,group_production_delete,1,0,0,1
+
 
 
 
@@ -103,9 +120,16 @@ access_project_tags_delete,project.tags,project.model_project_tags,group_project
 
 
 
-access_stock_scrap_manufacturing_all,stock.scrap,stock.model_stock_scrap,group_manufacturing_all,1,1,1,1
-access_stock_scrap_manufacturing_read,stock.scrap,stock.model_stock_scrap,group_manufacturing_read,1,0,0,0
-access_stock_scrap_manufacturing_create,stock.scrap,stock.model_stock_scrap,group_manufacturing_create,1,0,1,0
-access_stock_scrap_manufacturing_update,stock.scrap,stock.model_stock_scrap,group_manufacturing_update,1,1,0,0
-access_stock_scrap_manufacturing_delete,stock.scrap,stock.model_stock_scrap,group_manufacturing_delete,1,0,0,1
+access_stock_scrap_manufacturing_all,stock.scrap,stock.model_stock_scrap,group_scrap_all,1,1,1,1
+access_stock_scrap_manufacturing_read,stock.scrap,stock.model_stock_scrap,group_scrap_read,1,0,0,0
+access_stock_scrap_manufacturing_create,stock.scrap,stock.model_stock_scrap,group_scrap_create,1,0,1,0
+access_stock_scrap_manufacturing_update,stock.scrap,stock.model_stock_scrap,group_scrap_update,1,1,0,0
+access_stock_scrap_manufacturing_delete,stock.scrap,stock.model_stock_scrap,group_scrap_delete,1,0,0,1
 
+
+
+access_daily_production_line_all,daily.production.line,so_production_planning.model_daily_production_line,group_production_all,1,1,1,1
+access_daily_production_line_read,daily.production.line,so_production_planning.model_daily_production_line,group_production_read,1,0,0,0
+access_daily_production_line_create,daily.production.line,so_production_planning.model_daily_production_line,group_production_create,1,0,1,0
+access_daily_production_line_update,daily.production.line,so_production_planning.model_daily_production_line,group_production_update,1,1,0,0
+access_daily_production_line_delete,daily.production.line,so_production_planning.model_daily_production_line,group_production_delete,1,0,0,1

@@ -6,6 +6,7 @@ class LocationInventoryWizard(models.TransientModel):
     _name = 'location.inventory.wizard'
     _description = 'Location Inventory Report Wizard'
 
+    company_id = fields.Many2one("res.company", string="Company", required=True, default=lambda self: self.env.company)
     warehouse_id = fields.Many2one(
         'stock.warehouse',
         string='Warehouse',

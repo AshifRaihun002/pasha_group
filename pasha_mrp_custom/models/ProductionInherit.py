@@ -11,6 +11,7 @@ _logger = logging.getLogger(__name__)
 
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
+    _order = 'id desc'
 
     scrap_reproduction_count = fields.Integer(
         compute='_compute_scrap_reproduction_count',
