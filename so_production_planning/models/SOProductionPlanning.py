@@ -94,29 +94,24 @@ class SOProductionPlanning(models.Model):
         })
         return wizard.print_pdf()
 
-
     @api.depends('planning_line_ids.mrp_id')
     def _compute_mo_count(self):
+        """Compute the number of manufacturing orders linked to this planning"""
         for planning in self:
-            # Get MO records from planning lines
-            mo_records = planning.planning_line_ids.mapped('mrp_id')
-            mo_ids = mo_records.ids
-            print(mo_ids, '***********')
-            # mo_ids.reverse()
+            # Get all manufacturing orders from planning lines
+            mo_records = planning.planning_line_ids.mapped('mrp_id').filtered(lambda x: x)
 
-            # Initialize list for backorder IDs
-            back_mo_ids = []
+            # Collect all MO IDs including backorders
+            all_mo_ids = set()
 
-            # Collect backorder IDs from each manufacturing order record
-            for mo in mo_ids:
-                self.env['mrp.orders']
-                back_mo_ids.extend(mo.backorder_ids.ids)
-                print(mo.id, '>>',mo.backorder_ids.ids, '############')
+            for mo in mo_records:
+                # Add the main MO
+                all_mo_ids.add(mo.id)
+                # Add any backorders
+                if mo.backorder_ids:
+                    all_mo_ids.update(mo.backorder_ids.ids)
 
-            print(back_mo_ids, '&&&&&&&&&&&&&')
-            # Combine original MO IDs and backorder IDs, removing duplicates
-            planning.mo_count = len(set(mo_ids + back_mo_ids))
-            print(len(set(mo_ids + back_mo_ids)), '++++++++++++++')
+            planning.mo_count = len(all_mo_ids)
 
     def action_view_mrp_orders(self):
         self.ensure_one()
