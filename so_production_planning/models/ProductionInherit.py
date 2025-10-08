@@ -95,6 +95,6 @@ class DailyProductionLine(models.Model):
     mrp_id = fields.Many2one('mrp.production', string='MRP Reference', ondelete='cascade')
 
     date = fields.Date(string='Date')
-    quantity = fields.Float(string='Quantity', required=True, default=0)
+    quantity = fields.Float(string='Quantity', required=True, default=1)
     remarks = fields.Text(string='Remarks')
 

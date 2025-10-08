@@ -27,15 +27,16 @@
                     <button name="action_confirm" string="Confirm" type="object"
                             class="oe_highlight"
                             invisible="state!= 'draft'"/>
+                    <button name="action_create_mo" string="Make Planning Orders" type="object"
+                            class="oe_highlight"
+                            invisible="state != 'confirmed'"/>
                     <button name="action_done" string="Mark as Done" type="object"
                             invisible="state != 'confirmed'"/>
                     <button name="action_cancel" string="Cancel" type="object"
                             invisible="state == 'cancel' or state == 'draft'"/>
                     <button name="action_draft" string="Set to Draft" type="object"
                             invisible="state != 'cancel' or state != 'done'"/>
-                    <button name="action_create_mo" string="Make Planning Orders" type="object"
-                            class="oe_highlight"
-                            invisible="state != 'confirmed'"/>
+
 
                     <button name="action_open_planning_wizard" string="Prepare Production Plan" type="object"
                             class="btn-primary" invisible="state != 'draft'"/>

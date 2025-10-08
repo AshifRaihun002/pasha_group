@@ -6,9 +6,11 @@ class DailyProductionReportWizard(models.TransientModel):
     _name = 'daily.production.report.wizard'
     _description = 'Daily Production Report Wizard'
 
-    date_from = fields.Date(string='From Date', required=True, default=fields.Date.context_today)
-    date_to = fields.Date(string='To Date', required=True, default=fields.Date.context_today)
-    plan_ids = fields.Many2many('so.production.planning', string='Plans')
+    company_id = fields.Many2one("res.company", string="Company", required=True, default=lambda self: self.env.company)
+
+    date_from = fields.Date(string='From Date', required=True, default=fields.Date.today)
+    date_to = fields.Date(string='To Date', required=True, default=fields.Date.today)
+    plan_ids = fields.Many2many('so.production.planning', string='Plans', domain="[('plan_start_date', '>=', date_from), ('plan_end_date', '<=', date_to)]")
     product_ids = fields.Many2many('product.product', string='Products')
 
     def action_print_report(self):
