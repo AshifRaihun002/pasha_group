@@ -27,7 +27,7 @@
                         </group>
                     </page>
 
-                    <page string="Secondary Inspection" name="secondary_inspection"
+                    <page string="Post Landing Inspection" name="secondary_inspection"
                           groups="pasha_private_sale.group_post_landing_inspection_reader"
                           invisible="picking_type_code != 'outgoing'">
                         <group name="secondary_inspection_group">
