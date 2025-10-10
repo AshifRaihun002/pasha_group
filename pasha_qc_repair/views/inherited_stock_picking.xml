@@ -47,7 +47,7 @@
         <field name="inherit_id" ref="stock.view_picking_form"/>
         <field name="arch" type="xml">
             <xpath expr="//button[@name='%(stock.act_stock_return_picking)d']" position="after">
-                <button name="%(stock.act_stock_return_picking)d" string="Re-Inspection"
+                <button name="%(stock.act_stock_return_picking)d" string="Re-Inspection" class="btn-warning"
                         invisible="state != 'done' or return_id == False" type="action"
                         groups="base.group_user" data-hotkey="k"/>
             </xpath>
