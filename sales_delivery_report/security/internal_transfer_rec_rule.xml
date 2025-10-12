@@ -1,11 +1,13 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="0">
-        <!-- Read Internal Transfers -->
+
+        <!-- READ only internal transfers -->
         <record id="rule_internal_transfer_read" model="ir.rule">
             <field name="name">CAP: Internal Transfer - Read</field>
             <field name="model_id" ref="stock.model_stock_picking"/>
             <field name="domain_force">[('picking_type_id.code', '=', 'internal')]</field>
+            <field name="global" eval="False"/>
             <field name="groups" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_read'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="0"/>
@@ -13,11 +15,12 @@
             <field name="perm_unlink" eval="0"/>
         </record>
 
-        <!-- Manage (Create/Edit) Internal Transfers -->
+        <!-- MANAGE (Create/Edit) internal transfers -->
         <record id="rule_internal_transfer_manage" model="ir.rule">
             <field name="name">CAP: Internal Transfer - Manage</field>
             <field name="model_id" ref="stock.model_stock_picking"/>
             <field name="domain_force">[('picking_type_id.code', '=', 'internal')]</field>
+            <field name="global" eval="False"/>
             <field name="groups" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_manage'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="1"/>
@@ -25,17 +28,18 @@
             <field name="perm_unlink" eval="0"/>
         </record>
 
-        <!-- Delete Internal Transfers -->
+        <!-- DELETE internal transfers -->
         <record id="rule_internal_transfer_delete" model="ir.rule">
-            <field name="name">CAP: Internal Transfer Admin (Read, Create, Edit,Delete)</field>
+            <field name="name">CAP: Internal Transfer Admin (Full Access)</field>
             <field name="model_id" ref="stock.model_stock_picking"/>
             <field name="domain_force">[('picking_type_id.code', '=', 'internal')]</field>
+            <field name="global" eval="False"/>
             <field name="groups" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_delete'))]"/>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="1"/>
             <field name="perm_create" eval="1"/>
             <field name="perm_unlink" eval="1"/>
         </record>
+
     </data>
 </odoo>
-
