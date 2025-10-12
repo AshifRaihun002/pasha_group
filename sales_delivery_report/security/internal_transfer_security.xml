@@ -4,19 +4,24 @@
 
         <!-- CAP: Internal Transfer Rights -->
 
-        <record id="grp_cap_internal_transfer_read" model="res.groups">
-            <field name="name">CAP: Internal Transfer Read</field>
+        <record id="grp_cap_cap_all_transfer_read" model="res.groups">
+            <field name="name">CAP: ALL Transfer Read</field>
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
 
         <record id="grp_cap_internal_transfer_read" model="res.groups">
             <field name="name">CAP: Internal Transfer Read</field>
-            <field name="category_id" ref="base.module_category_inventory_inventory"/>
+            <field name="category_id" ref="base.module_category_inventory"/>
         </record>
 
-        <record id="stock.group_stock_user" model="res.groups">
-            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_read'))]"/>
-        </record>
+<!--        <record id="grp_cap_internal_transfer_read" model="res.groups">-->
+<!--            <field name="name">CAP: Internal Transfer Read</field>-->
+<!--            <field name="category_id" ref="base.module_category_inventory_inventory"/>-->
+<!--        </record>-->
+
+<!--        <record id="stock.group_stock_user" model="res.groups">-->
+<!--            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_read'))]"/>-->
+<!--        </record>-->
 
         <record id="grp_cap_internal_transfer_manage" model="res.groups">
             <field name="name">CAP: Internal Transfer Create,Edit</field>
