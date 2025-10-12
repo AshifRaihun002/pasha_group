@@ -23,6 +23,12 @@
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
 
+        <!--        All access implying to Inventory Admin -->
+        <record id="stock.group_stock_manager" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_manage'))]"/>
+        </record>
+        <!--        All access implying to Inventory Admin(ends)-->
+
         <record id="grp_cap_internal_transfer_delete" model="res.groups">
             <field name="name">CAP: Internal Transfer Delete</field>
             <field name="category_id" ref="base.module_category_inventory"/>
