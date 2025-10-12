@@ -24,9 +24,9 @@
         </record>
 
         <!--        All access implying to Inventory User -->
-        <record id="stock.group_stock_user" model="res.groups">
-            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_manage'))]"/>
-        </record>
+<!--        <record id="stock.group_stock_user" model="res.groups">-->
+<!--            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_manage'))]"/>-->
+<!--        </record>-->
         <!--        All access implying to Inventory Admin(ends)-->
 
         <record id="grp_cap_internal_transfer_delete" model="res.groups">
