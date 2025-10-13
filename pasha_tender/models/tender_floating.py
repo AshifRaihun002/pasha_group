@@ -857,4 +857,4 @@ class NOALineWizard(models.Model):
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
 
-    report_color = fields.Char(string='Color', default=0)
+    report_color = fields.Integer(string='Color', default=0)
