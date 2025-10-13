@@ -386,6 +386,18 @@
             </field>
         </record>
 
+        <record id="product_product_inherit_form_tender" model="ir.ui.view">
+            <field name="name">product.product.form.tender</field>
+            <field name="model">product.product</field>
+            <field name="inherit_id" ref="product.product_normal_form_view"/>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <xpath expr="///field[@name='categ_id']" position="after">
+                    <field name="report_color" widget="color_picker"/>
+                </xpath>
+            </field>
+        </record>
+
         <record id="tender_floating_act_window" model="ir.actions.act_window">
             <field name="name">Tender Floating</field>
             <field name="res_model">tender.floating</field>
