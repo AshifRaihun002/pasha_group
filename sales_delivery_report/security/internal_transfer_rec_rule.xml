@@ -15,6 +15,32 @@
             <field name="perm_unlink" eval="0"/>
         </record>
 
+        <!-- Write  All transfers -->
+        <record id="rule_all_transfer_edit" model="ir.rule">
+            <field name="name">CAP: All Transfer - Edit </field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="global" eval="False"/>
+            <field name="groups" eval="[(4, ref('sales_delivery_report.grp_cap_cap_all_transfer_write'))]"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+        <!-- Create  All transfers -->
+        <record id="rule_all_transfer_create" model="ir.rule">
+            <field name="name">CAP: All Transfer - Create </field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="global" eval="False"/>
+            <field name="groups" eval="[(4, ref('sales_delivery_report.grp_cap_cap_all_transfer_create'))]"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
         <!-- READ only internal transfers -->
         <record id="rule_internal_transfer_read" model="ir.rule">
             <field name="name">CAP: Internal Transfer - Read</field>
