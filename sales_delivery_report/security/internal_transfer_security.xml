@@ -2,13 +2,22 @@
 <odoo>
     <data noupdate="0">
 
-        <!-- CAP: Internal Transfer Rights -->
-
+        <!-- CAP: All Transfer Rights -->
         <record id="grp_cap_cap_all_transfer_read" model="res.groups">
             <field name="name">CAP: ALL Transfer Read</field>
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
+         <record id="grp_cap_cap_all_transfer_write" model="res.groups">
+            <field name="name">CAP: ALL Transfer Edit</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
+         <record id="grp_cap_cap_all_transfer_create" model="res.groups">
+            <field name="name">CAP: ALL Transfer Create, Edit</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+        </record>
 
+
+        <!-- CAP: Internal Transfer Rights -->
         <record id="grp_cap_internal_transfer_read" model="res.groups">
             <field name="name">CAP: Internal Transfer Read</field>
             <field name="category_id" ref="base.module_category_inventory"/>
