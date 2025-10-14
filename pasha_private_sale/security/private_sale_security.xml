@@ -32,6 +32,15 @@
         <field name="comment">Users who can confirm private sale orders</field>
     </record>
 
+
+    <record id="group_private_sale_readonly" model="res.groups">
+        <field name="name">Private Sale Readonly</field>
+        <field name="category_id" ref="module_category_private_sale"/>
+        <field name="comment">Users who can See private sale orders</field>
+    </record>
+
+
+
     <!-- Legacy Manager Group (updated to use new category) -->
     <record id="pasha_private_sale_group_manager" model="res.groups">
         <field name="name">Private Sale Manager</field>
