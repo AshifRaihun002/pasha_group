@@ -19,6 +19,11 @@
             <field name="name">Helpdesk Repair Quotation</field>
             <field name="category_id" ref="pasha_helpdesk_repair.category_helpdesk_repair"/>
         </record>
+
+        <record id="group_helpdesk_view" model="res.groups">
+            <field name="name">Helpdesk Readonly</field>
+            <field name="category_id" ref="pasha_helpdesk_repair.category_helpdesk_repair"/>
+        </record>
     </data>
 </odoo>
 

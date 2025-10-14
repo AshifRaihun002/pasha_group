@@ -11,6 +11,13 @@
                 </xpath>
             </field>
         </record>
+
+<!--        helpdesk.menu_helpdesk_root-->
+<!--        group_helpdesk_view-->
+        <record id="helpdesk.menu_helpdesk_root" model="ir.ui.menu">
+            <field name="groups_id" eval="[(4, ref('pasha_helpdesk_repair.group_helpdesk_view'))]"/>
+        </record>
+
     </data>
 </odoo>
 
