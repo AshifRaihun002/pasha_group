@@ -1,27 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <data noupdate="0">
+        <record model="ir.module.category" id="module_category_inventory_transfer_all">
+            <field name="name">Inventory (Transfer All)</field>
+            <field name="sequence">25</field>
+        </record>
+
+        <!-- CAP: All Transfer Rights -->
+        <record id="grp_cap_cap_all_transfer_read" model="res.groups">
+            <field name="name">CAP: ALL Transfer Read</field>
+            <field name="category_id" ref="sales_delivery_report.module_category_inventory_transfer_all"/>
+        </record>
+        <record id="grp_cap_cap_all_transfer_write" model="res.groups">
+            <field name="name">CAP: ALL Transfer Edit</field>
+            <field name="category_id" ref="sales_delivery_report.module_category_inventory_transfer_all"/>
+        </record>
+        <record id="grp_cap_cap_all_transfer_create" model="res.groups">
+            <field name="name">CAP: ALL Transfer Create, Edit</field>
+            <field name="category_id" ref="sales_delivery_report.module_category_inventory_transfer_all"/>
+        </record>
+        <record id="grp_cap_cap_all_transfer_admin" model="res.groups">
+            <field name="name">CAP: ALL Transfer Read, Create, Edit, Delete</field>
+            <field name="category_id" ref="sales_delivery_report.module_category_inventory_transfer_all"/>
+        </record>
+
 
         <!-- CAP: Internal Transfer Rights -->
-
         <record id="grp_cap_internal_transfer_read" model="res.groups">
             <field name="name">CAP: Internal Transfer Read</field>
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
 
-        <record id="grp_cap_internal_transfer_read" model="res.groups">
-            <field name="name">CAP: Internal Transfer Read</field>
-            <field name="category_id" ref="base.module_category_inventory_inventory"/>
-        </record>
+        <!--        <record id="grp_cap_internal_transfer_read" model="res.groups">-->
+        <!--            <field name="name">CAP: Internal Transfer Read</field>-->
+        <!--            <field name="category_id" ref="base.module_category_inventory_inventory"/>-->
+        <!--        </record>-->
 
-        <record id="stock.group_stock_user" model="res.groups">
-            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_read'))]"/>
-        </record>
+        <!--        <record id="stock.group_stock_user" model="res.groups">-->
+        <!--            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_read'))]"/>-->
+        <!--        </record>-->
 
         <record id="grp_cap_internal_transfer_manage" model="res.groups">
             <field name="name">CAP: Internal Transfer Create,Edit</field>
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
+
+        <!--        All access implying to Inventory User -->
+        <!--        <record id="stock.group_stock_user" model="res.groups">-->
+        <!--            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_manage'))]"/>-->
+        <!--        </record>-->
+        <!--        All access implying to Inventory Admin(ends)-->
 
         <record id="grp_cap_internal_transfer_delete" model="res.groups">
             <field name="name">CAP: Internal Transfer Delete</field>

@@ -16,8 +16,8 @@
                         </group>
                         <group>
                             <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
-                            <field name="project_ids" options="{'no_create': True}"
-                                   domain="[('company_id', '=', company_id)]" widget="many2many_tags" invisible="1"/>
+                            <field name="project_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   domain="[('company_id', '=', company_id)]"/>
                         </group>
                     </group>
                     <footer>

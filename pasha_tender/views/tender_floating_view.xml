@@ -32,11 +32,11 @@
 
                         <button name="action_selected" string="Participate" type="object" class="btn-success"
                                 invisible="state not in ('purchased', 'submitted') or selection_state in ('selected','not_selected')"
-                                icon="fa-check" confirm="Are you sure you want to participate in this tender?"/>
+                                icon="fa-check" confirm="Are you sure you want to participate in this tender?" groups="pasha_tender.group_tender_selection"/>
 
                         <button name="action_not_selected" string="Do not Participate" type="object" class="btn-warning"
                                 icon="fa-close" confirm="Are you sure you want to not participate in this tender?"
-                                invisible="state not in ('purchased', 'submitted') or selection_state in ('selected','not_selected')"/>
+                                invisible="state not in ('purchased', 'submitted') or selection_state in ('selected','not_selected')" groups="pasha_tender.group_tender_selection"/>
 
                         <button name="button_receive_noa" string="Receive NOA" type="object" class="btn-success"
                                 icon="fa-check"
@@ -371,6 +371,18 @@
                     <filter name="partially_delivered" string="Partially Delivered"
                             domain="[('delivery_status', '=', 'partially_delivered')]"/>
                 </search>
+            </field>
+        </record>
+
+        <record id="product_template_inherit_form_tender" model="ir.ui.view">
+            <field name="name">product.template.form.tender</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_only_form_view"/>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='barcode']" position="after">
+                    <field name="report_color" widget="color_picker"/>
+                </xpath>
             </field>
         </record>
 

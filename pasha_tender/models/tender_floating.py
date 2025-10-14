@@ -852,3 +852,9 @@ class NOALineWizard(models.Model):
     def _compute_delivered_qty(self):
         for rec in self:
             rec.delivered_qty = sum(rec.sale_order_line_ids.mapped('qty_delivered')) if rec.sale_order_line_ids else 0
+
+
+class ProductTemplate(models.Model):
+    _inherit = 'product.template'
+
+    report_color = fields.Integer(string='Color', default=0)
