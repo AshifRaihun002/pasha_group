@@ -61,7 +61,7 @@ class SaleOrderInherit(models.Model):
                 rec.is_project_closed = True
 
     repair_order_ids = fields.One2many(
-        'repair.order', 'repair_sale_id',
+        'repair.order', 'sale_order_id',
         string='Repair Orders'
     )
     repair_order_count = fields.Integer(
