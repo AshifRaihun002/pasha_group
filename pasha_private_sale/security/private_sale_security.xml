@@ -34,7 +34,7 @@
 
 
     <record id="group_private_sale_readonly" model="res.groups">
-        <field name="name">Private Sale Readonly</field>
+        <field name="name">Private Sale/crm Readonly</field>
         <field name="category_id" ref="module_category_private_sale"/>
         <field name="comment">Users who can See private sale orders</field>
     </record>
