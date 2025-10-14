@@ -24,21 +24,28 @@ class SalesReportWizard(models.TransientModel):
     product_ids = fields.Many2many('product.product', string='Products', required=True)
     project_ids = fields.Many2many('project.project', string='Projects')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
+    project_ids = fields.Many2many(
+        'project.project',
+        string='Projects',
+        domain="[('company_id', '=', company_id)]",
+        help="If left empty, report will include all projects for the selected company."
+    )
 
     @api.onchange('product_ids', 'company_id')
     def _onchange_product_ids(self):
+        """Filter project_ids dynamically based on selected products and company."""
         if self.product_ids:
             project_ids = self.env['sale.order.line'].sudo().search([
                 ('product_id', 'in', self.product_ids.ids),
                 ('order_id.state', 'in', ['sale', 'done']),
                 ('order_id.company_id', '=', self.company_id.id),
+                ('order_id.project_id', '!=', False),
             ]).mapped('order_id.project_id')
-
-            project_ids = project_ids.search([('company_id', '=', self.company_id.id)])
-
-            self.project_ids = project_ids
+            self.project_ids = project_ids # need comment not to be auto selected of all filtered project
+            return {'domain': {'project_ids': [('id', 'in', project_ids.ids)]}}
         else:
-            self.project_ids = False
+            all_projects = self.env['project.project'].search([('company_id', '=', self.company_id.id)])
+            return {'domain': {'project_ids': [('id', 'in', all_projects.ids)]}}
 
     def _get_fiscal_year_periods(self):
         """Generate fiscal year periods between from_date and to_date"""
@@ -85,14 +92,15 @@ class SalesReportWizard(models.TransientModel):
 
         # Get fiscal year periods
         periods = self._get_fiscal_year_periods()
+        projects = self.project_ids or self.env['project.project'].search([('company_id', '=', self.company_id.id)])
 
         for period_key, period_data in periods.items():
             period_start = datetime.combine(period_data['start_date'], datetime.min.time())
             period_end = datetime.combine(period_data['end_date'], datetime.max.time())
 
             for product in self.product_ids:
-                for project in self.project_ids:
-                    print('projects', project)
+                # for project in self.project_ids:
+                for project in projects:
                     domain = [
                         ('product_id', '=', product.id),
                         ('order_id.state', 'in', ['sale', 'done']),
