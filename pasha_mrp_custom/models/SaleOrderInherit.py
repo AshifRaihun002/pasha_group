@@ -115,6 +115,8 @@ class SaleOrderInherit(models.Model):
                 'partner_id': self.partner_id.id,
                 'product_id': product_lines[0].product_id.id,
                 'product_uom': product_lines[0].product_uom.id,
+                'project_id': self.project_id.id,
+                'sale_order_id': self.id,
                 'location_id': self.env['stock.location'].search([('usage', '=', 'production')], limit=1).id,
                 'location_dest_id': self.env['stock.location'].search([('usage', '=', 'customer')], limit=1).id,
                 'exception_repair': True
@@ -128,7 +130,7 @@ class SaleOrderInherit(models.Model):
                 'res_id': repair_order.id,
                 'view_mode': 'form',
                 'target': 'current',
-                'context': {'default_repair_sale_id': self.id, 'default_project_id': self.project_id.id, 'default_sale_order_id': self.id},
+                'context': {'default_repair_sale_id': self.id},
             }
         else:
             # Multiple products - show selection wizard
