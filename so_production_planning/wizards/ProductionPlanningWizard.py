@@ -74,7 +74,8 @@ class ProductionPlanningWizard(models.TransientModel):
             quantities = [base_qty] * period_count
             for i in range(int(remainder)):  # Ensure remainder is integer
                 quantities[i] += 1
-
+            shift_template = self.env['planning.slot.template'].search([], order='id', limit=1)
+            first_shift = shift_template.id if shift_template else ''
             # Create planning lines
             for i, period in enumerate(periods):
                 self.env['so.production.planning.line'].create({
@@ -82,6 +83,7 @@ class ProductionPlanningWizard(models.TransientModel):
                     'product_id': product_line.product_id.id,
                     'target_quantity': quantities[i],
                     'initial_quantity': quantities[i],
+                    'shift': first_shift,
                     'from_date': period['start'],
                     'to_date': period['end'],
                 })
