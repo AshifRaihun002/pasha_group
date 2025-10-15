@@ -85,7 +85,7 @@
                                    readonly="parent.state in ('done','close','cancel')"
                                    width="30"/>
                             <field name="ext_notes"
-                                   readonly="parent.state in ('done','close','cancel')"
+                                   readonly="parent.state in ('done','close','cancel')" idth="20" optional="hide"
                             />
                         </list>
                     </field>
