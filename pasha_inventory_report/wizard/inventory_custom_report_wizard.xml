@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_inventory_custom_report_wizard" model="ir.ui.view">
+        <field name="name">inventory.custom.report.wizard.form</field>
+        <field name="model">inventory.custom.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Custom Report Wizard">
+                <group>
+                    <group>
+                        <field name="from_date"/>
+                        <field name="to_date"/>
+                    </group>
+                    <group>
+                        <field name="category_id"/>
+                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="warehouse_id"/>
+                        <field name="location_ids"
+                               widget="many2many_tags"
+                               options="{'no_create': True}"
+                               domain="[('id', 'in', allowed_location_ids)]"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print_report" string="RM Report"
+                            type="object" class="btn btn-primary"/>
+<!--                    <button name="action_print_second_report" string="WIP Report"-->
+<!--                            type="object" class="btn btn-success"/>-->
+<!--                    <button name="action_print_wip_report" string="FG Report"-->
+<!--                            type="object" class="btn btn-warning"/>-->
+<!--                    <button string="Cancel" special="cancel" class="btn btn-secondary"/>-->
+                </footer>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- Action to open wizard -->
+    <record id="action_inventory_custom_report_wizard" model="ir.actions.act_window">
+        <field name="name">Custom Report</field>
+        <field name="res_model">inventory.custom.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- First Report -->
+    <record id="report_inventory_custom_pdf" model="ir.actions.report">
+        <field name="name">Custom Inventory Report</field>
+        <field name="model">inventory.custom.report.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">pasha_inventory_report.report_inventory_custom_template</field>
+        <field name="report_file">pasha_inventory_report.report_inventory_custom_template</field>
+        <field name="binding_model_id" ref="model_inventory_custom_report_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Second Report -->
+    <record id="report_inventory_second_pdf" model="ir.actions.report">
+        <field name="name">Second Inventory Report</field>
+        <field name="model">inventory.custom.report.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">pasha_inventory_report.report_monthly_finished_goods</field>
+        <field name="report_file">pasha_inventory_report.report_monthly_finished_goods</field>
+        <field name="binding_model_id" ref="model_inventory_custom_report_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

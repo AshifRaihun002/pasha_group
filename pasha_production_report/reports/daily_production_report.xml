@@ -5,7 +5,12 @@
             <t t-call="web.html_container">
                 <t t-call="web.external_layout">
                     <div class="page">
-                        <h2 class="text-center mb-3">Daily Production Report</h2>
+                        <h3 class="text-center mb-3">Daily Production Report</h3>
+                        <div class="text-center mb-3">
+                            <span t-if="wizard_data.get('date_from') and wizard_data.get('date_to')">
+                                Period: <t t-esc="wizard_data['date_from']"/> to <t t-esc="wizard_data['date_to']"/>
+                            </span>
+                        </div>
 
                         <div t-if="report_data">
                             <t t-foreach="report_data" t-as="plan">
@@ -69,6 +74,9 @@
                                     </div>
                                 </t>
                             </t>
+                        </div>
+                        <div t-else="" class="alert alert-warning text-center">
+                            No production data found for the selected criteria.
                         </div>
                     </div>
                 </t>

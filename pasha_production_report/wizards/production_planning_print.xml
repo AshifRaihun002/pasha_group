@@ -8,6 +8,9 @@
             <field name="arch" type="xml">
                 <form>
                     <sheet>
+                        <group>
+                            <field name="company_id"/>
+                        </group>
 
                         <group>
                             <group>
