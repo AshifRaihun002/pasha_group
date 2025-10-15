@@ -128,7 +128,7 @@ class SaleOrderInherit(models.Model):
                 'res_id': repair_order.id,
                 'view_mode': 'form',
                 'target': 'current',
-                'context': {'default_repair_sale_id': self.id},
+                'context': {'default_repair_sale_id': self.id, 'default_project_id': self.project_id.id, 'default_sale_order_id': self.id},
             }
         else:
             # Multiple products - show selection wizard
