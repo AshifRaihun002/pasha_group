@@ -78,11 +78,10 @@
                                     </tr>
                                 </t>
                                 <tr>
-                                    <td colspan="6" class="text-end fw-bold">Total Target Qty</td>
+                                    <td colspan="7" class="text-end fw-bold">Total Target Qty</td>
                                     <td class="text-end fw-bold">
                                         <t t-esc="total_target_quantity"/>
                                     </td>
-                                    <td></td>
                                     <td></td>
                                     <td></td>
                                 </tr>
