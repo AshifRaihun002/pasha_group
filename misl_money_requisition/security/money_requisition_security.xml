@@ -9,6 +9,7 @@
 
 
         <!-- money requisition security -->
+
         <!--        Money/IOU Disbursement access -->
         <record id="misl_iou_disbursement_admin_group" model="res.groups">
             <field name="name">IOU/Money Disbursement Admin</field>
@@ -24,6 +25,38 @@
         <record id="misl_requisition.misl_requisition_all" model="res.groups">
             <field name="implied_ids" eval="[(4, ref('misl_money_requisition.misl_money_requisitions'))]"/>
         </record>
+
+
+        <!--        Money Requisition Read Access groups-->
+        <record id="group_capability_read" model="res.groups">
+            <field name="name">Money Requisition Read</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
+        </record>
+
+        <!--        Money Requisition Write Access groups-->
+        <record id="group_capability_write" model="res.groups">
+            <field name="name">Money Requisition Edit</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
+        </record>
+
+        <!--        Money Requisition Create Access groups-->
+        <record id="group_capability_create" model="res.groups">
+            <field name="name">Money Requisition Create</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
+        </record>
+
+        <!--        Money Requisition Delete Access groups-->
+        <record id="group_capability_delete" model="res.groups">
+            <field name="name">Money Requisition Delete</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
+        </record>
+
+        <!--        Money Requisition All-Admin level Access groups-->
+        <record id="group_capability_admin" model="res.groups">
+            <field name="name">Money Requisition Admin (All Access)</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
+        </record>
         <!-- money requisition security (ends) -->
+
     </data>
 </odoo>
