@@ -69,10 +69,11 @@ class ProductionPlanningPrintReportWizard(models.TransientModel):
                 LEFT JOIN product_product pr ON pl.product_id = pr.id
                 LEFT JOIN product_template pt ON pr.product_tmpl_id = pt.id
                 WHERE pp.state = 'confirmed'
+                AND pp.company_id = %s
                 AND pl.from_date BETWEEN %s AND %s
             """
 
-            params = [record.date_from, record.date_to]
+            params = [record.company_id.id, record.date_from, record.date_to]
             conditions = []
 
             if record.plan_ids:

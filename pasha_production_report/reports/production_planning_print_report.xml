@@ -19,7 +19,9 @@
                             }
                             .report-table th {
                             background-color: #f2f2f2;
+                            font-size: 12px;
                             }
+                             .report-table td{ font-size: 10px;}
                             .text-center { text-align: center; }
                             .text-right { text-align: right; }
                         </style>
@@ -42,8 +44,8 @@
                             <thead>
                                 <tr>
                                     <th>SL</th>
-                                    <th>Plan Ref</th>
                                     <th>SO Ref</th>
+                                    <th>Plan Ref</th>
                                     <th>Product</th>
                                     <th>Start Date</th>
                                     <th>End Date</th>
@@ -59,8 +61,8 @@
                                 <t t-foreach="docs.lines" t-as="line">
                                     <tr>
                                         <td class="text-center" t-esc="line['sn']"/>
-                                        <td t-esc="line['plan_ref']"/>
                                         <td t-esc="line['so_ref']"/>
+                                        <td t-esc="line['plan_ref']"/>
                                         <td t-esc="line['product']"/>
                                         <td class="text-center" t-esc="line['start_date'].strftime('%d/%m/%Y')"/>
                                         <td class="text-center" t-esc="line['end_date'].strftime('%d/%m/%Y')"/>
@@ -82,6 +84,7 @@
                                     <td class="text-end fw-bold">
                                         <t t-esc="total_target_quantity"/>
                                     </td>
+                                    <td></td>
                                     <td></td>
                                     <td></td>
                                 </tr>
