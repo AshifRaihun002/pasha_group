@@ -10,7 +10,7 @@
     'website': "https://mirinfosys.com/",
 
     'category': 'ERP',
-    'version': '18.0.2.0.8',
+    'version': '18.0.2.0.9',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'quality_repair', 'stock', 'pasha_private_sale'],

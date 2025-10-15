@@ -19,4 +19,12 @@
         <field name="category_id" ref="category_quality_control_repair_scrap"/>
         <field name="comment">Users in this group can access and create scrap orders from quality checks</field>
     </record>
+
+    <record id="group_quality_view_access" model="res.groups">
+        <field name="name">Quality Control view</field>
+        <field name="category_id" ref="category_quality_control_repair_scrap"/>
+        <field name="comment">Users in this group can access quality checks</field>
+    </record>
+
+
 </odoo>

@@ -108,34 +108,47 @@ class MoSelectionWizard(models.TransientModel):
             }
 
     def _auto_split_mo(self, mo, planning_lines):
-        """Automatically split MO according to planning lines"""
-        split_wizard = self.env['mrp.production.split'].create({
-            'production_id': mo.id,
-        })
+        """Automatically split MO according to planning lines - Simple approach"""
 
-        # Prepare split lines based on planning lines
-        split_lines = []
+        # Prepare the quantities
+        quantities = []
+        date_times = []
+        user_ids = []
+
         for line in planning_lines:
-            # Convert float start_time to hours and minutes (Odoo ensures valid values)
-            start_hours = int(line.shift.start_time)
-            start_minutes = int(line.shift.start_time - start_hours)
+            start_time_float = line.shift.start_time
+            start_hours = int(start_time_float)
+            start_minutes = int((start_time_float - start_hours) * 60)
 
-            # Create time object from hours and minutes
-            start_time_obj = time(start_hours, start_minutes)
+            combined_datetime = datetime(
+                year=line.from_date.year,
+                month=line.from_date.month,
+                day=line.from_date.day,
+                hour=start_hours,
+                minute=start_minutes
+            )
 
-            # Combine date and time to create datetime
-            combined_datetime = datetime.combine(line.from_date, start_time_obj)
+            quantities.append(line.target_quantity)
+            date_times.append(combined_datetime)
+            user_ids.append(self.env.user.id)  # Store user ID directly
 
-            split_lines.append((0, 0, {
-                'quantity': line.target_quantity,
-                'date': combined_datetime,
-                'user_id': self.env.user.id,
-            }))
-        # Update the split wizard with our prepared lines
-        split_wizard.write({
-            'counter': len(split_lines) if split_lines else 2,
-            'production_detailed_vals_ids': split_lines
-        })
+        # Perform the split
+        all_mos = mo._split_productions({mo: quantities})
 
-        # Automatically confirm the split
-        split_wizard.action_split()
+        # Update all MOs with correct dates using ORM
+        for i, split_mo in enumerate(all_mos):
+            if i < len(date_times):
+                split_mo.write({
+                    'date_start': date_times[i],
+                    'user_id': user_ids[i],
+                })
+
+                # Update the corresponding planning line
+                if i < len(planning_lines):
+                    planning_lines[i].write({
+                        'mrp_id': split_mo.id
+                    })
+
+                print(f"Updated MO {split_mo.name} with date_start: {split_mo.date_start}")
+
+        return all_mos
