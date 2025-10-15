@@ -120,6 +120,7 @@ class StockScrap(models.Model):
             'origin': f"Reproduction of {self.production_id.name}",
             'move_raw_ids': self.production_id.move_raw_ids.ids,
         })
+        new_mo.state = 'confirmed'
 
         # Link the scrap to the new MO
         self.reproduction_mo_id = new_mo.id
