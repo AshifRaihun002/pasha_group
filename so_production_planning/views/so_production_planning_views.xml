@@ -114,6 +114,8 @@
                                     <field name="target_quantity"/>
                                     <field name="initial_quantity" column_invisible="1"/>
                                     <field name="remarks"/>
+                                    <field name="mrp_id" widget="many2one_button" options="{'no_open': False}"/>
+
                                 </list>
                             </field>
                         </page>
