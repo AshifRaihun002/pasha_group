@@ -6,13 +6,14 @@
     "description": """PASHA Accounting""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.0.2",
+    "version": "18.0.0.3",
     # any module necessary for this one to work correctly
-    "depends": ["base", "account", "nm_approval", "pasha_po_invoice", "accountant"],
+    "depends": ["base", "account", "nm_approval", "pasha_po_invoice", "accountant", "stock", "product"],
     # always loaded
     "data": [
         'security/ir.model.access.csv',
         'views/account_move_form.xml',
+        'views/product_category_view.xml',
         'wizard/sent_back_wizard_view.xml'
     ],
     "license": "LGPL-3",
