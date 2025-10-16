@@ -44,87 +44,71 @@ class AccountMove(models.Model):
     sale_journal_entry_id = fields.Many2one('account.move', string='Sale Journal Entry')
     finished_good_picking_id = fields.Many2one('stock.picking', string='Finished Good Picking')
 
-    def _log_approval_history(self, from_stage, to_stage, notes=''):
-        self.env['account.move.approval.history'].sudo().create({
-            'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
-            'date': fields.Datetime.now(),
-            'from_stage_id': from_stage.id,
-            'to_stage_id': to_stage.id,
-            'user_id': self.env.user.id,
-            'move_id': self.id,
-            'notes': notes
-        })
-
-    def action_approve_stage(self):
-        self.ensure_one()
-        current_stage = self.approval_stage_id
-        next_stage = self.env['approval.line'].search([
-            ('config_id.approval_type', '=', 'journal_entry'),
-            ('company_id', '=', self.env.company.id),
-            ('sequence', '>', current_stage.sequence)
-        ], order='sequence', limit=1)
-
-        if next_stage and self.env.user in current_stage.user_ids:
-            self._log_approval_history(current_stage, next_stage)
-            self.approval_stage_id = next_stage.id
-        elif next_stage and not self.env.user in current_stage.user_ids:
-            raise UserError("You are not allowed to approve this stage.")
-        elif not next_stage and not self.env.user in current_stage.user_ids:
-            raise UserError("You are not allowed to approve this stage.")
-        else:
-            self.write({
-                'is_approved': True,
-            })
-            self.action_post()
-
-    def action_sent_back(self, notes=''):
-        self.ensure_one()
-        current_stage = self.approval_stage_id
-
-        previous_stage = self.env['approval.line'].search([
-            ('config_id.approval_type', '=', 'journal_entry'),
-            ('company_id', '=', self.env.company.id),
-            ('sequence', '<', current_stage.sequence)
-        ], order='sequence DESC', limit=1)
-
-        if not previous_stage:
-            raise UserError(_("This is the first stage, you cannot send it back further."))
-
-        if previous_stage and self.env.user in current_stage.user_ids:
-            self._log_approval_history(current_stage, previous_stage, notes=notes)
-            self.approval_stage_id = previous_stage.id
-            self.is_approved = False
-        else:
-            raise UserError(_("You are not allowed to send this record back to the previous stage."))
-
-    def button_sent_back(self):
-        return {
-            'name': "Approval Send Back",
-            'type': 'ir.actions.act_window',
-            'view_type': 'form',
-            'view_mode': 'form',
-            'res_model': 'approval.sent.back.wizard.account.move',
-            'view_id': self.env.ref('pasha_accounting.sent_back_wizard_form').id,
-            'target': 'new',
-        }
+    # def _log_approval_history(self, from_stage, to_stage, notes=''):
+    #     self.env['account.move.approval.history'].sudo().create({
+    #         'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
+    #         'date': fields.Datetime.now(),
+    #         'from_stage_id': from_stage.id,
+    #         'to_stage_id': to_stage.id,
+    #         'user_id': self.env.user.id,
+    #         'move_id': self.id,
+    #         'notes': notes
+    #     })
+    #
+    # def action_approve_stage(self):
+    #     self.ensure_one()
+    #     current_stage = self.approval_stage_id
+    #     next_stage = self.env['approval.line'].search([
+    #         ('config_id.approval_type', '=', 'journal_entry'),
+    #         ('company_id', '=', self.env.company.id),
+    #         ('sequence', '>', current_stage.sequence)
+    #     ], order='sequence', limit=1)
+    #
+    #     if next_stage and self.env.user in current_stage.user_ids:
+    #         self._log_approval_history(current_stage, next_stage)
+    #         self.approval_stage_id = next_stage.id
+    #     elif next_stage and not self.env.user in current_stage.user_ids:
+    #         raise UserError("You are not allowed to approve this stage.")
+    #     elif not next_stage and not self.env.user in current_stage.user_ids:
+    #         raise UserError("You are not allowed to approve this stage.")
+    #     else:
+    #         self.write({
+    #             'is_approved': True,
+    #         })
+    #         self.action_post()
+    #
+    # def action_sent_back(self, notes=''):
+    #     self.ensure_one()
+    #     current_stage = self.approval_stage_id
+    #
+    #     previous_stage = self.env['approval.line'].search([
+    #         ('config_id.approval_type', '=', 'journal_entry'),
+    #         ('company_id', '=', self.env.company.id),
+    #         ('sequence', '<', current_stage.sequence)
+    #     ], order='sequence DESC', limit=1)
+    #
+    #     if not previous_stage:
+    #         raise UserError(_("This is the first stage, you cannot send it back further."))
+    #
+    #     if previous_stage and self.env.user in current_stage.user_ids:
+    #         self._log_approval_history(current_stage, previous_stage, notes=notes)
+    #         self.approval_stage_id = previous_stage.id
+    #         self.is_approved = False
+    #     else:
+    #         raise UserError(_("You are not allowed to send this record back to the previous stage."))
+    #
+    # def button_sent_back(self):
+    #     return {
+    #         'name': "Approval Send Back",
+    #         'type': 'ir.actions.act_window',
+    #         'view_type': 'form',
+    #         'view_mode': 'form',
+    #         'res_model': 'approval.sent.back.wizard.account.move',
+    #         'view_id': self.env.ref('pasha_accounting.sent_back_wizard_form').id,
+    #         'target': 'new',
+    #     }
 
     def action_post(self):
-        for move in self:
-            if move.move_type == 'entry':
-                approval_config = self.env['approval.config'].sudo().search([
-                    ('approval_type', '=', 'journal_entry'),
-                    ('company_id', '=', move.company_id.id)
-                ], limit=1)
-
-                if approval_config:
-                    last_stage = self.env['approval.line'].sudo().search([
-                        ('config_id', '=', approval_config.id),
-                        ('company_id', '=', move.company_id.id)
-                    ], order='sequence desc', limit=1)
-
-                    if last_stage:
-                        move.approval_stage_id = last_stage.id
-
         res = super(AccountMove, self).action_post()
         for move in self:
             if move.move_type == 'in_invoice':
