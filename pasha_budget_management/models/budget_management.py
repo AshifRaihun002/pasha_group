@@ -266,17 +266,17 @@ class BudgetManagement(models.Model):
             else:
                 record.allowed_product_ids = self.env['product.product'].search([('sale_ok', '=', True)])
 
-    @api.onchange('project_id')
-    def _onchange_project_id(self):
-        if self.budget_type == 'project':
-            self.date_from = self.project_id.date_start
-            self.date_to = self.project_id.date
-            return {
-                'domain': {
-                    'sale_order_id': [('project_id', '=', self.project_id.id)]
-                }
-            }
-        return {}
+    # @api.onchange('project_id')
+    # def _onchange_project_id(self):
+    #     if self.budget_type == 'project':
+    #         self.date_from = self.project_id.date_start
+    #         self.date_to = self.project_id.date
+    #         return {
+    #             'domain': {
+    #                 'sale_order_id': [('project_id', '=', self.project_id.id)]
+    #             }
+    #         }
+    #     return {}
 
     @api.depends('raw_material_line_ids.subtotal','finish_product_line_ids.subtotal', 'other_product_line_ids.subtotal', 'other_cost_line_ids.subtotal', 'material_consumption_line_ids.subtotal', 'material_consumption_line_ids.subtotal', 'other_cost_budgeted_line_ids.subtotal')
     def _compute_totals(self):

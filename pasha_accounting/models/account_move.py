@@ -40,6 +40,8 @@ class AccountMove(models.Model):
                                      ('bank_payment_voucher', 'Bank Payment Voucher'), ('bank_receipt_voucher', 'Bank Receipt Voucher'),
                                      ('journal_voucher', 'Journal Voucher'), ('contra_voucher', 'Contra Voucher')], string="Voucher Type")
 
+    purchase_journal_entry_id = fields.Many2one('account.move', string='Purchase Journal Entry')
+
     def _log_approval_history(self, from_stage, to_stage, notes=''):
         self.env['account.move.approval.history'].sudo().create({
             'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
@@ -121,4 +123,77 @@ class AccountMove(models.Model):
                     if last_stage:
                         move.approval_stage_id = last_stage.id
 
-        return super(AccountMove, self).action_post()
+        res = super(AccountMove, self).action_post()
+        for move in self:
+            if move.move_type == 'in_invoice':
+                if not move.purchase_journal_entry_id:
+                    po_related_line = move.invoice_line_ids.filtered(
+                        lambda l: (
+                                (l.purchase_line_id or l.purchase_order_id)
+                                and l.product_id
+                                and l.product_id.type == "consu"
+                                and l.product_id.categ_id.property_valuation == "real_time"
+                                and l.product_id.categ_id.property_cost_method == "average"
+                        )
+                    )
+                    if po_related_line:
+                        partner = move.partner_id
+
+                        move_lines_vals = []
+                        total_amount = 0.0
+
+                        for line in po_related_line:
+                            accounts_data = line.product_id.product_tmpl_id.get_product_accounts()
+                            stock_input_acc = accounts_data.get('stock_input')
+                            if not stock_input_acc:
+                                raise UserError(
+                                    _("No stock incoming account defined on product %s") % line.product_id.display_name)
+
+                            line_amount = line.price_subtotal or line.debit or line.credit
+                            total_amount += line_amount
+
+                            move_lines_vals.append((0, 0, {
+                                'name': _('Stock Incoming for %s') % line.product_id.display_name,
+                                'account_id': stock_input_acc.id,
+                                'credit': line_amount,
+                                'debit': 0.0,
+                                'partner_id': partner.id,
+                                'product_id': line.product_id.id,
+                            }))
+
+                            move_lines_vals.append((0, 0, {
+                                'name': _('Product Category Input Account'),
+                                'account_id': line.product_id.categ_id.input_categ_account_id.id,
+                                'debit': line_amount,
+                                'credit': 0.0,
+                                'partner_id': partner.id,
+                            }))
+
+                        journal = move.journal_id
+                        if not journal:
+                            raise UserError(_("No journal found for the Bill %s") % move.name)
+
+                        extra_move = self.env['account.move'].sudo().create({
+                            'journal_id': journal.id,
+                            'date': move.date,
+                            'ref': _('Extra Journal Entry for %s') % move.name,
+                            'line_ids': move_lines_vals,
+                        })
+
+                        move.purchase_journal_entry_id = extra_move.id
+                        extra_move.sudo().action_post()
+
+                if move.purchase_journal_entry_id and move.purchase_journal_entry_id.state == 'draft':
+                    move.purchase_journal_entry_id.sudo().action_post()
+
+        return res
+
+    def button_draft(self):
+        res = super().button_draft()
+        for move in self:
+            if move.purchase_journal_entry_id:
+                move.purchase_journal_entry_id.sudo().button_draft()
+                move.purchase_journal_entry_id.sudo().unlink()
+                move.purchase_journal_entry_id = False
+        return res
+

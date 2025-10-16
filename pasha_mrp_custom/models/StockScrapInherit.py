@@ -115,12 +115,12 @@ class StockScrap(models.Model):
 
         # Create new MO based on parent MO
         new_mo = self.production_id.copy({
+            'state': 'confirmed',
             'product_qty': self.scrap_qty,
             'parent_mo_id': self.production_id.id,
             'origin': f"Reproduction of {self.production_id.name}",
             'move_raw_ids': self.production_id.move_raw_ids.ids,
         })
-
         # Link the scrap to the new MO
         self.reproduction_mo_id = new_mo.id
 

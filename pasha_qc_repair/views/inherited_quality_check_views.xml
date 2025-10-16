@@ -49,5 +49,9 @@
 
             </field>
         </record>
+
+        <record id="quality_control.menu_quality_root" model="ir.ui.menu">
+            <field name="groups_id" eval="[(4, ref('pasha_qc_repair.group_quality_view_access'))]"/>
+        </record>
     </data>
 </odoo>

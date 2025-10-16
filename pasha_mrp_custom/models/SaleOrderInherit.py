@@ -61,7 +61,7 @@ class SaleOrderInherit(models.Model):
                 rec.is_project_closed = True
 
     repair_order_ids = fields.One2many(
-        'repair.order', 'repair_sale_id',
+        'repair.order', 'sale_order_id',
         string='Repair Orders'
     )
     repair_order_count = fields.Integer(
@@ -115,6 +115,8 @@ class SaleOrderInherit(models.Model):
                 'partner_id': self.partner_id.id,
                 'product_id': product_lines[0].product_id.id,
                 'product_uom': product_lines[0].product_uom.id,
+                'project_id': self.project_id.id,
+                'sale_order_id': self.id,
                 'location_id': self.env['stock.location'].search([('usage', '=', 'production')], limit=1).id,
                 'location_dest_id': self.env['stock.location'].search([('usage', '=', 'customer')], limit=1).id,
                 'exception_repair': True

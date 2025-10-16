@@ -5,7 +5,7 @@
         <template id="production_planning_print_report_preview">
             <t t-call="web.html_container">
                 <t t-call="web.external_layout">
-                    <div class="page">
+                    <div class="page" style="font-family: 'Times New Roman';">
                         <style>
                             .report-table {
                             width: 100%;
@@ -19,18 +19,16 @@
                             }
                             .report-table th {
                             background-color: #f2f2f2;
+                            font-size: 12px;
                             }
+                            .report-table td{ font-size: 10px;}
                             .text-center { text-align: center; }
                             .text-right { text-align: right; }
                         </style>
 
-                        <h2 class="text-center">Production Planning Report</h2>
-                        <div class="row mb-3">
-                            <div class="col-6">
-                                <strong>Company:</strong>
-                                <span t-esc="docs.company_id.name"/>
-                            </div>
-                            <div class="col-6 text-right">
+                        <h3 class="text-center">Production Planning Report</h3>
+                        <div class="row mb-5">
+                            <div class="col-12">
                                 <strong>Period:</strong>
                                 <span t-esc="docs.date_from.strftime('%d/%m/%Y')"/>
                                 -
@@ -42,8 +40,8 @@
                             <thead>
                                 <tr>
                                     <th>SL</th>
-                                    <th>Plan Ref</th>
                                     <th>SO Ref</th>
+                                    <th>Plan Ref</th>
                                     <th>Product</th>
                                     <th>Start Date</th>
                                     <th>End Date</th>
@@ -59,8 +57,8 @@
                                 <t t-foreach="docs.lines" t-as="line">
                                     <tr>
                                         <td class="text-center" t-esc="line['sn']"/>
-                                        <td t-esc="line['plan_ref']"/>
                                         <td t-esc="line['so_ref']"/>
+                                        <td t-esc="line['plan_ref']"/>
                                         <td t-esc="line['product']"/>
                                         <td class="text-center" t-esc="line['start_date'].strftime('%d/%m/%Y')"/>
                                         <td class="text-center" t-esc="line['end_date'].strftime('%d/%m/%Y')"/>
@@ -78,7 +76,7 @@
                                     </tr>
                                 </t>
                                 <tr>
-                                    <td colspan="6" class="text-end fw-bold">Total Target Qty</td>
+                                    <td colspan="7" class="text-end fw-bold">Total Target Qty</td>
                                     <td class="text-end fw-bold">
                                         <t t-esc="total_target_quantity"/>
                                     </td>

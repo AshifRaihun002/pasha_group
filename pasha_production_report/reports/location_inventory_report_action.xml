@@ -10,6 +10,8 @@
         <field name="print_report_name">'Location Inventory Report - %s' % (object.warehouse_id.name)</field>
         <field name="binding_model_id" ref="model_location_inventory_wizard"/>
         <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="pasha_production_report.paperformat_custom_planning"/>
+
     </record>
 
 

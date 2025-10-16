@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Add submenu under Inventory -> Reporting -->
+    <menuitem
+            id="menu_inventory_custom_report"
+            name="Inventory Valuation Report"
+            parent="stock.menu_warehouse_report"
+            action="action_inventory_custom_report_wizard"
+            sequence="10"/>
+
+</odoo>
