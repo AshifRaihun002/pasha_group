@@ -218,7 +218,7 @@ class LCShipment(models.Model):
     def action_view_landed_costs(self):
         """Smart button to view related landed costs"""
         self.ensure_one()
-        action = self.env.ref("stock_landed_costs.action_stock_landed_cost").read()[0]
+        action = self.env.ref("stock_landed_costs.action_stock_landed_cost").sudo().read()[0]
         action["domain"] = [("shipment_id", "=", self.id)]
         action["context"] = {"default_shipment_id": self.id}
         return action

@@ -858,3 +858,8 @@ class ProductTemplate(models.Model):
     _inherit = 'product.template'
 
     report_color = fields.Integer(string='Color', default=0)
+
+class ProductProduct(models.Model):
+    _inherit = 'product.product'
+
+    report_color = fields.Integer(string='Color', default=0)
