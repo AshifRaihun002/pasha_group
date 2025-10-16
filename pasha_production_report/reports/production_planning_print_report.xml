@@ -5,7 +5,7 @@
         <template id="production_planning_print_report_preview">
             <t t-call="web.html_container">
                 <t t-call="web.external_layout">
-                    <div class="page">
+                    <div class="page" style="font-family: 'Times New Roman';">
                         <style>
                             .report-table {
                             width: 100%;
@@ -21,18 +21,14 @@
                             background-color: #f2f2f2;
                             font-size: 12px;
                             }
-                             .report-table td{ font-size: 10px;}
+                            .report-table td{ font-size: 10px;}
                             .text-center { text-align: center; }
                             .text-right { text-align: right; }
                         </style>
 
-                        <h2 class="text-center">Production Planning Report</h2>
-                        <div class="row mb-3">
-                            <div class="col-6">
-                                <strong>Company:</strong>
-                                <span t-esc="docs.company_id.name"/>
-                            </div>
-                            <div class="col-6 text-right">
+                        <h3 class="text-center">Production Planning Report</h3>
+                        <div class="row mb-5">
+                            <div class="col-12">
                                 <strong>Period:</strong>
                                 <span t-esc="docs.date_from.strftime('%d/%m/%Y')"/>
                                 -
