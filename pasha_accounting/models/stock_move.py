@@ -20,3 +20,45 @@ class StockMove(models.Model):
             return self.product_id.categ_id.input_categ_account_id.id
 
         return super()._get_src_account(accounts_data)
+
+
+class StockPicking(models.Model):
+    _inherit = 'stock.picking'
+
+    finished_good_move_ids = fields.One2many('account.move', 'finished_good_picking_id', string="Finished Good Moves")
+
+    def button_validate(self):
+        res = super(StockPicking, self).button_validate()
+        for move in self.move_ids_without_package:
+            if self.picking_type_code == 'outgoing' and move.sale_line_id and move.product_id.type == "consu" and move.product_id.categ_id.property_valuation == "manual_periodic" and move.product_id.categ_id.property_cost_method == "standard":
+                accounts_data = move.product_id.product_tmpl_id.get_product_accounts()
+                journal_id = accounts_data['stock_journal'].id
+                if not journal_id:
+                    raise UserError(_("You don't have any stock journal!"))
+
+                account_move = self.env['account.move'].sudo().create({
+                    'ref': f"Extra Journal Entry for {move.picking_id.name}",
+                    'date': move.picking_id.date_deadline,
+                    'journal_id': journal_id,
+                    'finished_good_picking_id': move.picking_id.id,
+                    'line_ids': [
+                        (0, 0, {
+                            'account_id': move.product_id.property_account_income_id.id or move.product_id.categ_id.property_account_income_categ_id.id,
+                            'name': move.product_id.name,
+                            'debit': 0.0,
+                            'credit': (move.quantity * move.sale_line_id.price_unit),
+                            'product_id': move.product_id.id,
+                        }),
+                        (0, 0, {
+                            'account_id': move.product_id.categ_id.billing_in_process_account_id.id,
+                            'name': move.product_id.name,
+                            'debit': (move.quantity * move.sale_line_id.price_unit),
+                            'credit': 0.0,
+                            'product_id': move.product_id.id,
+                        }),
+                    ],
+                })
+
+                account_move.action_post()
+
+        return res

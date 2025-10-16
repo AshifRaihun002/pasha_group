@@ -41,6 +41,8 @@ class AccountMove(models.Model):
                                      ('journal_voucher', 'Journal Voucher'), ('contra_voucher', 'Contra Voucher')], string="Voucher Type")
 
     purchase_journal_entry_id = fields.Many2one('account.move', string='Purchase Journal Entry')
+    sale_journal_entry_id = fields.Many2one('account.move', string='Sale Journal Entry')
+    finished_good_picking_id = fields.Many2one('stock.picking', string='Finished Good Picking')
 
     def _log_approval_history(self, from_stage, to_stage, notes=''):
         self.env['account.move.approval.history'].sudo().create({
@@ -186,6 +188,59 @@ class AccountMove(models.Model):
                 if move.purchase_journal_entry_id and move.purchase_journal_entry_id.state == 'draft':
                     move.purchase_journal_entry_id.sudo().action_post()
 
+            elif move.move_type == 'out_invoice':
+                if not move.sale_journal_entry_id:
+                    so_related_line = move.invoice_line_ids.filtered(
+                        lambda l: (
+                                l.sale_line_ids
+                                and l.product_id
+                                and l.product_id.type == "consu"
+                                and l.product_id.categ_id.property_valuation == "manual_periodic"
+                                and l.product_id.categ_id.property_cost_method == "standard"
+                        )
+                    )
+                    if so_related_line:
+                        partner = move.partner_id
+                        move_lines_vals = []
+
+                        for line in so_related_line:
+                            line_amount = line.price_subtotal or line.debit or line.credit
+
+                            move_lines_vals.append((0, 0, {
+                                'name': _('Billing in Progress for %s') % line.product_id.display_name,
+                                'account_id': line.product_id.categ_id.billing_in_process_account_id.id,
+                                'credit': line_amount,
+                                'debit': 0.0,
+                                'partner_id': partner.id,
+                                'product_id': line.product_id.id,
+                            }))
+
+                            move_lines_vals.append((0, 0, {
+                                'name': _('Product Category Outgoing Account'),
+                                'account_id': line.product_id.categ_id.property_stock_account_output_categ_id.id,
+                                'debit': line_amount,
+                                'credit': 0.0,
+                                'partner_id': partner.id,
+                                'product_id': line.product_id.id,
+                            }))
+
+                        journal = move.journal_id
+                        if not journal:
+                            raise UserError(_("No journal found for the Bill %s") % move.name)
+
+                        so_extra_move = self.env['account.move'].sudo().create({
+                            'journal_id': journal.id,
+                            'date': move.date,
+                            'ref': _('Extra Journal Entry for %s') % move.name,
+                            'line_ids': move_lines_vals,
+                        })
+
+                        move.sale_journal_entry_id = so_extra_move.id
+                        so_extra_move.sudo().action_post()
+
+                if move.sale_journal_entry_id and move.sale_journal_entry_id.state == 'draft':
+                    move.sale_journal_entry_id.sudo().action_post()
+
         return res
 
     def button_draft(self):
@@ -195,5 +250,10 @@ class AccountMove(models.Model):
                 move.purchase_journal_entry_id.sudo().button_draft()
                 move.purchase_journal_entry_id.sudo().unlink()
                 move.purchase_journal_entry_id = False
+            if move.sale_journal_entry_id:
+                move.sale_journal_entry_id.sudo().button_draft()
+                move.sale_journal_entry_id.sudo().unlink()
+                move.sale_journal_entry_id = False
+
         return res
 
