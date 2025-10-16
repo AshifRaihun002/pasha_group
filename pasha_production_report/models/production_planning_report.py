@@ -14,9 +14,13 @@ class ProductionPlanningReport(models.AbstractModel):
         product_ids = data.get('product_ids', [])
         date_from = data.get('date_from')
         date_to = data.get('date_to')
+        company_id = data.get('company_id')
+
+        # Get company recordset
+        company = self.env['res.company'].browse(company_id) if company_id else self.env.company
 
         # Flexible date filtering: apply if either date_from or date_to is set, using 'date' field
-        plan_domain = []
+        plan_domain = [('company_id', '=', company.id)]
         if date_from:
             plan_domain.append(('plan_start_date', '>=', date_from))
         if date_to:
@@ -26,22 +30,37 @@ class ProductionPlanningReport(models.AbstractModel):
         plans = self.env['so.production.planning'].search(plan_domain)
         plan_ids = plans.ids
 
+        # Check if any plans found
+        if not plans:
+            # This should not happen due to wizard validation, but added as safety
+            return {
+                'docs': self.env['so.production.planning'].browse([]),
+                'report_data': [],
+                'current_date': fields.Date.context_today(self),
+                'wizard_data': wizard_data,
+                'no_data': True,
+                'company': company  # Pass company recordset, not ID
+            }
+
         # Prepare report data
         report_data = self._prepare_report_data(
             plan_ids=plan_ids,
             product_ids=product_ids,
             date_from=date_from,
-            date_to=date_to
+            date_to=date_to,
+            company_id=company.id
         )
 
         return {
             'docs': self.env['so.production.planning'].browse(plan_ids),
             'report_data': report_data,
             'current_date': fields.Date.context_today(self),
-            'wizard_data': wizard_data
+            'wizard_data': wizard_data,
+            'no_data': False,
+            'company': company  # Pass company recordset, not ID
         }
 
-    def _prepare_report_data(self, plan_ids, product_ids, date_from, date_to):
+    def _prepare_report_data(self, plan_ids, product_ids, date_from, date_to, company_id):
         plans = []
         for plan in self.env['so.production.planning'].browse(plan_ids):
             plan_data = {

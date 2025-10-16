@@ -7,6 +7,8 @@
         <field name="report_file">pasha_production_report.report_production_planning</field>
         <field name="print_report_name">'production_planning_report'</field>
         <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="pasha_production_report.paperformat_custom_planning"/>
+
     </record>
     <record id="action_daily_production_report" model="ir.actions.report">
         <field name="name">Daily Production Report</field>
@@ -26,6 +28,8 @@
         <field name="report_type">qweb-html</field>
         <field name="report_name">pasha_production_report.production_planning_print_report_preview</field>
         <field name="report_file">pasha_production_report.production_planning_print_report_preview</field>
+        <field name="paperformat_id" ref="pasha_production_report.paperformat_custom_planning"/>
+
     </record>
      <!-- Report Registration -->
 <!--        <record id="production_planning_print_report_preview_action" model="ir.actions.report">-->
