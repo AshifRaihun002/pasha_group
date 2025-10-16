@@ -41,5 +41,6 @@
         'wizard/res_pr_to_po_wizard_view.xml',
         'wizard/po_summary_report_wizard_view.xml',
         'wizard/monthly_procurement_summary_view.xml',
+        'wizard/grn_summary_report_wizard_view.xml',
     ],
 }
