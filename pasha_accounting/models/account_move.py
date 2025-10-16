@@ -27,15 +27,15 @@ class AccountMoveApprovalHistory(models.Model):
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
-    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-                                        domain="[('config_id.approval_type', '=', 'journal_entry'), ('company_id', '=', company_id)]", readonly=True,
-                                        help="Current approval stage.",
-                                        default=lambda self: self.env["approval.line"].sudo().search(
-                                            [('config_id.approval_type', '=', 'journal_entry'), ('company_id', '=', self.env.company.id)],
-                                            order="sequence asc", limit=1))
-    is_approved = fields.Boolean(default=False, string="Is Approved", readonly=True)
-    approval_history_line_ids = fields.One2many('account.move.approval.history', 'move_id',
-                                                string="Approval History")
+    # approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
+    #                                     domain="[('config_id.approval_type', '=', 'journal_entry'), ('company_id', '=', company_id)]", readonly=True,
+    #                                     help="Current approval stage.",
+    #                                     default=lambda self: self.env["approval.line"].sudo().search(
+    #                                         [('config_id.approval_type', '=', 'journal_entry'), ('company_id', '=', self.env.company.id)],
+    #                                         order="sequence asc", limit=1))
+    # is_approved = fields.Boolean(default=False, string="Is Approved", readonly=True)
+    # approval_history_line_ids = fields.One2many('account.move.approval.history', 'move_id',
+    #                                             string="Approval History")
     voucher_type = fields.Selection([('cash_payment_voucher', 'Cash Payment Voucher'), ('cash_receipt_voucher', 'Cash Receipt Voucher'),
                                      ('bank_payment_voucher', 'Bank Payment Voucher'), ('bank_receipt_voucher', 'Bank Receipt Voucher'),
                                      ('journal_voucher', 'Journal Voucher'), ('contra_voucher', 'Contra Voucher')], string="Voucher Type")
