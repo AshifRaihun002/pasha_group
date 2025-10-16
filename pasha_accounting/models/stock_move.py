@@ -38,7 +38,7 @@ class StockPicking(models.Model):
 
                 account_move = self.env['account.move'].sudo().create({
                     'ref': f"Extra Journal Entry for {move.picking_id.name}",
-                    'date': move.picking_id.date_deadline,
+                    'date': fields.Date.context_today(self),
                     'journal_id': journal_id,
                     'finished_good_picking_id': move.picking_id.id,
                     'line_ids': [
