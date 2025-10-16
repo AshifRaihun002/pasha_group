@@ -41,6 +41,7 @@ class StockPicking(models.Model):
                     'date': fields.Date.context_today(self),
                     'journal_id': journal_id,
                     'finished_good_picking_id': move.picking_id.id,
+                    'company_id': move.picking_id.company_id.id,
                     'line_ids': [
                         (0, 0, {
                             'account_id': move.product_id.property_account_income_id.id or move.product_id.categ_id.property_account_income_categ_id.id,
@@ -48,6 +49,7 @@ class StockPicking(models.Model):
                             'debit': 0.0,
                             'credit': (move.quantity * move.sale_line_id.price_unit),
                             'product_id': move.product_id.id,
+                            'company_id': move.picking_id.company_id.id,
                         }),
                         (0, 0, {
                             'account_id': move.product_id.categ_id.billing_in_process_account_id.id,
@@ -55,6 +57,7 @@ class StockPicking(models.Model):
                             'debit': (move.quantity * move.sale_line_id.price_unit),
                             'credit': 0.0,
                             'product_id': move.product_id.id,
+                            'company_id': move.picking_id.company_id.id,
                         }),
                     ],
                 })
