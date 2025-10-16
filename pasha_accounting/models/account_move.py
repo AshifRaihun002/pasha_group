@@ -180,6 +180,7 @@ class AccountMove(models.Model):
                             'date': move.date,
                             'ref': _('Extra Journal Entry for %s') % move.name,
                             'line_ids': move_lines_vals,
+                            'company_id': move.company_id.id
                         })
 
                         move.purchase_journal_entry_id = extra_move.id
@@ -233,6 +234,7 @@ class AccountMove(models.Model):
                             'date': move.date,
                             'ref': _('Extra Journal Entry for %s') % move.name,
                             'line_ids': move_lines_vals,
+                            'company_id': move.company_id.id
                         })
 
                         move.sale_journal_entry_id = so_extra_move.id
