@@ -9,6 +9,7 @@ class QCRepairWizard(models.TransientModel):
     product_id = fields.Many2one('product.product', required=True)
     qty_repair = fields.Float('Repairable Quantity', required=True)
     actual_failed_qty = fields.Float('Failed Actual Quantity', required=True)
+    picking_id = fields.Many2one('stock.picking', string='Picking', related='quality_check_id.picking_id', store=True)
     # location_id = fields.Many2one('stock.location', required=True)
 
     @api.constrains('qty_repair')
@@ -29,6 +30,7 @@ class QCRepairWizard(models.TransientModel):
             # 'location_id': self.location_id.id,
             'lot_id': qc.lot_id.id,
             'partner_id': qc.partner_id.id if hasattr(qc, 'partner_id') else False,
+            'picking_id': self.picking_id.id if self.picking_id else False,
             # 'origin': f"QC: {qc.name or 'Unnamed'}",
         })
 
