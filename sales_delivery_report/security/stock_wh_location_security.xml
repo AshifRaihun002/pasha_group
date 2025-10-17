@@ -8,10 +8,19 @@
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
 
+        <!-- CAP: Rights for WH Edit Only-->
+        <record id="grp_cap_wh_edit" model="res.groups">
+            <field name="name">CAP: Warehouse Edit</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_wh_read')),]"/>
+
+        </record>
+
         <!-- CAP: Rights for WH Create and Edit -->
         <record id="grp_cap_wh_create_edit" model="res.groups">
             <field name="name">CAP: Warehouse Credit And Edit</field>
             <field name="category_id" ref="base.module_category_inventory"/>
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_wh_edit')),]"/>
         </record>
 
 
