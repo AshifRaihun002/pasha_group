@@ -14,7 +14,7 @@ class StockWarehouse(models.Model):
 
     def write(self, vals):
         user = self.env.context.get('uid') and self.env['res.users'].browse(self.env.context['uid'])
-        if user  and not user.has_group('sales_delivery_report.grp_cap_wh_create_edit'):
+        if user  and not user.has_group('sales_delivery_report.grp_cap_wh_edit'):
             raise AccessError(_("You do not have permission to modify Stock Warehouses !"))
         return super().write(vals)
 
