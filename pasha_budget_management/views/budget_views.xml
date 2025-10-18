@@ -118,8 +118,8 @@
                             <field name="product_id" required="budget_type == 'product'" invisible="budget_type == 'project'" readonly="merged_from_budget_id" options="{'no_create_edit': True, 'no_create':True}"/>
                         </group>
                         <group>
-                            <field name="date_from" readonly="project_id"/>
-                            <field name="date_to" readonly="project_id"/>
+                            <field name="date_from" readonly="project_id" force_save="1"/>
+                            <field name="date_to" readonly="project_id" force_save="1"/>
                             <field name="company_id" readonly="1"/>
                             <field name="analytic_account_id" readonly="1"/>
                         </group>
@@ -131,7 +131,7 @@
                                 <list editable="bottom" create="0">
 <!--                                    <field name="is_section" column_invisible="1"/>-->
 <!--                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>-->
-                                    <field name="product_id" options="{'no_create_edit': True, 'no_create':True}" readonly="1"/>
+                                    <field name="product_id" options="{'no_create_edit': True, 'no_create':True}" readonly="1" force_save="1"/>
                                     <field name="item_origin"  />
                                     <field name="specification" />
                                     <field name="quantity" readonly="1"/>

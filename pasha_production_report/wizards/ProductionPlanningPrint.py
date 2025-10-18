@@ -34,44 +34,29 @@ class ProductionPlanningPrintReportWizard(models.TransientModel):
     def _compute_report_data(self):
         for record in self:
             query = """
-                SELECT 
-                    row_number() OVER (ORDER BY pl.id) AS sn,
-                    pp.name AS plan_ref,
-                    so.name AS so_ref,
-                    pt.name->>'en_US' AS product,
-                    pl.from_date AS start_date,
-                    pl.to_date AS end_date,
-                    pl.target_quantity,
-                    pl.shift AS shift_id,
-                    -- Find MO by matching planning, product and approximate quantity
-                    (
-                        SELECT mp.name 
-                        FROM mrp_production mp 
-                        WHERE mp.so_planning_id = pp.id 
-                        AND mp.product_id = pl.product_id
-                        AND ABS(mp.product_qty - pl.target_quantity) < 0.01  -- Match by quantity
-                        ORDER BY mp.id  -- Get the most relevant MO
-                        LIMIT 1
-                    ) AS mo_ref,
-                    (
-                        SELECT mp.state 
-                        FROM mrp_production mp 
-                        WHERE mp.so_planning_id = pp.id 
-                        AND mp.product_id = pl.product_id
-                        AND ABS(mp.product_qty - pl.target_quantity) < 0.01
-                        ORDER BY mp.id
-                        LIMIT 1
-                    ) AS mo_state,
-                    pl.remarks
-                FROM so_production_planning_line pl
-                LEFT JOIN so_production_planning pp ON pl.planning_id = pp.id
-                LEFT JOIN sale_order so ON pp.sale_order_id = so.id
-                LEFT JOIN product_product pr ON pl.product_id = pr.id
-                LEFT JOIN product_template pt ON pr.product_tmpl_id = pt.id
-                WHERE pp.state = 'confirmed'
-                AND pp.company_id = %s
-                AND pl.from_date BETWEEN %s AND %s
-            """
+                            SELECT 
+                                row_number() OVER (ORDER BY pl.id) AS sn,
+                                pp.name AS plan_ref,
+                                so.name AS so_ref,
+                                pt.name->>'en_US' AS product,
+                                pl.from_date AS start_date,
+                                pl.to_date AS end_date,
+                                pl.target_quantity,
+                                pl.shift AS shift_id,
+                                -- Get MO reference directly from planning lines mrp_id
+                                mp.name AS mo_ref,
+                                mp.state AS mo_state,
+                                pl.remarks
+                            FROM so_production_planning_line pl
+                            LEFT JOIN so_production_planning pp ON pl.planning_id = pp.id
+                            LEFT JOIN sale_order so ON pp.sale_order_id = so.id
+                            LEFT JOIN product_product pr ON pl.product_id = pr.id
+                            LEFT JOIN product_template pt ON pr.product_tmpl_id = pt.id
+                            LEFT JOIN mrp_production mp ON pl.mrp_id = mp.id  -- Join with mrp_production using mrp_id from planning lines
+                            WHERE pp.state = 'confirmed'
+                            AND pp.company_id = %s
+                            AND pl.from_date BETWEEN %s AND %s
+                        """
 
             params = [record.company_id.id, record.date_from, record.date_to]
             conditions = []
