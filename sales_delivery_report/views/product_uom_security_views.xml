@@ -11,7 +11,8 @@
                 <!-- Restrict editing -->
                 <xpath expr="//sheet" position="attributes">
                     <attribute name="readonly">id != False</attribute>
-                    <attribute name="groups">sales_delivery_report.grp_cap_uom_manage</attribute>
+<!--                    <attribute name="groups">sales_delivery_report.grp_cap_uom_manage</attribute>-->
+                    <attribute name="groups">sales_delivery_report.grp_cap_uom_read</attribute>
                 </xpath>
                 <!-- Restrict Archive/Delete -->
                 <xpath expr="//field[@name='active']" position="attributes">
@@ -29,7 +30,8 @@
                 <!-- Restrict editing -->
                 <xpath expr="//sheet" position="attributes">
                     <attribute name="readonly">id != False</attribute>
-                    <attribute name="groups">sales_delivery_report.grp_cap_uom_categ_manage</attribute>
+<!--                    <attribute name="groups">sales_delivery_report.grp_cap_uom_categ_manage</attribute>-->
+                    <attribute name="groups">sales_delivery_report.grp_cap_uom_categ_read</attribute>
                 </xpath>
                 <!-- Restrict Archive/Delete -->
                 <xpath expr="//field[@name='active']" position="attributes">
