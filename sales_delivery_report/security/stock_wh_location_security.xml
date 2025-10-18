@@ -24,16 +24,25 @@
         </record>
 
 
+
         <!-- CAP: Rights for Location -->
         <record id="grp_cap_wh_location_read" model="res.groups">
             <field name="name">CAP: Warehouse Location Read</field>
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
 
+        <!-- CAP: Rights for Location Edit Only-->
+        <record id="grp_cap_wh_location_edit" model="res.groups">
+            <field name="name">CAP: Warehouse Location Edit</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_wh_location_read')),]"/>
+        </record>
+
         <!-- CAP: Rights for Location Create and Edit-->
         <record id="grp_cap_wh_location_create_edit" model="res.groups">
             <field name="name">CAP: Warehouse Location Create and Edit</field>
             <field name="category_id" ref="base.module_category_inventory"/>
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_wh_location_edit')),]"/>
         </record>
     </data>
 </odoo>
