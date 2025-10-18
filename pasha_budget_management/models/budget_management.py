@@ -34,8 +34,8 @@ class BudgetManagement(models.Model):
     product_id = fields.Many2one('product.product', string='Product',     domain="[('id', 'in', allowed_product_ids)]")
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
-    date_from = fields.Date(string='Start Date', required=True)
-    date_to = fields.Date(string='End Date', required=True)
+    date_from = fields.Date(string='Start Date', required=True, store=True)
+    date_to = fields.Date(string='End Date', required=True, store=True)
 
     raw_material_line_ids = fields.One2many('budget.raw.material.line', 'budget_id', string='Raw Material Lines')
     finish_product_line_ids = fields.One2many('budget.finish.product.line', 'budget_id', string='Manufacturing Product Lines')
@@ -119,10 +119,10 @@ class BudgetManagement(models.Model):
         compute='_compute_revision_count'
     )
 
-    @api.onchange('sale_order_id')
-    def change_so_to_project(self):
-        for rec in self:
-            rec.project_id = rec.sale_order_id.id
+    # @api.onchange('sale_order_id')
+    # def change_so_to_project(self):
+    #     for rec in self:
+    #         rec.project_id = rec.sale_order_id.project_id.id
 
     def unlink(self):
         for record in self:
@@ -1695,7 +1695,7 @@ class BudgetRawMaterialLine(models.Model):
         help='Indicates whether this product is Local or Foreign', tracking=True
     )
     specification = fields.Text(string='Specification')
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True, tracking=True)
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', tracking=True)
     sale_price = fields.Float(string='Sales Price')
@@ -2104,7 +2104,7 @@ class BudgetOtherProductLine(models.Model):
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product')
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True, tracking=True)
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', digits='Product Price', tracking=True)
 
@@ -2338,7 +2338,7 @@ class BudgetOtherCostLine(models.Model):
         domain="[('account_type', 'in', ('expense', 'expense_depreciation', 'expense_direct_cost'))]",
         help="Accounting entry for this cost", tracking=True, required=True
     )
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, recursive=True, tracking=True)
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', digits='Product Price', tracking=True)
 
