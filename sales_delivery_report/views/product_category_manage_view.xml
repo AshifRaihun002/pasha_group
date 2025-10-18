@@ -10,7 +10,8 @@
                 <!-- Restrict editing unless user has Manage rights -->
                 <xpath expr="//sheet" position="attributes">
                     <attribute name="readonly">id != False</attribute>
-                    <attribute name="groups">sales_delivery_report.grp_cap_product_category_manage</attribute>
+<!--                    <attribute name="groups">sales_delivery_report.grp_cap_product_category_manage</attribute>-->
+                    <attribute name="groups">sales_delivery_report.grp_cap_product_category_read</attribute>
                 </xpath>
 
                 <!-- Hide 'Active/Archive/Delete' unless user has Delete rights -->
