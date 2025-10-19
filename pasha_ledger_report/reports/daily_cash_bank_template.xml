@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_pdf">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <style>
+                            .partner-ledger-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-top: 20px;
+                            }
+                            .partner-ledger-table th,
+                            .partner-ledger-table td {
+                                border: 1px solid #000;
+                                padding: 8px;
+                                text-align: left;
+                            }
+                            .header-green {
+                                background-color: #9ACD32;
+                                text-align: center;
+                                font-size: 20px;
+                                font-weight: bold;
+                                padding: 10px;
+                            }
+                            .section-header {
+                                background-color: #E8E8E8;
+                                font-weight: bold;
+                                font-size: 14px;
+                                padding: 10px;
+                            }
+                            .column-header {
+                                background-color: #FFFF00;
+                                font-weight: bold;
+                                text-align: left;
+                            }
+                            .amount-cell {
+                                text-align: right;
+                            }
+                            .total-row {
+                                font-weight: bold;
+                                background-color: #F0F0F0;
+                            }
+                            .period-info {
+                                font-weight: bold;
+                                font-size: 14px;
+                                padding: 10px;
+                            }
+                        </style>
+
+                        <!-- Get report data -->
+                        <t t-set="data" t-value="doc.get_report_data()"/>
+
+                        <table class="partner-ledger-table">
+                            <!-- Header -->
+                            <tr>
+                                <td colspan="5" class="header-green">Partner Ledger Report</td>
+                            </tr>
+
+                            <!-- Company and Period -->
+                            <tr>
+                                <td colspan="5" class="period-info">
+                                    <t t-esc="data['company_name']"/> -
+                                    Period: <t t-esc="data['date_from']"/> to <t t-esc="data['date_to']"/>
+                                </td>
+                            </tr>
+
+                            <!-- Column Headers -->
+                            <tr>
+                                <th class="column-header">Partner Name</th>
+                                <th class="column-header">Opening</th>
+                                <th class="column-header">Debit</th>
+                                <th class="column-header">Credit</th>
+                                <th class="column-header">Closing Balance</th>
+                            </tr>
+
+                            <!-- Customer Balance Section -->
+                            <tr>
+                                <td colspan="5" class="section-header">Customer Balance</td>
+                            </tr>
+
+                            <!-- Customer Data -->
+                            <t t-foreach="data['customers']" t-as="customer">
+                                <tr>
+                                    <td><t t-esc="customer['name']"/></td>
+                                    <td class="amount-cell">
+                                        <t t-if="customer['opening']">
+                                            <t t-esc="'{:,.2f}'.format(customer['opening'])"/>
+                                        </t>
+                                    </td>
+                                    <td class="amount-cell">
+                                        <t t-if="customer['debit']">
+                                            <t t-esc="'{:,.2f}'.format(customer['debit'])"/>
+                                        </t>
+                                    </td>
+                                    <td class="amount-cell">
+                                        <t t-if="customer['credit']">
+                                            <t t-esc="'{:,.2f}'.format(customer['credit'])"/>
+                                        </t>
+                                    </td>
+                                    <td class="amount-cell">
+                                        <t t-esc="'{:,.2f}'.format(customer['closing'])"/>
+                                    </td>
+                                </tr>
+                            </t>
+
+                            <!-- Customer Total -->
+                            <tr class="total-row">
+                                <td colspan="4">Total Customer Balance</td>
+                                <td class="amount-cell">
+                                    <t t-esc="'{:,.2f}'.format(data['total_customer'])"/>
+                                </td>
+                            </tr>
+
+                            <!-- Supplier Balance Section -->
+                            <tr>
+                                <td colspan="5" class="section-header">Supplier Balance</td>
+                            </tr>
+
+                            <!-- Supplier Data -->
+                            <t t-foreach="data['suppliers']" t-as="supplier">
+                                <tr>
+                                    <td><t t-esc="supplier['name']"/></td>
+                                    <td class="amount-cell">
+                                        <t t-if="supplier['opening']">
+                                            <t t-esc="'{:,.2f}'.format(supplier['opening'])"/>
+                                        </t>
+                                    </td>
+                                    <td class="amount-cell">
+                                        <t t-if="supplier['debit']">
+                                            <t t-esc="'{:,.2f}'.format(supplier['debit'])"/>
+                                        </t>
+                                    </td>
+                                    <td class="amount-cell">
+                                        <t t-if="supplier['credit']">
+                                            <t t-esc="'{:,.2f}'.format(supplier['credit'])"/>
+                                        </t>
+                                    </td>
+                                    <td class="amount-cell">
+                                        <t t-esc="'{:,.2f}'.format(supplier['closing'])"/>
+                                    </td>
+                                </tr>
+                            </t>
+
+                            <!-- Supplier Total -->
+                            <tr class="total-row">
+                                <td colspan="4">Total Supplier Balance</td>
+                                <td class="amount-cell">
+                                    <t t-esc="'{:,.2f}'.format(data['total_supplier'])"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
