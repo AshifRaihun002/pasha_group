@@ -103,6 +103,9 @@
                                     <t t-set="total_amount_inwords" t-value="o.total_amount_inwords()"/>
                                     <b>In Words:</b>
                                     <t t-esc="total_amount_inwords"/>
+                                    <p>
+                                        <b>Remarks:</b> <t t-esc="o.description"/>
+                                    </p>
                                 </div>
                             </div>
 
