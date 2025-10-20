@@ -130,6 +130,7 @@ class QuotationOrderLine(models.Model):
         default="not_chosen",
         string="Status",
     )
+    delivery_date = fields.Date(string="Delivery Date", default=fields.Date.context_today, tracking=True)
 
     @api.onchange('quantity', 'unit_price')
     def _onchange_price_subtotal(self):
