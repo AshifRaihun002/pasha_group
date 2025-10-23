@@ -40,53 +40,12 @@ class SaleOrder(models.Model):
     parent_so_id = fields.Many2one('sale.order', string='Parent Sales Order', ondelete='cascade')
     warranty_days = fields.Integer(string='Warranty (Days)')
 
-    # SO Terms and Conditions
-    so_confirmation_advance = fields.Float(
-        string='Sales Order Confirmation Advance (%)',
-        default=lambda self: float(self.env['ir.config_parameter'].sudo().get_param(
-            'pasha_private_sale.sales_order_confirmation_advance', 10.0
-        )),
-        help='Percentage of advance payment required for sales order confirmation'
-    )
-    
-    so_delivery_advance = fields.Float(
-        string='Delivery Confirmation Advance (%)',
-        default=lambda self: float(self.env['ir.config_parameter'].sudo().get_param(
-            'pasha_private_sale.delivery_confirmation_advance', 40.0
-        )),
-        help='Percentage of advance payment required for delivery confirmation'
-    )
-    
-    so_payment_failure_responsible_ids = fields.Many2many(
-        'res.users',
-        'so_payment_failure_responsible_rel',
-        'sale_order_id',
-        'user_id',
-        string='Payment Failure Responsible Users',
-        default=lambda self: self._get_default_payment_failure_users(),
-        help='Users responsible for handling payment failures'
-    )
-
     # @api.model_create_multi
     # def create(self, vals_list):
     #     for rec in vals_list:
     #         if not rec.get("order_line"):
     #             raise UserError(_("No Order Line is added. Hence, You cannot create an empty Sale Order!"))
     #     return super(SaleOrder, self).create(vals_list)
-
-    def _get_default_payment_failure_users(self):
-        """Get default payment failure responsible users from settings"""
-        user_ids_param = self.env['ir.config_parameter'].sudo().get_param(
-            'pasha_private_sale.payment_failure_responsible_user_ids', ''
-        )
-        if user_ids_param:
-            try:
-                # The parameter is stored as a comma-separated string of IDs
-                user_ids = [int(uid) for uid in user_ids_param.split(',') if uid]
-                return [(6, 0, user_ids)]
-            except (ValueError, TypeError):
-                return [(6, 0, [])]
-        return [(6, 0, [])]
 
     @api.constrains('order_line')
     def _check_order_line_existence(self):

@@ -16,12 +16,11 @@
         'repair',
         'stock',
         'sale_management',
-        'sale'
+        'sale',
     ],
     'data': [
         'security/ir.model.access.csv',
         'security/private_sale_security.xml',
-        'views/res_config_settings_view.xml',
         'views/crm_pipeline_view_inherit.xml',
         'views/crm_stage_view_inherit.xml',
         'views/sale_order_view_inherit.xml',

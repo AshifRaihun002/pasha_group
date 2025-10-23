@@ -94,17 +94,6 @@
                             </list>
                         </field>
                     </page>
-                    <page string="SO Terms &amp; Conditions" name="so_terms_conditions_page" groups="pasha_private_sale.group_so_terms_condition">
-                        <group>
-                            <group string="Advance Payment Terms">
-                                <field name="so_confirmation_advance" widget="percentage"/>
-                                <field name="so_delivery_advance" widget="percentage"/>
-                            </group>
-                            <group string="Payment Failure Management">
-                                <field name="so_payment_failure_responsible_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create': True}"/>
-                            </group>
-                        </group>
-                    </page>
                 </xpath>
 
                 <xpath expr="//field[@name='validity_date']" position="before">
