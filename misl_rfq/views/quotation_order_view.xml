@@ -58,6 +58,8 @@
                                         <field name="qo_partner_id" domain="[('is_vendor', '=', True)]"/>
                                         <field name="remarks" readonly="parent.state in ['approved', 'cancel']"
                                                force_save="1"/>
+                                        <field name="delivery_date" readonly="parent.state in ['approved', 'cancel']"
+                                               force_save="1"/>
                                         <field name="purchase_requisition_id" column_invisible="1"/>
                                         <field name="pr_line_id" column_invisible="1"/>
                                     </list>
@@ -101,6 +103,7 @@
                     <field name="qo_partner_id"/>
                     <field name="uom_id"/>
                     <field name="specification"/>
+                    <field name="delivery_date"/>
                     <field name="quantity"/>
                     <field name="unit_price"/>
                     <field name="price_subtotal"/>

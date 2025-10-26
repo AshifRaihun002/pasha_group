@@ -341,6 +341,17 @@ class ComparativeStatementLine(models.Model):
     comparative_statement_id = fields.Many2one("comparative.statement", string="Comparative Statement")
     requisition_master_ids = fields.Many2many('requisition.master', string="Purchase Requisition")
 
+    def action_view_quotation_order(self):
+        self.ensure_one()
+        return {
+            "name": _("Purchase Order"),
+            "type": "ir.actions.act_window",
+            "res_model": "quotation.order",
+            "view_mode": "form",
+            "res_id": self.quotation_order_id.id,
+            "target": "current",
+        }
+
 
 class CSProductLine(models.Model):
     _name = "cs.product.line"

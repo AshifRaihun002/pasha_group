@@ -62,6 +62,7 @@
                                     <field name="quotation_order_id"/>
                                     <field name="partner_id" domain="[('is_vendor', '=', True)]"/>
                                     <field name="total_price"/>
+                                    <button name="action_view_quotation_order" type="object" string="View Quotation Order" class="btn-info"/>
                                 </list>
                             </field>
                         </page>

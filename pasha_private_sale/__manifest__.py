@@ -16,7 +16,7 @@
         'repair',
         'stock',
         'sale_management',
-        'sale'
+        'sale',
     ],
     'data': [
         'security/ir.model.access.csv',
