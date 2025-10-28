@@ -111,6 +111,9 @@ class SaleOrder(models.Model):
         for rec in self:
             rec.sales_stage_id = self.env['sales.stage'].search([('is_negotiation', '=', True)], limit=1)
 
+    def action_direct_confirm(self):
+        self.action_confirm()
+
     def approve_quotation(self):
         for rec in self:
             current_stage = rec.sales_stage_id
