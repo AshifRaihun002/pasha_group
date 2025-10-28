@@ -14,7 +14,12 @@
                                         <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%B %d, %Y | %H:%M %p')"/>
                                     </div>
                                     <div class="fw-bold">
-                                        <span>Purchase Req No.:</span>
+                                        <t t-if="o.requisition_type != 'use'">
+                                            <span>Purchase Req No.:</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span>Store Req No.:</span>
+                                        </t>
                                         <span t-esc="o.name"/>
                                     </div>
 
@@ -56,8 +61,10 @@
                                                 <th class="text-center">Item Description</th>
                                                 <th class="text-center">Quantity</th>
                                                 <th class="text-center">Unit</th>
-                                                <th class="text-center">Unit Price</th>
-                                                <th class="text-center">Amount</th>
+                                                <t t-if="o.requisition_type != 'use'">
+                                                    <th class="text-center">Unit Price</th>
+                                                    <th class="text-center">Amount</th>
+                                                </t>
                                                 <th class="text-center">Remarks</th>
                                             </tr>
                                         </thead>
@@ -72,18 +79,20 @@
                                                     <td>
                                                         <t t-esc="line.product_id.name"/>
                                                     </td>
-                                                    <td>
+                                                    <td class="text-end">
                                                         <t t-esc="line.product_qty"/>
                                                     </td>
-                                                    <td>
+                                                    <td class="text-center">
                                                         <t t-esc="line.product_uom_id.name"/>
                                                     </td>
-                                                    <td>
-                                                        <t t-esc="line.unit_price"/>
-                                                    </td>
-                                                    <td>
-                                                        <t t-esc="line.price_subtotal"/>
-                                                    </td>
+                                                    <t t-if="o.requisition_type != 'use'">
+                                                        <td>
+                                                            <t t-esc="line.unit_price"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="line.price_subtotal"/>
+                                                        </td>
+                                                    </t>
                                                     <td>
                                                         <t t-esc="line.reason"/>
                                                     </td>
@@ -93,10 +102,12 @@
                                         </tbody>
                                         <tfooter>
                                             <tr>
-                                                <td colspan="6" class="text-end pe-4">
-                                                    <t t-esc="o.get_total_amount()"/>
-                                                </td>
-                                                <td colspan="1" class="text-end pe-4"/>
+                                                <t t-if="o.requisition_type != 'use'">
+                                                    <td colspan="6" class="text-end pe-4">
+                                                        <t t-esc="o.get_total_amount()"/>
+                                                    </td>
+                                                    <td colspan="1" class="text-end pe-4"/>
+                                                </t>
                                             </tr>
                                         </tfooter>
                                     </table>
