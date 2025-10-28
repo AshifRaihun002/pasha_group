@@ -172,6 +172,12 @@ class SaleOrder(models.Model):
                 attachment_ids=[attachment.id],
             )
 
+            # Validate user permissions before opening wizard
+            current_stage = rec.sales_stage_id
+            next_stage = self.env['sales.stage'].search([('is_negotiation', '=', True)], limit=1)
+            if next_stage and rec.env.user not in current_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage!")
+
             ctx = {
                 'default_model': self._name,
                 'default_res_ids': self.ids,
@@ -180,15 +186,8 @@ class SaleOrder(models.Model):
                 'default_composition_mode': 'comment',
                 'default_email_to': self.partner_id.email,
                 'default_attachment_ids': [(6, 0, [attachment.id])],
+                'is_offer_wizard': True,  # Flag to identify this is the offer wizard
             }
-
-            current_stage = rec.sales_stage_id
-            next_stage = self.env['sales.stage'].search([('is_negotiation', '=', True)], limit=1)
-            if next_stage and rec.env.user in current_stage.user_ids:
-                # rec._create_history_data('approval', current_stage, next_stage)
-                rec.sales_stage_id = next_stage.id
-            elif next_stage and not rec.env.user in current_stage.user_ids:
-                raise UserError("You are not allowed to approve this stage!")
 
             return {
                 'type': 'ir.actions.act_window',
