@@ -39,6 +39,10 @@ class SaleOrder(models.Model):
     is_revised = fields.Boolean(string='Is Revised', default=False, copy=False)
     parent_so_id = fields.Many2one('sale.order', string='Parent Sales Order', ondelete='cascade')
     warranty_days = fields.Integer(string='Warranty (Days)')
+    last_payment_date = fields.Date(
+        string='Last Day of Payment',
+        help='Last date for payment to be made'
+    )
 
     # First Page Content Fields
     offer_subject = fields.Char(

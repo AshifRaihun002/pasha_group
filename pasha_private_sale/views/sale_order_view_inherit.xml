@@ -102,7 +102,7 @@
                             </list>
                         </field>
                     </page>
-                    <page string="Offer Content" name="offer_content_page">
+                    <page string="Offer Content" name="offer_content_page" groups="pasha_private_sale.group_private_sale_offer">
                         <group>
                             <group>
                                 <field name="offer_subject" placeholder="e.g., Offer for Supply, Installation, Testing &amp; Commissioning"/>
