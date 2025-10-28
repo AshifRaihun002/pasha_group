@@ -40,6 +40,28 @@ class SaleOrder(models.Model):
     parent_so_id = fields.Many2one('sale.order', string='Parent Sales Order', ondelete='cascade')
     warranty_days = fields.Integer(string='Warranty (Days)')
 
+    # First Page Content Fields
+    offer_subject = fields.Char(
+        string='Subject',
+        default='Offer for Supply, Installation, Testing & Commissioning',
+        help='Subject line for the offer letter'
+    )
+    offer_body_intro = fields.Html(
+        string='Introduction',
+        default=lambda self: self._get_default_intro(),
+        help='Introduction paragraph for the offer letter'
+    )
+    offer_terms_conditions = fields.Html(
+        string='Terms & Conditions',
+        default=lambda self: self._get_default_terms(),
+        help='Terms and conditions for the offer'
+    )
+    offer_footer_text = fields.Html(
+        string='Footer Text',
+        default='Thanking you and assuring you of our best attention at all times.',
+        help='Closing text before signature'
+    )
+
     # @api.model_create_multi
     # def create(self, vals_list):
     #     for rec in vals_list:
@@ -54,6 +76,31 @@ class SaleOrder(models.Model):
                 raise UserError(_("No Order Line is added. Hence, You cannot create an empty Sale Order!"))
         return True
 
+    def _get_default_intro(self):
+        """Default introduction text for offer letter"""
+        return """<p>Dear Sir,</p>
+<p><br/></p>
+<p>We are very proud and pleased to introduce <strong>{company_name}</strong> a Sister Concern of PASHA GROUP. 
+We are one of the leading manufacturers and suppliers of Transformers, Switchgear, and other electrical equipment in Bangladesh.</p>
+<p><br/></p>
+<p>We are pleased to submit our offer for the Supply, Installation, Testing, and Commissioning as per your requirements.</p>"""
+
+    def _get_default_terms(self):
+        """Default terms and conditions for offer letter"""
+        return """<h4><u>Terms &amp; Conditions:</u></h4>
+<ol>
+<li><strong>Price:</strong> Our price is Including of VAT &amp; AIT.</li>
+<li><strong>Payment:</strong>
+<ul style="list-style: lower-alpha;">
+<li>50% of total value will be paid as advance with work order.</li>
+<li>40% will be paid after satisfactory inspection at our factory.</li>
+<li>10% will be paid after commissioning within 01 Month.</li>
+</ul>
+</li>
+<li><strong>Offer Validity:</strong> 30 (Thirty) days from the date of offering.</li>
+<li><strong>Time of Delivery:</strong> 35 days from the date of signing the work order.</li>
+<li><strong>Warranty:</strong> Standard warranty for 12 months from delivery.</li>
+</ol>"""
 
     def action_draft(self):
         """Override action_draft to reset sales stage and approval fields"""

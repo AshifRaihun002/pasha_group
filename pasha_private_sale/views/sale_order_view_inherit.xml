@@ -102,6 +102,22 @@
                             </list>
                         </field>
                     </page>
+                    <page string="Offer Content" name="offer_content_page">
+                        <group>
+                            <group>
+                                <field name="offer_subject" placeholder="e.g., Offer for Supply, Installation, Testing &amp; Commissioning"/>
+                            </group>
+                        </group>
+                        <group string="Introduction">
+                            <field name="offer_body_intro" nolabel="1" placeholder="Enter the introduction paragraph for your offer letter..."/>
+                        </group>
+                        <group string="Terms &amp; Conditions">
+                            <field name="offer_terms_conditions" nolabel="1" placeholder="Enter the terms and conditions..."/>
+                        </group>
+                        <group string="Closing">
+                            <field name="offer_footer_text" nolabel="1" placeholder="Enter closing text before signature..."/>
+                        </group>
+                    </page>
                 </xpath>
 
                 <xpath expr="//field[@name='validity_date']" position="before">
