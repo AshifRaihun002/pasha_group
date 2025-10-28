@@ -27,6 +27,40 @@ class AccountMoveApprovalHistory(models.Model):
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
+    # Collected Amount for customer invoices (Total - Residual)
+    collected_amount = fields.Monetary(
+        string="Collected Amount",
+        compute='_compute_collected_amount',
+        store=True,
+        currency_field='currency_id'
+    )
+    
+    # Paid Amount for vendor bills (Total - Residual)
+    paid_amount = fields.Monetary(
+        string="Paid Amount",
+        compute='_compute_paid_amount',
+        store=True,
+        currency_field='currency_id'
+    )
+
+    @api.depends('amount_total', 'amount_residual', 'move_type')
+    def _compute_collected_amount(self):
+        """Calculate collected amount for customer invoices"""
+        for move in self:
+            if move.move_type in ['out_invoice', 'out_refund']:
+                move.collected_amount = move.amount_total - move.amount_residual
+            else:
+                move.collected_amount = 0.0
+
+    @api.depends('amount_total', 'amount_residual', 'move_type')
+    def _compute_paid_amount(self):
+        """Calculate paid amount for vendor bills"""
+        for move in self:
+            if move.move_type in ['in_invoice', 'in_refund']:
+                move.paid_amount = move.amount_total - move.amount_residual
+            else:
+                move.paid_amount = 0.0
+
     # approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
     #                                     domain="[('config_id.approval_type', '=', 'journal_entry'), ('company_id', '=', company_id)]", readonly=True,
     #                                     help="Current approval stage.",
