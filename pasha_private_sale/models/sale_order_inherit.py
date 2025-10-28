@@ -39,6 +39,32 @@ class SaleOrder(models.Model):
     is_revised = fields.Boolean(string='Is Revised', default=False, copy=False)
     parent_so_id = fields.Many2one('sale.order', string='Parent Sales Order', ondelete='cascade')
     warranty_days = fields.Integer(string='Warranty (Days)')
+    last_payment_date = fields.Date(
+        string='Last Day of Payment',
+        help='Last date for payment to be made'
+    )
+
+    # First Page Content Fields
+    offer_subject = fields.Char(
+        string='Subject',
+        default='Offer for Supply, Installation, Testing & Commissioning',
+        help='Subject line for the offer letter'
+    )
+    offer_body_intro = fields.Html(
+        string='Introduction',
+        default=lambda self: self._get_default_intro(),
+        help='Introduction paragraph for the offer letter'
+    )
+    offer_terms_conditions = fields.Html(
+        string='Terms & Conditions',
+        default=lambda self: self._get_default_terms(),
+        help='Terms and conditions for the offer'
+    )
+    offer_footer_text = fields.Html(
+        string='Footer Text',
+        default='Thanking you and assuring you of our best attention at all times.',
+        help='Closing text before signature'
+    )
 
     # @api.model_create_multi
     # def create(self, vals_list):
@@ -54,6 +80,31 @@ class SaleOrder(models.Model):
                 raise UserError(_("No Order Line is added. Hence, You cannot create an empty Sale Order!"))
         return True
 
+    def _get_default_intro(self):
+        """Default introduction text for offer letter"""
+        return """<p>Dear Sir,</p>
+<p><br/></p>
+<p>We are very proud and pleased to introduce <strong>{company_name}</strong> a Sister Concern of PASHA GROUP. 
+We are one of the leading manufacturers and suppliers of Transformers, Switchgear, and other electrical equipment in Bangladesh.</p>
+<p><br/></p>
+<p>We are pleased to submit our offer for the Supply, Installation, Testing, and Commissioning as per your requirements.</p>"""
+
+    def _get_default_terms(self):
+        """Default terms and conditions for offer letter"""
+        return """<h4><u>Terms &amp; Conditions:</u></h4>
+<ol>
+<li><strong>Price:</strong> Our price is Including of VAT &amp; AIT.</li>
+<li><strong>Payment:</strong>
+<ul style="list-style: lower-alpha;">
+<li>50% of total value will be paid as advance with work order.</li>
+<li>40% will be paid after satisfactory inspection at our factory.</li>
+<li>10% will be paid after commissioning within 01 Month.</li>
+</ul>
+</li>
+<li><strong>Offer Validity:</strong> 30 (Thirty) days from the date of offering.</li>
+<li><strong>Time of Delivery:</strong> 35 days from the date of signing the work order.</li>
+<li><strong>Warranty:</strong> Standard warranty for 12 months from delivery.</li>
+</ol>"""
 
     def action_draft(self):
         """Override action_draft to reset sales stage and approval fields"""
@@ -110,6 +161,9 @@ class SaleOrder(models.Model):
     def check_quotation(self):
         for rec in self:
             rec.sales_stage_id = self.env['sales.stage'].search([('is_negotiation', '=', True)], limit=1)
+
+    def action_direct_confirm(self):
+        self.action_confirm()
 
     def approve_quotation(self):
         for rec in self:
@@ -172,6 +226,12 @@ class SaleOrder(models.Model):
                 attachment_ids=[attachment.id],
             )
 
+            # Validate user permissions before opening wizard
+            current_stage = rec.sales_stage_id
+            next_stage = self.env['sales.stage'].search([('is_negotiation', '=', True)], limit=1)
+            if next_stage and rec.env.user not in current_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage!")
+
             ctx = {
                 'default_model': self._name,
                 'default_res_ids': self.ids,
@@ -180,15 +240,8 @@ class SaleOrder(models.Model):
                 'default_composition_mode': 'comment',
                 'default_email_to': self.partner_id.email,
                 'default_attachment_ids': [(6, 0, [attachment.id])],
+                'is_offer_wizard': True,  # Flag to identify this is the offer wizard
             }
-
-            current_stage = rec.sales_stage_id
-            next_stage = self.env['sales.stage'].search([('is_negotiation', '=', True)], limit=1)
-            if next_stage and rec.env.user in current_stage.user_ids:
-                # rec._create_history_data('approval', current_stage, next_stage)
-                rec.sales_stage_id = next_stage.id
-            elif next_stage and not rec.env.user in current_stage.user_ids:
-                raise UserError("You are not allowed to approve this stage!")
 
             return {
                 'type': 'ir.actions.act_window',
@@ -248,4 +301,26 @@ class SaleOrderLine(models.Model):
         ('Part-B', 'Part-B'),
         ('Part-C', 'Part-C'),
         ('Part-D', 'Part-D'),
+        ('Part-E', 'Part-E'),
+        ('Part-F', 'Part-F'),
+        ('Part-G', 'Part-G'),
+        ('Part-H', 'Part-H'),
+        ('Part-I', 'Part-I'),
+        ('Part-J', 'Part-J'),
+        ('Part-K', 'Part-K'),
+        ('Part-L', 'Part-L'),
+        ('Part-M', 'Part-M'),
+        ('Part-N', 'Part-N'),
+        ('Part-O', 'Part-O'),
+        ('Part-P', 'Part-P'),
+        ('Part-Q', 'Part-Q'),
+        ('Part-R', 'Part-R'),
+        ('Part-S', 'Part-S'),
+        ('Part-T', 'Part-T'),
+        ('Part-U', 'Part-U'),
+        ('Part-V', 'Part-V'),
+        ('Part-W', 'Part-W'),
+        ('Part-X', 'Part-X'),
+        ('Part-Y', 'Part-Y'),
+        ('Part-Z', 'Part-Z'),
     ], string='Quot. Section', default='Part-A', required=True)

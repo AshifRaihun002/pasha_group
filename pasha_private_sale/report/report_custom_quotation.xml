@@ -71,85 +71,48 @@
 
                         <!-- Recipient Info -->
                         <p style="margin-top: 10px;">
-                            The Managing Director
-                            <br/>
-                            Credence Houshing Limited
-                            <br/>
-                            Dhanmondi, Dhaka
+                            <t t-if="doc.partner_id">
+                                <span t-if="doc.partner_id.function" t-esc="doc.partner_id.function"/>
+<!--                                <span t-else="">The Managing Director</span>-->
+                                <br/>
+                                <strong t-esc="doc.partner_id.name"/>
+                                <br/>
+                                <span t-if="doc.partner_id.street" t-esc="doc.partner_id.street"/><br t-if="doc.partner_id.street"/>
+                                <span t-if="doc.partner_id.street2" t-esc="doc.partner_id.street2"/><br t-if="doc.partner_id.street2"/>
+                                <span t-if="doc.partner_id.city" t-esc="doc.partner_id.city"/><span t-if="doc.partner_id.state_id">, <t t-esc="doc.partner_id.state_id.name"/></span>
+                            </t>
                         </p>
 
                         <!-- Subject -->
                         <p style="font-weight: bold; text-decoration: underline;">
-                            Sub: Offer for Supply, Installation, Testing &amp; Commissioning of <t
-                                t-esc="doc.quotation_title.upper()"/>.
+                            Sub: <t t-esc="doc.offer_subject"/> of <t t-esc="doc.quotation_title.upper()"/>.
                         </p>
 
                         <!-- Body -->
-                        <p>
-                            Dear Sir,
-                            <br/>
-                            <br/>
-                            We are very proud and pleased to introduce <strong>PASHA Transformers Ltd.</strong> a Sister
-                            Concern of
-                            PASHA GROUP...
-                            <!-- (rest of the paragraph content continues as seen in your image) -->
-                        </p>
+                        <div t-raw="doc.offer_body_intro.replace('{company_name}', company.name)"/>
 
                         <!-- Terms & Conditions -->
-                        <h4>
-                            <u>Terms &amp; Conditions:</u>
-                        </h4>
-                        <ol>
-                            <li>
-                                <strong>Price:</strong>
-                                Our price is Including of VAT &amp; AIT.
-                            </li>
-                            <li>
-                                <strong>Payment:</strong>
-                                <ul style="list-style: lower-alpha;">
-                                    <li>50% of total value will be paid as advance with work order.</li>
-                                    <li>40% will be paid after satisfactory inspection at our factory.</li>
-                                    <li>10% will be paid after commissioning within 01 Month.</li>
-                                </ul>
-                            </li>
-                            <li>
-                                <strong>Offer Validity:</strong>
-                                30 (Thirty) days from the date of offering.
-                            </li>
-                            <li>
-                                <strong>Time of Delivery:</strong>
-                                35 days from the date of signing...
-                            </li>
-                            <li>
-                                <strong>Warranty:</strong>
-                                Standard warranty for 12 months from delivery.
-                            </li>
-                        </ol>
+                        <div t-raw="doc.offer_terms_conditions"/>
 
                         <!-- Footer -->
+                        <div t-raw="doc.offer_footer_text"/>
                         <p>
-                            Thanking you and assuring you of our best attention at all times.
-                            <br/>
                             <br/>
                             For
-                            <strong>PASHA Transformers Ltd.</strong>
+                            <strong t-esc="company.name"/>
                         </p>
 
                         <div style="display: flex; justify-content: space-between;">
-                            <div>
-                                <strong>Engr. Shahina Khatun</strong>
-                                <br/>
-                                Assistant Manager (Marketing &amp; Sales)
-                                <br/>
-                                Mobile: 01827425502
-                            </div>
-                            <div>
-                                <strong>Sonjoy Kumar Das</strong>
-                                <br/>
-                                Assistant General Manager (Marketing &amp; Sales)
-                                <br/>
-                                Mobile: 01715155054
-                            </div>
+                            <t t-if="doc.user_id">
+                                <div>
+                                    <strong t-esc="doc.user_id.name"/>
+                                    <br/>
+                                    <span t-if="doc.user_id.function" t-esc="doc.user_id.function"/>
+                                    <span t-else="">Sales Representative</span>
+                                    <br/>
+                                    Mobile: <span t-esc="doc.user_id.mobile or doc.user_id.phone or 'N/A'"/>
+                                </div>
+                            </t>
                         </div>
 
                         <!-- Contact Info -->
@@ -258,7 +221,7 @@
                             </t>
                             <tr style="font-weight: bold; border-top: 1px solid #000;">
                                 <td colspan="2" style="text-align: right; border: 1px solid #000;">
-                                    Grand Total Amount in Taka (All Parts) Including VAT &amp; AIT:
+                                    Grand Total Amount in Taka (All Parts) <t t-if="doc.amount_tax > 0">Including</t><t t-else="">Excluding</t> VAT &amp; AIT:
                                 </td>
                                 <td style="text-align: right; border: 1px solid #000;">
                                     <t t-esc="'{:,}'.format(int(grand_total))"/>

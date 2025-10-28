@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Inherit Customer Invoice List View to add Collected Amount -->
+    <record id="view_invoice_tree_collected_amount" model="ir.ui.view">
+        <field name="name">account.move.tree.collected.amount</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='amount_residual_signed']" position="after">
+                <field name="collected_amount" string="Collected Amount"
+                       widget="monetary"
+                       optional="show" sum="Collected Amount"
+                       column_invisible="move_type not in ['out_invoice', 'out_refund']"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Vendor Bill List View to add Paid Amount -->
+    <record id="view_in_invoice_tree_paid_amount" model="ir.ui.view">
+        <field name="name">account.move.tree.paid.amount</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='amount_residual_signed']" position="after">
+                <field name="paid_amount" string="Paid Amount"
+                       widget="monetary" sum="Paid Amount"
+                       optional="show"
+                       column_invisible="move_type not in ['in_invoice', 'in_refund']"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Journal Dashboard View to rename statuses -->
+    <record id="view_account_journal_dashboard_rename_statuses" model="ir.ui.view">
+        <field name="name">account.journal.dashboard.rename.statuses</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.account_journal_dashboard_kanban_view"/>
+        <field name="arch" type="xml">
+            <!-- Rename "To Validate" to "Unposted" for Sale Invoices -->
+            <xpath expr="//div[@name='kanban_primary_right']//a[@t-if=&quot;journal_type == 'sale'&quot;]//span[contains(., 'To Validate')]" position="replace">
+                <span><t t-out="dashboard.number_draft"/> Unposted</span>
+            </xpath>
+
+            <!-- Rename "To Validate" to "Unposted" for Purchase Bills -->
+            <xpath expr="//span[@id='account_dashboard_purchase_draft']" position="replace">
+                <span id="account_dashboard_purchase_draft"><t t-out="dashboard.number_draft"/> Unposted</span>
+            </xpath>
+
+            <!-- Rename "Unpaid" to "Due" for Sale Invoices -->
+            <xpath expr="//div[@name='kanban_primary_right']//div[@class='row'][@t-if='dashboard.number_waiting']//a[@t-if=&quot;journal_type == 'sale'&quot;]/span" position="replace">
+                <span><t t-out="dashboard.number_waiting"/> Due</span>
+            </xpath>
+
+            <!-- Rename "To Pay" to "Yet to Payment" for Purchase Bills -->
+            <xpath expr="//span[@id='account_dashboard_bills_to_pay']" position="replace">
+                <span id="account_dashboard_bills_to_pay"><t t-out="dashboard.number_waiting"/> Yet to Payment</span>
+            </xpath>
+        </field>
+    </record>
+</odoo>
