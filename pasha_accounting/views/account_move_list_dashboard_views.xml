@@ -10,7 +10,7 @@
                 <field name="collected_amount" string="Collected Amount"
                        widget="monetary"
                        optional="show" sum="Collected Amount"
-                       column_invisible="move_type not in ['out_invoice', 'out_refund']"/>
+                       column_invisible="context.get('default_move_type', 'out_invoice') in ['in_invoice', 'in_refund', 'entry']"/>
             </xpath>
         </field>
     </record>
@@ -25,7 +25,7 @@
                 <field name="paid_amount" string="Paid Amount"
                        widget="monetary" sum="Paid Amount"
                        optional="show"
-                       column_invisible="move_type not in ['in_invoice', 'in_refund']"/>
+                       column_invisible="context.get('default_move_type', 'in_invoice') in ['out_invoice', 'out_refund', 'entry']"/>
             </xpath>
         </field>
     </record>
