@@ -30,6 +30,45 @@
         </field>
     </record>
 
+    <!-- Add Audited field to Invoice/Bill Tree View -->
+<!--    <record id="view_invoice_tree_audited" model="ir.ui.view">-->
+<!--        <field name="name">account.move.tree.audited</field>-->
+<!--        <field name="model">account.move</field>-->
+<!--        <field name="inherit_id" ref="account.view_invoice_tree"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <xpath expr="//field[@name='checked']" position="after">-->
+<!--                <field name="audited" widget="boolean_toggle"-->
+<!--                       optional="show"/>-->
+<!--            </xpath>-->
+<!--        </field>-->
+<!--    </record>-->
+
+    <!-- Add Audited field to Journal Entry Tree View -->
+<!--    <record id="view_move_tree_audited" model="ir.ui.view">-->
+<!--        <field name="name">account.move.list.audited</field>-->
+<!--        <field name="model">account.move</field>-->
+<!--        <field name="inherit_id" ref="account.view_move_tree"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <xpath expr="//field[@name='checked']" position="after">-->
+<!--                <field name="audited" widget="boolean_toggle"-->
+<!--                       optional="show"/>-->
+<!--            </xpath>-->
+<!--        </field>-->
+<!--    </record>-->
+
+    <!-- Add Audited field to Journal Items (Move Line) Tree View -->
+    <record id="view_move_line_tree_audited" model="ir.ui.view">
+        <field name="name">account.move.line.list.audited</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_move_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='matching_number']" position="after">
+                <field name="audited" widget="boolean_toggle"
+                       optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Inherit Journal Dashboard View to rename statuses -->
     <record id="view_account_journal_dashboard_rename_statuses" model="ir.ui.view">
         <field name="name">account.journal.dashboard.rename.statuses</field>

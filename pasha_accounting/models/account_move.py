@@ -27,6 +27,14 @@ class AccountMoveApprovalHistory(models.Model):
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
+    # Audited field - similar to checked but with specific group access
+    audited = fields.Boolean(
+        string='Audited',
+        tracking=True,
+        help="Check this box to mark this journal entry as audited. Only members of the 'Journal Entry Auditor' group can modify this field.",
+        copy=False
+    )
+
     # Collected Amount for customer invoices (Total - Residual)
     collected_amount = fields.Monetary(
         string="Collected Amount",
@@ -42,6 +50,12 @@ class AccountMove(models.Model):
         store=True,
         currency_field='currency_id'
     )
+
+    def write(self, vals):
+        """Override write to restrict audited field modification to auditor group only"""
+        if 'audited' in vals and not self.env.user.has_group('pasha_accounting.group_account_auditor'):
+            raise UserError(_("Only members of the 'Journal Entry Auditor' group can modify the Audited field."))
+        return super(AccountMove, self).write(vals)
 
     @api.depends('amount_total', 'amount_residual', 'move_type')
     def _compute_collected_amount(self):
