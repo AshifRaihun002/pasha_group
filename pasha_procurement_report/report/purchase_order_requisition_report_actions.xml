@@ -5,7 +5,7 @@
     <record id="purchase_order_requisition_report_action" model="ir.actions.report">
         <field name="name">Purchase Requisition report</field>
         <field name="model">requisition.master</field>
-        <field name="report_type">qweb-pdf</field>
+        <field name="report_type">qweb-html</field>
 
         <!-- Must match existing template ID -->
         <field name="report_name">pasha_procurement_report.purchase_order_requisition_report_template</field>
@@ -23,7 +23,7 @@
     <record id="store_requisition_report_action" model="ir.actions.report">
         <field name="name">Store Requisition report</field>
         <field name="model">requisition.master</field>
-        <field name="report_type">qweb-pdf</field>
+        <field name="report_type">qweb-html</field>
 
         <!-- SAME template ID as above -->
         <field name="report_name">pasha_procurement_report.purchase_order_requisition_report_template_store</field>

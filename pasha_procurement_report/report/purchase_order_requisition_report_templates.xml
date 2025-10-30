@@ -11,7 +11,7 @@
                                 <div class="col-12 d-flex justify-content-between border-top border-bottom">
                                     <div class="fw-bold">
                                         <span>Date:</span>
-                                        <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%B %d, %Y | %H:%M %p')"/>
+                                        <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d-%m-%Y | %H:%M %p')"/>
                                     </div>
                                     <div class="fw-bold">
                                         <t t-if="o.requisition_type != 'use'">
@@ -35,20 +35,23 @@
                             <div class="row">
                                 <div class="col-12 d-flex justify-content-between">
                                     <div>
-                                        <p>Department:
+                                        <p><b>Department:</b>
                                             <t t-esc="o.department_id.name"/>
                                         </p>
-                                        <p>Destination Warehouse:
+                                        <p><b>Destination Warehouse:</b>
                                             <t t-esc="o.requesting_warehouse.name"/>
                                         </p>
-                                        <p>Currency:
-                                            <t t-esc="o.env.company.currency_id.name"/>
-                                        </p>
+                                        <t t-if="o.requisition_type != 'use'">
+                                            <p>Currency:
+                                                <t t-esc="o.env.company.currency_id.name"/>
+                                            </p>
+                                        </t>
+                                        <br/>
                                     </div>
-                                    <div>
-                                        <p>CO Number:</p>
-                                        <p>Customer PO:</p>
-                                    </div>
+<!--                                    <div>-->
+<!--                                        <p>CO Number:</p>-->
+<!--                                        <p>Customer PO:</p>-->
+<!--                                    </div>-->
                                 </div>
                             </div>
 
@@ -145,7 +148,6 @@
                                             Approved by
                                         </t>
                                         <t t-else="">
-
                                             <t t-esc="final_approved"/>
                                             <div style="border-bottom: 2px solid black; width:200px; padding-top:30px;"></div>
                                             Approved by
@@ -173,7 +175,7 @@
                                 <div class="col-12 d-flex justify-content-between border-top border-bottom">
                                     <div class="fw-bold">
                                         <span>Date:</span>
-                                        <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%B %d, %Y | %H:%M %p')"/>
+                                        <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d-%m-%Y | %H:%M %p')"/>
                                     </div>
                                     <div class="fw-bold">
                                         <t t-if="o.requisition_type != 'use'">
@@ -197,20 +199,22 @@
                             <div class="row">
                                 <div class="col-12 d-flex justify-content-between">
                                     <div>
-                                        <p>Department:
+                                        <p><b>Department:</b>
                                             <t t-esc="o.department_id.name"/>
                                         </p>
-                                        <p>Destination Warehouse:
+                                        <p><b>Destination Warehouse:</b>
                                             <t t-esc="o.requesting_warehouse.name"/>
                                         </p>
-                                        <p>Currency:
-                                            <t t-esc="o.env.company.currency_id.name"/>
-                                        </p>
+                                        <t t-if="o.requisition_type != 'use'">
+                                            <p>Currency:
+                                                <t t-esc="o.env.company.currency_id.name"/>
+                                            </p>
+                                        </t>
                                     </div>
-                                    <div>
-                                        <p>CO Number:</p>
-                                        <p>Customer PO:</p>
-                                    </div>
+<!--                                    <div>-->
+<!--                                        <p>CO Number:</p>-->
+<!--                                        <p>Customer PO:</p>-->
+<!--                                    </div>-->
                                 </div>
                             </div>
 
@@ -273,9 +277,11 @@
                                             </tr>
                                         </tfooter>
                                     </table>
-                                    <t t-set="total_amount_inwords" t-value="o.total_amount_inwords()"/>
-                                    <b>In Words:</b>
-                                    <t t-esc="total_amount_inwords"/>
+                                    <t t-if="o.requisition_type != 'use'">
+                                        <t t-set="total_amount_inwords" t-value="o.total_amount_inwords()"/>
+                                        <b>In Words:</b>
+                                        <t t-esc="total_amount_inwords"/>
+                                    </t>
                                     <p>
                                         <b>Remarks:</b> <t t-esc="o.description"/>
                                     </p>
