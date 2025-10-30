@@ -9,6 +9,13 @@ class LoanInterestWizard(models.TransientModel):
 
     loan_id = fields.Many2one('loan.management', string="Loan")
     interest_date = fields.Date(string="Interest Calculation Date", required=True)
+    adjusted_amount = fields.Float(string="Adjusted Amount", default=0.0)
+
+    @api.constrains('interest_date')
+    def _check_interest_date(self):
+        for rec in self:
+            if rec.interest_date < fields.Date.context_today(self):
+                raise UserError(_("Interest date must be greater than or equal to today's date."))
 
     @api.model
     def default_get(self, fields_list):
@@ -42,7 +49,7 @@ class LoanInterestWizard(models.TransientModel):
         is_overdue = end_date > due_date
         rate = loan.overdue_rate if is_overdue else loan.interest_rate
         interest_per_day = loan.principle_amount * (rate / 100.0) / 365
-        total_interest = round(interest_per_day * days_diff, 2)
+        total_interest = round(interest_per_day * days_diff, 2) + self.adjusted_amount
         total = round((loan.loan_line_ids[-1].rounding_total if loan.loan_line_ids else loan.principle_amount) + total_interest, 2)
 
         move = self.env['account.move'].sudo().create({

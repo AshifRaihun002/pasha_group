@@ -22,7 +22,7 @@
                             confirm="Are you sure want to generate installment schedule?"
                             groups="account.group_account_invoice"/>
 
-                    <button name="button_create_interest" type="object" string="Pay Interest"
+                    <button name="button_create_interest" type="object" string="Pay Interest" confirm="Are you sure want to pay interest?"
                             invisible="payment_type != 'adhoc' or state != 'received'" class="btn-info"
                             icon="fa-bullseye" groups="account.group_account_invoice"/>
 
@@ -84,7 +84,7 @@
                             <field name="overdue_rate"/>
                             <field name="limit"/>
                             <field name="loan_received_date" readonly="state in ('received', 'paid')" force_save="1"/>
-                            <field name="last_interest_date" readonly="1" force_save="1"/>
+                            <field name="last_interest_date"/>
                             <field name="company_id" readonly="1" force_save="1"/>
                         </group>
                         <group string="Accounting Information">

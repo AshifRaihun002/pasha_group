@@ -15,8 +15,8 @@ class LoanConfiguration(models.Model):
     payment_type = fields.Selection([('adhoc', 'Ad-Hoc'), ('installment', 'Installment')], string='Payment Type',
                                     tracking=True)
     limit = fields.Float(string='Limit', tracking=True)
-    liability_account_id = fields.Many2one('account.account', string='Liability Account', tracking=True)
-    bank_interest_account_id = fields.Many2one('account.account', string='Bank Interest Account', tracking=True)
+    liability_account_id = fields.Many2one('account.account', string='Liability Account', tracking=True, check_company=True)
+    bank_interest_account_id = fields.Many2one('account.account', string='Bank Interest Account', tracking=True, check_company=True)
     company_id = fields.Many2one('res.company', string="Company", default=lambda self: self.env.company)
 
     def _compute_display_name(self):
