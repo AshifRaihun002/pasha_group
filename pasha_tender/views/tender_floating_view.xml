@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-        <!-- Form View -->
         <record id="tender_floating_form_view" model="ir.ui.view">
             <field name="name">tender.floating.form</field>
             <field name="model">tender.floating</field>
@@ -19,6 +18,9 @@
                         <button name="create_tender_preparation" string="Create Tender Preparation" type="object"
                                 class="btn-primary"
                                 invisible="state in ('draft','confirmed','cancel','is_won', 'submitted') or tender_preparation_ids"/>
+
+                        <button name="button_create_bank_guarantee" string="Request Bank Guarantee" type="object"
+                                class="btn-outline-info" invisible="preparation_status != 'prepared' or bank_guarantee_count &gt; 0"/>
 
                         <button name="generate_money_requisition" string="Create Money Requisition" type="object"
                                 class="btn-info"
@@ -125,7 +127,8 @@
                                 <field name="purchase_order_count" invisible="1"/>
                                 <field name="tender_opening_ids" invisible="1"/>
                                 <field name="tender_name" required="1" readonly="state not in ('draft','confirmed')" force_save="1"/>
-                                <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1" invisible="1"/>
+                                <field name="pe_id" readonly="state in ('purchased','cancel')" force_save="1" options="{'no_create_edit': True, 'no_create':True, 'no_edit': True}"/>
                                 <field name="bg_amount"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
                                 <field name="requested_by" readonly="1" force_save="1"/>
@@ -230,10 +233,10 @@
                                     <field name="is_pg_mail_sent" invisible="1"/>
                                     <separator/>
                                     <field name="noa_file"/>
-                                    <separator/>
                                     <field name="agreement"/>
-                                    <separator/>
                                     <field name="insurance"/>
+                                    <field name="delivery_schedule_file"/>
+                                    <field name="price_schedule_file"/>
                                     <separator/>
                                     <button name="action_send_tender_mail" string="Send Mail" type="object"
                                             class="btn-info" icon="fa-send"/>
@@ -287,7 +290,6 @@
             </field>
         </record>
 
-        <!-- List View -->
         <record id="tender_floating_list" model="ir.ui.view">
             <field name="name">tender.floating.list</field>
             <field name="model">tender.floating</field>
@@ -304,11 +306,14 @@
                     </header>
                     <field name="name"/>
                     <field name="company_id"/>
-                    <field name="pe_name"/>
+<!--                    <field name="pe_name"/>-->
+                    <field name="pe_id"/>
                     <field name="tender_price"/>
                     <field name="client_id"/>
                     <field name="submission_datetime"/>
                     <field name="tender_price"/>
+                    <field name="bid_package_no" optional="show"/>
+                    <field name="lot_no" optional="show"/>
                     <field name="opening_status" widget="badge" decoration-success="opening_status == 'opened'"
                            decoration-info="opening_status == 'not_opened'" optional="hide"/>
                     <field name="selection_state" widget="badge" decoration-success="selection_state == 'selected'"
@@ -336,12 +341,15 @@
             <field name="arch" type="xml">
                 <search>
                     <field name="name" filter_domain="[('name', 'ilike', self)]"/>
-                    <field name="pe_name"/>
+<!--                    <field name="pe_name"/>-->
+                    <field name="pe_id"/>
                     <field name="client_id"/>
                     <field name="tender_price"/>
                     <field name="selection_state"/>
                     <field name="preparation_status"/>
                     <field name="opening_status"/>
+                    <field name="bid_package_no"/>
+                    <field name="lot_no"/>
                     <field name="state"/>
                     <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
                     <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>

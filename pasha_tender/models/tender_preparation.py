@@ -13,6 +13,7 @@ class TenderPreparation(models.Model):
     tender_id = fields.Many2one('tender.floating', string='Tender', required=True)
     package_no = fields.Char(string='Package No.', related='tender_id.bid_package_no', store=True)
     pe_name = fields.Char(string='PE Name', related='tender_id.pe_name', store=True)
+    pe_id = fields.Many2one('procuring.entity', related='tender_id.pe_id', store=True, string='Procuring Entity')
     source_of_fund = fields.Char(string='Source of Fund', related='tender_id.source_of_fund', store=True)
     pe_org_name = fields.Char(string='PE Organization Name', related='tender_id.client_id.name', store=True)
     preparation_date = fields.Date(string='Preparation Date', default=fields.Date.today)

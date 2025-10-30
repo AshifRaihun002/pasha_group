@@ -16,8 +16,10 @@ class BankGuarantee(models.Model):
     user_id = fields.Many2one(
         'res.users', string='Created By', default=lambda self: self.env.user, tracking=True)
     tender_id = fields.Many2one('tender.floating', required=True, string='Tender',
-                                domain="[('selection_state', '=', 'selected')]")
-    pe_name = fields.Char(related='tender_id.pe_name')
+                                domain="[('selection_state', '=', 'selected'), ('company_id', '=', company_id)]")
+    pe_name = fields.Char(related='tender_id.pe_name', store=True)
+    pe_id = fields.Many2one('procuring.entity', related='tender_id.pe_id', store=True, string='Procuring Entity')
+    bid_package_no = fields.Char(related='tender_id.bid_package_no', string='Bid Package No.', store=True)
     guarantee_reference = fields.Char('Guarantee Reference')
     bank_id = fields.Many2one('res.bank', string='Bank Name')
     guarantee_period = fields.Integer('Guarantee Period (Days)')
@@ -59,10 +61,10 @@ class BankGuarantee(models.Model):
                                                   default=lambda self: float(
                                                       self.env['ir.config_parameter'].sudo().get_param(
                                                           'pasha_tender.bank_vat_percentage')))
-    journal_id = fields.Many2one('account.journal', string='Journal')
-    margin_debit_account_id = fields.Many2one('account.account', string='Margin Account')
-    commission_debit_account_id = fields.Many2one('account.account', string='Commission Account', domain="[('account_type', '=', 'expense')]")
-    vat_debit_account_id = fields.Many2one('account.account', string='VAT Account', domain="[('account_type', '=', 'expense')]")
+    journal_id = fields.Many2one('account.journal', string='Journal', check_company=True)
+    margin_debit_account_id = fields.Many2one('account.account', string='Margin Account', check_company=True)
+    commission_debit_account_id = fields.Many2one('account.account', string='Commission Account', domain="[('account_type', '=', 'expense')]", check_company=True)
+    vat_debit_account_id = fields.Many2one('account.account', string='VAT Account', domain="[('account_type', '=', 'expense')]", check_company=True)
     no_of_quarters = fields.Integer(string='Number of Quarters', default=1)
     total_bank_guarantee_amount = fields.Float(string='Total Bank Commission Amount')
     move_ids = fields.One2many('account.move', 'bank_guarantee_id', string='Account Moves')
@@ -120,18 +122,21 @@ class BankGuarantee(models.Model):
             'date': self.date or fields.Date.context_today(self),
             'ref': self.name,
             'bank_guarantee_id': self.id,
+            'company_id': self.company_id.id,
             'line_ids': [
                 (0, 0, {
                     'name': 'Released Bank Guarantee Margin',
                     'account_id': self.margin_debit_account_id.id,
                     'debit': 0,
                     'credit': self.total_margin_amount,
+                    'company_id': self.company_id.id
                 }),
                 (0, 0, {
                     'name': 'Released Bank Guarantee',
                     'account_id': self.journal_id.default_account_id.id,
                     'debit': self.total_margin_amount,
                     'credit': 0,
+                    'company_id': self.company_id.id
                 }),
             ],
         }])
@@ -185,24 +190,28 @@ class BankGuarantee(models.Model):
                     'debit': self.margin_amount ,
                     'credit': 0.0,
                     'name': 'Margin Debit',
+                    'company_id': self.company_id.id
                 }),
                 (0, 0, {
                     'account_id': self.commission_debit_account_id.id,
                     'debit': self.commission_amount ,
                     'credit': 0.0,
                     'name': 'Commission Debit',
+                    'company_id': self.company_id.id
                 }),
                 (0, 0, {
                     'account_id': self.vat_debit_account_id.id,
                     'debit': self.vat_amount ,
                     'credit': 0.0,
                     'name': 'VAT Debit',
+                    'company_id': self.company_id.id
                 }),
                 (0, 0, {
                     'account_id': self.journal_id.default_account_id.id,
                     'debit': 0.0,
                     'credit': self.total_bank_guarantee_amount,
                     'name': 'Account Credit',
+                    'company_id': self.company_id.id
                 })
             ]
         }])
@@ -265,6 +274,7 @@ class BankGuarantee(models.Model):
             'target': 'new',
             'context': {
                 'default_bank_guarantee_id': self.id,
+                'default_company_id': self.company_id.id
             },
         }
 
@@ -278,6 +288,7 @@ class ExtensionHistory(models.Model):
     actual_tender_amount = fields.Float(string='Actual BG Amount', related='tender_id.bg_amount',
                                         store=True)
     extension_date = fields.Date(string='Date', required=True)
+    extension_expiry_date = fields.Date(string='Expiry Date')
     extension_amount = fields.Float(string='Amount', required=True)
     no_of_quarters = fields.Integer(string='No of Quarters', required=True, default=1)
     extension_reason = fields.Text(string='Reason')

@@ -6,7 +6,7 @@
     "description": """PASHA Tender.""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.1.3.17",
+    "version": "18.0.1.3.18",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "account", "product", "purchase", "misl_money_requisition", "calendar", "sale", 'misl_rfq'],
     # always loaded
@@ -39,6 +39,7 @@
         "views/tenders_list_views.xml",
         "views/upcoming_tenders_views.xml",
         "views/tender_opening_status_view.xml",
+        "views/procuring_entity.xml",
 
         "wizard/apg_extension_history_view.xml",
         "wizard/bg_extension_view.xml",
