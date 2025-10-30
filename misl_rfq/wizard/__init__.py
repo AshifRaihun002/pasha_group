@@ -6,3 +6,4 @@ from . import purchase_order_wizard
 from . import res_pr_to_po_wizard
 from . import po_summary_report_wizard
 from . import monthly_procurement_summary
+from . import grn_summary_report_wizard

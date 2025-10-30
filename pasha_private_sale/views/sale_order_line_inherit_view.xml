@@ -12,9 +12,20 @@
                    position="attributes">
                 <attribute name="options">{'no_create': True, 'no_edit': True, 'no_create_edit': True}</attribute>
             </xpath>
+
+            <!-- Add warranty_days field in order line -->
+            <xpath expr="//field[@name='order_line']/list//field[@name='price_subtotal']" position="after">
+                <field name="warranty_days" string="Warranty (Days)" optional="show" readonly="parent.state in ['sale', 'cancel']"/>
+            </xpath>
+
             <xpath expr="//field[@name='payment_term_id']" position="after">
                 <field name="warranty_days" readonly="state in ['sale', 'cancel']" force_save="1"/>
+                <field name="last_payment_date" readonly="state in ['sale', 'cancel']" force_save="1"/>
             </xpath>
+            <xpath expr="//field[@name='validity_date']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
         </field>
     </record>
 
@@ -34,15 +45,15 @@
     </record>
 
     <!--    disabling the discount btn-->
-    <record id="view_order_form_inherit_disable_discount" model="ir.ui.view">
-        <field name="name">sale.order.form.inherit.disable.discount</field>
-        <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale.view_order_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//div[@name='so_button_below_order_lines']/button[@name='action_open_discount_wizard']"
-                   position="attributes">
-                <attribute name="disabled">1</attribute>
-            </xpath>
-        </field>
-    </record>
+<!--    <record id="view_order_form_inherit_disable_discount" model="ir.ui.view">-->
+<!--        <field name="name">sale.order.form.inherit.disable.discount</field>-->
+<!--        <field name="model">sale.order</field>-->
+<!--        <field name="inherit_id" ref="sale.view_order_form"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <xpath expr="//div[@name='so_button_below_order_lines']/button[@name='action_open_discount_wizard']"-->
+<!--                   position="attributes">-->
+<!--                <attribute name="disabled">1</attribute>-->
+<!--            </xpath>-->
+<!--        </field>-->
+<!--    </record>-->
 </odoo>

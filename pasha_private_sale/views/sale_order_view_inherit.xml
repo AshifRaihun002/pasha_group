@@ -43,6 +43,10 @@
                     <field name="is_offering" invisible="True"/>
                     <field name="is_initial_stage" invisible="True"/>
                     <!--                    <button name="button_create_costing" type="object" string="Create Budget" invisible="not is_initial_stage"/>-->
+
+                    <button name="action_direct_confirm"
+                            string="Confirm" class="btn-primary" type="object"
+                            groups="pasha_private_sale.group_tender_sale_direct_confirm" invisible="state == 'sale' or not project_id"/>
                     <button name="approve_quotation" type="object" string="Approve"
                             confirm="Are you sure you want to approve?"
                             class="btn-primary" invisible="is_approval_toggle"
@@ -53,6 +57,10 @@
                     <button name="action_log_negotiation" type="object" string="Log Negotiation" class="btn-primary"
                             invisible="not is_negotiation or state == 'sale'"
                             groups="pasha_private_sale.group_private_sale_negotiation"/>
+
+                    <button name="button_offer" type="object" string="Resubmit Offer" class="btn-info"
+                            invisible="not is_negotiation or state == 'sale'"
+                            groups="pasha_private_sale.group_private_sale_offer"/>
 
                     <button name="action_revise_order" type="object" string="Create Revise Order" class="btn-secondary"
                             invisible="state != 'cancel'"/>
@@ -93,6 +101,22 @@
                                 <field name="description"/>
                             </list>
                         </field>
+                    </page>
+                    <page string="Offer Content" name="offer_content_page" groups="pasha_private_sale.group_private_sale_offer">
+                        <group>
+                            <group>
+                                <field name="offer_subject" placeholder="e.g., Offer for Supply, Installation, Testing &amp; Commissioning"/>
+                            </group>
+                        </group>
+                        <group string="Introduction">
+                            <field name="offer_body_intro" nolabel="1" placeholder="Enter the introduction paragraph for your offer letter..."/>
+                        </group>
+                        <group string="Terms &amp; Conditions">
+                            <field name="offer_terms_conditions" nolabel="1" placeholder="Enter the terms and conditions..."/>
+                        </group>
+                        <group string="Closing">
+                            <field name="offer_footer_text" nolabel="1" placeholder="Enter closing text before signature..."/>
+                        </group>
                     </page>
                 </xpath>
 

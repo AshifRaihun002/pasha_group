@@ -3,3 +3,5 @@ access_sales_stage,access.sales.stage,model_sales_stage,base.group_user,1,1,1,1
 access_quotation_selection_description,quotation.selection.description,model_quotation_selection_description,base.group_user,1,1,1,1
 access_product_raw_material,product.raw.material,model_product_raw_material,base.group_user,1,1,1,1
 access_stock_picking_receiving_report_line,pasha_private_sale.access_stock_picking_receiving_report_line,model_stock_picking_receiving_report_line,base.group_user,1,1,1,1
+access_sale_order_spreadsheet,sale.order.spreadsheet.access,spreadsheet_sale_management.model_sale_order_spreadsheet,base.group_user,1,0,0,0
+access_crm_lead,access.crm.lead,crm.model_crm_lead,base.group_user,1,0,0,0

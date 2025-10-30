@@ -9,7 +9,7 @@
         </record>
 
         <record id="grp_cap_uom_manage" model="res.groups">
-            <field name="name">CAP: Unit of Measure Create/Edit</field>
+            <field name="name">CAP: Unit of Measure Create,Edit</field>
             <field name="category_id" ref="base.module_category_inventory"/>
         </record>
 

@@ -32,13 +32,24 @@
         <field name="comment">Users who can confirm private sale orders</field>
     </record>
 
+    <record id="group_tender_sale_direct_confirm" model="res.groups">
+        <field name="name">Tender Sale Direct Confirm</field>
+        <field name="category_id" ref="module_category_private_sale"/>
+        <field name="comment">Users who can confirm Direct Tender sale orders</field>
+    </record>
+
 
     <record id="group_private_sale_readonly" model="res.groups">
-        <field name="name">Private Sale Readonly</field>
+        <field name="name">Private Sale/crm Readonly</field>
         <field name="category_id" ref="module_category_private_sale"/>
         <field name="comment">Users who can See private sale orders</field>
     </record>
 
+    <record id="group_so_terms_condition" model="res.groups">
+        <field name="name">SO Terms &amp; Condition Manager</field>
+        <field name="category_id" ref="module_category_private_sale"/>
+        <field name="comment">Users who can manage sales order terms and conditions</field>
+    </record>
 
 
     <!-- Legacy Manager Group (updated to use new category) -->

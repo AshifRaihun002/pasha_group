@@ -146,6 +146,7 @@ class MislMoneyRequisition(models.Model):
                 'line_ids': [
                     # Debit entry for the Loan Account
                     (0, 0, {
+                        'partner_id': iou.employee_id.work_contact_id.id,
                         # 'account_id': iou.iou_account_id.id,
                         'account_id': iou.iou_journal_id.default_account_id.id,
                         'name': "{}-{}{}".format(iou.name, iou.employee_id.name,
@@ -156,6 +157,7 @@ class MislMoneyRequisition(models.Model):
 
                     # Credit entry for the Payment Journal
                     (0, 0, {
+                        'partner_id': iou.employee_id.work_contact_id.id,
                         'account_id': iou.payment_journal_id.default_account_id.id,
                         'name': "{}-{}{}".format(iou.name, iou.employee_id.name,
                                                  f'-{iou.reason_of_iou}' if iou.reason_of_iou else '', ''),

@@ -9,6 +9,9 @@
                 <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"
                        readonly="state !=  'draft'" domain="[('company_id', '=', company_id)]" required="1"/>
             </xpath>
+            <xpath expr="//field[@name='product_uom_qty']" position="attributes">
+                <attribute name="string">Quantity</attribute>
+            </xpath>
         </field>
     </record>
 

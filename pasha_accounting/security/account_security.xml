@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Security Group for Journal Entry Auditors -->
+        <record id="group_account_auditor" model="res.groups">
+            <field name="name">Journal Entry Auditor</field>
+            <field name="category_id" ref="base.module_category_accounting"/>
+            <field name="comment">Members can mark journal entries as audited.</field>
+        </record>
+    </data>
+</odoo>
+

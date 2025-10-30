@@ -67,7 +67,21 @@
             <field name="perm_unlink" eval="0"/>
         </record>
 
-        <!-- MANAGE (Create/Edit) internal transfers -->
+
+        <!-- MANAGE (Edit) internal transfers -->
+        <record id="rule_internal_transfer_edit" model="ir.rule">
+            <field name="name">CAP: Internal Transfer - Edit</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="domain_force">[('picking_type_id.code', '=', 'internal')]</field>
+            <field name="global" eval="False"/>
+            <field name="groups" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_edit'))]"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+        <!-- MANAGE (Create,Edit) internal transfers -->
         <record id="rule_internal_transfer_manage" model="ir.rule">
             <field name="name">CAP: Internal Transfer - Manage</field>
             <field name="model_id" ref="stock.model_stock_picking"/>

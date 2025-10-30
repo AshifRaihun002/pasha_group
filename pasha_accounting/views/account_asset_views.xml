@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Inherit Account Asset Form View -->
+    <record id="view_account_asset_form_inherit_pasha" model="ir.ui.view">
+        <field name="name">account.asset.form.inherit.pasha</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="account_asset.view_account_asset_form"/>
+        <field name="arch" type="xml">
+            
+            <!-- Rename "Original Value" to "Cost Value" -->
+            <xpath expr="//field[@name='original_value']" position="attributes">
+                <attribute name="string">Cost Value</attribute>
+            </xpath>
+            
+            <!-- Rename "Not Depreciable Value" to "Salvage Value" -->
+            <xpath expr="//field[@name='salvage_value']" position="attributes">
+                <attribute name="string">Salvage Value</attribute>
+            </xpath>
+            
+            <!-- Rename "Analytic Distribution" to "Project/Cost Center" -->
+            <xpath expr="//field[@name='analytic_distribution']" position="attributes">
+                <attribute name="string">Project/Cost Center</attribute>
+            </xpath>
+
+            <!-- Make Prorata Date optional (not required) -->
+            <xpath expr="//field[@name='prorata_date']" position="attributes">
+                <attribute name="required">0</attribute>
+            </xpath>
+
+            <!-- Add Serial Number field after name -->
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="serial_number" required="1" placeholder="Enter asset code number"/>
+            </xpath>
+            
+            <!-- Add Accumulated Depreciation field after original_value -->
+            <xpath expr="//field[@name='original_value']" position="after">
+                <field name="accumulated_depreciation" 
+                       widget="monetary" 
+                       options="{'currency_field': 'currency_id'}"
+                       readonly="state != 'draft'"
+                       placeholder="For opening assets with existing depreciation"/>
+            </xpath>
+            
+        </field>
+    </record>
+    
+    <!-- Inherit Account Asset Tree View -->
+    <record id="view_account_asset_tree_inherit_pasha" model="ir.ui.view">
+        <field name="name">account.asset.tree.inherit.pasha</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="account_asset.view_account_asset_tree"/>
+        <field name="arch" type="xml">
+            
+            <!-- Rename "Original Value" to "Cost Value" in tree view -->
+            <xpath expr="//field[@name='original_value']" position="attributes">
+                <attribute name="string">Cost Value</attribute>
+            </xpath>
+            
+            <!-- Add Serial Number to tree view -->
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="serial_number" optional="show"/>
+            </xpath>
+            
+        </field>
+    </record>
+    
+    <!-- Inherit Account Asset Model Form View (if exists) -->
+    <record id="view_account_asset_model_form_inherit_pasha" model="ir.ui.view">
+        <field name="name">account.asset.model.form.inherit.pasha</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="account_asset.view_account_asset_form"/>
+        <field name="arch" type="xml">
+            
+            <!-- Rename "Not Depreciable Value Percent" label -->
+            <xpath expr="//label[@for='salvage_value_pct']" position="attributes">
+                <attribute name="string">Salvage Value Percent</attribute>
+            </xpath>
+            
+        </field>
+    </record>
+</odoo>

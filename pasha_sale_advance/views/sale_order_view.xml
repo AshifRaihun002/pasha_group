@@ -13,8 +13,32 @@
             </xpath>
 
             <xpath expr="//header" position="inside">
-                <button name="button_create_advance_payment" string="Create Advance Payment"
-                        type="object" class="btn-success" icon="fa-money" invisible="state != 'sale'"/>
+                <button name="button_create_advance_payment" string="Advance Payment"
+                        type="object" class="btn-success" icon="fa-money" invisible="invoice_status == 'invoiced'"/>
+            </xpath>
+
+            <!-- Add SO Terms & Conditions tab at the end -->
+            <xpath expr="//page[last()]" position="after">
+                <page string="SO Terms &amp; Conditions" name="so_terms_conditions_page">
+                    <group>
+                        <group string="Advance Payment Terms">
+                            <field name="so_confirmation_advance" />
+                            <field name="so_delivery_advance"/>
+                        </group>
+                        <group string="Advance Payment Status">
+                            <field name="advance_percentage" readonly="1"/>
+                            <label for="advance_percentage" string=""/>
+                            <div class="text-muted">
+                                <span>Current advance received compared to order total</span>
+                            </div>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Payment Failure Management">
+                            <field name="so_payment_failure_responsible_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create': True}"/>
+                        </group>
+                    </group>
+                </page>
             </xpath>
         </field>
     </record>

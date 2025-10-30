@@ -9,7 +9,8 @@
             <field name="arch" type="xml">
                 <xpath expr="//sheet" position="attributes">
                     <attribute name="readonly">id != False</attribute>
-                    <attribute name="groups">sales_delivery_report.grp_cap_product_manage</attribute>
+<!--                    <attribute name="groups">sales_delivery_report.grp_cap_product_manage</attribute>-->
+                    <attribute name="groups">sales_delivery_report.grp_cap_product_read</attribute>
                 </xpath>
 
                 <!-- Hide 'Archive/Delete' only if delete cap exists -->
@@ -26,7 +27,8 @@
             <field name="arch" type="xml">
                 <xpath expr="//sheet" position="attributes">
                     <attribute name="readonly">id != False</attribute>
-                    <attribute name="groups">sales_delivery_report.grp_cap_product_manage</attribute>
+<!--                    <attribute name="groups">sales_delivery_report.grp_cap_product_manage</attribute>-->
+                    <attribute name="groups">sales_delivery_report.grp_cap_product_read</attribute>
                 </xpath>
 
                 <!-- Hide 'Archive/Delete' only if delete cap exists -->

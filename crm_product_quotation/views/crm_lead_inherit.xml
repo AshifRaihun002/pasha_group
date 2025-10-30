@@ -34,6 +34,42 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Add type field to leads list view -->
+    <record id="crm_case_tree_view_leads_type_inherit" model="ir.ui.view">
+        <field name="name">crm.lead.list.lead.type.inherit</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="type" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Add type filter to search view -->
+    <record id="view_crm_case_leads_filter_type_inherit" model="ir.ui.view">
+        <field name="name">crm.lead.search.lead.type.inherit</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_leads_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='assigned_to_me']" position="after">
+                <separator/>
+                <filter string="Lead" name="type" domain="[('type', '=', 'lead')]"/>
+                <filter string="Opportunity" name="opportunity" domain="[('type', '=', 'opportunity')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Modify crm_lead_all_leads action to remove domain and show leads by default -->
+    <record model="ir.actions.act_window" id="crm.crm_lead_all_leads">
+        <field name="domain">[]</field>
+        <field name="context">{
+                'default_type':'lead',
+                'search_default_type': 1,
+            }
+        </field>
+    </record>
             <!--            make invisible of action_generate_leads button from list and kanban, leads form view(below)-->
 
 

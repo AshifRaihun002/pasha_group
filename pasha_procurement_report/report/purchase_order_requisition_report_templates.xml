@@ -11,10 +11,15 @@
                                 <div class="col-12 d-flex justify-content-between border-top border-bottom">
                                     <div class="fw-bold">
                                         <span>Date:</span>
-                                        <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%B %d, %Y | %H:%M %p')"/>
+                                        <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d-%m-%Y | %H:%M %p')"/>
                                     </div>
                                     <div class="fw-bold">
-                                        <span>Purchase Req No.:</span>
+                                        <t t-if="o.requisition_type != 'use'">
+                                            <span>Purchase Req No.:</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span>Store Req No.:</span>
+                                        </t>
                                         <span t-esc="o.name"/>
                                     </div>
 
@@ -30,20 +35,23 @@
                             <div class="row">
                                 <div class="col-12 d-flex justify-content-between">
                                     <div>
-                                        <p>Department:
+                                        <p><b>Department:</b>
                                             <t t-esc="o.department_id.name"/>
                                         </p>
-                                        <p>Destination Warehouse:
+                                        <p><b>Destination Warehouse:</b>
                                             <t t-esc="o.requesting_warehouse.name"/>
                                         </p>
-                                        <p>Currency:
-                                            <t t-esc="o.env.company.currency_id.name"/>
-                                        </p>
+                                        <t t-if="o.requisition_type != 'use'">
+                                            <p>Currency:
+                                                <t t-esc="o.env.company.currency_id.name"/>
+                                            </p>
+                                        </t>
+                                        <br/>
                                     </div>
-                                    <div>
-                                        <p>CO Number:</p>
-                                        <p>Customer PO:</p>
-                                    </div>
+<!--                                    <div>-->
+<!--                                        <p>CO Number:</p>-->
+<!--                                        <p>Customer PO:</p>-->
+<!--                                    </div>-->
                                 </div>
                             </div>
 
@@ -56,8 +64,10 @@
                                                 <th class="text-center">Item Description</th>
                                                 <th class="text-center">Quantity</th>
                                                 <th class="text-center">Unit</th>
-                                                <th class="text-center">Unit Price</th>
-                                                <th class="text-center">Amount</th>
+                                                <t t-if="o.requisition_type != 'use'">
+                                                    <th class="text-center">Unit Price</th>
+                                                    <th class="text-center">Amount</th>
+                                                </t>
                                                 <th class="text-center">Remarks</th>
                                             </tr>
                                         </thead>
@@ -72,18 +82,20 @@
                                                     <td>
                                                         <t t-esc="line.product_id.name"/>
                                                     </td>
-                                                    <td>
+                                                    <td class="text-end">
                                                         <t t-esc="line.product_qty"/>
                                                     </td>
-                                                    <td>
+                                                    <td class="text-center">
                                                         <t t-esc="line.product_uom_id.name"/>
                                                     </td>
-                                                    <td>
-                                                        <t t-esc="line.unit_price"/>
-                                                    </td>
-                                                    <td>
-                                                        <t t-esc="line.price_subtotal"/>
-                                                    </td>
+                                                    <t t-if="o.requisition_type != 'use'">
+                                                        <td>
+                                                            <t t-esc="line.unit_price"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="line.price_subtotal"/>
+                                                        </td>
+                                                    </t>
                                                     <td>
                                                         <t t-esc="line.reason"/>
                                                     </td>
@@ -93,16 +105,186 @@
                                         </tbody>
                                         <tfooter>
                                             <tr>
-                                                <td colspan="6" class="text-end pe-4">
-                                                    <t t-esc="o.get_total_amount()"/>
-                                                </td>
-                                                <td colspan="1" class="text-end pe-4"/>
+                                                <t t-if="o.requisition_type != 'use'">
+                                                    <td colspan="6" class="text-end pe-4">
+                                                        <t t-esc="o.get_total_amount()"/>
+                                                    </td>
+                                                    <td colspan="1" class="text-end pe-4"/>
+                                                </t>
                                             </tr>
                                         </tfooter>
                                     </table>
                                     <t t-set="total_amount_inwords" t-value="o.total_amount_inwords()"/>
                                     <b>In Words:</b>
                                     <t t-esc="total_amount_inwords"/>
+                                    <p>
+                                        <b>Remarks:</b> <t t-esc="o.description"/>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="row pt-5 d-flex justify-content-between">
+                                <div class="col-6">
+                                    <div>
+                                        <t t-if="o.initiator_id.name">
+                                            <t t-esc="o.initiator_id.name"/>
+                                            <div style="border-bottom: 2px solid black; width:200px;"></div>
+                                            Submitted by
+                                        </t>
+                                        <t t-else="">
+
+                                            <t t-esc="o.initiator_id.name"/>
+                                            <div style="border-bottom: 2px solid black; width:200px; padding-top:25px;"></div>
+                                            Submitted by
+                                        </t>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <t t-set="final_approved" t-value="o.final_approved()"/>
+                                    <div>
+                                        <t t-if="final_approved">
+                                            <t t-esc="final_approved"/>
+                                            <div style="border-bottom: 2px solid black; width:200px;"></div>
+                                            Approved by
+                                        </t>
+                                        <t t-else="">
+                                            <t t-esc="final_approved"/>
+                                            <div style="border-bottom: 2px solid black; width:200px; padding-top:30px;"></div>
+                                            Approved by
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </t>
+
+                    <!-- Page No updated -->
+                    <t t-set='page_no' t-value='page_no+1'/>
+                </t>
+            </t>
+        </template>
+
+        <template id="purchase_order_requisition_report_template_store">
+            <t t-call="web.html_container">
+                <t t-set='page_no' t-value='1'/>
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="pasha_procurement_report.pasha_external_layout">
+                        <div class="page">
+                            <div class="row">
+                                <div class="col-12 d-flex justify-content-between border-top border-bottom">
+                                    <div class="fw-bold">
+                                        <span>Date:</span>
+                                        <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d-%m-%Y | %H:%M %p')"/>
+                                    </div>
+                                    <div class="fw-bold">
+                                        <t t-if="o.requisition_type != 'use'">
+                                            <span>Purchase Req No.:</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span>Store Req No.:</span>
+                                        </t>
+                                        <span t-esc="o.name"/>
+                                    </div>
+
+                                    <div class="fw-bold">
+                                        Page
+                                        <t t-esc="page_no"/>
+                                        of
+                                        <span t-esc="len(docs)"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12 d-flex justify-content-between">
+                                    <div>
+                                        <p><b>Department:</b>
+                                            <t t-esc="o.department_id.name"/>
+                                        </p>
+                                        <p><b>Destination Warehouse:</b>
+                                            <t t-esc="o.requesting_warehouse.name"/>
+                                        </p>
+                                        <t t-if="o.requisition_type != 'use'">
+                                            <p>Currency:
+                                                <t t-esc="o.env.company.currency_id.name"/>
+                                            </p>
+                                        </t>
+                                    </div>
+<!--                                    <div>-->
+<!--                                        <p>CO Number:</p>-->
+<!--                                        <p>Customer PO:</p>-->
+<!--                                    </div>-->
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12">
+                                    <table class="w-100 table">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">S/No.</th>
+                                                <th class="text-center">Item Description</th>
+                                                <th class="text-center">Quantity</th>
+                                                <th class="text-center">Unit</th>
+                                                <t t-if="o.requisition_type != 'use'">
+                                                    <th class="text-center">Unit Price</th>
+                                                    <th class="text-center">Amount</th>
+                                                </t>
+                                                <th class="text-center">Remarks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-set="si" t-value="1"/>
+                                            <t t-foreach="o.product_service_money_req_ids" t-as="line">
+                                                <tr class="border-top border-bottom">
+                                                    <td class="text-center">
+                                                        <t t-esc="si"/>
+                                                        <t t-set="si" t-value="si+1"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="line.product_id.name"/>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <t t-esc="line.product_qty"/>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-esc="line.product_uom_id.name"/>
+                                                    </td>
+                                                    <t t-if="o.requisition_type != 'use'">
+                                                        <td>
+                                                            <t t-esc="line.unit_price"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="line.price_subtotal"/>
+                                                        </td>
+                                                    </t>
+                                                    <td>
+                                                        <t t-esc="line.reason"/>
+                                                    </td>
+                                                </tr>
+
+                                            </t>
+                                        </tbody>
+                                        <tfooter>
+                                            <tr>
+                                                <t t-if="o.requisition_type != 'use'">
+                                                    <td colspan="6" class="text-end pe-4">
+                                                        <t t-esc="o.get_total_amount()"/>
+                                                    </td>
+                                                    <td colspan="1" class="text-end pe-4"/>
+                                                </t>
+                                            </tr>
+                                        </tfooter>
+                                    </table>
+                                    <t t-if="o.requisition_type != 'use'">
+                                        <t t-set="total_amount_inwords" t-value="o.total_amount_inwords()"/>
+                                        <b>In Words:</b>
+                                        <t t-esc="total_amount_inwords"/>
+                                    </t>
+                                    <p>
+                                        <b>Remarks:</b> <t t-esc="o.description"/>
+                                    </p>
                                 </div>
                             </div>
 

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data>
+        <!--   MR  Requisition Viewer(Reader Only) -->
+        <record id="requisition_money_read_use_only" model="ir.rule">
+            <field name="name">Requisition Money Read-Only</field>
+            <field name="model_id" ref="misl_money_requisition.model_money_requisition"/>
+            <field name="groups" eval="[(4, ref('misl_money_requisition.group_capability_read'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+        <record id="requisition_money_write_use_only" model="ir.rule">
+            <field name="name">Requisition Money Read,Write</field>
+            <field name="model_id" ref="misl_money_requisition.model_money_requisition"/>
+            <field name="groups" eval="[(4, ref('misl_money_requisition.group_capability_write'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+    </data>
+</odoo>

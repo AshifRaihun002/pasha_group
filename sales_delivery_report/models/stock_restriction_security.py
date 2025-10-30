@@ -14,7 +14,7 @@ class StockWarehouse(models.Model):
 
     def write(self, vals):
         user = self.env.context.get('uid') and self.env['res.users'].browse(self.env.context['uid'])
-        if user and user.has_group('sales_delivery_report.grp_cap_wh_read') and not user.has_group('sales_delivery_report.grp_cap_wh_create_edit'):
+        if user  and not user.has_group('sales_delivery_report.grp_cap_wh_edit'):
             raise AccessError(_("You do not have permission to modify Stock Warehouses !"))
         return super().write(vals)
 
@@ -32,7 +32,7 @@ class StockLocation(models.Model):
 
     def write(self, vals):
         user = self.env.context.get('uid') and self.env['res.users'].browse(self.env.context['uid'])
-        if user and user.has_group('sales_delivery_report.grp_cap_wh_location_read') and user.has_group('sales_delivery_report.grp_cap_wh_location_create_edit'):
+        if user and not user.has_group('sales_delivery_report.grp_cap_wh_location_edit'):
             raise AccessError(_("You do not have permission to modify Stock Locations."))
         return super().write(vals)
 
@@ -44,7 +44,7 @@ class StockPickingInherit(models.Model):
         # if self.env.user.has_group('sales_delivery_report.grp_cap_internal_transfer_read') and not self.env.user.has_group('sales_delivery_report.grp_cap_internal_transfer_manage'):
         user = self.env.context.get('uid') and self.env['res.users'].browse(self.env.context['uid'])
         if user and not user.has_group('sales_delivery_report.grp_cap_internal_transfer_manage'):
-            raise AccessError(_("You do not have permission to create Stock Transfer !"))
+            raise AccessError(_("You do not have permission to create Internal Stock Transfer !"))
             raise AccessError(_("You do not have permission to create Stock Transfer !"))
         return super(StockPickingInherit, self).create(vals_list)
 
@@ -52,8 +52,8 @@ class StockPickingInherit(models.Model):
     def write(self, values):
         # if self.env.user.has_group('sales_delivery_report.grp_cap_internal_transfer_read') and not self.env.user.has_group('sales_delivery_report.grp_cap_internal_transfer_manage'):
         user = self.env.context.get('uid') and self.env['res.users'].browse(self.env.context['uid'])
-        if user and  not user.has_group('sales_delivery_report.grp_cap_internal_transfer_manage'):
-            raise AccessError(_("You do not have permission to modify Stock Transfer !"))
+        if user and  not user.has_group('sales_delivery_report.grp_cap_internal_transfer_edit'):
+            raise AccessError(_("You do not have permission to modify Internal Stock Transfer !"))
         return super(StockPickingInherit, self).write(values)
 
     def unlink(self):

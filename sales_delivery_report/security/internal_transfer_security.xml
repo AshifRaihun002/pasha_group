@@ -40,9 +40,17 @@
         <!--            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_read'))]"/>-->
         <!--        </record>-->
 
+        <record id="grp_cap_internal_transfer_edit" model="res.groups">
+            <field name="name">CAP: Internal Transfer Edit</field>
+            <field name="category_id" ref="base.module_category_inventory"/>
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_read')),]"/>
+        </record>
+
+
         <record id="grp_cap_internal_transfer_manage" model="res.groups">
             <field name="name">CAP: Internal Transfer Create,Edit</field>
             <field name="category_id" ref="base.module_category_inventory"/>
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_edit')),]"/>
         </record>
 
         <!--        All access implying to Inventory User -->
