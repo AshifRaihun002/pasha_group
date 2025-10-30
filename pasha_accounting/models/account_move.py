@@ -32,7 +32,15 @@ class AccountMove(models.Model):
         string='Audited',
         tracking=True,
         help="Check this box to mark this journal entry as audited. Only members of the 'Journal Entry Auditor' group can modify this field.",
-        copy=False
+        copy=False,
+        readonly=False
+    )
+
+    # Computed field to check if current user can edit audited field
+    can_edit_audited = fields.Boolean(
+        string='Can Edit Audited',
+        compute='_compute_can_edit_audited',
+        help="Determines if the current user can edit the audited field"
     )
 
     # Collected Amount for customer invoices (Total - Residual)
@@ -50,6 +58,13 @@ class AccountMove(models.Model):
         store=True,
         currency_field='currency_id'
     )
+
+    @api.depends_context('uid')
+    def _compute_can_edit_audited(self):
+        """Check if current user is in the auditor group"""
+        is_auditor = self.env.user.has_group('pasha_accounting.group_account_auditor')
+        for move in self:
+            move.can_edit_audited = is_auditor
 
     def write(self, vals):
         """Override write to restrict audited field modification to auditor group only"""
