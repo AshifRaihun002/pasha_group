@@ -64,6 +64,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='matching_number']" position="after">
                 <field name="audited" widget="boolean_toggle"
+                       readonly="1"
                        optional="show"/>
             </xpath>
         </field>

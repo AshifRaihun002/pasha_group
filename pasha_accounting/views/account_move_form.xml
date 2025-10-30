@@ -44,8 +44,8 @@
 
             <xpath expr="//field[@name='invoice_date']" position="after">
                 <field name="voucher_type" readonly="1" force_save="1" invisible="move_type != 'entry'"/>
-<!--                <field name="audited" widget="boolean_toggle" readonly="not user_has_groups('pasha_accounting.group_account_auditor')" options="{'autosave': False}"/>-->
-                <field name="audited" widget="boolean_toggle" options="{'autosave': False}"/>
+                <field name="can_edit_audited" invisible="1"/>
+                <field name="audited" widget="boolean_toggle" readonly="not can_edit_audited" options="{'autosave': False}"/>
             </xpath>
         </field>
     </record>
