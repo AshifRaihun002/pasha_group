@@ -28,6 +28,13 @@ class InheritProductTemplate(models.Model):
                     _("Oh! You don't have the access right to Delete the Products!\n Please Contact with the Administrator."))
         return res
 
+    @api.onchange('type')
+    def _compute_is_storable(self):
+        for rec in self:
+            if rec.type == 'consu':
+                rec.filtered(lambda t: t.type == 'consu').write({'is_storable': True})
+            else:
+                rec.filtered(lambda t: t.type != 'consu' and t.is_storable).write({'is_storable': False})
 
 class InheritProductVariant(models.Model):
     _inherit = 'product.product'
@@ -54,6 +61,14 @@ class InheritProductVariant(models.Model):
                 raise UserError(
                     _("Oh! You don't have the access right to Delete the Product's Variant!\n Please Contact with the Administrator."))
         return res
+
+    @api.onchange('type')
+    def _compute_is_storable(self):
+        for rec in self:
+            if rec.type == 'consu':
+                rec.filtered(lambda t: t.type == 'consu').write({'is_storable': True})
+            else:
+                rec.filtered(lambda t: t.type != 'consu' and t.is_storable).write({'is_storable': False})
 
 
 class InheritProductCategory(models.Model):
