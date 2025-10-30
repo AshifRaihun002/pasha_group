@@ -122,10 +122,11 @@ class TenderReportWizard(models.TransientModel):
         sheet.set_column('F:F', 15)  # Estimate
         sheet.set_column('G:G', 25)  # Position
         sheet.set_column('H:H', 30)  # Status
-        sheet.set_column('I:I', 25)  # TEC Committee
+        sheet.set_column('I:I', 30)  # Remarks
+        sheet.set_column('J:J', 25)  # TEC Committee
 
         # Title
-        sheet.merge_range('A1:I1', 'Table A: List of Participated Tenders', title_format)
+        sheet.merge_range('A1:J1', 'Table A: List of Participated Tenders', title_format)
         sheet.write('A2', '', sub_header_format)
 
         # Headers
@@ -137,10 +138,11 @@ class TenderReportWizard(models.TransientModel):
         sheet.write('F3', 'Estimate', header_format)
         sheet.write('G3', 'Position', header_format)
         sheet.write('H3', 'Status', header_format)
-        sheet.write('I3', 'TEC Committee', header_format)
+        sheet.write('I3', 'Remarks', header_format)
+        sheet.write('J3', 'TEC Committee', header_format)
 
         # Procurement Sub-header
-        sheet.merge_range('A4:I4', 'Procurement', sub_header_format)
+        sheet.merge_range('A4:J4', 'Procurement', sub_header_format)
 
         row_num = 4
 
@@ -195,7 +197,8 @@ class TenderReportWizard(models.TransientModel):
                     }
                     status_display = status_mapping.get(tender.status_decision, '')
                     status_remarks = tender.remarks if tender.remarks else ''
-                    sheet.write(row_num, 7, f"{status_display}. {status_remarks}", data_format)
+                    sheet.write(row_num, 7, f"{status_display}", data_format)
+                    sheet.write(row_num, 8, f"{status_remarks}", data_format)
 
                     tec_committee_text = ""
                     if tender.convenor:
@@ -204,12 +207,14 @@ class TenderReportWizard(models.TransientModel):
                         if tec_committee_text:
                             tec_committee_text += "\n"
                         tec_committee_text += f"Mem. {tender.other_committee_member}"
-                    sheet.write(row_num, 8, tec_committee_text, data_format)
+                    sheet.write(row_num, 9, tec_committee_text, data_format)
                 else:
                     sheet.write(row_num, 7, '', data_format)
                     sheet.write(row_num, 8, '', data_format)
+                    sheet.write(row_num, 9, '', data_format)
             else:
                 sheet.write(row_num, 6, '', data_format)
                 sheet.write(row_num, 7, '', data_format)
                 sheet.write(row_num, 8, '', data_format)
+                sheet.write(row_num, 9, '', data_format)
 

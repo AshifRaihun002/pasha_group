@@ -56,7 +56,7 @@ class AllTenders(models.Model):
                 'target': 'current',
                 'context': {
                     'default_all_tenders_id': self.id,
-                    'default_pe_name': record.pe_name,
+                    # 'default_pe_name': record.pe_name,
                     'default_bid_package_no': record.bid_package_no,
                     'default_sub_package_no': record.sub_package_no,
                     'default_procurement_type': record.procurement_method,
