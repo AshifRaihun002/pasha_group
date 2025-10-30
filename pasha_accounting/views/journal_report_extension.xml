@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Inherit Journal Report to add Audited column -->
+        <record id="journal_report_audited_column" model="account.report.column">
+            <field name="name">Audited</field>
+            <field name="expression_label">audited</field>
+            <field name="figure_type">boolean</field>
+            <field name="report_id" ref="account_reports.journal_report"/>
+            <field name="sequence">50</field>
+        </record>
+
+        <!-- Add expression for audited column -->
+        <record id="journal_report_line_audited_expression" model="account.report.expression">
+            <field name="label">audited</field>
+            <field name="engine">custom</field>
+            <field name="formula">_report_custom_engine_journal_report</field>
+            <field name="subformula">audited</field>
+            <field name="report_line_id" ref="account_reports.journal_report_line"/>
+        </record>
+    </data>
+</odoo>
+
