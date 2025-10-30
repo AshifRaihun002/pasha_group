@@ -45,6 +45,15 @@ class InheritedAccountPayRegister(models.TransientModel):
         index=True,
         default="entry",
     )
+    pay_voucher_type = fields.Selection([
+        ('bank_receipt_voucher', 'Bank Receipt Voucher'),
+        ('bank_payment_voucher', 'Bank Payment Voucher'),
+        ('cash_receipt_voucher', 'Cash Receipt Voucher'),
+        ('cash_payment_voucher', 'Cash Payment Voucher'),
+        ('journal_voucher', 'Journal Voucher'),
+        ('contra_voucher', 'Contra Voucher'),
+    ], string='Voucher Type', default='journal_voucher')
+
     has_money_requisition = fields.Boolean(string='Has Money Requisition', default=False)
     adjust_with_IOU = fields.Boolean(string='Adjust With IOU?', default=False)
     cheque_number = fields.Char(string='Cheque Number')
@@ -127,7 +136,15 @@ class InheritedAccountPayRegister(models.TransientModel):
         return journals
 
     def action_create_payments(self):
-        res = super(InheritedAccountPayRegister, self).action_create_payments()
+        # Store the payment values before calling super()
+        payment_vals = {}
+        if self.pay_voucher_type:
+            payment_vals['voucher_type'] = self.pay_voucher_type
+            
+        # Call the original method with our additional values
+        res = super(InheritedAccountPayRegister, self.with_context(
+            default_voucher_type=self.pay_voucher_type
+        )).action_create_payments()
 
         created_payment = self.env['account.payment'].search(
             [('payment_reference', '=', self.communication),
