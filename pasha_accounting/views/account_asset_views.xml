@@ -25,7 +25,6 @@
             <!-- Make Prorata Date optional (not required) -->
             <xpath expr="//field[@name='prorata_date']" position="attributes">
                 <attribute name="required">0</attribute>
-                <attribute name="default">False</attribute>
             </xpath>
 
             <!-- Add Serial Number field after name -->

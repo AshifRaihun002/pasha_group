@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+	<data>
+        <record id="act_coa_child" model="ir.actions.act_window">
+            <field name="name">Child COA</field>
+            <field name="res_model">account.account</field>
+            <field name="view_mode">list,form</field>
+            <!--<field name="context">{'search_default_customer': active_id, 'default_customer': active_id}</field>-->
+            <field name="domain">[('parent_id', '=', active_id)]</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Child COA
+                </p>
+            </field>
+        </record>
+
+        <record id="inherited_account_inherit_dynamic_rpt_form" model="ir.ui.view">
+			<field name="name">account.account.form.inherit.dynamic.rpt</field>
+			<field name="model">account.account</field>
+			<field name="inherit_id" ref="account.view_account_form" />
+            <field name="priority">20</field>
+			<field name="arch" type="xml">
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <field name="parent_child_type" invisible="1"/>
+
+                    <button class="oe_stat_button" type="action" string="Child Accounts"
+                            name="%(custom_financial_reports.act_coa_child)d"
+                            icon="fa-sitemap" invisible="parent_child_type != 'parent'" >
+                        <!--<field string="Child" name="coa_child_count" widget="statinfo"/>-->
+                    </button>
+                </xpath>
+<!--                <xpath expr="//field[@name='parent_id']" position="replace">-->
+<!--                </xpath>-->
+                <xpath expr="//field[@name='account_type']" position="replace">
+                </xpath>
+                <xpath expr="//field[@name='tag_ids']" position="replace">
+                </xpath>
+
+
+                <xpath expr="//div[2]" position="replace">
+                    <group>
+                        <group>
+                            <field name="parent_child_type" required="1"/>
+                            <field name="parent_id"
+                                    domain="[('account_type','=','view')]"
+                                    groups="account_parent.group_coas_user"
+                                    context="{'show_parent_account':True}"
+                                    required="parent_child_type == 'child'"/>
+                            <field name="account_type" widget="account_type_selection"/>
+                            <field name="user_type_id_type" invisible="1"/>
+                            <field name="account_type_allow" invisible="account_type != 'view'"/>
+                            <field name="code" string="Code" placeholder="e.g. 101000" class="oe_inline"/>
+                            <field name="name" string="Account Name" placeholder="e.g. Current Assets" style="width:80% !important;"/>
+                            <field name="tag_ids" widget="many2many_tags" domain="[('applicability', '=', 'accounts')]" context="{'default_applicability': 'accounts'}" options="{'no_create_edit': True}"/>
+
+                        </group>
+                        <group>
+                            <field name="parent_hierarchy" readonly="1" decoration-info="parent_hierarchy!=''" style="font-weight:bold;"/>
+                            <field name="child_parent_child_type" required="1" invisible="parent_child_type == 'child'" />
+					        <!--<field name="child_code_digit" required="1" invisible="parent_child_type == 'child'" />-->
+                        </group>
+
+                    </group>
+                </xpath>
+
+                <xpath expr="//page[@name='accounting']" position="before">
+                    <page string="FS Recommendation And Settings" name="fs_recom_settings">
+                        <group>
+                            <field name="parent_rpt_config_line_ids" invisible="account_type != 'view'">
+                                <list editable="bottom">
+                                    <field name="fs_particular_id" required="1" options="{'no_open':True,'no_create':1,'no_create_edit':1, 'no_quick_create': True}"/>
+                                    <!--<field name="rec_type" />--> <!--required="1"-->
+                                    <!--<field name="rec_title_id" domain="[('acc_particular_id.type', '=', rec_type)]" options="{'no_open':True,'no_create':1,'no_create_edit':1, 'no_quick_create': True}" required="1"/>-->
+                                    <field name="rec_title_id" domain="[('acc_particular_id', '=', fs_particular_id)]" options="{'no_open':True,'no_create':1,'no_create_edit':1, 'no_quick_create': True}" required="1"/>
+                                    <field name="rec_amt_type" required="1"/>
+                                    <field name="rec_sign" required="1"/>
+                                </list>
+                                <form >
+                                    <group>
+                                        <field name="fs_particular_id" readonly="1" options="{'no_open':True,'no_create':1,'no_create_edit':1, 'no_quick_create': True}"/>
+                                        <!--<field name="rec_type" readonly="1"/>-->
+                                        <field name="rec_title_id" readonly="1" domain="[('acc_particular_id', '=', fs_particular_id)]" options="{'no_open':True,'no_create':1,'no_create_edit':1, 'no_quick_create': True}"/>
+                                        <field name="rec_amt_type" readonly="1"/>
+                                        <field name="rec_sign" readonly="1"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </group>
+                        <group>
+                            <field name="rpt_config_line_ids" invisible="account_type == 'view'">
+                                <list editable="bottom">
+                                    <field name="fs_particular_id" required="1" options="{'no_open':True,'no_create':1,'no_create_edit':1, 'no_quick_create': True}"/>
+                                    <!--<field name="rec_type" />-->
+                                    <field name="rec_title_id" domain="[('acc_particular_id', '=', fs_particular_id)]" options="{'no_open':True,'no_create':1,'no_create_edit':1, 'no_quick_create': True}" required="1"/>
+                                    <field name="rec_amt_type" required="1"/>
+                                    <field name="rec_sign" required="1"/>
+
+                                    <field name="conf_fs_particular_id" readonly="1" style="background-color: #fae7e6;" options="{'no_open':True,'no_create':1,'no_create_edit':1, 'no_quick_create': True}"/>
+                                    <!--<field name="conf_type" readonly="1" style="background-color: #fae7e6;"/>-->
+                                    <field name="conf_title_id" readonly="1" style="background-color: #fae7e6;"/>
+                                    <field name="conf_amt_type" readonly="1" style="background-color: #fae7e6;"/>
+                                    <field name="conf_sign" readonly="1" style="background-color: #fae7e6;"/>
+                                </list>
+                                <form >
+                                    <group>
+                                        <field name="fs_particular_id" readonly="1" options="{'no_open':True,'no_create':1,'no_create_edit':1, 'no_quick_create': True}"/>
+                                        <!--<field name="rec_type" readonly="1"/>-->
+                                        <field name="rec_title_id" readonly="1" domain="[('acc_particular_id', '=', fs_particular_id)]" options="{'no_open':True,'no_create':1,'no_create_edit':1, 'no_quick_create': True}"/>
+                                        <field name="rec_amt_type" readonly="1"/>
+                                        <field name="rec_sign" readonly="1"/>
+
+                                        <field name="conf_fs_particular_id" readonly="1" options="{'no_open':True,'no_create':1,'no_create_edit':1, 'no_quick_create': True}"/>
+                                        <!--<field name="conf_type" readonly="1"/>-->
+                                        <field name="conf_title_id" readonly="1"/>
+                                        <field name="conf_amt_type" readonly="1"/>
+                                        <field name="conf_sign" readonly="1"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </group>
+                    </page>
+				</xpath>
+
+			</field>
+		</record>
+
+
+        <record id="view_account_list_inherit_acc_dynamic_rpt" model="ir.ui.view">
+            <field name="name">view.account.list.inherit.acc.dynamic.rpt</field>
+            <field name="model">account.account</field>
+            <field name="inherit_id" ref="account_parent.view_account_list_parent"/>
+            <field name="arch" type="xml">
+                <xpath expr="//list" position="attributes">
+                    <attribute name="decoration-info">parent_child_type == 'parent'</attribute>
+                    <attribute name="edit">false</attribute>
+                    <!--<attribute name="delete">false</attribute>-->
+                </xpath>
+
+                <xpath expr="//field[@name='name']" position="after">
+                    <!--<field name="parent_id" optional="hide"/>-->
+					<field name="rpt_config_line_ids" string="Report Mapping" optional="hide"/>
+					<field name="parent_hierarchy" optional="hide"/>
+                </xpath>
+                <xpath expr="//field[@name='code']" position="before">
+					<field name="parent_child_type"/>
+                </xpath>
+
+                <xpath expr="//field[@name='account_type']" position="replace">
+                </xpath>
+                <xpath expr="//field[@name='name']" position="after">
+					<field name="account_type"/>
+                </xpath>
+
+            </field>
+        </record>
+
+
+	</data>
+</odoo>
+
+<!--
+update account_report_config_line accf set fs_particular_id=ap.id
+from acc_particular ap
+where accf.rec_type=ap.type and ap.fs_dept='accounts';
+
+update parent_account_report_config_line accf set fs_particular_id=ap.id
+from acc_particular ap
+where accf.rec_type=ap.type and ap.fs_dept='accounts';-->

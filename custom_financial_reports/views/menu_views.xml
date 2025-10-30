@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+
+        <menuitem id="menu_finance_reports_sub_custom"
+                  name="Accounting Reports" parent="account.menu_finance_reports" sequence="20"
+                  groups="account.group_account_manager"/>
+
+    </data>
+</odoo>
