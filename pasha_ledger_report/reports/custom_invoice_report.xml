@@ -1,0 +1,303 @@
+<odoo>
+    <record id="report_custom_invoice" model="ir.actions.report">
+        <field name="name">Custom Invoice</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">pasha_ledger_report.report_custom_invoice_document</field>
+        <field name="report_file">pasha_ledger_report.report_custom_invoice_document</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_custom_invoice_document">
+        <t t-call="web.html_container">
+            <t t-call="pasha_procurement_report.pasha_external_layout">
+                <t t-foreach="docs" t-as="o">
+                    <div class="page">
+                        <style>
+                            .custom-voucher {
+                            font-family: Arial, sans-serif;
+                            padding: 40px;
+                            }
+                            /* Reduce top spacing */
+                            .page {
+                            padding-top: 0 !important;
+                            margin-top: 0 !important;
+                            }
+
+                            .article {
+                            padding-top: 20px !important;
+                            }
+
+                            /* Reduce header spacing */
+                            div[class*="header"] {
+                            margin-bottom: 15px !important;
+                            padding-bottom: 5px !important;
+                            }
+
+                            .custom-voucher {
+                            padding-top: 10px !important;
+                            }
+                            .voucher-title {
+                            text-align: center;
+                            font-size: 20px;
+                            font-weight: bold;
+                            text-decoration: underline;
+                            margin-bottom: 30px;
+                            }
+                            .voucher-header {
+                            display: flex;
+                            justify-content: space-between;
+                            margin-bottom: 40px;
+                            }
+                            .voucher-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-bottom: 10px;
+                            }
+                            .voucher-table th,
+                            .voucher-table td {
+                            border: 1px solid black;
+                            padding: 8px;
+                            text-align: left;
+                            font-size: 12px;
+                            }
+                            .voucher-table th {
+                            background-color: #f0f0f0;
+                            font-weight: bold;
+                            }
+                            .voucher-table .text-right {
+                            text-align: right;
+                            }
+                            .total-row {
+                            font-weight: bold;
+                            background-color: #f9f9f9;
+                            }
+                            .narration-section {
+                            margin-top: 20px;
+                            margin-bottom: 60px;
+                            }
+                            .signature-section {
+                            display: flex;
+                            justify-content: space-between;
+                            margin-top: 80px;
+                            }
+                            .signature-item {
+                            text-align: center;
+                            }
+                        </style>
+                        <div class="custom-voucher">
+                            <div class="voucher-title">
+                                <span t-esc="o.get_custom_report_title()"/>
+                            </div>
+
+                            <div class="voucher-header">
+                                <div>
+                                    Voucher No.
+                                    <span t-field="o.name"/>
+                                </div>
+                                <div>
+                                    Date.
+                                    <span t-field="o.date"/>
+                                </div>
+                            </div>
+
+                            <!-- Table -->
+                            <table class="voucher-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40%;">Particulars</th>
+                                        <th style="width: 20%;">Project/Cost Center</th>
+                                        <th style="width: 20%;" class="text-right">Dr. (Tk.)</th>
+                                        <th style="width: 20%;" class="text-right">Cr. (Tk.)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows from line_ids -->
+                                    <t t-set="total_debit" t-value="0"/>
+                                    <t t-set="total_credit" t-value="0"/>
+
+                                    <t t-foreach="o.line_ids" t-as="line">
+                                        <tr>
+                                            <td>
+                                                <span t-field="line.account_id.code"/>
+                                                -
+                                                <span t-field="line.account_id.name"/>
+                                                <t t-if="line.name">
+                                                    <br/>
+                                                    <span t-field="line.name"/>
+                                                </t>
+                                            </td>
+                                            <td>
+                                                <t t-if="line.analytic_distribution">
+                                                    <t t-foreach="line.analytic_distribution.items()" t-as="analytic">
+                                                        <t t-set="analytic_account"
+                                                           t-value="request.env['account.analytic.account'].browse(int(analytic[0]))"/>
+                                                        <span t-esc="analytic_account.name"/>
+                                                        (<span t-esc="analytic[1]"/>%)
+                                                        <br/>
+                                                    </t>
+                                                </t>
+                                            </td>
+                                            <td class="text-right">
+                                                <span t-if="line.debit > 0" t-esc="'{:,.2f}'.format(line.debit)"/>
+                                            </td>
+                                            <td class="text-right">
+                                                <span t-if="line.credit > 0" t-esc="'{:,.2f}'.format(line.credit)"/>
+                                            </td>
+                                        </tr>
+                                        <t t-set="total_debit" t-value="total_debit + line.debit"/>
+                                        <t t-set="total_credit" t-value="total_credit + line.credit"/>
+                                    </t>
+
+                                    <!-- Total Row -->
+                                    <tr class="total-row">
+                                        <td colspan="2">Total Taka:</td>
+                                        <td class="text-right">
+                                            <span t-esc="'{:,.2f}'.format(total_debit)"/>
+                                        </td>
+                                        <td class="text-right">
+                                            <span t-esc="'{:,.2f}'.format(total_credit)"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- Total in words -->
+                            <div style=" padding: 8px;">
+                                <strong>Total Taka (in word) :</strong>
+                                <span t-esc="o.get_amount_in_words()"/>
+                            </div>
+
+                            <!-- Narration -->
+                            <div class="narration-section" style="margin-top: 20px;">
+                                <strong>Narration :</strong>
+                                <span t-field="o.narration"/>
+                            </div>
+
+                            <!-- Dynamic Approval Stages Table with Administrator Fallback -->
+                            <table style="width: 100%; margin-top: 50px; border-collapse: collapse;">
+                                <tr>
+                                    <!-- Prepared By - First Stage -->
+                                    <td style="width: 25%; padding: 20px; text-align: center;">
+                                        <hr style="border: 0; height: 2px; background-color: black;"/>
+                                        <b>Prepared By</b>
+                                        <div t-if="o.approval_config_id and o.approval_config_id.approval_line_ids">
+                                            <t t-set="first_stage"
+                                               t-value="o.approval_config_id.approval_line_ids.sorted('sequence')[0]"/>
+                                            <t t-foreach="first_stage.user_ids" t-as="user">
+                                                <p style="margin: 8px 0;">
+                                                    <span t-esc="user.name"/>
+                                                    <t t-if="user.employee_id and user.employee_id.job_id">
+                                                        <br/>
+                                                        <span t-esc="user.employee_id.job_id.name"/>
+                                                    </t>
+                                                </p>
+                                            </t>
+                                        </div>
+                                        <div t-else="">
+                                            <p style="margin: 8px 0;">
+                                                <span t-esc="o.create_uid.name"/>
+                                                <t t-if="o.create_uid.employee_id and o.create_uid.employee_id.job_id">
+                                                    <br/>
+                                                    <span t-esc="o.create_uid.employee_id.job_id.name"/>
+                                                </t>
+                                            </p>
+                                        </div>
+                                    </td>
+
+                                    <!-- Checked By - Second Stage -->
+                                    <td style="width: 25%; padding: 20px; text-align: center;">
+                                        <hr style="border: 0; height: 2px; background-color: black;"/>
+                                        <b>Checked By</b>
+                                        <div t-if="o.approval_config_id and o.approval_config_id.approval_line_ids">
+                                            <t t-set="sorted_stages"
+                                               t-value="o.approval_config_id.approval_line_ids.sorted('sequence')"/>
+                                            <t t-if="len(sorted_stages) >= 2">
+                                                <t t-foreach="sorted_stages[1].user_ids" t-as="user">
+                                                    <p style="margin: 8px 0;">
+                                                        <span t-esc="user.name"/>
+                                                        <t t-if="user.employee_id and user.employee_id.job_id">
+                                                            <br/>
+                                                            <span t-esc="user.employee_id.job_id.name"/>
+                                                        </t>
+                                                    </p>
+                                                </t>
+                                            </t>
+                                            <t t-else="">
+                                                <p style="margin: 8px 0;">
+                                                    <span>Administrator</span>
+                                                </p>
+                                            </t>
+                                        </div>
+                                        <div t-else="">
+                                            <p style="margin: 8px 0;">
+                                                <span>Administrator</span>
+                                            </p>
+                                        </div>
+                                    </td>
+
+                                    <!-- Authorized By - Third Stage -->
+                                    <td style="width: 25%; padding: 20px; text-align: center;">
+                                        <hr style="border: 0; height: 2px; background-color: black;"/>
+                                        <b>Authorized By</b>
+                                        <div t-if="o.approval_config_id and o.approval_config_id.approval_line_ids">
+                                            <t t-set="sorted_stages"
+                                               t-value="o.approval_config_id.approval_line_ids.sorted('sequence')"/>
+                                            <t t-if="len(sorted_stages) >= 3">
+                                                <t t-foreach="sorted_stages[2].user_ids" t-as="user">
+                                                    <p style="margin: 8px 0;">
+                                                        <span t-esc="user.name"/>
+                                                        <t t-if="user.employee_id and user.employee_id.job_id">
+                                                            <br/>
+                                                            <span t-esc="user.employee_id.job_id.name"/>
+                                                        </t>
+                                                    </p>
+                                                </t>
+                                            </t>
+                                            <t t-else="">
+                                                <p style="margin: 8px 0;">
+                                                    <span>Administrator</span>
+                                                </p>
+                                            </t>
+                                        </div>
+                                        <div t-else="">
+                                            <p style="margin: 8px 0;">
+                                                <span>Administrator</span>
+                                            </p>
+                                        </div>
+                                    </td>
+
+                                    <!-- Approved By - Last Stage -->
+                                    <td style="width: 25%; padding: 20px; text-align: center;">
+                                        <hr style="border: 0; height: 2px; background-color: black;"/>
+                                        <b>Approved By</b>
+                                        <div t-if="o.approval_config_id and o.approval_config_id.approval_line_ids">
+                                            <t t-set="last_stage"
+                                               t-value="o.approval_config_id.approval_line_ids.sorted('sequence')[-1]"/>
+                                            <t t-foreach="last_stage.user_ids" t-as="user">
+                                                <p style="margin: 8px 0;">
+                                                    <span t-esc="user.name"/>
+                                                    <t t-if="user.employee_id and user.employee_id.job_id">
+                                                        <br/>
+                                                        <span t-esc="user.employee_id.job_id.name"/>
+                                                    </t>
+                                                </p>
+                                            </t>
+                                        </div>
+                                        <div t-else="">
+                                            <p style="margin: 8px 0;">
+                                                <span>Administrator</span>
+                                            </p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </t>
+            </t>
+
+        </t>
+    </template>
+</odoo>
