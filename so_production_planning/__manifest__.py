@@ -1,6 +1,6 @@
 {
     'name': 'SO Production Planning',
-    'version': '18.0.1.2.5',
+    'version': '18.0.1.2.6',
     'summary': 'Single Sales Order Production Planning',
     'description': """
         Create production plans from individual sales orders with detailed planning lines
