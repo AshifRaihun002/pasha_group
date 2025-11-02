@@ -132,6 +132,8 @@
                                     <t t-set="bl12_amt" t-value="0"/>
                                     <t t-set="bl13_amt" t-value="0"/>
                                     <t t-set="bl14_amt" t-value="0"/>
+                                    <t t-set="bl15_amt" t-value="0"/>
+                                    <t t-set="bl16_amt" t-value="0"/>
 
                                     <t t-set="bl21_amt" t-value="0"/>
                                     <t t-set="bl22_amt" t-value="0"/>
@@ -141,6 +143,7 @@
                                     <t t-set="bl26_amt" t-value="0"/>
                                     <t t-set="bl27_amt" t-value="0"/>
                                     <t t-set="bl28_amt" t-value="0"/>
+                                    <t t-set="bl29_amt" t-value="0"/>
 
                                     <t t-set="bl31_amt" t-value="0"/>
                                     <t t-set="bl32_amt" t-value="0"/>
@@ -161,6 +164,8 @@
                                     <t t-set="bl12_cmp_amt" t-value="0"/>
                                     <t t-set="bl13_cmp_amt" t-value="0"/>
                                     <t t-set="bl14_cmp_amt" t-value="0"/>
+                                    <t t-set="bl15_cmp_amt" t-value="0"/>
+                                    <t t-set="bl16_cmp_amt" t-value="0"/>
 
                                     <t t-set="bl21_cmp_amt" t-value="0"/>
                                     <t t-set="bl22_cmp_amt" t-value="0"/>
@@ -170,6 +175,7 @@
                                     <t t-set="bl26_cmp_amt" t-value="0"/>
                                     <t t-set="bl27_cmp_amt" t-value="0"/>
                                     <t t-set="bl28_cmp_amt" t-value="0"/>
+                                    <t t-set="bl29_cmp_amt" t-value="0"/>
 
                                     <t t-set="bl31_cmp_amt" t-value="0"/>
                                     <t t-set="bl32_cmp_amt" t-value="0"/>
@@ -1329,9 +1335,9 @@
                                         </t>
                                     </t>
 
-                                    <tr class="pims_report_line_main_tr">
-                                        <t t-set="total_current_liabilities_amt" t-value="bl34_amt + bl35_amt + bl36_amt + bl37_amt + bl38_amt + bl39_amt"/>
-                                        <t t-set="total_current_liabilities_cmp_amt" t-value="bl34_cmp_amt + bl35_cmp_amt + bl36_cmp_amt + bl37_cmp_amt + bl38_cmp_amt + bl39_cmp_amt"/>
+                                    <tr class="pims_report_line_main_tr"> <!--bl34_amt + bl35_amt + bl36_amt + bl37_amt + bl38_amt + bl39_amt // bl34_cmp_amt + bl35_cmp_amt + bl36_cmp_amt + bl37_cmp_amt + bl38_cmp_amt + bl39_cmp_amt-->
+                                        <t t-set="total_current_liabilities_amt" t-value="0"/>
+                                        <t t-set="total_current_liabilities_cmp_amt" t-value="0"/>
                                         <td style="border: none !important; background-color: white !important;">Current Liabilities</td>
                                         <td class="text-center" style="border: none !important; background-color: white !important;"></td>
                                         <td class="text-right" style="border: none !important; background-color: white !important; padding: 2px;">
@@ -2614,6 +2620,8 @@
                                     <t t-set="pl01_amt" t-value="0"/>
                                     <t t-set="pl02_amt" t-value="0"/>
                                     <t t-set="pl03_amt" t-value="0"/>
+                                    <t t-set="pl04_amt" t-value="0"/>
+                                    <t t-set="pl05_amt" t-value="0"/>
 
                                     <t t-set="pl11_amt" t-value="0"/>
                                     <t t-set="pl12_amt" t-value="0"/>
@@ -2621,6 +2629,7 @@
 
                                     <t t-set="pl16_amt" t-value="0"/>
                                     <t t-set="pl21_amt" t-value="0"/>
+                                    <t t-set="pl22_amt" t-value="0"/>
                                     <t t-set="pl26_amt" t-value="0"/>
 
                                     <t t-set="pl31_amt" t-value="0"/>
@@ -2630,6 +2639,8 @@
                                     <t t-set="pl01_cmp_amt" t-value="0"/>
                                     <t t-set="pl02_cmp_amt" t-value="0"/>
                                     <t t-set="pl03_cmp_amt" t-value="0"/>
+                                    <t t-set="pl04_cmp_amt" t-value="0"/>
+                                    <t t-set="pl05_cmp_amt" t-value="0"/>
 
                                     <t t-set="pl11_cmp_amt" t-value="0"/>
                                     <t t-set="pl12_cmp_amt" t-value="0"/>
@@ -2637,6 +2648,7 @@
 
                                     <t t-set="pl16_cmp_amt" t-value="0"/>
                                     <t t-set="pl21_cmp_amt" t-value="0"/>
+                                    <t t-set="pl22_cmp_amt" t-value="0"/>
                                     <t t-set="pl26_cmp_amt" t-value="0"/>
 
                                     <t t-set="pl31_cmp_amt" t-value="0"/>
