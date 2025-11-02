@@ -28,7 +28,8 @@
                                 <field name="tender_id" domain="[('selection_state', '=', 'selected')]" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
                                 <field name="tender_name"/>
                                 <field name="package_no"/>
-                                <field name="pe_name"/>
+                                <field name="pe_name" invisible="1"/>
+                                <field name="pe_id"/>
                                 <field name="source_of_fund"/>
                                 <field name="pe_org_name"/>
                             </group>

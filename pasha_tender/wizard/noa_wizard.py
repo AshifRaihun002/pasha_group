@@ -11,6 +11,12 @@ class NOAWizard(models.TransientModel):
     pg_amount = fields.Float(string='Performance Guarantee Amount')
     apg_amount = fields.Float(string='Advance Performance Guarantee Amount')
     noa_line_ids = fields.One2many('noa.line.wizard', 'noa_id', string='Noa Lines')
+    total_price = fields.Float(string='Total Price', compute='_compute_total_price', store=True, default=0.0)
+
+    @api.depends('noa_line_ids.noa_qty', 'noa_line_ids.noa_price')
+    def _compute_total_price(self):
+        for rec in self:
+            rec.total_price = sum([line.noa_qty * line.noa_price for line in rec.noa_line_ids] if rec.noa_line_ids else 0)
 
     @api.model
     def default_get(self, fields):
@@ -49,6 +55,7 @@ class NOAWizard(models.TransientModel):
             rec.tender_id.noa_receive_date = rec.noa_date
             rec.tender_id.final_qty = sum([line.noa_qty for line in rec.noa_line_ids])
             rec.tender_id.final_price = sum([line.noa_price for line in rec.noa_line_ids])
+            rec.tender_id.contract_price = rec.total_price
             rec.tender_id.message_post(body=_("Tender has been won!"))
 
 class NOALineWizard(models.TransientModel):

@@ -17,6 +17,7 @@ class AdvancePerformanceGuarantee(models.Model):
         'res.users', string='Created By', default=lambda self: self.env.user, tracking=True)
     tender_id = fields.Many2one('tender.floating', required=True)
     pe_name = fields.Char(related='tender_id.pe_name')
+    pe_id = fields.Many2one('procuring.entity', related='tender_id.pe_id', store=True, string='Procuring Entity')
     bank_id = fields.Many2one('res.bank', string='Bank Name')
     expiry_date = fields.Date('Expiry Date')
     state = fields.Selection([

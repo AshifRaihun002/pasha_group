@@ -12,15 +12,15 @@ class SalesCustomerReportWizard(models.TransientModel):
     # company_id = fields.Many2one('res.company', string='Company',
     #                              default=lambda self: self._context.get('allowed_company_ids', []), required=True)
     product_id = fields.Many2one('product.template', string='Product Template', required=True)
-    product_ids = fields.Many2many('product.product', string='Products Variants', required=True)
+    product_ids = fields.Many2many('product.product', string='Products Variants')
 
-    @api.onchange('product_id')
-    def _onchnage_product_ids(self):
-        for each_product in self:
-            if each_product.product_id:
-                self.product_ids = each_product.product_id.product_variant_ids
-            else:
-                self.product_ids = [(5,0,0)]
+    # @api.onchange('product_id')
+    # def _onchnage_product_ids(self):
+    #     for each_product in self:
+    #         if each_product.product_id:
+    #             self.product_ids = each_product.product_id.product_variant_ids
+    #         else:
+    #             self.product_ids = [(5,0,0)]
 
     def get_customer_project_report_data(self):
         result = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: {
@@ -40,8 +40,8 @@ class SalesCustomerReportWizard(models.TransientModel):
             ('order_id.date_order', '<=', self.date_to),
             ('order_id.company_id', '=', self.company_id.id),
         ]
-        if self.product_ids:
-            domain.append(('product_id', 'in', self.product_ids.ids))
+        # if self.product_ids:
+        #     domain.append(('product_id', 'in', self.product_ids.ids))
 
         order_lines = SaleOrderLine.search(domain)
 

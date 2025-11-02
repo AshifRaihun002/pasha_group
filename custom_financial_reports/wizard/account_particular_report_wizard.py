@@ -217,8 +217,11 @@ class AccParticularReportWizard(models.TransientModel):
         #line_rows = self.env['acc.particular.line'].search([('acc_particular_id.type', 'in', type_domain), ('acc_particular_id.active', '=', True)])
         line_rows = self.env['acc.particular.line'].sudo().search([('acc_particular_id', 'in', [acc_particular_id, profit_loss_id]), ('acc_particular_id.active', '=', True)])
 
-        bl_list = {'BL01', 'BL02', 'BL03', 'BL04', 'BL11', 'BL12', 'BL13', 'BL14', 'BL21', 'BL22', 'BL23', 'BL24', 'BL25', 'BL26', 'BL27', 'BL28', 'BL31', 'BL32', 'BL34', 'BL35', 'BL36', 'BL37', 'BL38', 'BL39'}
+        # bl_list = {'BL01', 'BL11', 'BL12', 'BL13', 'BL14', 'BL15', 'BL16', 'BL21', 'BL22', 'BL23', 'BL26', 'BL27', 'BL28', 'BL29', 'BL36'}
+        # pl_list = {'PL01', 'PL02', 'PL03', 'PL04', 'PL05', 'PL11', 'PL12', 'PL21', 'PL22', 'PL31'}
 
+        bl_list = {'BL01', 'BL02', 'BL03', 'BL04', 'BL11', 'BL12', 'BL13', 'BL14', 'BL21', 'BL22', 'BL23', 'BL24',
+                   'BL25', 'BL26', 'BL27', 'BL28', 'BL31', 'BL32', 'BL34', 'BL35', 'BL36', 'BL37', 'BL38', 'BL39'}
         pl_list = {'PL01', 'PL02', 'PL03', 'PL11', 'PL12', 'PL13', 'PL16', 'PL21', 'PL26', 'PL31', 'PL32', 'PL36'}
 
         cf_list = {'CF01',  'CF02',  'CF03',  'CF04',  'CF05',  'CF06',  'CF11',  'CF12',  'CF16',  'CF17',  'CF18',  'CF26',  'CF27',  'CF28',  'CF29',  'CF36'}
@@ -324,7 +327,7 @@ class AccParticularReportWizard(models.TransientModel):
 
         if type in ('BL'):
             data_bl_detail_sql = """
-                            SELECT main_tbl.notes, main_tbl.name, main_tbl.p_code, main_tbl.include_op, CONCAT(coa.code, ' ', jsonb_extract_path_text(coa.name,'en_US')) AS acc_name, COALESCE(SUM(main_tbl.op_amt), 0) AS op_amt, COALESCE(SUM(main_tbl.amt), 0) AS amt {3}
+                            SELECT main_tbl.notes, main_tbl.name, main_tbl.p_code, main_tbl.include_op, CONCAT(coa.code_store, ' ', jsonb_extract_path_text(coa.name,'en_US')) AS acc_name, COALESCE(SUM(main_tbl.op_amt), 0) AS op_amt, COALESCE(SUM(main_tbl.amt), 0) AS amt {3}
                             FROM account_account coa
                             JOIN (
                                 SELECT acpl.name AS name, acpl.code AS p_code, acpl.notes AS notes, COALESCE(acpl.include_op_balance, 'False') AS include_op, acpld.account_id AS account_id,
@@ -346,7 +349,7 @@ class AccParticularReportWizard(models.TransientModel):
                                 AND acp.id = {5}
                                 GROUP BY acpl.name, acpl.code, acpl.notes, acpld.account_id, acpl.include_op_balance
                             ) main_tbl ON main_tbl.account_id = coa.id
-                            GROUP BY main_tbl.notes, main_tbl.p_code, main_tbl.name, coa.code, coa.name, main_tbl.include_op
+                            GROUP BY main_tbl.notes, main_tbl.p_code, main_tbl.name, coa.code_store, coa.name, main_tbl.include_op
                             ORDER BY main_tbl.notes::TEXT, coa.name ASC
                         """.format(start_date, end_date, cmp_filter, cmp_select_filter, rate, acc_particular_id)
             self.env.cr.execute(data_bl_detail_sql)
@@ -354,7 +357,7 @@ class AccParticularReportWizard(models.TransientModel):
 
         if type in ('BL', 'PL'):
             data_pl_detail_sql = """
-                            SELECT main_tbl.notes, main_tbl.name, main_tbl.p_code, main_tbl.include_op, CONCAT(coa.code, ' ', jsonb_extract_path_text(coa.name,'en_US')) AS acc_name, COALESCE(SUM(main_tbl.op_amt), 0) AS op_amt, COALESCE(SUM(main_tbl.amt), 0) AS amt {3}
+                            SELECT main_tbl.notes, main_tbl.name, main_tbl.p_code, main_tbl.include_op, CONCAT(coa.code_store, ' ', jsonb_extract_path_text(coa.name,'en_US')) AS acc_name, COALESCE(SUM(main_tbl.op_amt), 0) AS op_amt, COALESCE(SUM(main_tbl.amt), 0) AS amt {3}
                             FROM account_account coa
                             JOIN (
                                 SELECT acpl.name AS name, acpl.code AS p_code, acpl.notes AS notes, COALESCE(acpl.include_op_balance, 'False') AS include_op, acpld.account_id AS account_id,
@@ -376,7 +379,7 @@ class AccParticularReportWizard(models.TransientModel):
                                 AND acp.id = {5}
                                 GROUP BY acpl.name, acpl.code, acpl.notes, acpld.account_id, acpl.include_op_balance
                             ) main_tbl ON main_tbl.account_id = coa.id
-                            GROUP BY main_tbl.notes, main_tbl.p_code, main_tbl.name, coa.code, coa.name, main_tbl.include_op
+                            GROUP BY main_tbl.notes, main_tbl.p_code, main_tbl.name, coa.code_store, coa.name, main_tbl.include_op
                             ORDER BY main_tbl.notes::TEXT, coa.name ASC
                         """.format(start_date, end_date, cmp_filter, cmp_select_filter, rate, profit_loss_id)
             self.env.cr.execute(data_pl_detail_sql)
