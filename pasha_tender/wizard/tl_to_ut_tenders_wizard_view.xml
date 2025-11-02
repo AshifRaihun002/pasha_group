@@ -8,17 +8,19 @@
             <form>
                 <sheet>
                     <group>
-                        <field name="company_id"/>
+                        <field name="company_id" readonly="1" force_save="1"/>
                     </group>
                     <notebook>
                         <page string="Tender Lines">
                             <field name="ut_line_wizard_ids">
                                 <list string="Tender Lines" editable="bottom">
-                                    <field name="name"/>
+                                    <field name="pe_id"/>
                                     <field name="upcoming_tender_id" column_invisible="1"/>
                                     <field name="tender_list_id" column_invisible="1"/>
                                     <field name="bid_package_no"/>
+                                    <field name="sub_package_no"/>
                                     <field name="description"/>
+                                    <field name="capacity"/>
                                     <field name="product_id"/>
                                     <field name="quantity"/>
                                     <field name="uom_id"/>

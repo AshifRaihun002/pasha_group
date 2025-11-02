@@ -12,6 +12,7 @@
                             <field name="pg_amount"/>
                             <field name="apg_amount"/>
                             <field name="noa_date"/>
+                            <field name="total_price"/>
                         </group>
                     </group>
                     <notebook>

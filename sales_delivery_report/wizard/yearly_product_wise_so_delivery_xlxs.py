@@ -1,9 +1,9 @@
 from odoo import models
 from collections import defaultdict
 
-class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
+class ProjectWiseDeliveryReportXLSX(models.AbstractModel):
     _name = 'report.sales_delivery_report.yearly_so_delivery_xlsx'
-    _description = 'Product wise Delivery xlxs reports'
+    _description = 'Project wise Product Delivery Report XLSX'
     _inherit = 'report.report_xlsx.abstract'
 
     def generate_xlsx_report(self, workbook, data, wizard):
@@ -31,173 +31,169 @@ class ProductYearlyDeliveryReportXLSX(models.AbstractModel):
             'border': 1, 'bg_color': '#dff0d8'})
 
         worksheet.set_column(0, 0, 10)  # Year
-        worksheet.set_column(1, 1, 30)  # Product
-        worksheet.set_column(2, 2, 30)  # Project
-        worksheet.set_column(3, 4, 20)  # Contract + Last Delivery
-        worksheet.set_column(5, 8, 20)  # Quantity columns
+        worksheet.set_column(1, 1, 30)  # Project
+        worksheet.set_column(2, 2, 30)  # Product
+        worksheet.set_column(3, 4, 20)
+        worksheet.set_column(5, 8, 20)
 
-        worksheet.merge_range(0, 0, 0, 8, company, company_title_format)
-        worksheet.merge_range(1, 0, 1, 8, "Completed Project's Delivery Report", title_format)
         headers = [
-            'Year', 'Product Name', 'Package No (Project Id)', 'Contract Date',
-            'Last Date of Delivery as Per Contract',
+            'Year', 'Package No (Project)', 'Product Name',
+            'Last Date of Delivery (Per Contract)',
             'Contract Qty', 'Inspection Completed', 'Delivered', 'Remaining Qty for Delivery'
         ]
+        # 'Contract Date',
+        worksheet.merge_range(0, 0, 0, len(headers), company, company_title_format)
+        worksheet.merge_range(1, 0, 1, len(headers), "Completed Project's Delivery Report", title_format)
+        worksheet.set_row(3, 27)
         for col, header in enumerate(headers):
             worksheet.write(3, col, header, header_format)
-        worksheet.set_row(0, 25)
-        worksheet.set_row(1, 25)
-        worksheet.set_row(2, 18)
-        worksheet.set_row(3, 28)
 
         row = 4
         total_contract = total_delivered = total_remaining = total_inspection_completed = 0
 
-        for year, product_map in report_data.items():
-            for product_name, project_lines in product_map.items():
-                project_lines = [line for line in project_lines if line['remaining_qty'] <= 0 and  line['contract_qty'] > 0]
-                # line_count = len(project_lines)
-                line_count = 0
-                start_row = row
+        # Group by Project → Product
+        for year, project_map in report_data.items():
+            for project_name, product_lines in project_map.items():
+                filtered_lines = [
+                    line for line in product_lines if line['remaining_qty'] <= 0 and line['contract_qty'] > 0
+                ]
+                if not filtered_lines:
+                    continue
 
-                for line in project_lines:
-                    # Columns with no merge
-                    worksheet.write(row, 2, line['project_name'], center_format)
-                    worksheet.write(row, 3, line['contract_date'], center_format)
-                    worksheet.write(row, 4, line['last_delivery_date'], center_format)
-                    worksheet.write(row, 5, line['contract_qty'], number_format)
-                    worksheet.write(row, 6, line['inspection_completed'], number_format)
-                    worksheet.write(row, 7, line['delivered'], number_format)
-                    worksheet.write(row, 8, line['remaining_qty'], number_format)
+                start_row = row
+                line_count = 0
+
+                for line in filtered_lines:
+                    worksheet.write(row, 2, line['product_name'], center_format)
+                    # worksheet.write(row, 3, line['contract_date'], center_format)
+                    worksheet.write(row, 3, line['last_delivery_date'], center_format)
+                    worksheet.write(row, 4, line['contract_qty'], number_format)
+                    worksheet.write(row, 5, line['inspection_completed'], number_format)
+                    worksheet.write(row, 6, line['delivered'], number_format)
+                    worksheet.write(row, 7, line['remaining_qty'], number_format)
 
                     total_contract += line['contract_qty']
                     total_inspection_completed += line['inspection_completed']
                     total_delivered += line['delivered']
                     total_remaining += line['remaining_qty']
 
-                    worksheet.set_row(row, 18)
                     row += 1
                     line_count += 1
 
+                # Merge year & project columns
                 if line_count > 1:
                     worksheet.merge_range(start_row, 0, start_row + line_count - 1, 0, year, center_format)
-                    worksheet.merge_range(start_row, 1, start_row + line_count - 1, 1, product_name, center_format)
+                    worksheet.merge_range(start_row, 1, start_row + line_count - 1, 1, project_name, center_format)
                 else:
                     worksheet.write(start_row, 0, year, center_format)
-                    worksheet.write(start_row, 1, product_name, center_format)
-
+                    worksheet.write(start_row, 1, project_name, center_format)
 
         worksheet.write(row, 0, 'Total', total_format)
-        worksheet.merge_range(row, 1, row, 4, '', total_format)
-        worksheet.write(row, 5, total_contract, total_format)
-        worksheet.write(row, 6, total_inspection_completed, total_format)
-        worksheet.write(row, 7, total_delivered, total_format)
-        worksheet.write(row, 8, total_remaining, total_format)
+        worksheet.merge_range(row, 1, row, 3, '', total_format)
+        worksheet.write(row, 4, total_contract, total_format)
+        worksheet.write(row, 5, total_inspection_completed, total_format)
+        worksheet.write(row, 6, total_delivered, total_format)
+        worksheet.write(row, 7, total_remaining, total_format)
 
-        ### ongoing worksheet data and arrangements
-        ongoing_worksheet_2.set_column(0, 0, 30)  # Product
-        ongoing_worksheet_2.set_column(1, 1, 30)  # Project
-        ongoing_worksheet_2.set_column(2, 3, 20)  # Contract + Last Delivery
-        ongoing_worksheet_2.set_column(4, 8, 20)  # Quantity columns
 
-        ongoing_worksheet_2.merge_range(0, 0, 0, 9, company, company_title_format)
-        ongoing_worksheet_2.merge_range(1, 0, 1, 9, "Ongoing Project's Delivery Report", title_format)
+        # Ongoing Project Report
 
-        ongoing_worksheet_2_headers = [
-            'Product Name', 'Package No (Project Id)', 'Contract Date',
-            'Last Date of Delivery 50% as Per Contract','Last Date of Delivery 100% as Per Contract',
-            'Contract Qty', 'Inspection Completed', 'Delivered', 'Remaining Qty for Delivery'
+        ongoing_worksheet_2.set_column(0, 0, 30)
+        ongoing_worksheet_2.set_column(1, 1, 30)
+        ongoing_worksheet_2.set_column(2, 4, 20)
+        ongoing_worksheet_2.set_column(4, 7, 20)
+
+        ongoing_headers = [
+            'Package No (Project)', 'Product Name',
+            'Last Date of Delivery 50%', 'Last Date of Delivery 100%',
+            'Contract Qty', 'Inspection Completed', 'Delivered', 'Remaining Qty'
         ]
+        # 'Contract Date',
 
-        for col, header in enumerate(ongoing_worksheet_2_headers):
+        ongoing_worksheet_2.merge_range(0, 0, 0, len(ongoing_headers), company, company_title_format)
+        ongoing_worksheet_2.merge_range(1, 0, 1, len(ongoing_headers), "Ongoing Project's Delivery Report", title_format)
+
+        ongoing_worksheet_2.set_row(3, 27)
+
+        for col, header in enumerate(ongoing_headers):
             ongoing_worksheet_2.write(3, col, header, header_format)
-        ongoing_worksheet_2.set_row(0, 25)
-        ongoing_worksheet_2.set_row(1, 25)
-        ongoing_worksheet_2.set_row(2, 25)
-        ongoing_worksheet_2.set_row(3, 28)
 
         ongoing_row = 4
-        ongoing_total_contract = ongoing_total_delivered = ongoing_total_inspection_completed = ongoing_total_remaining = 0
+        ongoing_total_contract = ongoing_total_delivered = ongoing_total_remaining = ongoing_total_inspection_completed = 0
 
-        for year, product_map in report_data.items():
-            for product_name, project_lines in product_map.items():
-                # Filter lines with remaining delivery qty
-                filtered_lines = [line for line in project_lines if line['remaining_qty'] > 0 and  line['contract_qty'] > 0]
-
+        for year, project_map in report_data.items():
+            for project_name, product_lines in project_map.items():
+                filtered_lines = [
+                    line for line in product_lines if line['remaining_qty'] > 0 and line['contract_qty'] > 0
+                ]
                 if not filtered_lines:
-                    continue  # Skip this group if no line has remaining qty
+                    continue
 
-                line_count = len(filtered_lines)
                 start_row = ongoing_row
+                line_count = 0
 
                 for line in filtered_lines:
-                    ongoing_worksheet_2.write(ongoing_row, 1, line['project_name'], center_format)
-                    ongoing_worksheet_2.write(ongoing_row, 2, line['contract_date'], center_format)
-                    ongoing_worksheet_2.write(ongoing_row, 3, line['last_delivery_date'], center_format)
-                    ongoing_worksheet_2.write(ongoing_row, 4, line['last_delivery_date_100'], center_format)
-                    ongoing_worksheet_2.write(ongoing_row, 5, line['contract_qty'], number_format)
-                    ongoing_worksheet_2.write(ongoing_row, 6, line['inspection_completed'], number_format)
-                    ongoing_worksheet_2.write(ongoing_row, 7, line['delivered'], number_format)
-                    ongoing_worksheet_2.write(ongoing_row, 8, line['remaining_qty'], number_format)
+                    ongoing_worksheet_2.write(ongoing_row, 1, line['product_name'], center_format)
+                    # ongoing_worksheet_2.write(ongoing_row, 2, line['contract_date'], center_format)
+                    ongoing_worksheet_2.write(ongoing_row, 2, line['last_delivery_date'], center_format)
+                    ongoing_worksheet_2.write(ongoing_row, 3, line['last_delivery_date_100'], center_format)
+                    ongoing_worksheet_2.write(ongoing_row, 4, line['contract_qty'], number_format)
+                    ongoing_worksheet_2.write(ongoing_row, 5, line['inspection_completed'], number_format)
+                    ongoing_worksheet_2.write(ongoing_row, 6, line['delivered'], number_format)
+                    ongoing_worksheet_2.write(ongoing_row, 7, line['remaining_qty'], number_format)
 
                     ongoing_total_contract += line['contract_qty']
                     ongoing_total_delivered += line['delivered']
                     ongoing_total_inspection_completed += line['inspection_completed']
                     ongoing_total_remaining += line['remaining_qty']
 
-                    ongoing_worksheet_2.set_row(ongoing_row, 18)
                     ongoing_row += 1
+                    line_count += 1
 
-                # Merge Year and Product cells after filtering
+                # Merge Project column
                 if line_count > 1:
-                    ongoing_worksheet_2.merge_range(start_row, 0, start_row + line_count - 1, 0, product_name, center_format)
-                    # ongoing_worksheet_2.merge_range(start_row, 1, start_row + line_count - 1, 1, product_name, center_format)
+                    ongoing_worksheet_2.merge_range(start_row, 0, start_row + line_count - 1, 0, project_name, center_format)
                 else:
-                    ongoing_worksheet_2.write(start_row, 0, product_name, center_format)
-                    # ongoing_worksheet_2.write(start_row, 1, product_name, center_format)
+                    ongoing_worksheet_2.write(start_row, 0, project_name, center_format)
 
-        ongoing_worksheet_2.write(ongoing_row, 4, f'Ongoing Total({product_unit_id})' if product_unit_id else 'Ongoing Total', total_format)
-        ongoing_worksheet_2.merge_range(ongoing_row, 0, ongoing_row, 3, '', total_format)
-        ongoing_worksheet_2.write(ongoing_row, 5, ongoing_total_contract, total_format)
-        ongoing_worksheet_2.write(ongoing_row, 6, ongoing_total_inspection_completed, total_format)
-        ongoing_worksheet_2.write(ongoing_row, 7, ongoing_total_delivered, total_format)
-        ongoing_worksheet_2.write(ongoing_row, 8, ongoing_total_remaining, total_format)
+        ongoing_worksheet_2.write(ongoing_row, 0, f'Ongoing Total ({product_unit_id})' if product_unit_id else 'Ongoing Total', total_format)
+        ongoing_worksheet_2.merge_range(ongoing_row, 1, ongoing_row, 3, '', total_format)
+        ongoing_worksheet_2.write(ongoing_row, 4, ongoing_total_contract, total_format)
+        ongoing_worksheet_2.write(ongoing_row, 5, ongoing_total_inspection_completed, total_format)
+        ongoing_worksheet_2.write(ongoing_row, 6, ongoing_total_delivered, total_format)
+        ongoing_worksheet_2.write(ongoing_row, 7, ongoing_total_remaining, total_format)
 
 
-        ### summary worksheet data and arrangements
-        # ======= SUMMARY PROJECTS =======
-        summary_worksheet_3.set_column(0, 7, 22)
-        summary_worksheet_3.merge_range(0, 0, 0, 8, company, company_title_format)
-        summary_worksheet_3.merge_range(1, 0, 1, 8, "Summary Project's Delivery Report", title_format)
+        # Summary Report
+        summary_worksheet_3.set_column(0, 4, 25)
+        summary_worksheet_3.merge_range(0, 0, 0, 4, company, company_title_format)
+        summary_worksheet_3.merge_range(1, 0, 1, 4, "Summary Project's Delivery Report", title_format)
 
         summary_headers = [
-            'Report Type', 'Contract Qty', 'Inspection Completed', 'Delivered', 'Remaining Qty for Delivery'
+            'Report Type', 'Contract Qty', 'Inspection Completed', 'Delivered', 'Remaining Qty'
         ]
+        summary_worksheet_3.set_row(3, 27)
+
         for col, header in enumerate(summary_headers):
             summary_worksheet_3.write(3, col, header, header_format)
 
         summary_row = 4
-
-        # Completed Summary Row
         summary_worksheet_3.write(summary_row, 0, "Completed Projects", center_format)
         summary_worksheet_3.write(summary_row, 1, total_contract, number_format)
         summary_worksheet_3.write(summary_row, 2, total_inspection_completed, number_format)
         summary_worksheet_3.write(summary_row, 3, total_delivered, number_format)
         summary_worksheet_3.write(summary_row, 4, total_remaining, number_format)
-        summary_row += 1
 
-        # Ongoing Summary Row
+        summary_row += 1
         summary_worksheet_3.write(summary_row, 0, "Ongoing Projects", center_format)
         summary_worksheet_3.write(summary_row, 1, ongoing_total_contract, number_format)
         summary_worksheet_3.write(summary_row, 2, ongoing_total_inspection_completed, number_format)
         summary_worksheet_3.write(summary_row, 3, ongoing_total_delivered, number_format)
         summary_worksheet_3.write(summary_row, 4, ongoing_total_remaining, number_format)
-        summary_row += 1
 
-        # Combined Total
+        summary_row += 1
         summary_worksheet_3.write(summary_row, 0, "Grand Total", total_format)
         summary_worksheet_3.write(summary_row, 1, total_contract + ongoing_total_contract, total_format)
         summary_worksheet_3.write(summary_row, 2, total_inspection_completed + ongoing_total_inspection_completed, total_format)
         summary_worksheet_3.write(summary_row, 3, total_delivered + ongoing_total_delivered, total_format)
         summary_worksheet_3.write(summary_row, 4, total_remaining + ongoing_total_remaining, total_format)
-

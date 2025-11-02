@@ -1,26 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo noupdate="0">
+
+    <!-- Purchase Requisition Report -->
     <record id="purchase_order_requisition_report_action" model="ir.actions.report">
         <field name="name">Purchase Requisition report</field>
         <field name="model">requisition.master</field>
-        <field name="report_type">qweb-pdf</field>
+        <field name="report_type">qweb-html</field>
+
+        <!-- Must match existing template ID -->
         <field name="report_name">pasha_procurement_report.purchase_order_requisition_report_template</field>
+
+        <!-- Same for report_file -->
         <field name="report_file">pasha_procurement_report.purchase_order_requisition_report_template</field>
+
         <field name="print_report_name">'Purchase Requisition - %s' % (object.name)</field>
         <field name="binding_model_id" ref="misl_rfq.model_requisition_master"/>
         <field name="paperformat_id" ref="pasha_procurement_report.pasha_procurement_report_paperformat"/>
         <field name="binding_type">report</field>
     </record>
 
+    <!-- Store Requisition Report -->
     <record id="store_requisition_report_action" model="ir.actions.report">
         <field name="name">Store Requisition report</field>
         <field name="model">requisition.master</field>
-        <field name="report_type">qweb-pdf</field>
-        <field name="report_name">pasha_procurement_report.purchase_order_requisition_report_template</field>
+        <field name="report_type">qweb-html</field>
+
+        <!-- SAME template ID as above -->
+        <field name="report_name">pasha_procurement_report.purchase_order_requisition_report_template_store</field>
         <field name="report_file">pasha_procurement_report.purchase_order_requisition_report_template</field>
+
         <field name="print_report_name">'Store Requisition - %s' % (object.name)</field>
         <field name="binding_model_id" ref="misl_rfq.model_requisition_master"/>
         <field name="paperformat_id" ref="pasha_procurement_report.pasha_procurement_report_paperformat"/>
         <field name="binding_type">report</field>
     </record>
+
 </odoo>

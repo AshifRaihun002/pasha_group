@@ -8,6 +8,7 @@
                 <group>
                     <field name="loan_id" readonly="1" force_save="1"/>
                     <field name="interest_date" required="1"/>
+                    <field name="adjusted_amount"/>
                 </group>
                 <footer>
                     <button string="Generate Interest" type="object" name="action_generate_interest"

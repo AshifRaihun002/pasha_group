@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-        <!-- Form View -->
         <record id="bank_guarantee_form_view" model="ir.ui.view">
             <field name="name">Bank Guarantee Form</field>
             <field name="model">bank.guarantee</field>
@@ -49,7 +48,9 @@
                                 <field name="company_id" readonly="1" force_save="1"/>
                                 <field name="user_id" readonly="1" force_save="1"/>
                                 <field name="tender_id" readonly="state in ('cancel')" force_save="1" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
-                                <field name="pe_name"/>
+                                <field name="pe_name" invisible="1"/>
+                                <field name="pe_id"/>
+                                <field name="bid_package_no"/>
                                 <field name="guarantee_reference" readonly="state in ('cancel')" force_save="1"/>
                                 <field name="bank_id" readonly="state in ('cancel')" force_save="1" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
                                 <field name="guarantee_period" readonly="state in ('cancel')" force_save="1"/>
@@ -93,6 +94,7 @@
                                         <field name="actual_tender_amount"/>
                                         <field name="extension_date"/>
                                         <field name="no_of_quarters"/>
+                                        <field name="extension_expiry_date"/>
                                         <field name="extension_margin"/>
                                         <field name="extension_margin_amount"/>
                                         <field name="extension_commission"/>
@@ -111,7 +113,7 @@
             </field>
         </record>
 
-        <!-- List View -->
+
         <record id="bank_guarantee_list" model="ir.ui.view">
             <field name="name">Bank Guarantee List</field>
             <field name="model">bank.guarantee</field>
@@ -121,9 +123,31 @@
                     <field name="company_id"/>
                     <field name="user_id"/>
                     <field name="tender_id"/>
+                    <field name="bid_package_no"/>
                     <field name="est_total_price"/>
                     <field name="state"/>
                 </list>
+            </field>
+        </record>
+
+        <record id="bank_guarantee_search" model="ir.ui.view">
+            <field name="name">bank.guarantee.search</field>
+            <field name="model">bank.guarantee</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name" filter_domain="[('name', 'ilike', self)]"/>
+                    <field name="tender_id"/>
+                    <field name="pe_id"/>
+                    <field name="bid_package_no"/>
+                    <field name="bank_id"/>
+                    <field name="project_name"/>
+                    <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                    <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirm')]"/>
+                    <filter name="submitted" string="Submitted" domain="[('state', '=', 'submitted')]"/>
+                    <filter name="extended" string="Extended" domain="[('state', '=', 'extended')]"/>
+                    <filter name="released" string="Released" domain="[('state', '=', 'released')]"/>
+                    <filter name="cancel" string="Cancelled" domain="[('state', '=', 'cancel')]"/>
+                </search>
             </field>
         </record>
 
