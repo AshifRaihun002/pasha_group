@@ -59,5 +59,7 @@
         <field name="action" ref="action_location_inventory_wizard"/>
         <field name="sequence">100</field>
     </record>
+    <menuitem id="menu_actual_cost_report" name="Material Costs Reports" parent="mrp.menu_mrp_reporting" action="action_actual_cost_print_report_wizard"/>
+
 </odoo>
 

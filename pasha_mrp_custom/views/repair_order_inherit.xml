@@ -10,14 +10,14 @@
 
             </xpath>
             <xpath expr="//group[2]" position="after">
-                <group string="Repair Adjustments" invisible="not exception_repair">
+                <group string="Repair Adjustments" invisible="not exception_repair" groups="pasha_mrp_custom.group_unit_price_show">
                     <field name="original_components_value" readonly="1"/>
                     <field name="new_components_value" readonly="1"/>
                     <field name="repair_adjustment_amount" readonly="1"/>
                 </group>
             </xpath>
             <xpath expr="//field[@name='move_ids']/list/field[@name='product_id']" position="after">
-                <field name="price_unit"/>
+                <field name="price_unit" groups="pasha_mrp_custom.group_unit_price_show"/>
             </xpath>
         </field>
     </record>

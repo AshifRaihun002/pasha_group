@@ -28,7 +28,7 @@
 
 
     <record id="action_actual_cost_print_report_wizard" model="ir.actions.act_window">
-        <field name="name">Actual Cost Report</field>
+        <field name="name">Material Cost Report</field>
         <field name="res_model">actual.cost.print.report.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
