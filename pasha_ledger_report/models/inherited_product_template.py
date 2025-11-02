@@ -12,7 +12,7 @@ class ProductTemplate(models.Model):
     )
 
 
-    @api.model
+    @api.model_create_multi
     def create(self, vals):
         if not vals.get('item_code'):
             categ_id = vals.get('categ_id')
