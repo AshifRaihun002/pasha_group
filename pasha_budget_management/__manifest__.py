@@ -25,16 +25,15 @@
         'security/budget_security.xml',
         'security/ir.model.access.csv',
         'report/budget_cost_report.xml',
-        'report/actual_cost_print_report.xml',
         'wizard/budget_consumption_plan_wizard.xml',
         'views/budget_report.xml',
         'views/budget_views.xml',
         'views/sale_order_view_inherit.xml',
-        'views/actual_cost_report_template.xml',
+
         'views/budget_costing_type_views.xml',
         'wizard/sent_back_budget_wizard_view.xml',
         'wizard/budget_creation_wizard.xml',
-        'wizard/actual_cost_print_report.xml',
+
         'wizard/costing_report_print_wizard.xml',
         'wizard/budget_plan_other_cost_wizard_views.xml',
         'wizard/budget_report_wizard_views.xml',

@@ -91,6 +91,7 @@ class PurchaseOrder(models.Model):
                 'foreign_price_subtotal': po_line.foreign_price_subtotal,
                 'requisition_line_id': po_line.requisition_line_id.id if po_line.requisition_line_id else False,
             }) for po_line in self.order_line
+               if not po_line.is_global_discount_line
         ]
         lc.lc_lines = lc_lines
 

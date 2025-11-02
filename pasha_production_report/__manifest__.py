@@ -1,6 +1,6 @@
 {
     'name': 'Pasha Production Report',
-    'version': '18.0.0.1.5',
+    'version': '18.0.0.1.6',
     'summary': 'Pasha Production Report',
     'description': """
         Create production report with detailed information of production.
@@ -17,15 +17,18 @@
         'reports/production_planning_report.xml',
         'reports/paperformat.xml',
         'reports/location_inventory_report_action.xml',
+        'reports/actual_cost_print_report.xml',
 
         'views/reports.xml',
         'views/location_inventory_report_template.xml',
+        'views/actual_cost_report_template.xml',
 
         'wizards/planning_report_wizard.xml',
         'wizards/daily_production_report_wizard.xml',
         'wizards/production_planning_print.xml',
         'wizards/location_inventory_wizard.xml',
 
+        'wizards/actual_cost_print_report.xml',
         'views/menu_views.xml',
 
     ],

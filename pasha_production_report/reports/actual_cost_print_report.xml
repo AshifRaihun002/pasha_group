@@ -5,8 +5,8 @@
             <field name="name">Actual Cost Report</field>
             <field name="model">actual.cost.print.report.wizard</field>
             <field name="report_type">qweb-pdf</field>
-            <field name="report_name">pasha_budget_management.report_actual_cost_print_report</field>
-            <field name="report_file">pasha_budget_management.report_actual_cost_print_report</field>
+            <field name="report_name">pasha_production_report.report_actual_cost_print_report</field>
+            <field name="report_file">pasha_production_report.report_actual_cost_print_report</field>
             <field name="binding_model_id" ref="model_actual_cost_print_report_wizard"/>
             <field name="binding_type">report</field>
 <!--            <field name="paperformat_id" ref="pasha_budget_management.paperformat_tds_due"/>-->

@@ -100,10 +100,15 @@
                                         <td class="pb-3">
                                             <strong>Challan No.:</strong>
                                             <strong>
-                                                <t t-esc="doc.name"/>
+                                                <t t-if="not doc.challan_ref">
+                                                    <t t-esc="doc.name"/>
+                                                </t>
+                                                <t t-else="">
+                                                    <t t-esc="doc.challan_ref"/>
+                                                </t>
                                             </strong>
                                         </td>
-                                        <td>
+                                        <td class="pb-3">
                                             <strong>Date:</strong>
                                             <span style="border-bottom: 1px dotted black;">
                                                 <t t-esc="doc.scheduled_date.strftime('%d-%m-%Y') if doc.scheduled_date else ''"/>
@@ -193,27 +198,27 @@
                                                 <t t-esc="doc.scheduled_date.strftime('%d-%m-%Y') if doc.scheduled_date else ''"/>
                                             </span>
                                         </td>
-<!--                                        <td class="py-1">-->
-<!--                                            <strong>L/C No.:</strong>-->
-<!--                                            <span style="border-bottom: 1px dotted black;">-->
-<!--                                                <t t-esc="doc.lc_no or ''"/>-->
-<!--                                            </span>-->
-<!--                                        </td>-->
+                                        <!--                                        <td class="py-1">-->
+                                        <!--                                            <strong>L/C No.:</strong>-->
+                                        <!--                                            <span style="border-bottom: 1px dotted black;">-->
+                                        <!--                                                <t t-esc="doc.lc_no or ''"/>-->
+                                        <!--                                            </span>-->
+                                        <!--                                        </td>-->
                                     </tr>
                                     <tr>
-                                        <td>
+                                        <td class="pb-3">
                                             <strong>Truck No.:</strong>
                                             <span style="border-bottom: 1px dotted black;">
                                                 <t t-esc="doc.truck_no or ''"/>
                                             </span>
                                         </td>
-                                        <td>
+                                        <td class="pb-3">
                                             <strong>Driver’s Name:</strong>
                                             <span style="border-bottom: 1px dotted black;">
                                                 <t t-esc="doc.driver_name or ''"/>
                                             </span>
                                         </td>
-                                        <td>
+                                        <td class="pb-3">
                                             <strong>Contact No.:</strong>
                                             <span style="border-bottom: 1px dotted black;">
                                                 <t t-esc="doc.partner_id.phone or ''"/>
@@ -228,7 +233,9 @@
                                     <thead>
                                         <tr class="text-start">
                                             <th style="width: 20%; padding: 8px;" class="text-center">SL.No</th>
-                                            <th style="width: 20%; padding: 8px;" class="text-center">Description of Goods</th>
+                                            <th style="width: 20%; padding: 8px;" class="text-center">Description of
+                                                Goods
+                                            </th>
                                             <th style="width: 20%; padding: 8px;" class="text-center">Quantity</th>
                                             <th style="width: 20%; padding: 8px;" class="text-center">Units</th>
                                             <th style="width: 20%; padding: 8px;" class="text-center">Remarks</th>
@@ -290,7 +297,7 @@
 
 
                                         <tr t-foreach="aggregated_lines" t-as="line">
-                                            <td class="" style="width: 20%">
+                                            <td class="text-end" style="width: 20%">
                                                 <t t-esc="sl_no"/>
                                                 <t t-set="sl_no" t-value="sl_no + 1"/>
                                             </td>
@@ -315,6 +322,11 @@
                                                               t-options='{"widget": "integer"}'/>
                                                         <span t-out="aggregated_lines[line]['packaging'].name"/>)
                                                     </span>
+                                                </t>
+                                            </td>
+                                            <td class="text-center" style="width: 20%">
+                                                <t t-if="aggregated_lines[line]['quantity']">
+                                                    <span t-esc="aggregated_lines[line]['product_uom'].name"/>
                                                 </t>
                                             </td>
 
@@ -355,15 +367,19 @@
                                         _________________________
                                         <br/>
                                         Date:
-                                        <t t-esc="doc.scheduled_date.strftime('%d-%m-%Y') if doc.scheduled_date else ''"/>
+                                        <!--  <t t-esc="doc.scheduled_date.strftime('%d-%m-%Y') if doc.scheduled_date else ''"/>-->
                                     </td>
-                                    <td style="width: 50%; text-align: right;" class="px-2">
-                                        For PASHA TRANSFORMERS LIMITED:
+                                    <td style="width: 50%; text-align: right; vertical-align: bottom;" class="px-2">
+                                        Approver's Signature:
                                         <br/>
                                         <br/>
-                                        _________________________
-                                        <br/>
-                                        (Authorized Signature)
+                                        <div style="display: inline-block; text-align: left;">
+                                            _________________________
+                                            <br/>
+                                            <span>Date:
+                                                <!--   <t t-esc="o.scheduled_date.strftime('%d-%m-%Y') if o.scheduled_date else ''"/>-->
+                                            </span>
+                                        </div>
                                     </td>
                                 </tr>
                             </table>

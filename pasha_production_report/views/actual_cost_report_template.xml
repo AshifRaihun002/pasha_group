@@ -47,8 +47,8 @@
                       <th style="border: 1px solid #333; padding: 8px; text-align: left;">Product</th>
                       <th style="border: 1px solid #333; padding: 8px; text-align: left;">Quantity</th>
                       <th style="border: 1px solid #333; padding: 8px; text-align: left;">UOM</th>
-                      <th style="border: 1px solid #333; padding: 8px; text-align: left;">Unit Cost</th>
-                      <th style="border: 1px solid #333; padding: 8px; text-align: left;">Subtotal</th>
+                      <th style="border: 1px solid #333; padding: 8px; text-align: left;" groups="pasha_mrp_custom.group_unit_price_show">Unit Cost</th>
+                      <th style="border: 1px solid #333; padding: 8px; text-align: left;" groups="pasha_mrp_custom.group_unit_price_show">Subtotal</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -57,8 +57,8 @@
                         <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="line['product']"/></td>
                         <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="line['quantity']"/></td>
                         <td style="border: 1px solid #ddd; padding: 6px;"><span t-esc="line['uom']"/></td>
-                        <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="line['formatted_unit_cost']"/></td>
-                        <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="line['formatted_subtotal']"/></td>
+                        <td style="border: 1px solid #ddd; padding: 6px; text-align: right;" groups="pasha_mrp_custom.group_unit_price_show"><span t-esc="line['formatted_unit_cost']" /></td>
+                        <td style="border: 1px solid #ddd; padding: 6px; text-align: right;" groups="pasha_mrp_custom.group_unit_price_show"><span t-esc="line['formatted_subtotal']"/></td>
                       </tr>
                     </t>
                     <!-- Total Row -->
@@ -66,8 +66,8 @@
                       <td style="border: 1px solid #ddd; padding: 6px; text-align: right;" colspan="1">Total</td>
                       <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="mo['total_qty']"/></td>
                       <td style="border: 1px solid #ddd; padding: 6px;"></td>
-                      <td style="border: 1px solid #ddd; padding: 6px;"></td>
-                      <td style="border: 1px solid #ddd; padding: 6px; text-align: right;"><span t-esc="mo['formatted_total_subtotal']"/></td>
+                      <td style="border: 1px solid #ddd; padding: 6px;" groups="pasha_mrp_custom.group_unit_price_show"></td>
+                      <td style="border: 1px solid #ddd; padding: 6px; text-align: right;" groups="pasha_mrp_custom.group_unit_price_show"><span t-esc="mo['formatted_total_subtotal']"/></td>
                     </tr>
                   </tbody>
                 </table>

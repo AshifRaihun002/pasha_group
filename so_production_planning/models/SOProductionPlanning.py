@@ -373,8 +373,8 @@ class SOProductionPlanningLine(models.Model):
 
     sequence = fields.Integer(string='Sequence', default=10)
 
-    from_date = fields.Date(string='From Date')
-    to_date = fields.Date(string='To Date')
+    from_date = fields.Date(string='From Date', required=True)
+    to_date = fields.Date(string='To Date', required=True)
     planning_id = fields.Many2one(
         'so.production.planning',
         string='Plan Reference',
@@ -408,6 +408,30 @@ class SOProductionPlanningLine(models.Model):
         string='Allowed Products'
     )
 
+    @api.constrains('from_date', 'to_date', 'planning_id')
+    def _check_date_range(self):
+        for line in self:
+            if line.planning_id and line.from_date and line.to_date:
+                # Check if from_date is before planning's plan_start_date
+                if line.from_date < line.planning_id.plan_start_date:
+                    raise ValidationError(
+                        _("From Date cannot be before the Planning's Start Date (%s)")
+                        % line.planning_id.plan_start_date
+                    )
+
+                # Check if to_date is after planning's plan_end_date
+                if line.to_date > line.planning_id.plan_end_date:
+                    raise ValidationError(
+                        _("To Date cannot be after the Planning's End Date (%s)")
+                        % line.planning_id.plan_end_date
+                    )
+
+                # Check if from_date is after to_date
+                if line.from_date > line.to_date:
+                    raise ValidationError(
+                        _("From Date cannot be after To Date")
+                    )
+
     @api.onchange('from_date', 'to_date')
     def _onchange_dates(self):
         """Real-time validation for individual line dates"""
@@ -415,6 +439,9 @@ class SOProductionPlanningLine(models.Model):
             planning = self.planning_id
 
             if self.from_date > self.to_date:
+                self.from_date = False
+                self.to_date = False
+
                 return {
                     'warning': {
                         'title': _('Invalid Date Range'),
