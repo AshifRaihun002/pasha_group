@@ -45,6 +45,7 @@ class LetterOfCredit(models.Model):
         readonly=True,
         copy=False,
     )
+    lc_value_cus = fields.Float(string="Total LC Value",default=0, tracking=True)
 
     purchase_process = fields.Selection(
         [
