@@ -13,6 +13,7 @@
                             <field name="actual_tender_amount"/>
                             <field name="extension_date"/>
                             <field name="no_of_quarters"/>
+                            <field name="extension_expiry_date"/>
                         </group>
                         <group string="Extension Amount">
                             <field name="margin_percentage"/>

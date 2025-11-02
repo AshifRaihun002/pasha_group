@@ -19,7 +19,7 @@ class LoanManagement(models.Model):
 
     name = fields.Char(string='Name', readonly=True, copy=False, default='New')
     company_id = fields.Many2one('res.company', string="Company", default=lambda self: self.env.company)
-    config_id = fields.Many2one('loan.configuration', string="Loan Configuration")
+    config_id = fields.Many2one('loan.configuration', string="Loan Configuration", check_company=True)
     loan_type = fields.Selection(related='config_id.loan_type', store=True, string='Loan Type')
     interest_rate = fields.Float(related='config_id.interest_rate', store=True, string='Interest Rate(%)')
     overdue_rate = fields.Float(related='config_id.overdue_rate', store=True, string='Overdue Interest Rate(%)')
@@ -33,7 +33,7 @@ class LoanManagement(models.Model):
     principle_amount = fields.Float(string='Principle Amount')
     final_amount = fields.Float(string='Final Amount to Pay')
     receiving_bank_journal_id = fields.Many2one('account.journal', string='Receiving Bank Journal',
-                                                domain="[('type', 'in', ('bank', 'cash'))]")
+                                                domain="[('type', 'in', ('bank', 'cash'))]", check_company=True)
     date = fields.Date(string='Loan Date')
     period_type = fields.Selection([('days', 'Days'), ('months', 'Months')], string='Period Type')
     no_of_days = fields.Integer(string='Number of Days')
@@ -58,6 +58,19 @@ class LoanManagement(models.Model):
     installment_move_count = fields.Integer(compute='_compute_installment_move_count', store=True,
                                             string='Installment Journal Entries Count')
     installment_amount = fields.Float(string="Installment Amount", compute="_compute_installment_amount", store=True)
+
+    @api.onchange('no_of_days', 'loan_received_date')
+    def _onchange_no_of_days(self):
+        for rec in self:
+            if rec.no_of_days and rec.loan_received_date:
+                rec.last_interest_date = rec.loan_received_date + relativedelta(days=rec.no_of_days)
+
+    @api.onchange('last_interest_date', 'loan_received_date')
+    def _onchange_last_interest_date(self):
+        for rec in self:
+            if rec.last_interest_date and rec.loan_received_date:
+                delta = rec.last_interest_date - rec.loan_received_date
+                rec.no_of_days = delta.days
 
     @api.depends('principle_amount', 'interest_rate', 'no_of_months')
     def _compute_installment_amount(self):
@@ -99,8 +112,8 @@ class LoanManagement(models.Model):
     @api.constrains('principle_amount')
     def _check_principle_amount(self):
         for loan in self:
-            if loan.principle_amount <= 0:
-                raise UserError(_('Principle Amount must be greater than 0'))
+            if loan.principle_amount <= 0 or loan.principle_amount > loan.limit:
+                raise UserError(_('Principle Amount must be greater than 0 and less than or equal to Limit'))
 
     def button_make_payment(self):
         self.ensure_one()

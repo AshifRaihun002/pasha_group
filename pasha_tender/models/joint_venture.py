@@ -120,7 +120,7 @@ class JointVenture(models.Model):
     def onchange_tender_id(self):
         for rec in self:
             if rec.tender_id:
-                rec.project_name = rec.tender_id.pe_name
+                rec.project_name = rec.tender_id.pe_id.name or ''
 
 
 class JointVentureLine(models.Model):

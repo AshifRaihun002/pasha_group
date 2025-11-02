@@ -3,6 +3,9 @@ from odoo.exceptions import ValidationError
 from datetime import timedelta
 from odoo.exceptions import UserError, ValidationError
 from datetime import date
+import logging
+_logger = logging.getLogger(__name__)
+
 
 
 class SOProductionPlanning(models.Model):
@@ -10,6 +13,30 @@ class SOProductionPlanning(models.Model):
     _description = 'Sales Order Production Planning'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'id desc'
+
+    @api.onchange('planning_line_ids')
+    def _onchange_planning_line_ids(self):
+        """Validate all planning lines in real-time when they are added/edited"""
+        if not self.planning_line_ids or not self.plan_start_date or not self.plan_end_date:
+            return
+
+        invalid_lines = []
+        for line in self.planning_line_ids:
+            if line.from_date and line.to_date:
+                if (line.from_date > line.to_date or
+                        line.from_date < self.plan_start_date or
+                        line.to_date > self.plan_end_date):
+                    invalid_lines.append(str(line.sequence or 'New'))
+
+        if invalid_lines:
+            return {
+                'warning': {
+                    'title': _('Invalid Dates Found'),
+                    'message': _(
+                        'The following lines have invalid dates: %s\nPlease correct them before proceeding.') % ', '.join(
+                        invalid_lines)
+                }
+            }
 
     name = fields.Char(
         string='Reference',
@@ -158,24 +185,6 @@ class SOProductionPlanning(models.Model):
     def action_draft(self):
         self.write({'state': 'draft'})
 
-    # def action_create_mo(self):
-    #     mo_list = []
-    #     for line in self.planning_line_ids:
-    #         mo = self.env['mrp.production'].create({
-    #             'product_id': line.product_id.id,
-    #             'product_qty': line.target_quantity,
-    #             'product_uom_id': line.product_id.uom_id.id,
-    #             'origin': f"{self.name}/{self.sale_order_id.name}",
-    #             'date_start': line.date or fields.Datetime.now(),
-    #         })
-    #         mo_list.append(mo.id)
-    #     return {
-    #         'name': 'Manufacturing Orders',
-    #         'type': 'ir.actions.act_window',
-    #         'res_model': 'mrp.production',
-    #         'view_mode': 'list,form',
-    #         'domain': [('id', 'in', mo_list)],
-    #     }
 
     # Add to SOProductionPlanning class in models
     def action_open_planning_wizard(self):
@@ -205,31 +214,114 @@ class SOProductionPlanning(models.Model):
         for rec in self:
             rec.state = 'draft'
 
+    # @api.onchange('sale_order_id')
+    # def _onchange_sale_order(self):
+    #     self.planning_line_ids = False
+    #     self.planned_product_ids = False
+    #     if self.sale_order_id:
+    #         self.project_id = self.sale_order_id.project_id
+    #         lines = []
+    #         product_lines = []
+    #         for sol in self.sale_order_id.order_line.filtered(
+    #                 lambda l: l.product_id.type in ['consu',] and l.product_id.bom_ids
+    #         ):
+    #
+    #             product_lines.append((0, 0, {
+    #                 'product_id': sol.product_id.id,
+    #                 'quantity': sol.product_uom_qty,
+    #                 'uom_id': sol.product_uom.id,
+    #             }))
+    #         # self.planning_line_ids = lines
+    #         self.planned_product_ids = product_lines
+
     @api.onchange('sale_order_id')
     def _onchange_sale_order(self):
         self.planning_line_ids = False
         self.planned_product_ids = False
         if self.sale_order_id:
             self.project_id = self.sale_order_id.project_id
-            lines = []
             product_lines = []
+
+            # Dictionary to accumulate product data: {product_id: {'quantity': qty, 'uom_id': uom_id}}
+            product_data = {}
+
+            # Get all products from sale order lines that have BOMs
             for sol in self.sale_order_id.order_line.filtered(
-                    lambda l: l.product_id.type in ['consu',] and l.product_id.bom_ids
+                    lambda l: l.product_id.type in ['consu', ] and l.product_id.bom_ids
             ):
-                # lines.append((0, 0, {
-                #     'product_id': sol.product_id.id,
-                #     'target_quantity': sol.product_uom_qty,
-                #     'initial_quantity': sol.product_uom_qty,
-                #     'from_date': self.date,
-                #     'to_date': self.date,
-                #     'remarks': sol.name,
-                # }))
+                # Add main product with SO UOM
+                main_product_id = sol.product_id.id
+                if main_product_id in product_data:
+                    product_data[main_product_id]['quantity'] += sol.product_uom_qty
+                else:
+                    product_data[main_product_id] = {
+                        'quantity': sol.product_uom_qty,
+                        'uom_id': sol.product_uom.id
+                    }
+
+                # Stack for BOM processing: (product, quantity, uom)
+                stack = [(sol.product_id, sol.product_uom_qty, sol.product_uom)]
+
+                while stack:
+                    current_product, current_qty, current_uom = stack.pop()
+
+                    # Get BOM for current product
+                    bom = self.env['mrp.bom'].search([
+                        ('product_tmpl_id', '=', current_product.product_tmpl_id.id),
+                        ('company_id', 'in', [False, self.company_id.id]),
+                        ('type', '=', 'normal')
+                    ], limit=1)
+
+                    if not bom:
+                        continue
+
+                    # Process all components in this BOM
+                    for bom_line in bom.bom_line_ids:
+                        component_product = bom_line.product_id
+
+                        # Calculate component quantity based on BOM ratio
+                        # Convert current quantity to BOM UOM if needed
+                        if current_uom != bom.product_uom_id:
+                            qty_in_bom_uom = current_uom._compute_quantity(current_qty, bom.product_uom_id)
+                        else:
+                            qty_in_bom_uom = current_qty
+
+                        # Calculate how many BOM units are needed
+                        bom_units_needed = qty_in_bom_uom / bom.product_qty
+
+                        # Calculate component quantity in component's UOM (as defined in BOM line)
+                        component_qty = bom_line.product_qty * bom_units_needed
+                        component_uom = bom_line.product_uom_id  # Use UOM from BOM line
+
+                        # If component has BOM, add to quantities and process further
+                        if component_product.bom_ids:
+                            # Accumulate quantity for this semi-finished product with BOM UOM
+                            if component_product.id in product_data:
+                                # If UOM is different, we need to convert to existing UOM
+                                existing_uom_id = product_data[component_product.id]['uom_id']
+                                if component_uom.id != existing_uom_id:
+                                    existing_uom = self.env['uom.uom'].browse(existing_uom_id)
+                                    converted_qty = component_uom._compute_quantity(component_qty, existing_uom)
+                                    product_data[component_product.id]['quantity'] += converted_qty
+                                else:
+                                    product_data[component_product.id]['quantity'] += component_qty
+                            else:
+                                product_data[component_product.id] = {
+                                    'quantity': component_qty,
+                                    'uom_id': component_uom.id  # Use UOM from BOM line
+                                }
+
+                            # Add to stack for further processing with the BOM UOM
+                            stack.append((component_product, component_qty, component_uom))
+
+            # Create final product lines
+            for product_id, data in product_data.items():
                 product_lines.append((0, 0, {
-                    'product_id': sol.product_id.id,
-                    'quantity': sol.product_uom_qty,
-                    'uom_id': sol.product_uom.id,
+                    'product_id': product_id,
+                    'quantity': data['quantity'],
+                    'uom_id': data['uom_id'],  # Use the accumulated UOM (either from SO or BOM)
                 }))
-            # self.planning_line_ids = lines
+            product_lines.reverse()
             self.planned_product_ids = product_lines
 
 
@@ -315,6 +407,39 @@ class SOProductionPlanningLine(models.Model):
         compute='_compute_allowed_products',
         string='Allowed Products'
     )
+
+    @api.onchange('from_date', 'to_date')
+    def _onchange_dates(self):
+        """Real-time validation for individual line dates"""
+        if self.planning_id and self.from_date and self.to_date:
+            planning = self.planning_id
+
+            if self.from_date > self.to_date:
+                return {
+                    'warning': {
+                        'title': _('Invalid Date Range'),
+                        'message': _('From Date cannot be after To Date')
+                    }
+                }
+
+            if self.from_date < planning.plan_start_date:
+                self.from_date = False
+                return {
+                    'warning': {
+                        'title': _('Date Too Early'),
+                        'message': _('From Date cannot be before %s') % planning.plan_start_date
+                    }
+                }
+
+            if self.to_date > planning.plan_end_date:
+                self.to_date = False
+                return {
+                    'warning': {
+                        'title': _('Date Too Late'),
+                        'message': _('To Date cannot be after %s') % planning.plan_end_date
+                    }
+                }
+
 
     @api.depends('planning_id')
     def _compute_allowed_products(self):

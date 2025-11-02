@@ -8,7 +8,8 @@ class TenderOpening(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'id desc'
 
-    name = fields.Char(string='Package No/PE', default='New')
+    name = fields.Char(string='Package No/PE')
+    pe_id = fields.Many2one('procuring.entity', string='Procuring Entity')
     capacity = fields.Char(string='Capacity')
     quantity = fields.Float(string='Quantity', tracking=True)
     opening_date = fields.Date(string='Opening Date')
@@ -28,10 +29,15 @@ class TenderOpening(models.Model):
     tender_id = fields.Many2one('tender.floating', string='Tender')
     tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening', ondelete='cascade')
 
+    @api.depends('pe_id.name')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = rec.pe_id.name or ''
+
     def button_re_tender(self):
         self.ensure_one()
         tender_list = self.env['tender.list'].sudo().create({
-            'name': self.name,
+            'pe_id': self.pe_id.id,
             'remarks': 'will_be_re_tender',
         })
 

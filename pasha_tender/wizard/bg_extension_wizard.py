@@ -28,6 +28,8 @@ class BGExtensionWizard(models.TransientModel):
     total_extension_amount = fields.Float(string='Total Extension Amount', compute='_compute_extension_amount')
 
     extension_reason = fields.Text(string='Extension Reason')
+    extension_expiry_date = fields.Date(string='Extension Expiry Date')
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
     @api.constrains('no_of_quarters')
     def _check_no_of_quarters(self):
@@ -77,30 +79,35 @@ class BGExtensionWizard(models.TransientModel):
                 'date': rec.extension_date or fields.Date.context_today(self),
                 'ref': bg.name,
                 'bank_guarantee_id': bg.id,
+                'company_id': rec.company_id.id,
                 'line_ids': [
                     (0, 0, {
                         'account_id': bg.margin_debit_account_id.id,
                         'debit': rec.margin_amount,
                         'credit': 0.0,
                         'name': 'Margin Debit',
+                        'company_id': rec.company_id.id
                     }),
                     (0, 0, {
                         'account_id': bg.commission_debit_account_id.id,
                         'debit': rec.commission_amount,
                         'credit': 0.0,
                         'name': 'Commission Debit',
+                        'company_id': rec.company_id.id
                     }),
                     (0, 0, {
                         'account_id': bg.vat_debit_account_id.id,
                         'debit': rec.vat_amount,
                         'credit': 0.0,
                         'name': 'VAT Debit',
+                        'company_id': rec.company_id.id
                     }),
                     (0, 0, {
                         'account_id': bg.journal_id.default_account_id.id,
                         'debit': 0.0,
                         'credit': rec.total_extension_amount,
                         'name': 'Total Extension Credit',
+                        'company_id': rec.company_id.id
                     })
                 ]
             })
@@ -115,6 +122,7 @@ class BGExtensionWizard(models.TransientModel):
                 'extension_date': rec.extension_date,
                 'extension_amount': rec.total_extension_amount,
                 'no_of_quarters': rec.no_of_quarters,
+                'extension_expiry_date': rec.extension_expiry_date,
                 'extension_margin': rec.margin_percentage,
                 'extension_commission': rec.commission_percentage,
                 'extension_vat': rec.vat_percentage,

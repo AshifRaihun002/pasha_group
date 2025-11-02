@@ -37,7 +37,8 @@
                         <group>
                             <group string="Tender Information">
                                 <field name="tender_id" readonly="1" force_save="1"/>
-                                <field name="pe_name"/>
+                                <field name="pe_name" invisible="1"/>
+                                <field name="pe_id"/>
                                 <field name="estimated_total_cost_price"/>
                                 <field name="actual_est_total_price"/>
                                 <field name="total_quantity"/>
@@ -54,9 +55,19 @@
                                     <list editable="bottom">
                                         <field name="all_tenders_id" column_invisible="1"/>
                                         <field name="tender_opening_id" column_invisible="1"/>
-                                        <field name="bidder_id"/>
+                                        <field name="bidder_id" required="1"/>
+                                        <field name="type" required="1"/>
+                                        <field name="dollar" optional="hide"/>
+                                        <field name="nll_dollar" optional="hide"/>
+                                        <field name="ll_dollar" optional="hide"/>
+                                        <field name="nll" optional="hide"/>
+                                        <field name="fll" optional="hide"/>
                                         <field name="quoted_price"/>
                                         <field name="unit_price"/>
+                                        <field name="nl" optional="hide"/>
+                                        <field name="fl" optional="hide"/>
+                                        <field name="total_loss_price" optional="hide"/>
+                                        <field name="uni_capitalization_price" optional="hide"/>
                                         <field name="avg_sell_price" optional="hide"/>
                                         <field name="iron_loss" optional="hide"/>
                                         <field name="copper_loss" optional="hide"/>
@@ -92,7 +103,7 @@
                 <list>
                     <field name="name"/>
                     <field name="tender_id"/>
-                    <field name="pe_name"/>
+                    <field name="pe_id"/>
                     <field name="opening_date"/>
                     <field name="company_id"/>
                     <field name="state"/>
@@ -107,7 +118,7 @@
                 <search>
                     <group expand="1" string="Group By">
                         <filter name="tender_id" domain="[]" context="{'group_by':'tender_id'}"/>
-                        <filter name="pe_name" domain="[]" context="{'group_by':'pe_name'}"/>
+                        <filter name="pe_id" domain="[]" context="{'group_by':'pe_id'}"/>
                     </group>
                 </search>
             </field>
