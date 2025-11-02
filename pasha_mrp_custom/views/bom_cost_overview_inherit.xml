@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Inherit the main report template -->
+    <template id="report_mo_overview_inherit" inherit_id="mrp.report_mo_overview">
+        <xpath expr="//t[@t-call='mrp.mo_overview_content']" position="before">
+            <t t-set="has_group_unit_price_show" t-value="request.env.user.has_group('pasha_mrp_custom.group_unit_price_show')"/>
+        </xpath>
+    </template>
+
+    <!-- Inherit the content template -->
+    <template id="mo_overview_content_inherit" inherit_id="mrp.mo_overview_content">
+        <!-- Add CSS to hide cost columns if no permission -->
+        <xpath expr="//div[@class='container bg-view']" position="inside">
+            <t t-if="not data.get('has_group_unit_price_show')">
+                <style>
+                    .cost-column {
+                        display: none !important;
+                    }
+                    /* Hide cost-related columns by their position */
+                    th:nth-child(7), td:nth-child(7), /* Unit Cost */
+                    th:nth-child(8), td:nth-child(8), /* MO Cost */
+                    th:nth-child(9), td:nth-child(9), /* BoM Cost */
+                    th:nth-child(10), td:nth-child(10) /* Real Cost */ {
+                        display: none !important;
+                    }
+                </style>
+            </t>
+        </xpath>
+
+        <!-- Hide cost header columns -->
+        <xpath expr="//th[contains(., 'Unit Cost')]" position="attributes">
+            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_unit_costs']</attribute>
+        </xpath>
+
+        <xpath expr="//th[contains(., 'MO Cost')]" position="attributes">
+            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_mo_costs']</attribute>
+        </xpath>
+
+        <xpath expr="//th[contains(., 'BoM Cost')]" position="attributes">
+            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_bom_costs']</attribute>
+        </xpath>
+
+        <xpath expr="//th[contains(., 'Real Cost')]" position="attributes">
+            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_real_costs']</attribute>
+        </xpath>
+
+        <!-- Hide cost summary rows -->
+        <xpath expr="//tr[@name='unit_cost']" position="attributes">
+            <attribute name="t-if">data.get('has_group_unit_price_show') and (data['show_mo_costs'] or data['show_real_costs'])</attribute>
+        </xpath>
+
+        <!-- Hide cost breakdown section -->
+        <xpath expr="//h3[contains(text(), 'Cost Breakdown')]" position="attributes">
+            <attribute name="t-if">data.get('has_group_unit_price_show') and len(data.get('cost_breakdown', []))</attribute>
+        </xpath>
+
+        <xpath expr="//table[@name='breakdown']" position="attributes">
+            <attribute name="t-if">data.get('has_group_unit_price_show') and len(data.get('cost_breakdown', []))</attribute>
+        </xpath>
+    </template>
+
+    <!-- Inherit the line template -->
+<!--    <template id="mo_overview_line_inherit" inherit_id="mrp.mo_overview_line">-->
+<!--        &lt;!&ndash; Hide cost cells in lines &ndash;&gt;-->
+<!--        <xpath expr="//td[@class='text-end' and t[contains(@t-out, 'unit_cost')]]" position="attributes">-->
+<!--            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_unit_costs']</attribute>-->
+<!--        </xpath>-->
+
+<!--        <xpath expr="//td[contains(@class, 'text-end') and t[contains(@t-out, 'mo_cost')]]" position="attributes">-->
+<!--            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_mo_costs']</attribute>-->
+<!--        </xpath>-->
+
+<!--        <xpath expr="//td[@class='text-end' and t[contains(@t-out, 'bom_cost')]]" position="attributes">-->
+<!--            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_bom_costs']</attribute>-->
+<!--        </xpath>-->
+
+<!--        <xpath expr="//td[@class='text-end' and t[contains(@t-out, 'real_cost')]]" position="attributes">-->
+<!--            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_real_costs']</attribute>-->
+<!--        </xpath>-->
+<!--    </template>-->
+
+    <!-- Inherit operations template -->
+<!--    <template id="mo_overview_operations_inherit" inherit_id="mrp.mo_overview_operations">-->
+<!--        &lt;!&ndash; Hide cost cells in operations &ndash;&gt;-->
+<!--        <xpath expr="//td[contains(@class, 'text-end') and t[contains(@t-out, 'mo_cost')]]" position="attributes">-->
+<!--            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_mo_costs']</attribute>-->
+<!--        </xpath>-->
+
+<!--        <xpath expr="//td[@class='text-end' and t[contains(@t-out, 'bom_cost')]]" position="attributes">-->
+<!--            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_bom_costs']</attribute>-->
+<!--        </xpath>-->
+
+<!--        <xpath expr="//td[@class='text-end' and t[contains(@t-out, 'real_cost')]]" position="attributes">-->
+<!--            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_real_costs']</attribute>-->
+<!--        </xpath>-->
+<!--    </template>-->
+
+    <!-- Inherit byproducts template -->
+<!--    <template id="mo_overview_byproducts_inherit" inherit_id="mrp.mo_overview_byproducts">-->
+<!--        &lt;!&ndash; Hide cost cells in byproducts &ndash;&gt;-->
+<!--        <xpath expr="//td[contains(@class, 'text-end') and t[contains(@t-out, 'mo_cost')]]" position="attributes">-->
+<!--            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_mo_costs']</attribute>-->
+<!--        </xpath>-->
+
+<!--        <xpath expr="//td[@class='text-end' and t[contains(@t-out, 'bom_cost')]]" position="attributes">-->
+<!--            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_bom_costs']</attribute>-->
+<!--        </xpath>-->
+
+<!--        <xpath expr="//td[@class='text-end' and t[contains(@t-out, 'real_cost')]]" position="attributes">-->
+<!--            <attribute name="t-if">data.get('has_group_unit_price_show') and data['show_real_costs']</attribute>-->
+<!--        </xpath>-->
+<!--    </template>-->
+</odoo>
