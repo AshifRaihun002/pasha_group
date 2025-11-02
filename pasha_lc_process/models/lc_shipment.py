@@ -10,10 +10,10 @@ class LCShipment(models.Model):
     _order = "id desc"
 
     name = fields.Char(
-        string="Shipment Reference",
-        default=lambda s: _("New"),
+        string='Name',
         readonly=True,
-        required=True,
+        copy=False,
+        default='New'
     )
 
     lc_id = fields.Many2one(
@@ -72,9 +72,10 @@ class LCShipment(models.Model):
     )
 
     local_currency = fields.Float(
-        related="lc_id.local_currency",
         string="Conversion Rate",
-        readonly=False
+        readonly=False,
+        digits=(12, 3),
+        tracking=True
     )
     partner_id = fields.Many2one(
         related="lc_id.partner_id",
@@ -84,12 +85,14 @@ class LCShipment(models.Model):
         'res.currency',
         related="lc_id.currency_id",
         string='Account Currency',
-        readonly=False
+        readonly=False,
+        tracking=True
     )
 
     ship_margin_amount = fields.Float(
         string="Shipment Margin Amount",
-        readonly=False
+        readonly=False,
+        tracking=True
     )
     ship_margin_journal = fields.Many2one(
         'account.journal',
@@ -201,6 +204,12 @@ class LCShipment(models.Model):
         'account.account',
         string="LC Advance Acc",
     )
+
+    @api.onchange('lc_id')
+    def _onchange_lc_id(self):
+        for record in self:
+            if record.lc_id:
+                record.local_currency = record.lc_id.local_currency or 1.0
 
     def _compute_vendor_bill_count(self):
         for shipment in self:
@@ -818,8 +827,11 @@ class LCShipment(models.Model):
             shipment.state = 'draft'
     @api.model_create_multi
     def create(self, vals_list):
+        """Assign sequence number when creating a new LC Shipment"""
         for vals in vals_list:
-            vals["name"] = self.env["ir.sequence"].next_by_code('lc.shipment') or _("New")
+            if vals.get('name', 'New') == 'New':
+                # Fetch the next sequence value using the sequence code
+                vals['name'] = self.env['ir.sequence'].next_by_code('lc.shipment') or 'New'
         return super(LCShipment, self).create(vals_list)
 
 
