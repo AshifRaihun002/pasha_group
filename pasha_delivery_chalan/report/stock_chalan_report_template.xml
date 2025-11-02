@@ -367,7 +367,7 @@
                                         _________________________
                                         <br/>
                                         Date:
-                                        <!--                                        <t t-esc="doc.scheduled_date.strftime('%d-%m-%Y') if doc.scheduled_date else ''"/>-->
+                                        <!--  <t t-esc="doc.scheduled_date.strftime('%d-%m-%Y') if doc.scheduled_date else ''"/>-->
                                     </td>
                                     <td style="width: 50%; text-align: right; vertical-align: bottom;" class="px-2">
                                         Approver's Signature:
@@ -377,7 +377,7 @@
                                             _________________________
                                             <br/>
                                             <span>Date:
-                                                <!--                                                <t t-esc="o.scheduled_date.strftime('%d-%m-%Y') if o.scheduled_date else ''"/>-->
+                                                <!--   <t t-esc="o.scheduled_date.strftime('%d-%m-%Y') if o.scheduled_date else ''"/>-->
                                             </span>
                                         </div>
                                     </td>
