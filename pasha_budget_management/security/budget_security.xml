@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="group_account_editing_manager" model="res.groups">
+        <field name="name">Accounts Editing Manager</field>
+    </record>
     <!-- Security Groups -->
     <record id="group_budget_manager" model="res.groups">
         <field name="name">Budget Manager</field>
