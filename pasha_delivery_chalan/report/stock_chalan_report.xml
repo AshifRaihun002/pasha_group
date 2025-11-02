@@ -2,9 +2,21 @@
     <record id="action_report_stock_picking" model="ir.actions.report">
         <field name="name">Delivery Chalan</field>
         <field name="model">stock.picking</field>
-        <field name="report_type">qweb-pdf</field>
+<!--        <field name="report_type">qweb-pdf</field>-->
+        <field name="report_type">qweb-html</field>
         <field name="report_name">pasha_delivery_chalan.report_delivery_chalan_template</field>
         <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="domain">[('picking_type_code', '=', 'outgoing')]</field>
+    </record>
+
+    <!--    Internal Transfer Report -->
+    <record id="action_report_stock_picking_internal_transfer" model="ir.actions.report">
+        <field name="name">Internal Transfer</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">pasha_delivery_chalan.report_internal_transfer_template</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="domain">[('picking_type_code', '=', 'internal')]</field>
     </record>
 </odoo>
 
