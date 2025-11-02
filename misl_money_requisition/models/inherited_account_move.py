@@ -85,3 +85,31 @@ class InheritedAccountMove(models.Model):
                     else:
                         requisition.state = 'closed'
         return res
+
+    #     on change journal relevant voucher type placing for entry type:
+    @api.onchange('journal_id')
+    def _onchange_journal_id_set_voucher_type(self):
+        for move in self:
+            move._set_voucher_type_from_journal()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            journal_id = vals.get('journal_id')
+            move_type = vals.get('move_type', 'entry')
+            if journal_id:
+                journal = self.env['account.journal'].browse(journal_id)
+                if journal.type not in ('bank', 'cash') and move_type == 'entry':
+                    vals['voucher_type'] = journal.acc_voucher_type
+                else:
+                    vals['voucher_type'] = False
+        return super().create(vals_list)
+
+    def _set_voucher_type_from_journal(self):
+        """Helper method for reuse between onchange and create."""
+        for move in self:
+            if move.journal_id:
+                if move.journal_id.type not in ('bank', 'cash') and move.move_type == 'entry':
+                    move.voucher_type = move.journal_id.acc_voucher_type
+                else:
+                    move.voucher_type = False
