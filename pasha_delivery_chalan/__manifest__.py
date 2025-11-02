@@ -9,6 +9,7 @@
         'report/stock_chalan_report.xml',
         'report/stock_chalan_report_template.xml',
         'report/pasha_gate_pass.xml',
+        'report/stock_int_transfer_report_temp.xml',
         'views/inherit_stock_picking_view_form.xml',
     ],
     'installable': True,

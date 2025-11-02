@@ -2,18 +2,18 @@
 <odoo>
     <data>
         <template id="report_delivery_document_inherit" inherit_id="stock.report_delivery_document">
+
+            <!-- Replace the header -->
             <xpath expr="//h2" position="replace">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <!-- Left Section: Challan and Driver Information -->
                     <div style="text-align: center; flex-grow: 1;">
                         <h2 style="margin: 0;">Delivery Slip</h2>
                         <p>
-                            <strong>
-                                <span t-field="o.name"/>
-                            </strong>
+                            <strong><span t-field="o.name"/></strong>
                         </p>
                     </div>
-                    <div style="text-align:left;">
+                    <div style="text-align: left;">
                         <div>
                             <page id="approval_tab" string="Approval History">
                                 <list>
@@ -29,23 +29,23 @@
                                     <strong>Phone:</strong>
                                     <span t-field="o.phone"/>
                                 </list>
-                                <!--                                <field name="approval_history_ids" string="Approval_history_ID"/>-->
                             </page>
                         </div>
                     </div>
                 </div>
             </xpath>
+
+            <!-- Add the approval/signature section -->
             <xpath expr="//div[hasclass('page')]" position="inside">
                 <div class="approval-section mt48" style="margin-top: 50px; text-align: center;">
                     <t t-if="o.is_internal">
-                        <table style="width: 100%; margin-top: 10px; border-collapse: collapse;">
+                        <table style="width: 100%; margin-top: 10px; border-collapse: collapse;border: 0px solid transparent !important;">
                             <tr>
                                 <!-- Prepared By -->
-                                <td style="width: 25%; text-align: center;page-break-inside:avoid;">
-                                    <t t-if="o.creator_id.employee_id.signature">
-                                        <img style="width: 40%; height: 20px;"
-                                             t-att-src="image_data_uri(o.creator_id.employee_id.signature)"/>
-                                    </t>
+                                <td style="width: 25%; text-align: center; page-break-inside: avoid; border: none;">
+<!--                                    <t t-if="o.creator_id.signature">-->
+<!--                                        <div t-raw="'&lt;img style=&quot;width: 40%; height: 20px;&quot; src=&quot;data:image/png;base64,' + str(o.creator_id.signature) + '&quot;&gt;'" />-->
+<!--                                    </t>-->
                                     <br/>
                                     <hr style="border-top: 2px solid black; width: 80%;"/>
                                     <div style="font-size: 13px; text-align: left;">
@@ -53,16 +53,15 @@
                                         <br/>
                                         <span t-esc="o.creator_id.display_name or ''"/>
                                         <br/>
-                                        <span t-esc="o.creator_id.employee_id.emp_id or ''"/>
+                                        <span t-esc="o.creator_id.employee_id.id or o.creator_id.employee_id.work_phone or ''"/>
                                     </div>
                                 </td>
 
                                 <!-- Confirmed By -->
-                                <td style="width: 25%; text-align: center;page-break-inside:avoid;">
-                                    <t t-if="o.confirmed_by_id.employee_id.signature">
-                                        <img style="width: 40%; height: 20px;"
-                                             t-att-src="image_data_uri(o.confirmed_by_id.employee_id.signature)"/>
-                                    </t>
+                                <td style="width: 25%; text-align: center; page-break-inside: avoid; border: none;">
+<!--                                    <t t-if="o.confirmed_by_id.signature">-->
+<!--                                        <div t-raw="'&lt;img style=&quot;width: 40%; height: 20px;&quot; src=&quot;data:image/png;base64,' + str(o.confirmed_by_id.signature) + '&quot;&gt;'" />-->
+<!--                                    </t>-->
                                     <br/>
                                     <hr style="border-top: 2px solid black; width: 80%;"/>
                                     <div style="font-size: 13px; text-align: left;">
@@ -70,16 +69,15 @@
                                         <br/>
                                         <span t-esc="o.confirmed_by_id.display_name or ''"/>
                                         <br/>
-                                        <span t-esc="o.confirmed_by_id.employee_id.emp_id or ''"/>
+                                        <span t-esc="o.confirmed_by_id.employee_id.id or o.confirmed_by_id.employee_id.work_phone or ''"/>
                                     </div>
                                 </td>
 
                                 <!-- Approved By -->
-                                <td style="width: 25%; text-align: center;page-break-inside:avoid;">
-                                    <t t-if="o.approved_by_id.employee_id.signature">
-                                        <img style="width: 40%; height: 20px;"
-                                             t-att-src="image_data_uri(o.approved_by_id.employee_id.signature)"/>
-                                    </t>
+                                <td style="width: 25%; text-align: center; page-break-inside: avoid; border: none;">
+<!--                                    <t t-if="o.approved_by_id.signature">-->
+<!--                                        <div t-raw="'&lt;img style=&quot;width: 40%; height: 20px;&quot; src=&quot;data:image/png;base64,' + str(o.approved_by_id.signature) + '&quot;&gt;'" />-->
+<!--                                    </t>-->
                                     <br/>
                                     <hr style="border-top: 2px solid black; width: 80%;"/>
                                     <div style="font-size: 13px; text-align: left;">
@@ -87,16 +85,15 @@
                                         <br/>
                                         <span t-esc="o.approved_by_id.display_name or ''"/>
                                         <br/>
-                                        <span t-esc="o.approved_by_id.employee_id.emp_id or ''"/>
+                                        <span t-esc="o.approved_by_id.employee_id.id or o.approved_by_id.employee_id.work_phone or ''"/>
                                     </div>
                                 </td>
 
                                 <!-- Received By -->
-                                <td style="width: 25%; text-align: center;page-break-inside:avoid;">
-                                    <t t-if="o.received_by_id.employee_id.signature">
-                                        <img style="width: 40%; height: 20px;"
-                                             t-att-src="image_data_uri(o.received_by_id.employee_id.signature)"/>
-                                    </t>
+                                <td style="width: 25%; text-align: center; page-break-inside: avoid; border: none;">
+<!--                                    <t t-if="o.received_by_id.signature">-->
+<!--                                        <div t-raw="'&lt;img style=&quot;width: 40%; height: 20px;&quot; src=&quot;data:image/png;base64,' + str(o.received_by_id.signature) + '&quot;&gt;'" />-->
+<!--                                    </t>-->
                                     <br/>
                                     <hr style="border-top: 2px solid black; width: 80%;"/>
                                     <div style="font-size: 13px; text-align: left;">
@@ -104,7 +101,7 @@
                                         <br/>
                                         <span t-esc="o.received_by_id.display_name or ''"/>
                                         <br/>
-                                        <span t-esc="o.received_by_id.employee_id.emp_id or ''"/>
+                                        <span t-esc="o.received_by_id.employee_id.id or o.received_by_id.employee_id.work_phone or ''"/>
                                     </div>
                                 </td>
                             </tr>
