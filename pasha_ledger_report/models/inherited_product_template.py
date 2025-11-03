@@ -12,26 +12,26 @@ class ProductTemplate(models.Model):
     )
 
 
-    @api.model_create_multi
-    def create(self, vals):
-        if not vals.get('item_code'):
-            categ_id = vals.get('categ_id')
-            if not categ_id:
-                raise ValidationError("Please select a Product Category before saving.")
-            category = self.env['product.category'].browse(categ_id)
-            if not category.code:
-                raise ValidationError(f"Category '{category.name}' has no code defined.")
-            vals['item_code'] = self._generate_next_item_code(category)
-        else:
-            self._validate_item_code_unique(vals['item_code'])
-        return super().create(vals)
-
-    def write(self, vals):
-        if 'item_code' in vals and vals['item_code']:
-            for record in self:
-                if vals['item_code'] != record.item_code:
-                    self._validate_item_code_unique(vals['item_code'])
-        return super().write(vals)
+    # @api.model_create_multi
+    # def create(self, vals):
+    #     if not vals.get('item_code'):
+    #         categ_id = vals.get('categ_id')
+    #         if not categ_id:
+    #             raise ValidationError("Please select a Product Category before saving.")
+    #         category = self.env['product.category'].browse(categ_id)
+    #         if not category.code:
+    #             raise ValidationError(f"Category '{category.name}' has no code defined.")
+    #         vals['item_code'] = self._generate_next_item_code(category)
+    #     else:
+    #         self._validate_item_code_unique(vals['item_code'])
+    #     return super().create(vals)
+    #
+    # def write(self, vals):
+    #     if 'item_code' in vals and vals['item_code']:
+    #         for record in self:
+    #             if vals['item_code'] != record.item_code:
+    #                 self._validate_item_code_unique(vals['item_code'])
+    #     return super().write(vals)
 
     def _validate_item_code_unique(self, item_code):
         """Check uniqueness across *active* products only."""
