@@ -77,7 +77,18 @@ class RequisitionMain(models.Model):
                 ('date_to', '>=', today),
                 ('state', '=', 'approved'),
             ])
-            rec.approved_project_ids = approved_budgets.mapped('project_id')
+            approved_budgets_for_pr = self.env['budget.management'].sudo().search([
+                ('company_id', '=', self.company_id.id),
+                ('budget_type', '=', 'project'),
+                ('date_from', '<=', today),
+                ('date_to', '>=', today),
+                ('state', 'not in', ['cancel', 'closed']),
+            ])
+
+            if rec.requisition_type == 'purchase':
+                rec.approved_project_ids = approved_budgets_for_pr.mapped('project_id')
+            else:
+                rec.approved_project_ids = approved_budgets.mapped('project_id')
 
     is_from_sr_wizard = fields.Boolean(string='Is From SR Wizard', default=False)
 
