@@ -2613,7 +2613,7 @@ class BudgetOtherCostLine(models.Model):
         string='Created Planned Lines'
     )
 
-    has_edit_access = fields.Boolean(default=False, compute='_compute_has_edit_access')
+    has_edit_access = fields.Boolean(compute='_compute_has_edit_access')
 
     @api.depends_context('uid')
     def _compute_has_edit_access(self):
