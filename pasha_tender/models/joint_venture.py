@@ -88,7 +88,7 @@ class JointVenture(models.Model):
             td_line.extend([(0, 0, {
                 'product_id': tenter_line.product_id.id,
                 'quantity': tenter_line.quantity,
-                'estimated_total_cost': tenter_line.estimated_total_cost,
+                # 'estimated_total_cost': tenter_line.estimated_total_cost,
                 'actual_est_total_price': tenter_line.actual_est_total_price,
             }) for tenter_line in tender_obj.tender_line_ids])
 
@@ -131,8 +131,8 @@ class JointVentureLine(models.Model):
     joint_venture_id = fields.Many2one('joint.venture', string='Joint Venture')
     product_id = fields.Many2one(comodel_name='product.product', string='Product', ondelete='restrict', tracking=True)
     quantity = fields.Float(string='Quantity', tracking=True)
-    estimated_total_cost = fields.Float(string='Estimated Cost From APP/DPP/BOM', tracking=True)
-    actual_est_total_price = fields.Float(string='Actual Estimated Total Price', tracking=True)
+    # estimated_total_cost = fields.Float(string='Estimated Cost From APP/DPP/BOM', tracking=True)
+    actual_est_total_price = fields.Float(string='Actual Total Price', tracking=True)
     sharing_type = fields.Selection([
         ('quantity', 'Quantity'),
         ('value', 'Value')
