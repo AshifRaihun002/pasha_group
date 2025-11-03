@@ -161,7 +161,7 @@
                                        options="{'no_create_edit': True, 'no_open': True}"/>
                                 <field name="money_requisition_id" invisible="1"
                                        options="{'no_create_edit': True, 'no_open': True}"/>
-                                <field name="estimated_total_cost_price" force_save="1"/>
+<!--                                <field name="estimated_total_cost_price" force_save="1"/>-->
                                 <field name="actual_est_total_price" force_save="1"/>
                                 <field name="total_quantity" force_save="1"/>
                                 <field name="upcoming_tender_id" readonly="1" force_save="1"/>
@@ -199,7 +199,7 @@
                                         <field name="currency_id" readonly="parent.state in ('purchased','cancel')"
                                                force_save="1" optional="hide"/>
                                         <field name="estimated_unit_cost" column_invisible="1"/>
-                                        <field name="estimated_total_cost" column_invisible="1"/>
+<!--                                        <field name="estimated_total_cost" column_invisible="1"/>-->
                                         <field name="actual_est_unit_price"
                                                readonly="parent.state in ('purchased','cancel')" force_save="1"
                                                optional="show"/>

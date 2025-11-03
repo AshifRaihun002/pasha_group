@@ -67,8 +67,8 @@ class TenderFloating(models.Model):
         ('online', 'Online'),
         ('offline', 'Offline'),
     ], string='Tender Submission Type', default='online', tracking=True)
-    estimated_total_cost_price = fields.Float(
-        string='Estimated Cost Total Price', compute='_compute_estimated_total_cost_price', store=True, tracking=True)
+    # estimated_total_cost_price = fields.Float(
+    #     string='Estimated Cost Total Price', compute='_compute_estimated_total_cost_price', store=True, tracking=True)
     actual_est_total_price = fields.Float(
         string='Actual Total Price', compute='_compute_actual_est_total_price', store=True, tracking=True)
     tender_publication_date = fields.Date(string='Tender Publication Date', tracking=True)
@@ -570,13 +570,13 @@ class TenderFloating(models.Model):
         for rec in self:
             rec.total_quantity = sum([line.quantity for line in rec.tender_line_ids])
 
-    @api.depends('tender_line_ids.estimated_total_cost')
-    def _compute_estimated_total_cost_price(self):
-        for rec in self:
-            total_price = 0.0
-            for line in rec.tender_line_ids:
-                total_price += line.estimated_total_cost
-            rec.estimated_total_cost_price = total_price
+    # @api.depends('tender_line_ids.estimated_total_cost')
+    # def _compute_estimated_total_cost_price(self):
+    #     for rec in self:
+    #         total_price = 0.0
+    #         for line in rec.tender_line_ids:
+    #             total_price += line.estimated_total_cost
+    #         rec.estimated_total_cost_price = total_price
 
     @api.depends('tender_line_ids.actual_est_total_price')
     def _compute_actual_est_total_price(self):
@@ -791,7 +791,7 @@ class TenderFloatingLine(models.Model):
     currency_id = fields.Many2one('res.currency', default=lambda self: self.env.company.currency_id, string='Currency',
                                   tracking=True)
     estimated_unit_cost = fields.Float(string='Estimated Unit Cost From APP/DPP/BOM', tracking=True)
-    estimated_total_cost = fields.Float(string='Estimated Cost From APP/DPP/BOM', tracking=True)
+    # estimated_total_cost = fields.Float(string='Estimated Cost From APP/DPP/BOM', tracking=True)
 
     actual_est_unit_price = fields.Float(string='Unit Price', tracking=True)
     actual_est_total_price = fields.Float(string='Total Price', tracking=True)
@@ -801,13 +801,13 @@ class TenderFloatingLine(models.Model):
         for rec in self:
             rec.uom_id = rec.product_id.uom_id.id
 
-    @api.onchange('quantity', 'estimated_unit_cost')
-    def _onchange_estimated_total_cost(self):
-        for rec in self:
-            if rec.quantity and rec.estimated_unit_cost:
-                rec.estimated_total_cost = rec.quantity * rec.estimated_unit_cost
-            else:
-                rec.estimated_total_cost = 0.0
+    # @api.onchange('quantity', 'estimated_unit_cost')
+    # def _onchange_estimated_total_cost(self):
+    #     for rec in self:
+    #         if rec.quantity and rec.estimated_unit_cost:
+    #             rec.estimated_total_cost = rec.quantity * rec.estimated_unit_cost
+    #         else:
+    #             rec.estimated_total_cost = 0.0
 
     @api.onchange('quantity', 'actual_est_unit_price')
     def _onchange_actual_est_total_price(self):

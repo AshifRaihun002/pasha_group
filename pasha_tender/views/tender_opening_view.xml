@@ -39,7 +39,7 @@
                                 <field name="tender_id" readonly="1" force_save="1"/>
                                 <field name="pe_name" invisible="1"/>
                                 <field name="pe_id"/>
-                                <field name="estimated_total_cost_price"/>
+<!--                                <field name="estimated_total_cost_price"/>-->
                                 <field name="actual_est_total_price"/>
                                 <field name="total_quantity"/>
                             </group>
