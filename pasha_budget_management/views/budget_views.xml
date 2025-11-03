@@ -134,11 +134,11 @@
                                     <field name="product_id" options="{'no_create_edit': True, 'no_create':True}" readonly="1" force_save="1"/>
                                     <field name="item_origin"  />
                                     <field name="specification" />
-                                    <field name="quantity" readonly="1"/>
-                                    <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}" readonly="1"/>
-                                    <field name="unit_price" readonly="1"/>
+                                    <field name="quantity" readonly="1" force_save="1"/>
+                                    <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}" readonly="1" force_save="1"/>
+                                    <field name="unit_price" readonly="1" force_save="1"/>
 <!--                                    <field name="sale_price" invisible="is_section"/>-->
-                                    <field name="subtotal" />
+                                    <field name="subtotal" force_save="1"/>
                                     <button invisible="parent.budget_type == 'product' or parent.state != 'draft'" name="action_open_plan_consumption_wizard" string="Budget Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
 
                                 </list>
@@ -171,10 +171,10 @@
                                     <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"/>
                                     <field name="cost_type" options="{'no_create_edit': True, 'no_create':True}"/>
 
-                                    <field name="account_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                                    <field name="account_id" readonly="not has_edit_access" options="{'no_create_edit': True, 'no_create':True}" force_save="1"/>
 <!--                                    <field name="quantity" readonly="False"/>-->
 <!--                                    <field name="uom_id"/>-->
-                                    <field name="unit_price"/>
+                                    <field name="unit_price" force_save="1"/>
 
                                     <field name="subtotal" readonly="1" column_invisible="parent.budget_type == 'product'"/>
                                     <button invisible="parent.budget_type == 'product' or parent.state != 'draft'" name="action_open_plan_wizard" string="Budget Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
@@ -210,9 +210,9 @@
                             <field name="finish_product_line_ids" readonly="budget_type == 'product' or state != 'draft'">
                                 <list editable="bottom">
                                     <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"/>
-                                    <field name="quantity"/>
-                                    <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}"/>
-                                    <field name="unit_price"/>
+                                    <field name="quantity" force_save="1"/>
+                                    <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}" force_save="1"/>
+                                    <field name="unit_price" force_save="1"/>
                                      <!-- Calculated Fields -->
                                     <field name="sale_price" readonly="1" column_invisible="parent.budget_type == 'product'"/>
 

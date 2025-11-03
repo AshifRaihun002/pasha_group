@@ -1,6 +1,6 @@
 {
     'name': 'Pasha Delivery Chalan',
-    'version': '18.0.1.0.2',
+    'version': '18.0.1.0.3',
     'category': 'Inventory',
     'summary': 'Pasha Delivery Chalan',
     'author': 'Mazharul Islam Bhuiyan',
@@ -9,6 +9,7 @@
         'report/stock_chalan_report.xml',
         'report/stock_chalan_report_template.xml',
         'report/pasha_gate_pass.xml',
+        'report/stock_int_transfer_report_temp.xml',
         'views/inherit_stock_picking_view_form.xml',
     ],
     'installable': True,
