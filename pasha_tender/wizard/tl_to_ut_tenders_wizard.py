@@ -17,15 +17,17 @@ class UpcomingTendersWizard(models.Model):
         for line in self.ut_line_wizard_ids:
             ut_lines.append({
                 'company_id': self.company_id.id,
-                'name': line.name,
+                'pe_id': line.pe_id.id,
                 'bid_package_no': line.bid_package_no,
+                'sub_package_no': line.sub_package_no,
                 'description': line.description,
-                'product_id': line.product_id.id,
+                'capacity': line.capacity,
+                'product_id': line.product_id.id if line.product_id else False,
                 'quantity': line.quantity,
                 'uom_id': line.uom_id.id,
                 'bg_amount': line.bg_amount,
                 'source_of_fund': line.source_of_fund,
-                'estimated_unit_price': line.estimated_unit_price,
+                'estimated_total_price': line.estimated_unit_price,
                 'tender_list_id': line.tender_list_id.id,
             })
 
@@ -50,12 +52,15 @@ class UpcomingTendersWizardLine(models.Model):
     upcoming_tender_id = fields.Many2one(
         'upcoming.tender.wizard', string='Upcoming Tender', ondelete='cascade', tracking=True)
     name = fields.Char(string='PE', tracking=True)
+    pe_id = fields.Many2one('procuring.entity', string='PE Name', tracking=True)
     bid_package_no = fields.Char(string='BID Package', tracking=True)
+    sub_package_no = fields.Char(string='Sub package No', tracking=True)
     description = fields.Char(string='Description of Item', tracking=True)
+    capacity = fields.Char(string='Capacity', tracking=True)
     product_id = fields.Many2one(comodel_name='product.product', string='Product', ondelete='restrict')
     quantity = fields.Float(string='Quantity', tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
     bg_amount = fields.Float(string='Bank Guarantee Amount', tracking=True)
     source_of_fund = fields.Char(string='Source of Fund', tracking=True)
-    estimated_unit_price = fields.Float(string='Estd. Unit Price (BDT)', tracking=True)
+    estimated_unit_price = fields.Float(string='Estd. Price (BDT)', tracking=True)
     tender_list_id = fields.Many2one('tender.list', string='Tender List', tracking=True)

@@ -39,6 +39,7 @@
         "views/tenders_list_views.xml",
         "views/upcoming_tenders_views.xml",
         "views/tender_opening_status_view.xml",
+        "views/procuring_entity.xml",
 
         "wizard/apg_extension_history_view.xml",
         "wizard/bg_extension_view.xml",

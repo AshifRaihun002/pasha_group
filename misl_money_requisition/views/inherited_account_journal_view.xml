@@ -9,6 +9,10 @@
                     <field name="is_local_purchase" invisible="1"/>
                     <field name="is_adjustable_with_iou"/>
                 </xpath>
+
+                <xpath expr="//group/field[@name='company_id']" position="after">
+                    <field name="acc_voucher_type"/>
+                </xpath>
             </field>
         </record>
 

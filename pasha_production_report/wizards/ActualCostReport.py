@@ -43,7 +43,7 @@ class ActualCostPrintReportWizard(models.TransientModel):
                 'format_currency': self._format_currency,
             }
 
-            return self.env.ref('pasha_budget_management.report_action_actual_cost_print_report').report_action(self,
+            return self.env.ref('pasha_production_report.report_action_actual_cost_print_report').report_action(self,
                                                                                                                 data=data)
 
         except Exception as e:

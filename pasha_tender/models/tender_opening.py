@@ -11,6 +11,7 @@ class TenderOpening(models.Model):
     name = fields.Char(string='Name', copy=False, default='New')
     tender_id = fields.Many2one('tender.floating', string='Tender')
     pe_name = fields.Char(related='tender_id.pe_name', store=True)
+    pe_id = fields.Many2one('procuring.entity', related='tender_id.pe_id', store=True, string='Procuring Entity')
     opening_date = fields.Date(string='Opening Date')
     company_id = fields.Many2one('res.company', domain="[('id', '=', company_id)]", string='Company', default=lambda self: self.env.company)
     create_by = fields.Many2one('res.users', string='Created By', default=lambda self: self.env.user)
@@ -81,7 +82,8 @@ class TenderOpening(models.Model):
                 'opening_date': rec.opening_date,
                 'company_id': rec.company_id.id,
                 'tender_id': rec.tender_id.id,
-                'name': rec.pe_name,
+                # 'name': rec.pe_name,
+                'pe_id': rec.pe_id.id,
                 'quantity': rec.total_quantity,
                 'tender_opening_id': rec.id,
                 'tender_opening_status_line_ids': [(0, 0, {
@@ -94,7 +96,7 @@ class TenderOpening(models.Model):
     def button_re_tender(self):
         self.ensure_one()
         tf = self.env['tender.floating'].sudo().create({
-            'pe_name': self.pe_name,
+            'pe_id': self.pe_id.id or False,
             'client_id': self.tender_id.client_id.id,
         })
 
@@ -108,10 +110,12 @@ class TenderOpeningLine(models.Model):
     _description = 'Tender Opening Line'
 
     all_tenders_id = fields.Many2one('all.tenders', string='All APP')
+    type = fields.Selection([('distribution', 'Distribution Transformer'), ('power', 'Power Transformer')], string='Type',
+                            default='distribution')
     tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening')
     bidder_id = fields.Many2one('res.partner', string='Bidder')
-    quoted_price = fields.Float(string='Quoted Price')
-    unit_price = fields.Float(string='Unit Price')
+    quoted_price = fields.Float(string='Total Quoted Price')
+    unit_price = fields.Float(string='Quoted Unit Price')
     total_evaluated_loss_capital_price = fields.Float(string='Total Evaluated Loss Capitalization',
                                                       compute='_compute_total_evaluated_loss_capital_price', store=True)
     estimated_amount = fields.Float(string='Estimated Amount')
@@ -126,6 +130,47 @@ class TenderOpeningLine(models.Model):
     avg_sell_price = fields.Float(string='Average Sell Price')
     evaluated_unit_price = fields.Float(string='Evaluated Unit Price', compute='_compute_evaluated_unit_price', store=True)
     evaluated_total_price = fields.Float(string='Evaluated Total Price', compute='_compute_evaluated_total_price', store=True)
+    dollar = fields.Float(string='Dollar')
+    nll_dollar = fields.Float(string='NLL/W $')
+    ll_dollar = fields.Float(string='LL/W $')
+    nll = fields.Float(string='NLL')
+    fll = fields.Float(string='FLL')
+    nl = fields.Float(string='NL', compute='_compute_nl', store=True, default=0.0)
+    fl = fields.Float(string='FL', compute='_compute_fl', store=True, default=0.0)
+    total_loss_price = fields.Float(string='Total Loss Price', compute='_compute_total_loss_price', store=True, default=0.0)
+    uni_capitalization_price = fields.Float(string='Unit Capitalization Price', compute='_compute_unit_capitalization_price', store=True, default=0.0)
+
+    @api.depends('type', 'dollar', 'nll_dollar', 'nll')
+    def _compute_nl(self):
+        for rec in self:
+            if rec.type == 'power':
+                if rec.dollar and rec.nll_dollar and rec.nll:
+                    rec.nl = (rec.nll * 1000 * rec.dollar * rec.nll_dollar)
+                else:
+                    rec.nl = 0.0
+            else:
+                rec.nl = 0.0
+
+    @api.depends('type', 'dollar', 'll_dollar', 'fll')
+    def _compute_fl(self):
+        for rec in self:
+            if rec.type == 'power':
+                if rec.dollar and rec.ll_dollar and rec.fll:
+                    rec.fl = (rec.fll * 1000 * rec.dollar * rec.ll_dollar)
+                else:
+                    rec.fl = 0.0
+            else:
+                rec.fl = 0.0
+
+    @api.depends('nl', 'fl')
+    def _compute_total_loss_price(self):
+        for rec in self:
+            rec.total_loss_price = rec.nl + rec.fl
+
+    @api.depends('total_loss_price', 'unit_price')
+    def _compute_unit_capitalization_price(self):
+        for rec in self:
+            rec.uni_capitalization_price = rec.total_loss_price + rec.unit_price
 
     @api.depends('iron_loss', 'copper_loss', 'avg_sell_price')
     def _compute_evaluated_unit_price(self):
@@ -143,11 +188,15 @@ class TenderOpeningLine(models.Model):
             else:
                 rec.evaluated_total_price = 0
 
-    @api.depends('quoted_price', 'evaluated_total_price')
+    @api.depends('quoted_price', 'evaluated_total_price', 'type', 'tender_opening_id.total_quantity')
     def _compute_total_evaluated_loss_capital_price(self):
         for rec in self:
-            if rec.quoted_price or rec.evaluated_total_price:
-                rec.total_evaluated_loss_capital_price = rec.quoted_price + rec.evaluated_total_price
+            if rec.type == 'distribution':
+                if rec.quoted_price or rec.evaluated_total_price:
+                    rec.total_evaluated_loss_capital_price = rec.quoted_price + rec.evaluated_total_price
+            elif rec.type == 'power':
+                if rec.tender_opening_id.total_quantity and rec.uni_capitalization_price:
+                    rec.total_evaluated_loss_capital_price = rec.tender_opening_id.total_quantity * rec.uni_capitalization_price
             else:
                 rec.total_evaluated_loss_capital_price = 0
 

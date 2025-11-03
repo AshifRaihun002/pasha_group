@@ -10,42 +10,47 @@ class SalesReportWizard(models.TransientModel):
     _description = 'Sales Delivery Report'
 
     def _default_from_date(self):
-        """Default from_date to current fiscal year start"""
         fiscal_start, fiscal_end = get_fiscal_year(fields.Date.today())
         return fiscal_start
 
     def _default_to_date(self):
-        """Default to_date to current fiscal year end"""
         fiscal_start, fiscal_end = get_fiscal_year(fields.Date.today())
         return fiscal_end
 
     from_date = fields.Date(string='From Date', required=True, default=_default_from_date)
     to_date = fields.Date(string='To Date', required=True, default=_default_to_date)
-    product_ids = fields.Many2many('product.product', string='Products', required=True)
-    project_ids = fields.Many2many('project.project', string='Projects')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     project_ids = fields.Many2many(
         'project.project',
         string='Projects',
         domain="[('company_id', '=', company_id)]",
-        help="If left empty, report will include all projects for the selected company."
+        help="Select one or more projects. The products available under those projects will be filtered automatically."
     )
 
-    @api.onchange('product_ids', 'company_id')
-    def _onchange_product_ids(self):
-        """Filter project_ids dynamically based on selected products and company."""
-        if self.product_ids:
-            project_ids = self.env['sale.order.line'].sudo().search([
-                ('product_id', 'in', self.product_ids.ids),
+    product_ids = fields.Many2many(
+        'product.product',
+        string='Products',
+        required=True,
+        help="Select one or more products related to the selected projects."
+    )
+
+    @api.onchange('project_ids', 'company_id')
+    def _onchange_project_ids(self):
+        if self.project_ids:
+            product_ids = self.env['sale.order.line'].sudo().search([
+                ('order_id.project_id', 'in', self.project_ids.ids),
                 ('order_id.state', 'in', ['sale', 'done']),
                 ('order_id.company_id', '=', self.company_id.id),
-                ('order_id.project_id', '!=', False),
-            ]).mapped('order_id.project_id')
-            self.project_ids = project_ids # need comment not to be auto selected of all filtered project
-            return {'domain': {'project_ids': [('id', 'in', project_ids.ids)]}}
+                ('product_id', '!=', False),
+            ]).mapped('product_id')
+            self.product_ids = product_ids
+            return {'domain': {'product_ids': [('id', 'in', product_ids.ids)]}}
         else:
-            all_projects = self.env['project.project'].search([('company_id', '=', self.company_id.id)])
-            return {'domain': {'project_ids': [('id', 'in', all_projects.ids)]}}
+            # If no project selected, show all company products
+            all_products = self.env['product.product'].search([
+                ('company_id', '=', self.company_id.id)
+            ])
+            return {'domain': {'product_ids': [('id', 'in', all_products.ids)]}}
 
     def _get_fiscal_year_periods(self):
         """Generate fiscal year periods between from_date and to_date"""
@@ -53,14 +58,10 @@ class SalesReportWizard(models.TransientModel):
         current_date = self.from_date
 
         while current_date <= self.to_date:
-            # Get fiscal year for current date using get_fiscal_year utility
             fiscal_start, fiscal_end = get_fiscal_year(current_date)
-
-            # Determine the actual start and end dates for this period
             period_start = max(self.from_date, fiscal_start)
             period_end = min(self.to_date, fiscal_end)
 
-            # Create period key
             start_month = period_start.strftime('%B').lower()
             start_year = period_start.year
             end_month = period_end.strftime('%B').lower()
@@ -78,8 +79,6 @@ class SalesReportWizard(models.TransientModel):
                 'end_date': period_end,
                 'fiscal_year': f"FY{fiscal_start.year}-{fiscal_end.year}"
             }
-
-            # Move to next fiscal year
             current_date = fiscal_end + timedelta(days=1)
 
         return periods
@@ -98,9 +97,9 @@ class SalesReportWizard(models.TransientModel):
             period_start = datetime.combine(period_data['start_date'], datetime.min.time())
             period_end = datetime.combine(period_data['end_date'], datetime.max.time())
 
-            for product in self.product_ids:
-                # for project in self.project_ids:
-                for project in projects:
+            for project in projects:
+                # For each selected project, process its products
+                for product in self.product_ids:
                     domain = [
                         ('product_id', '=', product.id),
                         ('order_id.state', 'in', ['sale', 'done']),
@@ -158,8 +157,10 @@ class SalesReportWizard(models.TransientModel):
                                     '%d/%m/%Y') if first_schedule_line and first_schedule_line.delivery_date else ''
                                 product_unit_id = lines[-1].product_uom.name
 
-                    result[period_key][product.display_name].append({
+                    # result[period_key][product.display_name].append({
+                    result[period_key][project.name].append({
                         'project_name': project.name,
+                        'product_name': product.display_name,
                         'contract_date': contract_date,
                         'last_delivery_date': last_delivery_date,
                         'last_delivery_date_100': last_delivery_date_100,

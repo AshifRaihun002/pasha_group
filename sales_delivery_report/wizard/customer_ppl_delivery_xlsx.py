@@ -6,41 +6,61 @@ from datetime import datetime
 class DeliverySummaryXlsxReport(models.AbstractModel):
     _name = 'report.sales_delivery_report.customer_ppl_delivery_report'
     _inherit = 'report.report_xlsx.abstract'
-    _description = 'Customer and Project-wise Delivery Summary XLSX'
+    _description = 'Customer and Project-wise Delivery Summary XLSX (Filtered by Product Template)'
 
     def generate_xlsx_report(self, workbook, data, wizard):
         date_from = datetime.strptime(data['date_from'], '%Y-%m-%d')
         date_to = datetime.strptime(data['date_to'], '%Y-%m-%d')
         company_id = data['company_id']
+        report_data = data.get('report_data', {})
 
         worksheet = workbook.add_worksheet("Summary Report")
 
         # Styles
         title_format = workbook.add_format({'bold': True, 'font_size': 14, 'align': 'center'})
-        header_format = workbook.add_format({'bold': True, 'bg_color': '#F4B084', 'border': 1, 'align': 'center', 'text_wrap': True})
-        header_sub_format = workbook.add_format({'bold': True, 'bg_color': '#DDEBF7', 'border': 1, 'align': 'center', 'text_wrap': True})
+        header_format = workbook.add_format({
+            'bold': True, 'bg_color': '#F4B084', 'border': 1, 'align': 'center', 'text_wrap': True
+        })
+        header_sub_format = workbook.add_format({
+            'bold': True, 'bg_color': '#DDEBF7', 'border': 1, 'align': 'center', 'text_wrap': True
+        })
         cell_format = workbook.add_format({'border': 1, 'align': 'right'})
         total_format = workbook.add_format({'bold': True, 'bg_color': '#FFFF99', 'align': 'right', 'border': 1})
         text_center = workbook.add_format({'align': 'center', 'border': 1})
         text_left = workbook.add_format({'align': 'left', 'border': 1})
 
+        # ------------------ Report Header ------------------
         row = 0
         worksheet.merge_range(row, 0, row, 4, "Date", header_format)
         worksheet.merge_range(row, 5, row, 6, datetime.today().strftime('%d/%m/%Y'), header_format)
         row += 1
-        worksheet.merge_range(row, 0, row, 25, f"Total Delivery & Stock Summary ({date_from.year}-{date_to.year})", title_format)
+        worksheet.merge_range(row, 0, row, 25,
+                              f"Total Delivery & Stock Summary ({date_from.year}-{date_to.year})", title_format)
         row += 2
 
+        # ------------------ Fetch Data ------------------
         OrderLine = self.env['sale.order.line'].sudo()
         StockLine = self.env['stock.picking.inspection.line'].sudo()
+
+        # --- Filter strictly by selected Product Template ---
+        product_template_id = wizard.product_id.id
+        product_variants = self.env['product.product'].sudo().search([
+            ('product_tmpl_id', '=', product_template_id)
+        ])
 
         lines = OrderLine.search([
             ('order_id.date_order', '>=', date_from),
             ('order_id.date_order', '<=', date_to),
             ('order_id.state', 'in', ['sale', 'done']),
-            ('order_id.company_id', '=', company_id)
+            ('order_id.company_id', '=', company_id),
+            ('product_id', 'in', product_variants.ids)
         ])
 
+        if not lines:
+            worksheet.write(row, 0, "No records found for the selected product and date range.", text_left)
+            return
+
+        # ------------------ Data Aggregation ------------------
         product_map = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: {
             'contract_qty': 0,
             'inspected': 0,
@@ -65,6 +85,7 @@ class DeliverySummaryXlsxReport(models.AbstractModel):
             contract['inspected'] += inspected_qty
             contract['remaining'] = contract['contract_qty'] - contract['delivered']
 
+        # ------------------ Grouping Partners & Projects ------------------
         partners_projects = defaultdict(list)
         for product in product_map:
             for partner in product_map[product]:
@@ -72,6 +93,7 @@ class DeliverySummaryXlsxReport(models.AbstractModel):
                     if project not in partners_projects[partner]:
                         partners_projects[partner].append(project)
 
+        # ------------------ Write Headers ------------------
         left_headers = ['Product Variant Name / Item', 'Description / Size']
         col = 0
         for h in left_headers:
@@ -81,7 +103,8 @@ class DeliverySummaryXlsxReport(models.AbstractModel):
         start_col = 2
         for partner in sorted(partners_projects):
             num_projects = len(partners_projects[partner])
-            worksheet.merge_range(row, start_col, row, start_col + (4 * num_projects - 1), f"Customer: {partner}", header_format)
+            worksheet.merge_range(row, start_col, row, start_col + (4 * num_projects - 1),
+                                  f"Customer: {partner}", header_format)
             start_col += 4 * num_projects
 
         row += 1
@@ -101,16 +124,20 @@ class DeliverySummaryXlsxReport(models.AbstractModel):
                 worksheet.write(row, col + 3, 'Remaining', header_sub_format)
                 col += 4
 
-        worksheet.merge_range(row - 2, col, row, col, 'Total Contract Qty.', header_format); col += 1
-        worksheet.merge_range(row - 2, col, row, col, 'Total Inspected', header_format); col += 1
-        worksheet.merge_range(row - 2, col, row, col, 'Total Delivered', header_format); col += 1
-        worksheet.merge_range(row - 2, col, row, col, 'Total Remaining', header_format); col += 1
+        worksheet.merge_range(row - 2, col, row, col, 'Total Contract Qty.', header_format)
+        col += 1
+        worksheet.merge_range(row - 2, col, row, col, 'Total Inspected', header_format)
+        col += 1
+        worksheet.merge_range(row - 2, col, row, col, 'Total Delivered', header_format)
+        col += 1
+        worksheet.merge_range(row - 2, col, row, col, 'Total Remaining', header_format)
+        col += 1
 
+        # ------------------ Write Data ------------------
         row += 1
         col_start = 2
         total_data_columns = col - col_start
         final_totals = [0] * total_data_columns
-
         summary_totals = {'contract_qty': 0, 'inspected': 0, 'delivered': 0, 'remaining': 0}
 
         for product, partner_map in product_map.items():
@@ -156,7 +183,7 @@ class DeliverySummaryXlsxReport(models.AbstractModel):
 
             row += 1
 
-        # Final Grand Total Row
+        # ------------------ Grand Total Row ------------------
         worksheet.write(row, 0, 'Total =', total_format)
         worksheet.write(row, 1, '', total_format)
 
@@ -171,4 +198,5 @@ class DeliverySummaryXlsxReport(models.AbstractModel):
         worksheet.write(row, summary_col_idx + 2, summary_totals['delivered'], total_format)
         worksheet.write(row, summary_col_idx + 3, summary_totals['remaining'], total_format)
 
+        # ------------------ Freeze header rows ------------------
         worksheet.freeze_panes(4, 2)

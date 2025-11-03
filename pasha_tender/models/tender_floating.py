@@ -10,6 +10,7 @@ class TenderFloating(models.Model):
     _description = 'Tender Floating Information'
     _order = 'id desc'
     _inherit = ['mail.thread', 'mail.activity.mixin']
+    _rec_names_search = ['name', 'pe_id', 'bid_package_no', 'lot_no', 'sub_package_no', 'client_id', 'tender_name']
 
     name = fields.Char(string='Reference', default="New", copy=False, tracking=True)
     company_id = fields.Many2one(
@@ -21,6 +22,7 @@ class TenderFloating(models.Model):
         tracking=True
     )
     pe_name = fields.Char(string='PE Name', tracking=True)
+    pe_id = fields.Many2one('procuring.entity', string='PE', tracking=True)
     bid_package_no = fields.Char(string='BID Package', tracking=True)
     lot_no = fields.Char(string='Lot No', tracking=True)
     sub_package_no = fields.Char(string='Sub package No', tracking=True)
@@ -140,6 +142,8 @@ class TenderFloating(models.Model):
     completion_certificate = fields.Binary(string='Completion Certificate', tracking=True)
     all_tenders_id = fields.Many2one('all.tenders', string='All Tender')
     upcoming_tender_id = fields.Many2one('upcoming.tender', string='Upcoming Tender')
+    delivery_schedule_file = fields.Binary(string='Delivery Schedule File')
+    price_schedule_file = fields.Binary(string='Price Schedule File')
 
     def action_send_tender_mail(self):
         self.ensure_one()
@@ -183,6 +187,28 @@ class TenderFloating(models.Model):
                 'name': 'Insurance',
                 'type': 'binary',
                 'datas': self.insurance,
+                'res_model': self._name,
+                'res_id': self.id,
+                'mimetype': 'application/pdf',
+            })
+            attachments.append(attachment.id)
+
+        if self.delivery_schedule_file:
+            attachment = IrAttachment.create({
+                'name': 'Delivery Schedule File',
+                'type': 'binary',
+                'datas': self.delivery_schedule_file,
+                'res_model': self._name,
+                'res_id': self.id,
+                'mimetype': 'application/pdf',
+            })
+            attachments.append(attachment.id)
+
+        if self.price_schedule_file:
+            attachment = IrAttachment.create({
+                'name': 'Price Schedule File',
+                'type': 'binary',
+                'datas': self.price_schedule_file,
                 'res_model': self._name,
                 'res_id': self.id,
                 'mimetype': 'application/pdf',
@@ -502,6 +528,19 @@ class TenderFloating(models.Model):
             'context': {'create': False, 'delete': False}
         }
 
+    def button_create_bank_guarantee(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Bank Guarantee',
+            'view_mode': 'form',
+            'res_model': 'bank.guarantee',
+            'target': 'current',
+            'context': {
+                'default_tender_id': self.id,
+            }
+        }
+
     def action_view_tender_opening(self):
         self.ensure_one()
         return {
@@ -818,7 +857,7 @@ class TenderDeliverySchedule(models.Model):
                 raise ValidationError(_("Contract date is required to calculate delivery date."))
 
             if rec.tender_id.contract_date and rec.days:
-                rec.delivery_date = rec.tender_id.contract_date + timedelta(days=rec.days)
+                rec.delivery_date = rec.tender_id.contract_date + timedelta(days=(rec.days - 1))
             else:
                 rec.delivery_date = False
 

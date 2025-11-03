@@ -29,12 +29,12 @@ class LDReportXlsx(models.AbstractModel):
         row += 1
         worksheet.write(row, 0, "Project ID or Package No:", bold)
         worksheet.write(row, 1, wizard.project_id.name)
-        worksheet.write(row, 8, "Date:", bold)
-        worksheet.write(row, 9, datetime.today().strftime("%d-%m-%Y"))
+        worksheet.write(row, 9, "Date:", bold)
+        worksheet.write(row, 10, datetime.today().strftime("%d-%m-%Y"))
         row += 2
 
         worksheet.merge_range(row, 0, row, 4, "Contractual Details", section_header)
-        worksheet.merge_range(row, 5, row, 9, "LD Details", section_header)
+        worksheet.merge_range(row, 5, row, 10, "LD Details", section_header)
         row += 1
 
         headers = [
@@ -47,6 +47,7 @@ class LDReportXlsx(models.AbstractModel):
             "Delay Days",
             "Delivered Qty",
             "Total LD Amount in USD",
+            "Chalnan No",
             "Warehouse Name"
         ]
         for col, h in enumerate(headers):
@@ -115,6 +116,7 @@ class LDReportXlsx(models.AbstractModel):
                             'delay_days': delay_days,
                             'delivered_qty': qty_to_consume,
                             'ld_amount': ld_amount,
+                            'challan_ref': picking.challan_ref if picking.challan_ref else '',
                             'warehouse': picking.picking_type_id.warehouse_id.name or ''
                         })
                         remaining_sched_qty -= qty_to_consume
@@ -132,7 +134,8 @@ class LDReportXlsx(models.AbstractModel):
                     worksheet.write_number(row, 6, line['delay_days'], center)
                     worksheet.write_number(row, 7, line['delivered_qty'], right)
                     worksheet.write_number(row, 8, line['ld_amount'], money)
-                    worksheet.write(row, 9, line['warehouse'], center)
+                    worksheet.write(row, 9, line['challan_ref'], center)
+                    worksheet.write(row, 10, line['warehouse'], center)
                     row += 1
 
                 if len(group_list) > 1:
@@ -148,6 +151,7 @@ class LDReportXlsx(models.AbstractModel):
             worksheet.write(row, 6, f"Subtotal: {product.display_name}", bold)
             worksheet.write_number(row, 7, variant_total_qty, bold)
             worksheet.write_number(row, 8, variant_total_ld, money)
+            worksheet.set_row(row, 27)
             row += 1
 
             total_grand_qty += variant_total_qty
