@@ -171,10 +171,10 @@
                                     <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"/>
                                     <field name="cost_type" options="{'no_create_edit': True, 'no_create':True}"/>
 
-                                    <field name="account_id" readonly="not has_edit_access" options="{'no_create_edit': True, 'no_create':True}"/>
+                                    <field name="account_id" readonly="not has_edit_access" options="{'no_create_edit': True, 'no_create':True}" force_save="1"/>
 <!--                                    <field name="quantity" readonly="False"/>-->
 <!--                                    <field name="uom_id"/>-->
-                                    <field name="unit_price"/>
+                                    <field name="unit_price" force_save="1"/>
 
                                     <field name="subtotal" readonly="1" column_invisible="parent.budget_type == 'product'"/>
                                     <button invisible="parent.budget_type == 'product' or parent.state != 'draft'" name="action_open_plan_wizard" string="Budget Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
