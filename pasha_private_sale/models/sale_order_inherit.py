@@ -221,11 +221,6 @@ We are one of the leading manufacturers and suppliers of Transformers, Switchgea
                 'mimetype': 'application/pdf',
             })
 
-            self.message_post(
-                body=f"Offer Quotation for {self.partner_id.name} generated and attached on {fields.Date.today()}.",
-                attachment_ids=[attachment.id],
-            )
-
             # Validate user permissions before opening wizard
             current_stage = rec.sales_stage_id
             next_stage = self.env['sales.stage'].search([('is_negotiation', '=', True)], limit=1)
@@ -238,9 +233,11 @@ We are one of the leading manufacturers and suppliers of Transformers, Switchgea
                 'default_use_template': True,
                 'default_template_id': template_id.id,
                 'default_composition_mode': 'comment',
-                'default_email_to': self.partner_id.email,
+                'default_partner_ids': [(6, 0, [self.partner_id.id])] if self.partner_id else [],
                 'default_attachment_ids': [(6, 0, [attachment.id])],
                 'is_offer_wizard': True,  # Flag to identify this is the offer wizard
+                'active_model': self._name,
+                'active_ids': self.ids,
             }
 
             return {
