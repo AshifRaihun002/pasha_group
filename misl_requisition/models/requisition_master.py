@@ -77,16 +77,14 @@ class RequisitionMain(models.Model):
                 ('date_to', '>=', today),
                 ('state', '=', 'approved'),
             ])
-            approved_budgets_for_pr = self.env['budget.management'].sudo().search([
+            approved_budgets_for_pr = self.env['project.project'].sudo().search([
                 ('company_id', '=', self.company_id.id),
-                ('budget_type', '=', 'project'),
-                ('date_from', '<=', today),
-                ('date_to', '>=', today),
-                ('state', 'not in', ['cancel', 'closed']),
+                ('date_start', '<=', today),
+                ('date', '>=', today),
             ])
 
             if rec.requisition_type == 'purchase':
-                rec.approved_project_ids = approved_budgets_for_pr.mapped('project_id')
+                rec.approved_project_ids = approved_budgets_for_pr.ids
             else:
                 rec.approved_project_ids = approved_budgets.mapped('project_id')
 
