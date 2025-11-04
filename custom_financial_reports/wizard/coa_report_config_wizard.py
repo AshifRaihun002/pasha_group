@@ -28,7 +28,7 @@ class AccParticularReportWizard(models.TransientModel):
         data_sql = """
                     SELECT jsonb_extract_path_text(final_tbl.acc_name, 'en_US') as acc_name, final_tbl.acc_code AS acc_code, jsonb_extract_path_text(final_tbl.parent_coa_name, 'en_US') as parent_coa_name, final_tbl.title, COALESCE(sub_tbl.rec_title, '') AS rec_title, final_tbl.title_count, COALESCE(sub_tbl.rec_title_count, 0) AS rec_title_count 
                     FROM(
-                        SELECT coa.id AS account_id, coa.name AS acc_name, parent_coa.name AS parent_coa_name, coa.code_store AS acc_code, coa.parent_id AS parent_id,
+                        SELECT coa.id AS account_id, coa.name AS acc_name, parent_coa.name AS parent_coa_name, (jsonb_each_text(coa.code_store)).value AS acc_code, coa.parent_id AS parent_id,
                         array_to_string(array_agg(main_tbl.name), chr(10)) AS title, COUNT(main_tbl.name) AS title_count
                         FROM account_account coa
                         JOIN (
@@ -41,7 +41,7 @@ class AccParticularReportWizard(models.TransientModel):
                         ) main_tbl ON main_tbl.account_id = coa.id
                         LEFT JOIN account_account parent_coa ON parent_coa.id = coa.parent_id
                         GROUP BY coa.id, coa.parent_id, coa.code_store, coa.name, parent_coa.name
-                        ORDER BY coa.name, coa.code_store ASC
+                        ORDER BY coa.name, (jsonb_each_text(coa.code_store)).value ASC
                     ) final_tbl
                     LEFT JOIN(
                         SELECT coa2.id AS acc_id, array_to_string(array_agg(acpl.name),  chr(10)) AS rec_title, COUNT(acpl.name) AS rec_title_count

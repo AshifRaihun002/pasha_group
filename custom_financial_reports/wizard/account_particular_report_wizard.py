@@ -327,7 +327,7 @@ class AccParticularReportWizard(models.TransientModel):
 
         if type in ('BL'):
             data_bl_detail_sql = """
-                            SELECT main_tbl.notes, main_tbl.name, main_tbl.p_code, main_tbl.include_op, CONCAT(coa.code_store, ' ', jsonb_extract_path_text(coa.name,'en_US')) AS acc_name, COALESCE(SUM(main_tbl.op_amt), 0) AS op_amt, COALESCE(SUM(main_tbl.amt), 0) AS amt {3}
+                            SELECT main_tbl.notes, main_tbl.name, main_tbl.p_code, main_tbl.include_op, CONCAT((jsonb_each_text(coa.code_store)).value, ' ', jsonb_extract_path_text(coa.name,'en_US')) AS acc_name, COALESCE(SUM(main_tbl.op_amt), 0) AS op_amt, COALESCE(SUM(main_tbl.amt), 0) AS amt {3}
                             FROM account_account coa
                             JOIN (
                                 SELECT acpl.name AS name, acpl.code AS p_code, acpl.notes AS notes, COALESCE(acpl.include_op_balance, 'False') AS include_op, acpld.account_id AS account_id,
@@ -357,7 +357,7 @@ class AccParticularReportWizard(models.TransientModel):
 
         if type in ('BL', 'PL'):
             data_pl_detail_sql = """
-                            SELECT main_tbl.notes, main_tbl.name, main_tbl.p_code, main_tbl.include_op, CONCAT(coa.code_store, ' ', jsonb_extract_path_text(coa.name,'en_US')) AS acc_name, COALESCE(SUM(main_tbl.op_amt), 0) AS op_amt, COALESCE(SUM(main_tbl.amt), 0) AS amt {3}
+                            SELECT main_tbl.notes, main_tbl.name, main_tbl.p_code, main_tbl.include_op, CONCAT((jsonb_each_text(coa.code_store)).value, ' ', jsonb_extract_path_text(coa.name,'en_US')) AS acc_name, COALESCE(SUM(main_tbl.op_amt), 0) AS op_amt, COALESCE(SUM(main_tbl.amt), 0) AS amt {3}
                             FROM account_account coa
                             JOIN (
                                 SELECT acpl.name AS name, acpl.code AS p_code, acpl.notes AS notes, COALESCE(acpl.include_op_balance, 'False') AS include_op, acpld.account_id AS account_id,
