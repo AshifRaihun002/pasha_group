@@ -1,3 +1,5 @@
+from email.policy import default
+
 from openpyxl.styles.builtins import total
 import io
 import json
@@ -301,9 +303,86 @@ class BudgetManagement(models.Model):
             self.date_from = self.project_id.date_start
             self.date_to = self.project_id.date
 
+    # @api.onchange('sale_order_id')
+    # def _onchange_sale_order(self):
+    #     if  self.budget_type == 'project' and self.sale_order_id:
+    #         self.raw_material_line_ids = False
+    #         self.finish_product_line_ids = False
+    #         self.other_product_line_ids = False
+    #
+    #         # Dictionary to aggregate raw materials by product
+    #         raw_materials = {}
+    #         finish_lines = []
+    #         other_product_lines = []
+    #
+    #         for order_line in self.sale_order_id.order_line:
+    #             if order_line.product_id and order_line.product_id.bom_ids:
+    #                 # Get BOM for the product
+    #                 bom = self.env['mrp.bom'].search([
+    #                     ('product_tmpl_id', '=', order_line.product_id.product_tmpl_id.id),
+    #                     ('type', '=', 'normal')
+    #                 ], limit=1)
+    #
+    #                 if bom:
+    #                     finish_product_cost = 0
+    #                     # Calculate raw materials and track finish product cost
+    #                     for bom_line in bom.bom_line_ids:
+    #                         key = (bom_line.product_id.id, bom_line.product_uom_id.id)
+    #                         component_cost = bom_line.product_qty * order_line.product_uom_qty * bom_line.product_id.standard_price
+    #                         finish_product_cost += component_cost
+    #
+    #                         if key in raw_materials:
+    #                             raw_materials[key]['quantity'] += bom_line.product_qty * order_line.product_uom_qty
+    #                             raw_materials[key]['component_cost'] += component_cost
+    #                         else:
+    #                             raw_materials[key] = {
+    #                                 'product_id': bom_line.product_id.id,
+    #                                 'item_origin': bom_line.product_id.item_origin,
+    #                                 'specification': bom_line.product_id.default_code,
+    #                                 'uom_id': bom_line.product_uom_id.id,
+    #                                 'quantity': bom_line.product_qty * order_line.product_uom_qty,
+    #                                 'unit_price': bom_line.product_id.standard_price,
+    #                                 'sale_price': bom_line.product_id.list_price,
+    #                                 'component_cost': component_cost
+    #                             }
+    #
+    #                 # Add finish product line with calculated cost
+    #                 finish_lines.append((0, 0, {
+    #                     'product_id': order_line.product_id.id,
+    #                     'quantity': order_line.product_uom_qty,
+    #                     'uom_id': order_line.product_uom.id,
+    #                     'unit_price': finish_product_cost / order_line.product_uom_qty if order_line.product_uom_qty else 0,
+    #                     'sale_price': order_line.price_unit,
+    #                     'margin_price': 0
+    #                 }))
+    #             else:
+    #                 other_product_lines.append((0, 0, {
+    #                     'product_id': order_line.product_id.id,
+    #                     'quantity': order_line.product_uom_qty,
+    #                     'uom_id': order_line.product_uom.id,
+    #                     'unit_price': order_line.product_id.standard_price,
+    #                     # 'sale_price': order_line.price_unit,
+    #                     # 'margin_price': 0
+    #                 }))
+    #
+    #         # Create merged raw material lines
+    #         raw_lines = [(0, 0, {
+    #             'product_id': vals['product_id'],
+    #             'item_origin': vals['item_origin'],
+    #             'quantity': vals['quantity'],
+    #             'specification': vals['specification'],
+    #             'uom_id': vals['uom_id'],
+    #             'unit_price': vals['unit_price'],
+    #             'sale_price': vals['sale_price']
+    #         }) for vals in raw_materials.values()]
+    #
+    #         self.raw_material_line_ids = raw_lines
+    #         self.finish_product_line_ids = finish_lines
+    #         self.other_product_line_ids = other_product_lines
+
     @api.onchange('sale_order_id')
     def _onchange_sale_order(self):
-        if  self.budget_type == 'project' and self.sale_order_id:
+        if self.budget_type == 'project' and self.sale_order_id:
             self.raw_material_line_ids = False
             self.finish_product_line_ids = False
             self.other_product_line_ids = False
@@ -313,70 +392,194 @@ class BudgetManagement(models.Model):
             finish_lines = []
             other_product_lines = []
 
+            def get_all_raw_materials(product, quantity, uom, processed_combinations=None):
+                """Recursively get all raw materials from BOM, including semi-finished components"""
+                if processed_combinations is None:
+                    processed_combinations = set()
+
+                total_cost = 0
+                bom = self.env['mrp.bom'].search([
+                    ('product_tmpl_id', '=', product.product_tmpl_id.id),
+                    ('type', '=', 'normal')
+                ], limit=1)
+
+                if not bom:
+                    return total_cost
+
+                # Avoid infinite recursion by tracking processed combinations
+                combo_key = (product.id, quantity, uom.id)
+                if combo_key in processed_combinations:
+                    return total_cost
+                processed_combinations.add(combo_key)
+
+                # Convert the input quantity to BOM product UOM
+                if uom != bom.product_uom_id:
+                    quantity_in_bom_uom = uom._compute_quantity(quantity, bom.product_uom_id)
+                else:
+                    quantity_in_bom_uom = quantity
+
+                # Calculate how many BOM units are needed
+                bom_units_needed = quantity_in_bom_uom / bom.product_qty
+
+                for bom_line in bom.bom_line_ids:
+                    component_product = bom_line.product_id
+
+                    # Calculate component quantity using BOM line UOM (don't convert to product UOM)
+                    component_qty = bom_line.product_qty * bom_units_needed
+                    component_uom = bom_line.product_uom_id  # Use the UOM as defined in BOM line
+
+                    if component_product.bom_ids:
+                        # Recursively process semi-finished component and accumulate cost
+                        component_cost = get_all_raw_materials(
+                            component_product, component_qty, component_uom, processed_combinations
+                        )
+                        total_cost += component_cost
+                    else:
+                        # Raw material - calculate cost and add to aggregation
+                        # Use the component quantity and UOM as defined in BOM line
+                        component_cost = component_qty * component_product.standard_price
+                        total_cost += component_cost
+
+                        key = (component_product.id, component_uom.id)
+                        if key in raw_materials:
+                            raw_materials[key]['quantity'] += component_qty
+                            raw_materials[key]['component_cost'] += component_cost
+                        else:
+                            raw_materials[key] = {
+                                'product_id': component_product.id,
+                                'item_origin': component_product.item_origin,
+                                'specification': component_product.default_code,
+                                'uom_id': component_uom.id,  # Use BOM line UOM
+                                'quantity': component_qty,  # Quantity in BOM line UOM
+                                'unit_price': component_product.standard_price,
+                                'sale_price': component_product.list_price,
+                                'component_cost': component_cost
+                            }
+
+                return total_cost
+
             for order_line in self.sale_order_id.order_line:
                 if order_line.product_id and order_line.product_id.bom_ids:
-                    # Get BOM for the product
-                    bom = self.env['mrp.bom'].search([
-                        ('product_tmpl_id', '=', order_line.product_id.product_tmpl_id.id),
-                        ('type', '=', 'normal')
-                    ], limit=1)
-
-                    if bom:
-                        finish_product_cost = 0
-                        # Calculate raw materials and track finish product cost
-                        for bom_line in bom.bom_line_ids:
-                            key = (bom_line.product_id.id, bom_line.product_uom_id.id)
-                            component_cost = bom_line.product_qty * order_line.product_uom_qty * bom_line.product_id.standard_price
-                            finish_product_cost += component_cost
-
-                            if key in raw_materials:
-                                raw_materials[key]['quantity'] += bom_line.product_qty * order_line.product_uom_qty
-                                raw_materials[key]['component_cost'] += component_cost
-                            else:
-                                raw_materials[key] = {
-                                    'product_id': bom_line.product_id.id,
-                                    'item_origin': bom_line.product_id.item_origin,
-                                    'specification': bom_line.product_id.default_code,
-                                    'uom_id': bom_line.product_uom_id.id,
-                                    'quantity': bom_line.product_qty * order_line.product_uom_qty,
-                                    'unit_price': bom_line.product_id.standard_price,
-                                    'sale_price': bom_line.product_id.list_price,
-                                    'component_cost': component_cost
-                                }
+                    # Get all raw materials and calculate total cost
+                    finish_product_cost = get_all_raw_materials(
+                        order_line.product_id,
+                        order_line.product_uom_qty,
+                        order_line.product_uom
+                    )
 
                     # Add finish product line with calculated cost
+                    unit_cost = finish_product_cost / order_line.product_uom_qty if order_line.product_uom_qty else 0
+                    sale_price = order_line.price_unit or 0
+                    margin_price = max(sale_price - unit_cost, 0)  # Ensure margin is not negative
+
                     finish_lines.append((0, 0, {
                         'product_id': order_line.product_id.id,
                         'quantity': order_line.product_uom_qty,
                         'uom_id': order_line.product_uom.id,
-                        'unit_price': finish_product_cost / order_line.product_uom_qty if order_line.product_uom_qty else 0,
-                        'sale_price': order_line.price_unit,
-                        'margin_price': 0
+                        'unit_price': unit_cost,
+                        'sale_price': sale_price,
+                        'margin_price': margin_price
                     }))
                 else:
+                    sale_price = order_line.price_unit or order_line.product_id.list_price or 0
+                    unit_price = order_line.product_id.standard_price
+                    margin_price = max(sale_price - unit_price, 0)  # Ensure margin is not negative
+
                     other_product_lines.append((0, 0, {
                         'product_id': order_line.product_id.id,
                         'quantity': order_line.product_uom_qty,
                         'uom_id': order_line.product_uom.id,
-                        'unit_price': order_line.product_id.standard_price,
-                        # 'sale_price': order_line.price_unit,
-                        # 'margin_price': 0
+                        'unit_price': unit_price,
+                        'sale_price': sale_price,
+                        'margin_price': margin_price
                     }))
 
-            # Create merged raw material lines
-            raw_lines = [(0, 0, {
-                'product_id': vals['product_id'],
-                'item_origin': vals['item_origin'],
-                'quantity': vals['quantity'],
-                'specification': vals['specification'],
-                'uom_id': vals['uom_id'],
-                'unit_price': vals['unit_price'],
-                'sale_price': vals['sale_price']
-            }) for vals in raw_materials.values()]
+            # Create merged raw material lines - ensure all required fields are included
+            raw_lines = []
+            for vals in raw_materials.values():
+                raw_lines.append((0, 0, {
+                    'product_id': vals['product_id'],
+                    'item_origin': vals.get('item_origin', ''),
+                    'specification': vals.get('specification', ''),
+                    'quantity': vals['quantity'],
+                    'uom_id': vals['uom_id'],  # This is the BOM line UOM
+                    'unit_price': vals['unit_price'],
+                    'sale_price': vals['sale_price'],
+                }))
 
+            # Assign the lines - this should make them save properly
             self.raw_material_line_ids = raw_lines
             self.finish_product_line_ids = finish_lines
             self.other_product_line_ids = other_product_lines
+
+    # @api.onchange('product_id')
+    # def _onchange_product_id(self):
+    #     """Load BOM components when product is selected for product-wise budgets"""
+    #     if self.budget_type == 'product' and self.product_id:
+    #         self.raw_material_line_ids = False
+    #         self.finish_product_line_ids = False
+    #
+    #         # Get quantity from sale order line if available
+    #         quantity = 1.0
+    #         if self.sale_order_id:
+    #             so_line = self.sale_order_id.order_line.filtered(
+    #                 lambda l: l.product_id == self.product_id
+    #             )
+    #             if so_line:
+    #                 quantity = so_line[0].product_uom_qty
+    #
+    #         raw_materials = {}
+    #         finish_product_cost = 0
+    #
+    #         if self.product_id.bom_ids:
+    #             # Get the BOM
+    #             bom = self.env['mrp.bom'].search([
+    #                 ('product_tmpl_id', '=', self.product_id.product_tmpl_id.id),
+    #                 ('type', '=', 'normal')
+    #             ], limit=1)
+    #
+    #             if bom:
+    #                 for bom_line in bom.bom_line_ids:
+    #                     component_cost = bom_line.product_qty * bom_line.product_id.standard_price
+    #                     finish_product_cost += component_cost
+    #
+    #                     # Aggregate raw materials
+    #                     key = (bom_line.product_id.id, bom_line.product_uom_id.id)
+    #                     if key in raw_materials:
+    #                         raw_materials[key]['quantity'] += bom_line.product_qty
+    #                         raw_materials[key]['component_cost'] += component_cost
+    #                     else:
+    #                         raw_materials[key] = {
+    #                             'product_id': bom_line.product_id.id,
+    #                             'item_origin': bom_line.product_id.item_origin,
+    #                             'specification': bom_line.product_id.default_code,
+    #                             'uom_id': bom_line.product_uom_id.id,
+    #                             'quantity': bom_line.product_qty,
+    #                             'unit_price': bom_line.product_id.standard_price,
+    #                             'sale_price': bom_line.product_id.list_price,
+    #                             'component_cost': component_cost
+    #                         }
+    #
+    #         # Create merged raw material lines
+    #         raw_lines = [(0, 0, {
+    #             'product_id': vals['product_id'],
+    #             'item_origin': vals['item_origin'],
+    #             'specification': vals['specification'],
+    #             'quantity': vals['quantity'],
+    #             'uom_id': vals['uom_id'],
+    #             'unit_price': vals['unit_price'],
+    #             'sale_price': vals['sale_price']
+    #         }) for vals in raw_materials.values()]
+    #
+    #         # Create finish product line with calculated cost
+    #         self.raw_material_line_ids = raw_lines
+    #         self.finish_product_line_ids = [(0, 0, {
+    #             'product_id': self.product_id.id,
+    #             'quantity': quantity,
+    #             'uom_id': self.product_id.uom_id.id,
+    #             'unit_price': finish_product_cost,
+    #             'sale_price': finish_product_cost
+    #         })]
 
     @api.onchange('product_id')
     def _onchange_product_id(self):
@@ -395,56 +598,110 @@ class BudgetManagement(models.Model):
                     quantity = so_line[0].product_uom_qty
 
             raw_materials = {}
-            finish_product_cost = 0
+            total_cost = 0
 
-            if self.product_id.bom_ids:
-                # Get the BOM
+            # Stack for BOM processing: (product, required_quantity, uom)
+            # Start with the finished product and quantity = 1 (for per unit calculation)
+            stack = [(self.product_id, 1.0, self.product_id.uom_id)]
+
+            while stack:
+                current_product, current_qty, current_uom = stack.pop()
+
+                # Get BOM for current product
                 bom = self.env['mrp.bom'].search([
-                    ('product_tmpl_id', '=', self.product_id.product_tmpl_id.id),
+                    ('product_tmpl_id', '=', current_product.product_tmpl_id.id),
                     ('type', '=', 'normal')
                 ], limit=1)
 
-                if bom:
-                    for bom_line in bom.bom_line_ids:
-                        component_cost = bom_line.product_qty * bom_line.product_id.standard_price
-                        finish_product_cost += component_cost
+                if not bom:
+                    # If no BOM and it's not a raw material, skip
+                    if current_product.bom_ids:
+                        continue
+                    # This is a raw material - calculate cost
+                    material_cost = current_qty * current_product.standard_price
+                    total_cost += material_cost
 
-                        # Aggregate raw materials
-                        key = (bom_line.product_id.id, bom_line.product_uom_id.id)
+                    key = (current_product.id, current_uom.id)
+                    if key in raw_materials:
+                        raw_materials[key]['quantity'] += current_qty
+                        raw_materials[key]['component_cost'] += material_cost
+                    else:
+                        raw_materials[key] = {
+                            'product_id': current_product.id,
+                            'item_origin': current_product.item_origin,
+                            'specification': current_product.default_code,
+                            'uom_id': current_uom.id,
+                            'quantity': current_qty,
+                            'unit_price': current_product.standard_price,
+                            'sale_price': current_product.list_price,
+                            'component_cost': material_cost
+                        }
+                    continue
+
+                # Convert current quantity to BOM UOM
+                if current_uom != bom.product_uom_id:
+                    qty_in_bom_uom = current_uom._compute_quantity(current_qty, bom.product_uom_id)
+                else:
+                    qty_in_bom_uom = current_qty
+
+                # Calculate how many BOM units are needed
+                bom_units_needed = qty_in_bom_uom / bom.product_qty
+
+                # Process all components in this BOM
+                for bom_line in bom.bom_line_ids:
+                    component_product = bom_line.product_id
+                    # Calculate component quantity needed
+                    component_qty = bom_line.product_qty * bom_units_needed
+                    component_uom = bom_line.product_uom_id
+
+                    if component_product.bom_ids:
+                        # This is semi-finished - add to stack for further processing
+                        stack.append((component_product, component_qty, component_uom))
+                    else:
+                        # This is raw material - calculate cost and add to list
+                        material_cost = component_qty * component_product.standard_price
+                        total_cost += material_cost
+
+                        key = (component_product.id, component_uom.id)
                         if key in raw_materials:
-                            raw_materials[key]['quantity'] += bom_line.product_qty
-                            raw_materials[key]['component_cost'] += component_cost
+                            raw_materials[key]['quantity'] += component_qty
+                            raw_materials[key]['component_cost'] += material_cost
                         else:
                             raw_materials[key] = {
-                                'product_id': bom_line.product_id.id,
-                                'item_origin': bom_line.product_id.item_origin,
-                                'specification': bom_line.product_id.default_code,
-                                'uom_id': bom_line.product_uom_id.id,
-                                'quantity': bom_line.product_qty,
-                                'unit_price': bom_line.product_id.standard_price,
-                                'sale_price': bom_line.product_id.list_price,
-                                'component_cost': component_cost
+                                'product_id': component_product.id,
+                                'item_origin': component_product.item_origin,
+                                'specification': component_product.default_code,
+                                'uom_id': component_uom.id,
+                                'quantity': component_qty,
+                                'unit_price': component_product.standard_price,
+                                'sale_price': component_product.list_price,
+                                'component_cost': material_cost
                             }
 
-            # Create merged raw material lines
+            # Create raw material lines with PER UNIT quantities
             raw_lines = [(0, 0, {
                 'product_id': vals['product_id'],
                 'item_origin': vals['item_origin'],
                 'specification': vals['specification'],
-                'quantity': vals['quantity'],
+                'quantity': vals['quantity'],  # This is per 1 unit of finished product
                 'uom_id': vals['uom_id'],
                 'unit_price': vals['unit_price'],
                 'sale_price': vals['sale_price']
             }) for vals in raw_materials.values()]
 
-            # Create finish product line with calculated cost
+            # Calculate total cost for the order quantity
+            total_order_cost = total_cost * quantity
+            unit_cost = total_cost  # Since we calculated for 1 unit
+
+            # Create finish product line
             self.raw_material_line_ids = raw_lines
             self.finish_product_line_ids = [(0, 0, {
                 'product_id': self.product_id.id,
                 'quantity': quantity,
                 'uom_id': self.product_id.uom_id.id,
-                'unit_price': finish_product_cost,
-                'sale_price': finish_product_cost
+                'unit_price': unit_cost,
+                'sale_price': unit_cost,
+                'margin_price': 0
             })]
 
     def action_update_prices(self):
@@ -2355,6 +2612,15 @@ class BudgetOtherCostLine(models.Model):
         'original_budget_other_cost_line_id',
         string='Created Planned Lines'
     )
+
+    has_edit_access = fields.Boolean(compute='_compute_has_edit_access')
+
+    @api.depends_context('uid')
+    def _compute_has_edit_access(self):
+        for record in self:
+            record.has_edit_access = self.env.user.has_group(
+                "pasha_budget_management.group_account_editing_manager"
+            )
 
     def unlink(self):
         for line in self:

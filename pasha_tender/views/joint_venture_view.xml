@@ -45,7 +45,7 @@
                                     <list editable="bottom" delete="false">
                                         <field name="product_id"/>
                                         <field name="quantity"/>
-                                        <field name="estimated_total_cost"/>
+<!--                                        <field name="estimated_total_cost"/>-->
                                         <field name="actual_est_total_price"/>
                                         <field name="sharing_type"/>
                                         <field name="ws_quantity" invisible="sharing_type == 'value'"/>

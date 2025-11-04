@@ -91,9 +91,8 @@ class SaleOrder(models.Model):
                     adv_total = adv.advance_amount
                     adjustments = sum(adv.advance_adjustment_history_line_ids.mapped('adjustment_amount'))
                     adv_total += adjustments
+                    adv.advance_amount = adv_total
                     total += adv_total
-                    adv.advance_amount = total
-
             order.total_advance = total
 
     @api.depends('advance_ids')

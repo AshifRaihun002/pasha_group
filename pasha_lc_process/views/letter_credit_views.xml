@@ -251,6 +251,7 @@
                             <field name="port_destination" readonly="state in ('done')"/>
                             <field name="proforma_invoice" readonly="state in ('done')"/>
                             <field name="customer_invoice" readonly="state in ('done')"/>
+                            <field name="lc_value_cus" force_save="1" readonly="state in ('done')"/>
                         </group>
                         <group readonly="state!='draft'">
                             <field name="user_id" domain="[('share', '=', False)]" options="{'no_create': True}"
