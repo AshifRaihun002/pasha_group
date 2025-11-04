@@ -108,7 +108,8 @@ class RequisitionMain(models.Model):
     #         ('date_to', '>=', today),
     #     ]
 
-    @api.onchange('project_id')
+    # @api.onchange('project_id')
+    @api.depends('project_id')
     def _compute_get_budget_domain(self):
         today = date.today()
         domain = [('company_id', '=', self.company_id.id),
