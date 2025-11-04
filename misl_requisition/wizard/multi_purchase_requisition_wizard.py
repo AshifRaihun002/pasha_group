@@ -35,6 +35,7 @@ class RequisitionWizard(models.TransientModel):
         default=lambda self: self.env.context.get('default_requisition_ids', [])
     )
     is_general_requisition =  fields.Boolean(string='Is General requisition', default=False)
+    is_from_sr_requisition =  fields.Boolean(string='Is From SR requisition', default=False)
     project_id = fields.Many2one('project.project', string='Project')
 
     requisition_type = fields.Selection(
@@ -179,6 +180,7 @@ class RequisitionWizard(models.TransientModel):
             'product_service_req_id': [(0, 0, line) for line in all_lines],
             'is_from_sr_wizard': True,
             'is_general_requisition': self.is_general_requisition,
+            'is_from_sr_requisition': True,
 
         })
 
@@ -191,7 +193,7 @@ class RequisitionWizard(models.TransientModel):
             'view_id': self.env.ref('misl_requisition.requisition_master_form').id,
             'domain': [('id', '=', purchase_requisition.id), ('requisition_type', '=', 'purchase')],
             'target': 'current',
-            # 'tag': 'reload'
+            'tag': 'reload'
         }
 
     # inventory requisition creation passed from Store Requisitions:
@@ -245,6 +247,7 @@ class RequisitionWizard(models.TransientModel):
             'master_requisition_linked_ids': self.master_requisition_ids,
             'product_service_req_id': [(0, 0, line) for line in all_lines],
             'is_general_requisition': self.is_general_requisition,
+            'is_from_sr_requisition': self.is_from_sr_requisition,
 
         })
 
