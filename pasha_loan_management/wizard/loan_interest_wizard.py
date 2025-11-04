@@ -31,16 +31,16 @@ class LoanInterestWizard(models.TransientModel):
         if not loan.loan_received_date or not loan.principle_amount:
             raise UserError("Loan must have a received date and principal amount.")
 
-        if self.interest_date <= loan.loan_received_date:
+        if self.interest_date < loan.loan_received_date:
             raise UserError("Interest date must be after the loan received date.")
 
         start_date = loan.last_interest_date or loan.loan_received_date
         end_date = self.interest_date
 
-        if end_date <= start_date:
-            raise UserError("Interest date must be after last interest date or loan received date.")
+        # if end_date <= start_date:
+        #     raise UserError("Interest date must be after last interest date or loan received date.")
 
-        days_diff = (end_date - start_date).days
+        days_diff = abs((end_date - start_date).days)
 
         due_date = loan.loan_received_date + relativedelta(
             days=loan.no_of_days
