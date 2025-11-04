@@ -6,6 +6,7 @@ class ProductCategory(models.Model):
 
     input_categ_account_id = fields.Many2one('account.account', string='Parking Account')
     billing_in_process_account_id = fields.Many2one('account.account', string='Billing In Process Account')
+    delivery_interim_account_id = fields.Many2one('account.account', string='Delivery Interim Account')
 
 
 class StockMove(models.Model):
@@ -44,7 +45,7 @@ class StockPicking(models.Model):
                     'company_id': move.picking_id.company_id.id,
                     'line_ids': [
                         (0, 0, {
-                            'account_id': move.product_id.property_account_income_id.id or move.product_id.categ_id.property_account_income_categ_id.id,
+                            'account_id': move.product_id.categ_id.delivery_interim_account_id.id,
                             'name': move.product_id.name,
                             'debit': 0.0,
                             'credit': (move.quantity * move.sale_line_id.price_unit),

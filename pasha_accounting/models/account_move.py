@@ -382,7 +382,7 @@ class AccountMove(models.Model):
 
                             move_lines_vals.append((0, 0, {
                                 'name': _('Product Category Outgoing Account'),
-                                'account_id': line.product_id.categ_id.property_stock_account_output_categ_id.id,
+                                'account_id': line.product_id.categ_id.delivery_interim_account_id.id,
                                 'debit': line_amount,
                                 'credit': 0.0,
                                 'partner_id': partner.id,
