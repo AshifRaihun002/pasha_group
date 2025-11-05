@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Email Template for Payment Failure Notification -->
+    <record id="email_template_payment_failure" model="mail.template">
+            <field name="name">Sale Order Payment Failure Notification</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="lang">${object.user_id.lang or 'en_US'}</field>
+            <field name="subject">⚠ Payment Delay Notification – ${object.partner_id.name} / Sales Order ${object.name}</field>
+            <field name="email_from">${object.company_id.email or ''}</field>
+            <field name="email_to">${','.join([user.email for user in object.so_payment_failure_responsible_ids if user.email]) or ''}</field>
+            <field name="body_html" type="html">
+<!--<![CDATA[-->
+<div style="margin: 0; padding: 20px; font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.6;">
+
+    <!-- Company Logo and Header -->
+    <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 20px;">
+        <tr>
+            <td style="width: 50%;">
+                % if object.company_id.logo:
+                <img src="/logo.png?company=${object.company_id.id}" alt="${object.company_id.name}" style="max-height: 80px;"/>
+                % endif
+                <div style="font-size: 9pt; margin-top: 5px;">
+                    % if object.company_id.street:
+                    ${object.company_id.street}<br/>
+                    % endif
+                    % if object.company_id.street2:
+                    ${object.company_id.street2}<br/>
+                    % endif
+                    % if object.company_id.city or object.company_id.zip or object.company_id.country_id:
+                    ${object.company_id.city or ''}${', ' if object.company_id.city and object.company_id.country_id else ''}${object.company_id.country_id.name or ''}<br/>
+                    % endif
+                    % if object.company_id.phone:
+                    Phone: ${object.company_id.phone}
+                    % endif
+                    % if object.company_id.phone and object.company_id.fax:
+                    ,
+                    % endif
+                    % if object.company_id.fax:
+                    FAX: ${object.company_id.fax}
+                    % endif
+                </div>
+            </td>
+            <td style="width: 50%; text-align: right; vertical-align: top;">
+                <div style="font-size: 9pt;">
+                    <strong>Notification Mail</strong><br/>
+                    <strong>${object.company_id.name}</strong><br/>
+                    <span>${format_date(ctx['date'], date_format='dd-MM-yyyy')}</span>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <hr style="border: none; border-top: 1px solid #ccc; margin: 20px 0;"/>
+
+    <!-- Subject Line -->
+    <p style="margin: 20px 0;">
+        <strong>Subject: ⚠ Payment Delay Notification – ${object.partner_id.name} / Sales Order ${object.name}</strong>
+    </p>
+
+    <!-- Body Content -->
+    <p style="margin: 15px 0;">Dear Concern,</p>
+
+    <p style="margin: 15px 0;">
+        This is to inform you that the following customer has not completed the required payment as per the agreed terms and conditions linked with the Sales Order.
+    </p>
+
+    <p style="margin: 15px 0;"><strong>Details:</strong></p>
+
+    <p style="margin: 5px 0;"><strong>Customer Name:</strong> ${object.partner_id.name}</p>
+    <p style="margin: 5px 0;"><strong>Sales Order No.:</strong> ${object.name}</p>
+    <p style="margin: 5px 0;"><strong>Payment Term:</strong></p>
+<!--    <%-->
+        so_confirm = int(object.so_confirmation_advance) if object.so_confirmation_advance else 10
+        so_delivery = int(object.so_delivery_advance) if object.so_delivery_advance else 40
+        so_after_delivery = 100 - so_confirm - so_delivery
+<!--    %>-->
+    <ol style="margin: 5px 0 5px 20px; padding: 0;">
+        <li>${so_confirm}% advance on Sales Order creation,</li>
+        <li>${so_delivery}% before delivery,</li>
+        <li style="background-color: #FFFF00;"><strong>${so_after_delivery}% after delivery.</strong></li>
+    </ol>
+
+    <p style="margin: 5px 0;">Delivery will not proceed without approvals and compliance with linked sales order terms.</p>
+
+    <p style="margin: 5px 0;">
+        <strong>Due Amount:</strong>
+        <span style="background-color: #FFFF00; padding: 2px 5px;">
+            <strong>${formatLang(object.amount_total - object.total_advance, currency_obj=object.currency_id)}</strong>
+        </span>
+    </p>
+
+    <p style="margin: 5px 0;"><strong>Due Date:</strong> ${format_date(object.last_payment_date, date_format='dd/MM/yy')}</p>
+
+<!--    <%-->
+        from datetime import date
+        if object.last_payment_date:
+            today = date.today()
+            delta = (today - object.last_payment_date).days
+            days_overdue = max(0, delta)
+        else:
+            days_overdue = 0
+<!--    %>-->
+    <p style="margin: 5px 0;">
+        <strong>Days Overdue:</strong>
+        <span style="background-color: #FFFF00; padding: 2px 5px;">
+            <strong>${days_overdue} days</strong>
+        </span>
+    </p>
+
+    <p style="margin: 20px 0;">
+        As per our system integration and approval workflow, this payment delay prevents further delivery or order processing without special management approval.
+    </p>
+
+    <p style="margin: 20px 0;">Please review and take the necessary action.</p>
+
+    <br/><br/>
+
+    <p style="margin: 5px 0; font-style: italic; font-size: 10pt;">Do not need to reply this mail.</p>
+
+    <br/>
+
+    <p style="margin: 5px 0; font-style: italic; font-size: 10pt; font-weight: bold;">
+        Note: This notification is system-generated for internal reference only.
+    </p>
+
+</div>
+<!--]]>-->
+            </field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+
+</odoo>
