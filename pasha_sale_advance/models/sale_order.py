@@ -204,44 +204,47 @@ class SaleOrder(models.Model):
                 # Check if there are responsible users to notify
                 if order.so_payment_failure_responsible_ids:
                     try:
-                        # Send email notification with proper context
-                        template.with_context(
-                            date=fields.Date.context_today(self),
-                            lang='en_US'  # Use company default language
-                        ).send_mail(
-                            order.id,
-                            force_send=True,
-                            email_values={
-                                'email_to': ','.join([
-                                    user.email for user in order.so_payment_failure_responsible_ids
-                                    if user.email
-                                ])
-                            }
-                        )
+                        # Prepare email recipients
+                        recipient_emails = [
+                            user.email for user in order.so_payment_failure_responsible_ids
+                            if user.email
+                        ]
+                        
+                        if recipient_emails:
+                            # Send email notification to all responsible users
+                            for user in order.so_payment_failure_responsible_ids:
+                                if user.email:
+                                    template.send_mail(
+                                        order.id,
+                                        force_send=True,
+                                        email_values={
+                                            'email_to': user.email,
+                                        }
+                                    )
 
-                        # Log a note on the sale order
-                        order.message_post(
-                            body=_(
-                                '<p><strong>Payment Overdue Notification Sent</strong></p>'
-                                '<p>Last Payment Date: %s</p>'
-                                '<p>Total Payment Received: %.2f%% (%s)</p>'
-                                '<p>Advance Received: %s</p>'
-                                '<p>Invoice Payments: %s</p>'
-                                '<p>Outstanding Amount: %s</p>'
-                                '<p>Notified users: %s</p>'
-                            ) % (
-                                order.last_payment_date,
-                                payment_percentage,
-                                order.currency_id.symbol + str(round(total_payment_received, 2)),
-                                order.currency_id.symbol + str(round(order.total_advance, 2)),
-                                order.currency_id.symbol + str(round(total_invoiced_paid, 2)),
-                                order.currency_id.symbol + str(round(order.amount_total - total_payment_received, 2)),
-                                ', '.join(order.so_payment_failure_responsible_ids.mapped('name'))
-                            ),
-                            subject=_('Payment Deadline Overdue'),
-                            message_type='notification',
-                            subtype_xmlid='mail.mt_note',
-                        )
+                            # Log a note on the sale order
+                            order.message_post(
+                                body=_(
+                                    '<p><strong>Payment Overdue Notification Sent</strong></p>'
+                                    '<p>Last Payment Date: %s</p>'
+                                    '<p>Total Payment Received: %.2f%% (%s)</p>'
+                                    '<p>Advance Received: %s</p>'
+                                    '<p>Invoice Payments: %s</p>'
+                                    '<p>Outstanding Amount: %s</p>'
+                                    '<p>Notified users: %s</p>'
+                                ) % (
+                                    order.last_payment_date,
+                                    payment_percentage,
+                                    order.currency_id.symbol + str(round(total_payment_received, 2)),
+                                    order.currency_id.symbol + str(round(order.total_advance, 2)),
+                                    order.currency_id.symbol + str(round(total_invoiced_paid, 2)),
+                                    order.currency_id.symbol + str(round(order.amount_total - total_payment_received, 2)),
+                                    ', '.join(order.so_payment_failure_responsible_ids.mapped('name'))
+                                ),
+                                subject=_('Payment Deadline Overdue'),
+                                message_type='notification',
+                                subtype_xmlid='mail.mt_note',
+                            )
                     except Exception as e:
                         # Log error but don't break the cron
                         import logging
