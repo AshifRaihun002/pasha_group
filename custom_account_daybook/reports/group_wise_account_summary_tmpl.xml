@@ -7,12 +7,12 @@
             <field name="page_height">0</field>
             <field name="page_width">0</field>
             <field name="orientation">Portrait</field>
-            <field name="margin_top">35</field>
+            <field name="margin_top">40</field>
             <field name="margin_bottom">15</field>
             <field name="margin_left">7</field>
             <field name="margin_right">7</field>
             <field name="header_line" eval="False" />
-            <field name="header_spacing">30</field>
+            <field name="header_spacing">35</field>
             <field name="dpi">90</field>
         </record>
 
@@ -41,7 +41,7 @@
                         }
 
                     </style>
-                    <div class="row" style="margin-top:-30px !important;">
+                    <div class="row" > <!--style="margin-top:-30px !important;"-->
                         <div class="col-12 text-center" >
                             <h2 class="head_font_color" t-if="form['report_type']=='01'"><strong><span t-esc="form['books_title_id'][1]"/></strong></h2>
                             <h2 class="head_font_color" t-else=""><strong>Group wise Account Summary</strong></h2>
