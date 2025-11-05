@@ -7,7 +7,7 @@
             <xpath expr="//button[@name='button_draft']" position="after">
                 <button name="action_custom_print"
                         type="object"
-                        string="Print"
+                        string="Print Journal"
                          class="oe_highlight"
                         invisible="state != 'posted'"
                         data-hotkey="p"/>

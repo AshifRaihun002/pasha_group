@@ -11,6 +11,28 @@ class QuotSelectionDescription(models.Model):
         ('Part-B', 'Part-B'),
         ('Part-C', 'Part-C'),
         ('Part-D', 'Part-D'),
+        ('Part-E', 'Part-E'),
+        ('Part-F', 'Part-F'),
+        ('Part-G', 'Part-G'),
+        ('Part-H', 'Part-H'),
+        ('Part-I', 'Part-I'),
+        ('Part-J', 'Part-J'),
+        ('Part-K', 'Part-K'),
+        ('Part-L', 'Part-L'),
+        ('Part-M', 'Part-M'),
+        ('Part-N', 'Part-N'),
+        ('Part-O', 'Part-O'),
+        ('Part-P', 'Part-P'),
+        ('Part-Q', 'Part-Q'),
+        ('Part-R', 'Part-R'),
+        ('Part-S', 'Part-S'),
+        ('Part-T', 'Part-T'),
+        ('Part-U', 'Part-U'),
+        ('Part-V', 'Part-V'),
+        ('Part-W', 'Part-W'),
+        ('Part-X', 'Part-X'),
+        ('Part-Y', 'Part-Y'),
+        ('Part-Z', 'Part-Z')
     ], string='Quotation Section', required=True)
     description = fields.Char('Description', required=True)
 

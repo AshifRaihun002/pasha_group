@@ -6,6 +6,8 @@
         <field name="subject">Offer for Supply, Installation, Testing and Commissioning of QUOTATION
             from {{ object.company_id.name }}
         </field>
+        <field name="email_to">{{ object.partner_id.email }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
         <field name="description">Private Sale Offer Notification</field>
         <field name="body_html" type="html">
             <div>
