@@ -176,123 +176,34 @@
                             </div>
 
                             <!-- Dynamic Approval Stages Table with Administrator Fallback -->
+                            <!-- Dynamic Approval Stages Table with Actual Approvers -->
+                            <t t-set="approval_config"
+                               t-value="request.env['approval.config'].search([('approval_type', '=', 'journal_entry'), ('company_id', '=', o.company_id.id)], limit=1)"/>
+                            <t t-set="approval_stages"
+                               t-value="request.env['approval.line'].search([('config_id', '=', approval_config.id)], order='sequence')"/>
+
                             <table style="width: 100%; margin-top: 50px; border-collapse: collapse;">
                                 <tr>
-                                    <!-- Prepared By - First Stage -->
-                                    <td style="width: 25%; padding: 20px; text-align: center;">
-                                        <hr style="border: 0; height: 2px; background-color: black;"/>
-                                        <b>Prepared By</b>
-                                        <div t-if="o.approval_config_id and o.approval_config_id.approval_line_ids">
-                                            <t t-set="first_stage"
-                                               t-value="o.approval_config_id.approval_line_ids.sorted('sequence')[0]"/>
-                                            <t t-foreach="first_stage.user_ids" t-as="user">
-                                                <p style="margin: 8px 0;">
-                                                    <span t-esc="user.name"/>
-                                                    <t t-if="user.employee_id and user.employee_id.job_id">
-                                                        <br/>
-                                                        <span t-esc="user.employee_id.job_id.name"/>
-                                                    </t>
-                                                </p>
-                                            </t>
-                                        </div>
-                                        <div t-else="">
-                                            <p style="margin: 8px 0;">
-                                                <span t-esc="o.create_uid.name"/>
-                                                <t t-if="o.create_uid.employee_id and o.create_uid.employee_id.job_id">
-                                                    <br/>
-                                                    <span t-esc="o.create_uid.employee_id.job_id.name"/>
-                                                </t>
-                                            </p>
-                                        </div>
-                                    </td>
+                                    <t t-foreach="approval_stages" t-as="stage">
+                                        <t t-set="stage_history"
+                                           t-value="o.approval_history_line_ids.filtered(lambda h: h.to_stage_id == stage)"/>
+                                        <t t-set="last_approval"
+                                           t-value="stage_history[-1] if stage_history else False"/>
 
-                                    <!-- Checked By - Second Stage -->
-                                    <td style="width: 25%; padding: 20px; text-align: center;">
-                                        <hr style="border: 0; height: 2px; background-color: black;"/>
-                                        <b>Checked By</b>
-                                        <div t-if="o.approval_config_id and o.approval_config_id.approval_line_ids">
-                                            <t t-set="sorted_stages"
-                                               t-value="o.approval_config_id.approval_line_ids.sorted('sequence')"/>
-                                            <t t-if="len(sorted_stages) >= 2">
-                                                <t t-foreach="sorted_stages[1].user_ids" t-as="user">
-                                                    <p style="margin: 8px 0;">
-                                                        <span t-esc="user.name"/>
-                                                        <t t-if="user.employee_id and user.employee_id.job_id">
-                                                            <br/>
-                                                            <span t-esc="user.employee_id.job_id.name"/>
-                                                        </t>
-                                                    </p>
-                                                </t>
+                                        <td style="width: 25%; padding: 20px; text-align: center;">
+                                            <hr style="border: 0; height: 2px; background-color: black;"/>
+                                            <b t-esc="stage.name"/>
+                                            <br/>
+                                            <t t-if="last_approval">
+                                                <span t-field="last_approval.user_id.name"/>
+                                                <br/>
+                                                <small t-field="last_approval.date"/>
                                             </t>
-                                            <t t-else="">
-                                                <p style="margin: 8px 0;">
-                                                    <span>Administrator</span>
-                                                </p>
-                                            </t>
-                                        </div>
-                                        <div t-else="">
-                                            <p style="margin: 8px 0;">
-                                                <span>Administrator</span>
-                                            </p>
-                                        </div>
-                                    </td>
-
-                                    <!-- Authorized By - Third Stage -->
-                                    <td style="width: 25%; padding: 20px; text-align: center;">
-                                        <hr style="border: 0; height: 2px; background-color: black;"/>
-                                        <b>Authorized By</b>
-                                        <div t-if="o.approval_config_id and o.approval_config_id.approval_line_ids">
-                                            <t t-set="sorted_stages"
-                                               t-value="o.approval_config_id.approval_line_ids.sorted('sequence')"/>
-                                            <t t-if="len(sorted_stages) >= 3">
-                                                <t t-foreach="sorted_stages[2].user_ids" t-as="user">
-                                                    <p style="margin: 8px 0;">
-                                                        <span t-esc="user.name"/>
-                                                        <t t-if="user.employee_id and user.employee_id.job_id">
-                                                            <br/>
-                                                            <span t-esc="user.employee_id.job_id.name"/>
-                                                        </t>
-                                                    </p>
-                                                </t>
-                                            </t>
-                                            <t t-else="">
-                                                <p style="margin: 8px 0;">
-                                                    <span>Administrator</span>
-                                                </p>
-                                            </t>
-                                        </div>
-                                        <div t-else="">
-                                            <p style="margin: 8px 0;">
-                                                <span>Administrator</span>
-                                            </p>
-                                        </div>
-                                    </td>
-
-                                    <!-- Approved By - Last Stage -->
-                                    <td style="width: 25%; padding: 20px; text-align: center;">
-                                        <hr style="border: 0; height: 2px; background-color: black;"/>
-                                        <b>Approved By</b>
-                                        <div t-if="o.approval_config_id and o.approval_config_id.approval_line_ids">
-                                            <t t-set="last_stage"
-                                               t-value="o.approval_config_id.approval_line_ids.sorted('sequence')[-1]"/>
-                                            <t t-foreach="last_stage.user_ids" t-as="user">
-                                                <p style="margin: 8px 0;">
-                                                    <span t-esc="user.name"/>
-                                                    <t t-if="user.employee_id and user.employee_id.job_id">
-                                                        <br/>
-                                                        <span t-esc="user.employee_id.job_id.name"/>
-                                                    </t>
-                                                </p>
-                                            </t>
-                                        </div>
-                                        <div t-else="">
-                                            <p style="margin: 8px 0;">
-                                                <span>Administrator</span>
-                                            </p>
-                                        </div>
-                                    </td>
+                                        </td>
+                                    </t>
                                 </tr>
                             </table>
+
                         </div>
                     </div>
                 </t>
