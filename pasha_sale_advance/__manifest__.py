@@ -6,7 +6,7 @@
     "description": """PASHA Sales Advance Management""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.0.0.4",
+    "version": "18.0.0.0.5",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "portal", "purchase", "sale", "misl_partner", "account", 'pasha_lc_process', 'stock'],
     # always loaded
@@ -14,6 +14,8 @@
         'security/security.xml',
         'security/ir.model.access.csv',
         'data/sequence.xml',
+        'data/mail_template.xml',
+        'data/cron_data.xml',
         'views/sale_order_view.xml',
         'views/advance_management_view.xml',
         'views/account_move_view.xml',
