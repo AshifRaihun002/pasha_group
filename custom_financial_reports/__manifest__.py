@@ -21,6 +21,7 @@
         'wizard/account_particular_report_wizard_views.xml',
         'wizard/coa_report_config_wizard_views.xml',
         'views/inherited_account_account_inherit_acc_dynamic_rpt_views.xml',
+        'views/account_move_line_inherit_view.xml',
     ],
     'installable': True,
     'application': True,
