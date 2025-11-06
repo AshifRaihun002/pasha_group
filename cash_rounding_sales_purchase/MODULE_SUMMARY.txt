@@ -1,0 +1,294 @@
+================================================================================
+    CASH ROUNDING FOR SALES & PURCHASE ORDERS - MODULE SUMMARY
+================================================================================
+
+MODULE NAME: cash_rounding_sales_purchase
+VERSION: 18.0.1.0.0
+LOCATION: /home/shihab/development/odoo18/pasha-group/cash_rounding_sales_purchase/
+
+================================================================================
+WHAT THIS MODULE DOES
+================================================================================
+
+This module extends Odoo's cash rounding feature (currently only available in
+invoices and bills) to Sales Orders and Purchase Orders. It uses the EXACT SAME
+configuration and logic as invoice cash rounding to ensure consistency.
+
+KEY CAPABILITIES:
+- Apply cash rounding directly on Sales Orders
+- Apply cash rounding directly on Purchase Orders  
+- Use existing account.cash.rounding configuration
+- Support both rounding strategies (Add line / Modify biggest tax)
+- Automatic invoice synchronization
+- Multi-currency compatible
+- Real-time calculation
+
+================================================================================
+HOW IT WORKS
+================================================================================
+
+TECHNICAL APPROACH:
+1. Extends sale.order and purchase.order models
+2. Adds cash_rounding_id field (Many2one to account.cash.rounding)
+3. Overrides amount computation methods:
+   - sale.order._compute_amounts()
+   - purchase.order._amount_all()
+4. Uses account.tax._get_tax_totals_summary() with cash_rounding parameter
+5. Computes totals twice (with/without rounding) to show the difference
+6. Transfers rounding to invoice via _prepare_invoice() override
+
+ROUNDING PROCESS:
+1. Calculate base amounts and taxes normally
+2. Get total WITHOUT rounding (stored as amount_total_before_rounding)
+3. Get total WITH rounding (stored as amount_total)
+4. Calculate difference (stored as cash_rounding_amount)
+5. Display all three values in the form
+
+================================================================================
+FILES CREATED
+================================================================================
+
+Core Files:
+  __init__.py                  - Module initialization
+  __manifest__.py              - Module configuration
+
+Models:
+  models/__init__.py           - Models initialization
+  models/sale_order.py         - Sales Order extension (74 lines)
+  models/purchase_order.py     - Purchase Order extension (73 lines)
+
+Views:
+  views/sale_order_views.xml   - SO form/tree views with rounding fields
+  views/purchase_order_views.xml - PO form/tree views with rounding fields
+
+Documentation:
+  README.md                    - Main documentation
+  USAGE.md                     - Detailed usage guide with examples
+  INSTALL.md                   - Installation instructions
+  CHANGELOG.md                 - Version history
+  MODULE_SUMMARY.txt           - This file
+
+Static:
+  static/description/index.html - App store description page
+
+================================================================================
+FIELDS ADDED
+================================================================================
+
+For both sale.order and purchase.order:
+
+1. cash_rounding_id (Many2one)
+   - Links to account.cash.rounding
+   - User-selectable dropdown
+   - Located in "Other Info" tab (SO) or near Payment Terms (PO)
+
+2. amount_total_before_rounding (Monetary, computed)
+   - Shows the calculated total before rounding
+   - Only visible when cash_rounding_id is set
+   - Helps users understand the rounding impact
+
+3. cash_rounding_amount (Monetary, computed)
+   - Shows the rounding adjustment (+/-)
+   - Only visible when cash_rounding_id is set
+   - Can be positive (round up) or negative (round down)
+
+================================================================================
+USER INTERFACE
+================================================================================
+
+Sales Order Form:
+- Cash Rounding Method field added in "Other Info" tab
+- Rounding details shown in totals section:
+  * Total Before Rounding: XXX.XX
+  * Cash Rounding: ±X.XX
+  * Total: XXX.XX (rounded)
+
+Purchase Order Form:
+- Cash Rounding Method field added after Payment Terms
+- Same totals display as Sales Order
+
+Tree Views:
+- cash_rounding_id column added (optional/hidden by default)
+- Allows filtering/grouping by rounding method
+
+================================================================================
+INTEGRATION WITH INVOICES
+================================================================================
+
+When creating an invoice from SO/PO:
+- The _prepare_invoice() method is extended
+- Cash rounding setting is automatically transferred
+- Invoice will have invoice_cash_rounding_id = SO/PO.cash_rounding_id
+- Invoice will apply the SAME rounding using its standard mechanism
+
+This ensures:
+- Consistency between orders and invoices
+- No manual re-selection needed
+- Same rounding result on both documents
+
+================================================================================
+ROUNDING STRATEGIES SUPPORTED
+================================================================================
+
+1. ADD A ROUNDING LINE (Strategy: 'add_invoice_line')
+   - Adds the rounding as a separate line in tax totals
+   - Requires profit/loss accounts to be configured
+   - Visible as a distinct line item
+   - Example: If total is 115.03, adds 0.02 to reach 115.05
+
+2. MODIFY BIGGEST TAX (Strategy: 'biggest_tax')
+   - Adjusts the tax line with highest amount
+   - No separate rounding line
+   - Rounding is absorbed in tax calculation
+   - Example: If total is 115.03, adjusts biggest tax by 0.02
+
+Both strategies are fully supported and work exactly like invoices.
+
+================================================================================
+CONFIGURATION REQUIRED
+================================================================================
+
+PREREQUISITE:
+You must have at least one Cash Rounding method configured in:
+Accounting → Configuration → Cash Rounding
+
+Typical Configuration:
+- Name: "0.05 CHF Rounding" (or your currency)
+- Rounding Precision: 0.05 (or 0.01, 0.10, etc.)
+- Rounding Method: Nearest (HALF-UP) | Up | Down
+- Strategy: Add a rounding line | Modify tax amount
+- Profit Account: (if using Add line strategy)
+- Loss Account: (if using Add line strategy)
+
+================================================================================
+INSTALLATION
+================================================================================
+
+The module is ready to install. Follow these steps:
+
+1. Restart Odoo server
+2. Go to Apps → Update Apps List
+3. Search for "Cash Rounding"
+4. Install the module
+5. Configure Cash Rounding methods (if not done)
+6. Start using it on Sales/Purchase Orders
+
+See INSTALL.md for detailed instructions.
+
+================================================================================
+TESTING SCENARIOS
+================================================================================
+
+Test Case 1: Basic Rounding
+- Create SO with total 22.12
+- Select 0.05 rounding method
+- Expected: Total becomes 22.10 or 22.15 (depending on method)
+
+Test Case 2: Invoice Transfer
+- Create SO with cash rounding
+- Create invoice from SO
+- Check: Invoice should have the same rounding method
+
+Test Case 3: Multi-Currency
+- Create PO in foreign currency
+- Apply cash rounding
+- Verify: Rounding respects currency precision
+
+Test Case 4: No Rounding Needed
+- Create order with total already at precision (e.g., 22.00)
+- Apply rounding
+- Expected: Rounding amount = 0.00
+
+================================================================================
+DEPENDENCIES
+================================================================================
+
+Required Modules:
+- account: Provides account.cash.rounding model and configuration
+- sale: Provides sale.order model
+- purchase: Provides purchase.order model
+
+All these are standard Odoo modules, no third-party dependencies.
+
+================================================================================
+COMPATIBILITY
+================================================================================
+
+Odoo Version: 18.0
+Python Version: 3.8+
+Database: PostgreSQL
+
+Compatible with:
+- Multi-company setups
+- Multi-currency
+- All tax configurations
+- All rounding methods (UP, DOWN, HALF-UP)
+- Early payment discounts
+- Payment terms
+
+================================================================================
+TECHNICAL NOTES
+================================================================================
+
+1. The module does NOT create new models
+   - Only extends existing models
+   - No need for security/access rules
+
+2. Computation is efficient
+   - Uses Odoo's built-in tax calculation
+   - No redundant loops or queries
+   - Cached computed fields
+
+3. No data migration needed
+   - New fields have default values (null/0.0)
+   - Existing orders work without changes
+
+4. Uninstallation is clean
+   - Fields are removed automatically
+   - No orphaned data
+
+5. The implementation mirrors invoice logic
+   - Same function calls (._get_tax_totals_summary)
+   - Same parameters (cash_rounding=...)
+   - Same results (total includes rounding)
+
+================================================================================
+MAINTENANCE
+================================================================================
+
+This module is designed to be low-maintenance:
+- Uses stable Odoo APIs
+- Minimal code complexity
+- Well documented
+- Follows Odoo best practices
+- No external dependencies
+
+Future enhancements could include:
+- Reporting integration
+- Rounding analytics
+- Default rounding per partner
+- Conditional rounding rules
+
+================================================================================
+SUPPORT
+================================================================================
+
+For questions or issues:
+1. Check the README.md for detailed documentation
+2. Review USAGE.md for usage examples
+3. Check CHANGELOG.md for version information
+4. Review Odoo server logs for errors
+
+================================================================================
+LICENSE
+================================================================================
+
+License: LGPL-3
+Author: Pasha Group
+
+This module is free software; you can redistribute it and/or modify it under
+the terms of the GNU Lesser General Public License.
+
+================================================================================
+END OF SUMMARY
+================================================================================

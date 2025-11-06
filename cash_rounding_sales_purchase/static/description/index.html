@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash Rounding for Sales & Purchase Orders</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #7C7BAD;
+            border-bottom: 3px solid #7C7BAD;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #5C5A8E;
+            margin-top: 30px;
+        }
+        .feature-box {
+            background: #f4f4f4;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #7C7BAD;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        ul {
+            line-height: 2;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cash Rounding for Sales & Purchase Orders</h1>
+    
+    <div class="feature-box">
+        <h2>Overview</h2>
+        <p>This module extends Odoo's cash rounding feature from invoices and bills to <strong>Sales Orders</strong> and <strong>Purchase Orders</strong>. It uses the same cash rounding configuration and provides a seamless experience across all document types.</p>
+    </div>
+
+    <h2>Key Features</h2>
+    <ul>
+        <li>✓ Apply cash rounding directly on <strong>Sales Orders</strong></li>
+        <li>✓ Apply cash rounding directly on <strong>Purchase Orders</strong></li>
+        <li>✓ Uses the same configuration as invoices (<code>account.cash.rounding</code>)</li>
+        <li>✓ Automatic synchronization when creating invoices from SO/PO</li>
+        <li>✓ Supports both rounding strategies:
+            <ul>
+                <li>Add a rounding line</li>
+                <li>Modify tax amount (biggest tax)</li>
+            </ul>
+        </li>
+        <li>✓ Display rounding information in order forms</li>
+        <li>✓ Compatible with multi-currency setups</li>
+    </ul>
+
+    <h2>How It Works</h2>
+    <div class="feature-box">
+        <h3>For Sales Orders</h3>
+        <ol>
+            <li>Open a Sales Order (create or edit)</li>
+            <li>In the "Other Info" tab, select a <strong>Cash Rounding Method</strong></li>
+            <li>The total will be automatically rounded</li>
+            <li>View the rounding details:
+                <ul>
+                    <li><strong>Total Before Rounding</strong>: Original calculated total</li>
+                    <li><strong>Cash Rounding</strong>: Adjustment amount</li>
+                    <li><strong>Total</strong>: Final rounded amount</li>
+                </ul>
+            </li>
+        </ol>
+    </div>
+
+    <div class="feature-box">
+        <h3>For Purchase Orders</h3>
+        <ol>
+            <li>Open a Purchase Order (create or edit)</li>
+            <li>Find the <strong>Cash Rounding Method</strong> field (near payment terms)</li>
+            <li>Select your desired cash rounding method</li>
+            <li>The total will be automatically rounded with details displayed</li>
+        </ol>
+    </div>
+
+    <div class="highlight">
+        <strong>Note:</strong> When you create an invoice from a Sales Order or Purchase Order with cash rounding, the rounding configuration is automatically transferred to the invoice!
+    </div>
+
+    <h2>Configuration</h2>
+    <p>Use the existing cash rounding configuration:</p>
+    <ol>
+        <li>Go to <strong>Accounting → Configuration → Cash Rounding</strong></li>
+        <li>Create or edit cash rounding methods</li>
+        <li>Configure:
+            <ul>
+                <li>Rounding precision (e.g., 0.05 for 5 cents)</li>
+                <li>Rounding method (Up, Down, or Nearest)</li>
+                <li>Strategy (Add line or Modify biggest tax)</li>
+                <li>Profit/Loss accounts (if using "Add line" strategy)</li>
+            </ul>
+        </li>
+    </ol>
+
+    <h2>Technical Information</h2>
+    <ul>
+        <li><strong>Version:</strong> 18.0.1.0.0</li>
+        <li><strong>License:</strong> LGPL-3</li>
+        <li><strong>Dependencies:</strong> account, sale, purchase</li>
+        <li><strong>Author:</strong> Pasha Group</li>
+    </ul>
+
+    <h2>Benefits</h2>
+    <div class="feature-box">
+        <ul>
+            <li><strong>Consistency:</strong> Same rounding logic across SO, PO, and invoices</li>
+            <li><strong>Efficiency:</strong> Apply rounding at quotation stage</li>
+            <li><strong>Accuracy:</strong> Customers and vendors see correct rounded amounts upfront</li>
+            <li><strong>Compliance:</strong> Meet local cash payment regulations</li>
+        </ul>
+    </div>
+</body>
+</html>

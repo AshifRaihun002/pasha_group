@@ -58,9 +58,9 @@ class RequisitionMasterExt(models.Model):
 
     def final_approved(self):
         for rec in self:
-            final_approved = self.env['approval.history'].search(
-                [('action_type', '=', 'final_approval')],
-                order='id desc',  # Ensure it's ascending to get the immediate next stage
+            final_approved = self.env['approval.history'].sudo().search(
+                [('action_type', '=', 'approval')],
+                order='id desc',
                 limit=1
             )
             return final_approved.user_id.name
