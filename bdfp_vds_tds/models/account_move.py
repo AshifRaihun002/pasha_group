@@ -6,7 +6,7 @@ class AccountMove(models.Model):
     _inherit = 'account.move'
 
     total_tax = fields.Monetary('Total Tax', compute='_compute_total_tax', store=True)
-    total_vat = fields.Monetary('Total Vat', compute='_compute_total_vat', store=True)
+    total_vat = fields.Monetary('Total Vat', compute='_compute_total_tax', store=True)
     price_subtotal_wo_tax = fields.Monetary('Price Without Tax', compute='_compute_total_tax', store=True)
 
     @api.depends('invoice_line_ids.price_subtotal', 'invoice_line_ids.tax_amount', 'amount_untaxed')
