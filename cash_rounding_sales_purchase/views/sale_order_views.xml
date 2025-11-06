@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit Sale Order Form View -->
+    <record id="view_order_form_cash_rounding" model="ir.ui.view">
+        <field name="name">sale.order.form.cash.rounding</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Add cash rounding field in Other Info tab after company_id -->
+            <xpath expr="//page[@name='other_information']//group[@name='sales_person']//field[@name='company_id']" position="after">
+                <field name="cash_rounding_id" 
+                       options="{'no_create': True, 'no_open': True}"
+                       groups="account.group_cash_rounding"
+                       readonly="state in ('cancel', 'done')"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
