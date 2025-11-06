@@ -13,6 +13,7 @@
                             <field name="master_requisition_ids" widget="many2many_tags" readonly="1"/>
                             <field name="description" invisible="1"/>
                             <field name="is_general_requisition" invisible="1"/>
+                            <field name="is_from_sr_requisition" invisible="1"/>
                             <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"
                                    invisible="is_general_requisition"/>
                         </group>

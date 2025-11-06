@@ -124,14 +124,23 @@ class ProductServiceRequisition(models.Model):
             )
             rec.overall_received_qty = received_qty
 
-    @api.depends('requisition_id.location_id', 'product_id')
+    @api.depends('requisition_id.location_id', 'product_id', 'move_ids.state')
     def _get_project_on_hand_qty(self):
         for rec in self:
-            available_lines = self.env['stock.quant'].sudo().search([('product_id', '=', rec.product_id.id),
-                                                            ('location_id', '=', rec.requisition_id.location_id.id)])
-            available_qty = sum(available_lines.mapped('quantity'))
-            rec.on_hand_qty = available_qty
+            if not rec.requisition_id.location_id or not rec.product_id:
+                rec.on_hand_qty = 0.0
+                continue
 
+            # Compute current physical stock from quants
+            quants = self.env['stock.quant'].sudo().search([
+                ('product_id', '=', rec.product_id.id),
+                ('location_id', '=', rec.requisition_id.location_id.id),
+            ])
+
+            total_qty = sum(quants.mapped('quantity'))
+
+            # Ignore manual adjustments for returns — quant already updates this
+            rec.on_hand_qty = total_qty
 
     # @api.depends("master_requisition_line_id", "purchase_line_ids")
     @api.depends("purchase_line_ids")
@@ -199,19 +208,54 @@ class ProductServiceRequisition(models.Model):
             else:
                 line.received_qty = 0.0
 
+    # def _get_transfered_qty(self, line):
+    #     qty = 0.0
+    #     outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
+    #     for move in outgoing_moves:
+    #         if move.state != 'done':
+    #             continue
+    #         qty -= move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+    #                                                   rounding_method='HALF-UP')
+    #     for move in incoming_moves:
+    #         if move.state != 'done':
+    #             continue
+    #         qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+    #                                                   rounding_method='HALF-UP')
+    #     return qty
+
     def _get_transfered_qty(self, line):
         qty = 0.0
         outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
+
         for move in outgoing_moves:
             if move.state != 'done':
                 continue
-            qty -= move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
-                                                      rounding_method='HALF-UP')
+
+            # Regular outgoing move
+            move_qty = move.product_uom._compute_quantity(
+                move.product_uom_qty, line.product_uom_id, rounding_method='HALF-UP'
+            )
+
+            # If it's a return of another move → opposite effect (add back)
+            if move.origin_returned_move_id or (move.picking_id and move.picking_id.return_id):
+                qty += move_qty
+            else:
+                qty -= move_qty
+
         for move in incoming_moves:
             if move.state != 'done':
                 continue
-            qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
-                                                      rounding_method='HALF-UP')
+
+            move_qty = move.product_uom._compute_quantity(
+                move.product_uom_qty, line.product_uom_id, rounding_method='HALF-UP'
+            )
+
+            # If it's a return (return to supplier/source) → subtract instead of adding
+            if move.origin_returned_move_id or (move.picking_id and move.picking_id.return_id):
+                qty -= move_qty
+            else:
+                qty += move_qty
+
         return qty
 
     def action_open_quants(self):

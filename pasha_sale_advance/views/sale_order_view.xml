@@ -17,6 +17,11 @@
                         type="object" class="btn-success" icon="fa-money" invisible="invoice_status == 'invoiced'"/>
             </xpath>
 
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+<!--                <field name="warranty_days" readonly="state in ['sale', 'cancel']" force_save="1"/>-->
+                <field name="last_payment_date" readonly="state in ['sale', 'cancel']" force_save="1"/>
+            </xpath>
+
             <!-- Add SO Terms & Conditions tab at the end -->
             <xpath expr="//page[last()]" position="after">
                 <page string="SO Terms &amp; Conditions" name="so_terms_conditions_page">

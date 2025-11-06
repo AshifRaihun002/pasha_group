@@ -53,6 +53,7 @@ class RequisitionMain(models.Model):
         store=False
     )
     is_general_requisition = fields.Boolean(string='Is-General-Requisition', default=False)
+    is_from_sr_requisition = fields.Boolean(string='Is-From-SR-Requisition', default=False)
     project_id = fields.Many2one(
         'project.project',
         string='Project',
@@ -77,7 +78,16 @@ class RequisitionMain(models.Model):
                 ('date_to', '>=', today),
                 ('state', '=', 'approved'),
             ])
-            rec.approved_project_ids = approved_budgets.mapped('project_id')
+            approved_budgets_for_pr = self.env['project.project'].sudo().search([
+                ('company_id', '=', self.company_id.id),
+                ('date_start', '<=', today),
+                ('date', '>=', today),
+            ])
+
+            if rec.requisition_type == 'purchase':
+                rec.approved_project_ids = approved_budgets_for_pr.ids
+            else:
+                rec.approved_project_ids = approved_budgets.mapped('project_id')
 
     is_from_sr_wizard = fields.Boolean(string='Is From SR Wizard', default=False)
 
@@ -98,7 +108,8 @@ class RequisitionMain(models.Model):
     #         ('date_to', '>=', today),
     #     ]
 
-    @api.onchange('project_id')
+    # @api.onchange('project_id')
+    @api.depends('project_id')
     def _compute_get_budget_domain(self):
         today = date.today()
         domain = [('company_id', '=', self.company_id.id),
@@ -394,6 +405,7 @@ class RequisitionMain(models.Model):
             'master_requisition_linked_ids': [(6, 0, linked_store_req_prs.ids)],
             'product_service_req_id': [(0, 0, line) for line in all_lines],
             'is_general_requisition': self.is_general_requisition,
+            'is_from_sr_requisition': True,
         })
 
         return {
@@ -408,7 +420,7 @@ class RequisitionMain(models.Model):
                 'default_requisition_type': 'purchase'
             },
             'target': 'current',
-            # 'tag': 'reload'
+            'tag': 'reload',
         }
 
     def action_open_requisition_wizard(self):
@@ -430,7 +442,8 @@ class RequisitionMain(models.Model):
                     'default_location_id': self.location_id.id,
                     'default_project_id': self.project_id.id,
                     'default_description': self.description,
-                    'default_is_general_requisition': self.is_general_requisition
+                    'default_is_general_requisition': self.is_general_requisition,
+                    'default_is_from_sr_requisition': self.is_from_sr_requisition
                 }
             else:
                 context = {
@@ -444,7 +457,11 @@ class RequisitionMain(models.Model):
                     if self and all(pid.project_id == self[0].project_id for pid in self)
                     else False,
                     'default_is_general_requisition': self[0].is_general_requisition if self and all(
-                        req_id.is_general_requisition == self[0].is_general_requisition for req_id in self) else False
+                        req_id.is_general_requisition == self[0].is_general_requisition for req_id in self) else False,
+
+                    'default_is_from_sr_requisition': self[0].is_from_sr_requisition if self and all(
+                        req_id.is_from_sr_requisition == self[0].is_from_sr_requisition for req_id in self) else False,
+
 
                 }
 
@@ -481,7 +498,10 @@ class RequisitionMain(models.Model):
                     if all(req.location_id == self[0].location_id for req in self) else False,
                     'default_requisition_type': "inventory",
                     'default_is_general_requisition': self[0].is_general_requisition if self and all(
-                        req_id.is_general_requisition == self[0].is_general_requisition for req_id in self) else False
+                        req_id.is_general_requisition == self[0].is_general_requisition for req_id in self) else False,
+
+                    'default_is_from_sr_requisition': self[0].is_from_sr_requisition if self and all(
+                        req_id.is_from_sr_requisition == self[0].is_from_sr_requisition for req_id in self) else False
                 }
             }
 
