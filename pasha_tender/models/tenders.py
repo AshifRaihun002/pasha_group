@@ -15,7 +15,7 @@ class TendersList(models.Model):
     description = fields.Char(string='Description of Goods (Old)', tracking=True)
     product_id = fields.Many2one('product.product', string='Description of Goods', tracking=True)
     capacity = fields.Char(string='Capacity', tracking=True)
-    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', tracking=True)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', tracking=True, related='product_id.uom_id', store=True)
     quantity = fields.Float(string='Qty', tracking=True)
     estimated_unit_cost = fields.Float(string='Estd. Cost in BDT', tracking=True)
     procurement_method = fields.Selection([

@@ -31,6 +31,8 @@
                 <xpath expr="//field[@name='ref']" position="after">
                     <field name="cheque_number" readonly="state == 'posted'" invisible="move_type != 'entry'"/>
                     <field name="cheque_date" readonly="state == 'posted'" invisible="move_type != 'entry'"/>
+                    <field name="is_journal_from_money_req" invisible="1"/>
+                    <field name="is_journal_from_pay_wizard" invisible="1"/>
                 </xpath>
                 <!--                Cheque info(ends) -->
 

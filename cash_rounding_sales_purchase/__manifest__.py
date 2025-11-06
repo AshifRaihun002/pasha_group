@@ -19,8 +19,8 @@ Features:
     - Modify tax amount (biggest tax)
 * Display rounding information in order forms and printed reports
     """,
-    'author': 'Pasha Group',
-    'website': 'https://www.pashagroup.com',
+    'author': 'Md. Shihab Uddin',
+    'website': 'https://www.mirinfosys.com',
     'depends': [
         'account',
         'sale',
