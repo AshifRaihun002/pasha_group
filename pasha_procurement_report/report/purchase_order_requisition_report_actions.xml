@@ -17,6 +17,7 @@
         <field name="binding_model_id" ref="misl_rfq.model_requisition_master"/>
         <field name="paperformat_id" ref="pasha_procurement_report.pasha_procurement_report_paperformat"/>
         <field name="binding_type">report</field>
+        <field name="domain">[('requisition_type', '=', 'purchase')]</field>
     </record>
 
     <!-- Store Requisition Report -->
@@ -33,6 +34,7 @@
         <field name="binding_model_id" ref="misl_rfq.model_requisition_master"/>
         <field name="paperformat_id" ref="pasha_procurement_report.pasha_procurement_report_paperformat"/>
         <field name="binding_type">report</field>
+        <field name="domain">[('requisition_type', '=', 'use')]</field>
     </record>
 
 </odoo>
