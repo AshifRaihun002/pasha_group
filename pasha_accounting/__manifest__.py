@@ -6,7 +6,7 @@
     "description": """PASHA Accounting""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.0.1.6",
+    "version": "18.0.0.1.7",
     # any module necessary for this one to work correctly
     "depends": ["base", "account", "nm_approval", "pasha_po_invoice", "accountant", "stock", "product", "account_asset", "account_reports"],
     # always loaded

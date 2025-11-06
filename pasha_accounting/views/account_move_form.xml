@@ -11,31 +11,36 @@
                 <field name="approval_stage_id" invisible="1"/>
 
                 <!-- Approve button - shown for confirmed journal entries during approval -->
-                <button name="action_approve_stage" type="object" string="Approve" class="btn-success"
-                        invisible="move_type != 'entry' or state != 'confirm' or is_approved == True"/>
+                <button name="action_approve_stage"
+                        type="object"
+                        string="Approve"
+                        class="btn-success"
+                        invisible="not (move_type == 'entry' and state == 'confirm' and not is_approved)"/>
+
 
                 <!-- Sent Back button - shown for confirmed journal entries during approval -->
                 <button name="button_sent_back" type="object" string="Send Back" class="btn-warning"
-                        invisible="move_type != 'entry' or state != 'confirm' or is_approved == True"/>
+                        invisible="not (move_type == 'entry' and state == 'confirm' and not is_approved)"/>
             </xpath>
 
             <!-- Replace the second action_post button (Confirm for invoices/bills) to use approval workflow for journal entries -->
-            <xpath expr="//header/button[@name='action_post'][2]" position="replace">
+            <xpath expr="//header/button[@name='action_post']" position="replace">
                 <!-- Confirm button for invoices/bills (standard behavior) -->
-                <button name="action_post" string="Confirm" class="oe_highlight"
-                        type="object" groups="account.group_account_invoice" data-hotkey="q"
-                        context="{'validate_analytic': True, 'disable_abnormal_invoice_detection': False}"
-                        invisible="hide_post_button or move_type == 'entry' or display_inactive_currency_warning"/>
+<!--                <button name="action_post" string="Confirming" class="oe_highlight"-->
+<!--                        type="object" groups="account.group_account_invoice" data-hotkey="q"-->
+<!--                        context="{'validate_analytic': True, 'disable_abnormal_invoice_detection': False}"-->
+<!--                        invisible="hide_post_button or move_type == 'entry' or display_inactive_currency_warning"/>-->
 
                 <!-- Confirm button for journal entries (approval workflow) -->
-                <button name="action_confirm" type="object" string="Confirm" class="oe_highlight"
+                <button name="action_confirm" type="object" string="real Confirm" class="oe_highlight"
                         groups="account.group_account_invoice" data-hotkey="q"
                         invisible="hide_post_button or move_type != 'entry' or state != 'draft'"/>
             </xpath>
 
             <!-- Modify Post button for journal entries - only show after approval, hide in draft -->
-            <xpath expr="//header/button[@name='action_post'][1]" position="attributes">
-                <attribute name="invisible">move_type == 'entry' and (state in ('draft', 'cancel') or state == 'confirm' and is_approved != True) or state in ('cancel','posted')</attribute>
+<!--            later may need to remove-->
+            <xpath expr="//header/button[@name='action_post']" position="attributes">
+                <attribute name="invisible">move_type != 'out_invoice' or state != 'draft'</attribute>
             </xpath>
 
             <!-- Fix button_set_checked visibility - invisible in draft and confirm states -->

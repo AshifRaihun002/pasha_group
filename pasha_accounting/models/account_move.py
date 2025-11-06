@@ -155,6 +155,10 @@ class AccountMove(models.Model):
             if move.state != 'draft':
                 raise UserError(_("Only draft journal entries can be confirmed."))
 
+            # Ensure the journal entry has lines before confirming
+            if not move.line_ids:
+                raise UserError(_("Please add journal items before confirming the journal entry."))
+
             # Get the first approval stage
             first_stage = self.env['approval.line'].search([
                 ('config_id.approval_type', '=', 'journal_entry'),
