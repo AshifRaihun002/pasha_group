@@ -16,7 +16,7 @@
                                 <field name="description" invisible="1"/>
                                 <field name="product_id" options="{'no_create': True, 'no_edit': True}"/>
                                 <field name="capacity"/>
-                                <field name="uom_id"/>
+                                <field name="uom_id" options="{'no_create': True, 'no_edit': True}"/>
                                 <field name="quantity"/>
                                 <field name="upcomming_tender_ids" invisible="1"/>
                                 <field name="upcoming_tender_count" invisible="1"/>
