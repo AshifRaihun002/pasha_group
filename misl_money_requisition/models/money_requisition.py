@@ -66,14 +66,14 @@ class MislMoneyRequisition(models.Model):
     adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
     reason_of_iou = fields.Text(string='IOU Reason', tracking=True)
 
-    voucher_type_custom = fields.Selection([
-        ('bank_receipt_voucher', 'Bank Receipt Voucher'),
-        ('bank_payment_voucher', 'Bank Payment Voucher'),
-        ('cash_receipt_voucher', 'Cash Receipt Voucher'),
-        ('cash_payment_voucher', 'Cash Payment Voucher'),
-        ('journal_voucher', 'Journal Voucher'),
-        ('contra_voucher', 'Contra Voucher'),
-    ], string='Voucher Type', default='journal_voucher')
+    # voucher_type_custom = fields.Selection([
+    #     ('bank_receipt_voucher', 'Bank Receipt Voucher'),
+    #     ('bank_payment_voucher', 'Bank Payment Voucher'),
+    #     ('cash_receipt_voucher', 'Cash Receipt Voucher'),
+    #     ('cash_payment_voucher', 'Cash Payment Voucher'),
+    #     ('journal_voucher', 'Journal Voucher'),
+    #     ('contra_voucher', 'Contra Voucher'),
+    # ], string='Voucher Type', default='journal_voucher')
 
     #
     payment_journal_id = fields.Many2one('account.journal', string='Payment Journal',
@@ -153,7 +153,8 @@ class MislMoneyRequisition(models.Model):
                 'ref': iou.name,
                 'date': iou.disbursed_date,
                 'journal_id': iou.iou_journal_id.id,
-                'voucher_type': iou.voucher_type_custom if iou.voucher_type_custom else '',
+                'is_journal_from_money_req': True,
+                # 'voucher_type': iou.voucher_type_custom if iou.voucher_type_custom else '',
 
                 'line_ids': [
                     # Debit entry for the Loan Account
