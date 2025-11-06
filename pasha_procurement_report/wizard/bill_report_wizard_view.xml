@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form view for the Bill Report Wizard -->
+    <record id="view_bill_report_form" model="ir.ui.view">
+        <field name="name">Bill Report Wizard Form</field>
+        <field name="model">bill.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Bill Report Wizard">
+                <sheet>
+                    <group>
+                        <field name="bill_type"/>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                        <field name="vendor_ids" widget="many2many_tags"/>
+                        <field name="product_ids" widget="many2many_tags"/>
+                        <field name="category_ids" widget="many2many_tags"/>
+                        <field name="bill_ids" widget="many2many_tags" domain="[('state', '=', 'posted'), ('move_type', '=', 'in_invoice')]"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button class="btn-info" name="print_xl" string="XLSX" type="object"/>
+                    <button class="btn-secondary" special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <!-- Action to open the wizard -->
+    <record id="action_bill_report_wizard" model="ir.actions.act_window">
+        <field name="name">Bill Report Wizard</field>
+        <field name="res_model">bill.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_bill_report_form"/>
+        <field name="target">new</field>
+    </record>
+    <!-- Menu item to access the wizard -->
+    <menuitem name="Bill Report" id="menu_bill_report" parent="purchase.purchase_report_main" action="action_bill_report_wizard" sequence="110"/>
+</odoo>
