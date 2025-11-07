@@ -56,7 +56,7 @@
                         string="Create Store Requisition"
                         type="object"
                         class="oe_highlight"
-                        invisible="state not in ('confirmed') or is_sr_created"
+                        invisible="state in ('draft', 'cancel') or not has_positive_raw_moves"
                 />
             </xpath>
 
