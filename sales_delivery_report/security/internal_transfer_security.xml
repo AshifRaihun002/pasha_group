@@ -71,11 +71,11 @@
 <!--        </record>-->
 
         <!-- Role 8 / DM SCM -->
-        <record id="grp_role_8_store_incharge" model="res.groups">
-            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_read')),
-                                             (4, ref('sales_delivery_report.grp_cap_internal_transfer_manage')),
-                                             (4, ref('sales_delivery_report.grp_cap_internal_transfer_delete'))]"/>
-        </record>
+<!--        <record id="grp_role_8_store_incharge" model="res.groups">-->
+<!--            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_internal_transfer_read')),-->
+<!--                                             (4, ref('sales_delivery_report.grp_cap_internal_transfer_manage')),-->
+<!--                                             (4, ref('sales_delivery_report.grp_cap_internal_transfer_delete'))]"/>-->
+<!--        </record>-->
 
     </data>
 </odoo>
