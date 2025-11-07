@@ -84,7 +84,20 @@ class MrpProduction(models.Model):
         compute='_compute_repair_order_count',
         string='Repair Orders Count'
     )
+    
+    has_positive_raw_moves = fields.Boolean(
+        string='Has Positive Raw Moves',
+        compute='_compute_has_positive_raw_moves',
+        store=False
+    )
 
+    def _compute_has_positive_raw_moves(self):
+        for mo in self:
+            mo.has_positive_raw_moves = any(
+                move.product_uom_qty > 0 
+                for move in mo.move_raw_ids.filtered(lambda m: m.product_id.type in ['consu',])
+            )
+    
     def _compute_repair_order_count(self):
         for mo in self:
             mo.repair_order_count = len(mo.repair_order_ids)

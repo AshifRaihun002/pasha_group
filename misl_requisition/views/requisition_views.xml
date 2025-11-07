@@ -307,7 +307,7 @@
                                        invisible="state not in ('approved', 'closed', 'cancel')"/>
                                 <!--                                <field name="agreement_id" attrs="{'invisible': [('requisition_type', '!=', 'purchase')]}"/>-->
                                 <field name="description" string="Reason"
-                                       required="1"
+                                       required="0"
                                        readonly="state in ('approved', 'closed', 'cancel')"/>
                             </group>
                         </group>
