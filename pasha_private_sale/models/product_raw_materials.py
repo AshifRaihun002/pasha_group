@@ -12,7 +12,12 @@ class ProductRawMaterial(models.Model):
 
     product_id = fields.Many2one(
         'product.product', string="Raw Material",
-        required=True
+        required=True,
+        domain=lambda self: [
+            '|',
+            ('company_id', '=', False),
+            ('company_id', '=', self.env.company.id)
+        ]
     )
     row_material_type = fields.Selection(
         [('Incoming', 'Incoming'), ('Outgoing', 'Outgoing')],
