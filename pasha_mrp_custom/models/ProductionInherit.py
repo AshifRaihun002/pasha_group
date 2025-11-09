@@ -84,6 +84,49 @@ class MrpProduction(models.Model):
         compute='_compute_repair_order_count',
         string='Repair Orders Count'
     )
+    
+    has_positive_raw_moves = fields.Boolean(
+        string='Has Positive Raw Moves',
+        compute='_compute_has_positive_raw_moves',
+        store=False
+    )
+
+    # def _compute_has_positive_raw_moves(self):
+    #     for mo in self:
+    #         mo.has_positive_raw_moves = any(
+    #             move.product_uom_qty > 0
+    #             for move in mo.move_raw_ids.filtered(lambda m: m.product_id.type in ['consu',])
+    #         )
+
+    def _compute_has_positive_raw_moves(self):
+        for mo in self:
+            mo.has_positive_raw_moves = False
+            for move in mo.move_raw_ids.filtered(lambda m: m.product_id.type in ['consu']):
+                # Get forecasted availability specifically from the production's source location
+                product_with_location = move.product_id.with_context(
+                    location=mo.location_src_id.id,
+                    compute_child=False
+                )
+
+                # Calculate available quantity at the specific source location
+                available_qty = product_with_location.qty_available
+
+                # Get incoming quantities to this location
+                incoming_qty = product_with_location.incoming_qty
+
+                # Get outgoing quantities from this location
+                outgoing_qty = product_with_location.outgoing_qty
+
+                # Calculate forecasted availability at source location
+                forecasted_qty_at_source = available_qty + incoming_qty - outgoing_qty
+
+                # Calculate required quantity for this specific move line
+                move_qty_required = move.product_uom_qty
+
+                # Check if there's any shortage
+                if forecasted_qty_at_source < move_qty_required:
+                    mo.has_positive_raw_moves = True
+                    break
 
     def _compute_repair_order_count(self):
         for mo in self:
