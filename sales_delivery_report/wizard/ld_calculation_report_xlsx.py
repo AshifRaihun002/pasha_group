@@ -53,10 +53,11 @@ class LDReportXlsx(models.AbstractModel):
         for col, h in enumerate(headers):
             worksheet.write(row, col, h, header)
             worksheet.set_column(col, col, 13)
-        worksheet.set_column(0, 0, 25)
-        worksheet.set_column(2, 2, 28)
-        worksheet.set_column(6, 6, 25)
-        worksheet.set_column(9, 9, 25)
+        worksheet.set_column(0, 0, 23)
+        worksheet.set_column(2, 2, 26)
+        worksheet.set_column(6, 6, 23)
+        worksheet.set_column(9, 9, 23)
+        worksheet.set_column(10, 10, 23)
 
         worksheet.set_row(row, 27)
         row += 1

@@ -1,6 +1,6 @@
 {
     'name': 'Pasha MRP Custom',
-    'version': '18.0.1.3.1',
+    'version': '18.0.1.3.2',
     'summary': 'Manufacturing Customization',
     'description': """
         Manufacturing customization
