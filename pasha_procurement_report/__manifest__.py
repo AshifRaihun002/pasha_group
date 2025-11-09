@@ -8,7 +8,7 @@
     "website": "https://www.misl.com",
     # for the full list
     "category": "report",
-    "version": "18.0.1.1.4",
+    "version": "18.0.1.1.5",
     # any module necessary for this one to work correctly
     "depends": ["misl_rfq", "quality_control"],
     # always loaded
@@ -26,6 +26,7 @@
         "report/grn_report_template.xml",
         "views/res_company.xml",
         "wizard/bill_report_wizard_view.xml",
+        "wizard/material_receive_pending_report_wizard_view.xml",
     ],
     "license": "LGPL-3",
 }

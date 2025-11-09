@@ -16,7 +16,7 @@ class BillReportWizard(models.TransientModel):
     vendor_ids = fields.Many2many('res.partner', sting='Supplier')
     product_ids = fields.Many2many('product.product', sting='Product')
     category_ids = fields.Many2many('product.category', sting='Product Category')
-    bill_ids = fields.Many2many('account.move', sting='Product Category')
+    bill_ids = fields.Many2many('account.move', sting='Bill Ref')
     bill_type = fields.Selection(
         [
             ("bill_summary", "Bill Summary"),
@@ -108,13 +108,6 @@ class BillReportWizard(models.TransientModel):
         sheet.set_column('B:B', 20)
         sheet.set_column('C:I', 12)
 
-        # === Header Title ===
-        row = 0
-        if self.bill_type == 'bill_summary':
-            sheet.merge_range(row, 0, row, 6, "Bill Summary Report", title_format)
-        else:
-            sheet.merge_range(row, 0, row, 8, "Bill Detailed Report", title_format)
-        row += 2
 
         # === Table Header ===
         if self.bill_type == "bill_summary":
@@ -122,6 +115,17 @@ class BillReportWizard(models.TransientModel):
         else:
             headers = ["Material Name", "Vendor Name", "Bill No.", "Bill Date", "Challan No.", "Challan Qty",
                        "Bill Qty", "Unit Rate", "Subtotal"]
+
+        # === Header Title ===
+        company_name = self.env.company.name
+        row = 0
+        sheet.merge_range(row, 0, row, len(headers)-1, company_name, title_format)
+        row += 1
+        if self.bill_type == 'bill_summary':
+            sheet.merge_range(row, 0, row, 6, "Bill Summary Report", title_format)
+        else:
+            sheet.merge_range(row, 0, row, 8, "Bill Detailed Report", title_format)
+        row += 2
 
         # === Date & Filters ===
         if self.start_date and self.end_date:
