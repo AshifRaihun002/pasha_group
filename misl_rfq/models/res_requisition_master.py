@@ -196,7 +196,7 @@ class RequisitionMasterExt(models.Model):
                 'product_qty': line.remaining_qty,
                 'product_uom': line.product_uom_id.id,
                 'price_unit': line.qo_unit_price if line.qo_unit_price and line.qo_unit_price != 0.0 else line.unit_price,
-                'price_subtotal': line.remaining_qty * line.unit_price,
+                'price_subtotal': line.remaining_qty * (line.qo_unit_price if line.qo_unit_price and line.qo_unit_price != 0.0 else line.unit_price),
                 'payment_type': line.payment_type,
                 'qo_partner_id': line.qo_partner_id.id,
                 'cs_ref_id': line.cs_ref_id.id if line.cs_ref_id else False,
