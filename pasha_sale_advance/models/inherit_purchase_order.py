@@ -18,6 +18,14 @@ class InheritPurchaseOrder(models.Model):
             })
         return bill_vals
 
+    def _prepare_invoice(self):
+        invoice_vals = super()._prepare_invoice()
+        invoice_vals.update({
+            'purchase_order_id': self.id,
+        })
+
+        return invoice_vals
+
     # @api.depends('advance_ids.advance_amount', 'advance_ids.advance_amount_from_foreign', 'advance_ids.state')
     @api.depends(
         'advance_ids.advance_amount',
