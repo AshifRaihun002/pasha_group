@@ -334,6 +334,7 @@ class MrpProduction(models.Model):
             'origin': production.name,
             'move_ids_without_package': [(0, 0, move_vals)],
             'group_id': production.procurement_group_id.id,
+            'project_id': production.project_id.id,
         })
 
         picking.action_confirm()

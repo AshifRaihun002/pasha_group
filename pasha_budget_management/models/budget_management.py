@@ -208,6 +208,21 @@ class BudgetManagement(models.Model):
         # Fallback: count existing revisions
         return len(existing_revisions) + 1
 
+    # def _copy_budget_lines(self, source_budget, dest_budget):
+    #     """Copy all line items from source to destination budget"""
+    #     line_fields = [
+    #         'raw_material_line_ids',
+    #         'finish_product_line_ids',
+    #         'other_product_line_ids',
+    #         'other_cost_line_ids',
+    #         'material_consumption_line_ids',
+    #         'other_cost_budgeted_line_ids',
+    #     ]
+    #
+    #     for field in line_fields:
+    #         for line in source_budget[field]:
+    #             line.copy(default={'budget_id': dest_budget.id})
+
     def _copy_budget_lines(self, source_budget, dest_budget):
         """Copy all line items from source to destination budget"""
         line_fields = [
@@ -221,7 +236,28 @@ class BudgetManagement(models.Model):
 
         for field in line_fields:
             for line in source_budget[field]:
-                line.copy(default={'budget_id': dest_budget.id})
+                # Create copy with all important fields explicitly set
+                copy_vals = {
+                    'budget_id': dest_budget.id,
+                    'quantity': line.quantity,  # Explicitly copy quantity
+                    'unit_price': line.unit_price,
+                    'product_id': line.product_id.id,
+                    'uom_id': line.uom_id.id,
+                }
+
+                # Add specific fields for each line type
+                if hasattr(line, 'item_origin'):
+                    copy_vals['item_origin'] = line.item_origin
+                if hasattr(line, 'specification'):
+                    copy_vals['specification'] = line.specification
+                if hasattr(line, 'sale_price'):
+                    copy_vals['sale_price'] = line.sale_price
+                if hasattr(line, 'cost_type'):
+                    copy_vals['cost_type'] = line.cost_type.id
+                if hasattr(line, 'account_id'):
+                    copy_vals['account_id'] = line.account_id.id
+
+                line.copy(default=copy_vals)
 
     def _copy_merged_budgets(self, source_budget, dest_budget):
         """Recursively copy merged budgets and their lines"""
