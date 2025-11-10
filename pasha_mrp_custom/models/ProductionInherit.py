@@ -306,7 +306,25 @@ class MrpProduction(models.Model):
     #             raise UserError(_("Failed to create post-production transfer: %s") % str(e))
     #
     #     return super(MrpProduction, self).button_mark_done()
+    def action_reset_to_draft(self):
+        """Reset manufacturing order from cancelled state to draft"""
+        for record in self:
+            if record.state != 'cancel':
+                raise UserError(_('Only cancelled manufacturing orders can be reset to draft.'))
 
+            # Reset the MO to draft state
+            record.write({
+                'state': 'draft',
+                'is_locked': False
+            })
+
+            # Reset related stock moves
+            if record.move_raw_ids:
+                record.move_raw_ids.write({'state': 'draft'})
+            if record.move_finished_ids:
+                record.move_finished_ids.write({'state': 'draft'})
+
+        return True
 class InheritMasterRequisitionLine(models.Model):
     _inherit = 'requisition.product.service'
 
