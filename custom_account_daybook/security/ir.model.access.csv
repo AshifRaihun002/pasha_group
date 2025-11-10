@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_group_wise_account_summary_wizard,access.group.wise.account.summary.wizard,model_group_wise_account_summary_wizard,account.group_account_manager,1,1,1,1
+access_account_books_title,access.account.books.title,model_account_books_title,account.group_account_manager,1,1,1,1

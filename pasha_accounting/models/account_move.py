@@ -155,6 +155,10 @@ class AccountMove(models.Model):
             if move.state != 'draft':
                 raise UserError(_("Only draft journal entries can be confirmed."))
 
+            # Ensure the journal entry has lines before confirming
+            if not move.line_ids:
+                raise UserError(_("Please add journal items before confirming the journal entry."))
+
             # Get the first approval stage
             first_stage = self.env['approval.line'].search([
                 ('config_id.approval_type', '=', 'journal_entry'),
@@ -382,7 +386,7 @@ class AccountMove(models.Model):
 
                             move_lines_vals.append((0, 0, {
                                 'name': _('Product Category Outgoing Account'),
-                                'account_id': line.product_id.categ_id.property_stock_account_output_categ_id.id,
+                                'account_id': line.product_id.categ_id.delivery_interim_account_id.id,
                                 'debit': line_amount,
                                 'credit': 0.0,
                                 'partner_id': partner.id,

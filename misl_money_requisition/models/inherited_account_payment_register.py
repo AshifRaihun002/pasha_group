@@ -137,14 +137,12 @@ class InheritedAccountPayRegister(models.TransientModel):
 
     def action_create_payments(self):
         # Store the payment values before calling super()
-        payment_vals = {}
-        if self.pay_voucher_type:
-            payment_vals['voucher_type'] = self.pay_voucher_type
-            
-        # Call the original method with our additional values
-        res = super(InheritedAccountPayRegister, self.with_context(
-            default_voucher_type=self.pay_voucher_type
-        )).action_create_payments()
+        ctx = dict(self.env.context or {})
+        ctx.update({
+            'default_voucher_type': self.pay_voucher_type,
+            'default_is_journal_from_pay_wizard': True,
+        })
+        res = super(InheritedAccountPayRegister, self.with_context(ctx)).action_create_payments()
 
         created_payment = self.env['account.payment'].search(
             [('payment_reference', '=', self.communication),

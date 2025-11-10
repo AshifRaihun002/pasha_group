@@ -1,0 +1,167 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                   CASH ROUNDING FOR SALES & PURCHASE ORDERS                 ║
+║                              START HERE                                      ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+👋 WELCOME!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+This module extends Odoo's cash rounding feature from invoices to:
+  • Sales Orders (SO)
+  • Purchase Orders (PO)
+
+Using the SAME configuration and logic as invoices for consistency.
+
+
+📚 WHERE TO START?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Choose your path:
+
+  🚀 I want to get started quickly (5 minutes)
+     └─> Read: QUICKSTART.md
+
+  �� I need installation instructions
+     └─> Read: INSTALL.md
+
+  💡 I want to see usage examples
+     └─> Read: USAGE.md
+
+  📖 I want complete documentation
+     └─> Read: README.md
+
+  🔧 I need technical details
+     └─> Read: MODULE_SUMMARY.txt
+
+  📝 I want to see what changed
+     └─> Read: CHANGELOG.md
+
+
+⚡ QUICK INSTALL (If you're in a hurry)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Restart Odoo:
+   $ sudo systemctl restart odoo
+
+2. In Odoo UI:
+   Settings → Apps → Update Apps List → Search "cash_rounding" → Install
+
+3. Configure:
+   Accounting → Configuration → Cash Rounding → Create new method
+
+4. Use:
+   Sales/Purchase → Create order → Select Cash Rounding Method
+
+
+✨ WHAT YOU GET
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ✓ Cash rounding on Sales Orders
+  ✓ Cash rounding on Purchase Orders
+  ✓ Same config as invoices (account.cash.rounding)
+  ✓ Both strategies (Add line / Modify tax)
+  ✓ All rounding methods (UP, DOWN, Nearest)
+  ✓ Multi-currency support
+  ✓ Real-time calculation
+  ✓ Automatic invoice transfer
+  ✓ Clear display of rounding details
+
+
+📊 EXAMPLE RESULT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  In your Sales/Purchase Order form:
+
+  ┌────────────────────────────────────┐
+  │ Subtotal:              100.00 CHF  │
+  │ Tax (7.7%):             10.03 CHF  │
+  │ ──────────────────────────────────│
+  │ Total Before Rounding: 110.03 CHF  │
+  │ Cash Rounding:          +0.02 CHF  │
+  │ ──────────────────────────────────│
+  │ Total:                 110.05 CHF  │
+  └────────────────────────────────────┘
+
+
+🎯 TYPICAL USE CASES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  • Switzerland: Round to 0.05 CHF (no 1-2 cent coins)
+  • Cash payments: Exact change requirements
+  • Legal compliance: Country-specific rounding rules
+  • Customer transparency: Show rounding on quotation
+
+
+❓ NEED HELP?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Common Issues:
+
+  Q: Module not showing in Apps?
+  A: Update Apps List, restart Odoo, check logs
+
+  Q: Cash rounding field not visible?
+  A: Clear browser cache, refresh (Ctrl+F5)
+
+  Q: Rounding amount shows 0.00?
+  A: Total already at precision (no rounding needed)
+
+  Q: Can't select rounding method?
+  A: Create Cash Rounding method first in Accounting
+
+
+📂 FILE STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  cash_rounding_sales_purchase/
+  ├── START_HERE.txt              ← You are here
+  ├── QUICKSTART.md               ← 5-minute guide
+  ├── INSTALL.md                  ← Installation steps
+  ├── USAGE.md                    ← Usage examples
+  ├── README.md                   ← Main docs
+  ├── MODULE_SUMMARY.txt          ← Technical details
+  ├── CHANGELOG.md                ← Version history
+  ├── __manifest__.py             ← Module config
+  ├── models/                     ← Python code
+  │   ├── sale_order.py
+  │   └── purchase_order.py
+  └── views/                      ← XML views
+      ├── sale_order_views.xml
+      └── purchase_order_views.xml
+
+
+🔗 QUICK LINKS TO DOCS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [1] QUICKSTART.md     - Get started in 5 minutes
+  [2] INSTALL.md        - Detailed installation
+  [3] USAGE.md          - Usage examples & scenarios
+  [4] README.md         - Complete documentation
+  [5] MODULE_SUMMARY.txt - Technical overview
+
+
+💡 PRO TIPS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Test on a demo order first
+  2. Configure profit/loss accounts for "Add line" strategy
+  3. Use appropriate precision for your currency
+  4. Rounding is applied AFTER all taxes
+  5. Invoices inherit rounding automatically
+
+
+✅ READY TO GO?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Next steps:
+  1. Read QUICKSTART.md or INSTALL.md
+  2. Install the module
+  3. Configure Cash Rounding
+  4. Start using it!
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Version: 18.0.1.0.0  |  License: LGPL-3  |  Author: Pasha Group
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

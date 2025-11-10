@@ -64,6 +64,18 @@ class InheritPurchaseOrder(models.Model):
     terms_and_conditions_id = fields.Many2one('po.terms.condition', string="PO Terms and Conditions")
     terms_and_conditions = fields.Html(string="Terms and Conditions")
 
+    def button_draft(self):
+        res = super(InheritPurchaseOrder, self).button_draft()
+        first_stage = self.env['approval.line'].sudo().search(
+                [
+                    ('config_id', '=', self.approval_config_id.id),
+                    ('company_id', '=', self.company_id.id)
+                ],
+                order='sequence asc', limit=1
+            )
+        self.write({'state': 'draft', 'stage_id': first_stage.id})
+        return res
+
     @api.onchange('terms_and_conditions_id')
     def onchange_terms_and_conditions_id(self):
         for rec in self:

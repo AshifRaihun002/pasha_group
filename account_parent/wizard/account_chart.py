@@ -28,14 +28,21 @@ class OpenAccountChart(models.TransientModel):
     unfold = fields.Boolean('Auto Unfold')
     report_type = fields.Selection([('account', 'CoA based on Accounts'),
                                     ('account_type', 'CoA based on Account Type'),
-                                    ], 'Report type', default='account',
+                                    ], 'Report type', default=lambda self: 'account',
                                    help="If you haven't configured parent accounts, then use 'Account Type'")
     show_initial_balance = fields.Boolean(string='Show Initial Balance')
+
+    # @api.model
+    # def default_get(self, fields_list):
+    #     res = super(OpenAccountChart, self).default_get(fields_list)
+    #     res['report_type'] = 'account'
+    #     return res
 
     @api.onchange('company_id')
     def onchange_company(self):
         if not self.env['account.account'].search([('parent_id', '!=', False)], limit=1):
-            self.report_type = 'account_type'
+            # self.report_type = 'account_type'
+            self.report_type = 'account'
 
     @api.onchange('date_to')
     def onchange_date_to(self):
@@ -81,7 +88,7 @@ class OpenAccountChart(models.TransientModel):
             domain.append(('id', 'in', list_ids))
         return domain, context
 
-    def account_chart_open_window(self):
+    def x_account_chart_open_window(self):
         """
         Opens chart of Accounts
         @return: dictionary of Open account chart window on given date(s) and all Entries or posted entries
@@ -91,9 +98,9 @@ class OpenAccountChart(models.TransientModel):
             'name': 'Chart of Account Hierarchy',
             'type': 'ir.actions.client',
             'tag': 'coa_hierarchy',
-            'context': """{'url': '/account_parent/output_format/account_parent?active_id=%s&amp;active_model=%s',
+            'context': {'url': '/account_parent/output_format/account_parent?active_id=%s&amp;active_model=%s',
 									'model': 'account.open.chart',
-									'active_model': 'account.open.chart'}""" % (self.id, 'account.open.chart')
+									'active_model': 'account.open.chart'} % (self.id, 'account.open.chart')
 
         }
         if not self.env['account.account'].search([('parent_id', '!=', False)],
@@ -109,6 +116,46 @@ class OpenAccountChart(models.TransientModel):
         result_context = safe_eval(result.get('context', '{}')) or {}
         used_context.update(result_context)
         result['context'] = str(used_context)
+        return result
+
+    def account_chart_open_window(self):
+        """
+        Opens chart of Accounts
+        @return: dictionary of Open account chart window on given date(s) and all Entries or posted entries
+        """
+        self.ensure_one()
+
+        # ✅ Step 1: context dict বানাও (string নয়)
+        result_context = {
+            'url': f"/account_parent/output_format/account_parent?active_id={self.id}&active_model=account.open.chart",
+            'model': 'account.open.chart',
+            'active_model': 'account.open.chart',
+        }
+
+        # ✅ Step 2: মূল result dict বানাও
+        result = {
+            'name': 'Chart of Account Hierarchy',
+            'type': 'ir.actions.client',
+            'tag': 'coa_hierarchy',
+            'context': result_context,
+        }
+
+        # ✅ Step 3: Account parent না থাকলে fallback action
+        if not self.env['account.account'].search([('parent_id', '!=', False)],
+                                                  limit=1) and self.report_type == 'account':
+            result = self.env.ref('account.action_account_form').read([])[0]
+
+        # ✅ Step 4: Context merge করো
+        used_context = self._build_contexts()
+
+        # date range বাদ দাও
+        used_context.pop('date_from', None)
+        used_context.pop('date_to', None)
+
+        # ✅ Step 5: context merge
+        used_context.update(result_context)
+        result['context'] = used_context  # ❌ str() দিয়ো না!
+
         return result
 
     @api.model
@@ -408,7 +455,8 @@ class OpenAccountChart(models.TransientModel):
         level = 1
         if kw:
             level = kw.get('level', 0)
-        report_type = context.get('report_type', 'account_type')
+        #report_type = context.get('report_type', 'account_type')
+        report_type = context.get('report_type', 'account')
         res = getattr(self, 'get_%s_lines' % report_type)(wiz_id, line_id, level)
 
         reverse_sort = False
@@ -526,7 +574,8 @@ class OpenAccountChart(models.TransientModel):
             self = self.browse(wiz_id)
             context.update(self._build_contexts())
         self = self.with_context(context)
-        report_type = context.get('report_type', 'account_type')
+        # report_type = context.get('report_type', 'account_type')
+        report_type = context.get('report_type', 'account')
         account_ids = list()
         if report_type == 'account_type':
             at_datas = list(filter(lambda x: x['parent_id'] == line_id, self.account_type_data()))

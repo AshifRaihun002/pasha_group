@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Email Template for Payment Failure Notification -->
+        <record id="email_template_payment_failure" model="mail.template">
+            <field name="name">Sale Order Payment Failure Notification</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="subject">Payment Delay Notification – {{ object.partner_id.name }} / Sales Order {{ object.name
+                }}
+            </field>
+            <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+            <field name="description">Sent to responsible users when payment deadline is overdue</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0; padding: 0; font-family: Arial, sans-serif; font-size: 11pt;">
+<!--                    <p style="margin: 0 0 10px 0;"><strong>Subject:</strong><br/>-->
+<!--                        Payment Delay Notification – <t t-out="object.partner_id.name or ''">BANGLADESH RURAL-->
+<!--                            ELECTRIFICATION BOARD</t> / Sales Order <t t-out="object.name or ''">S00153</t></p>-->
+
+                    <p style="margin: 0 0 10px 0;">Dear Concern,</p>
+
+                    <p style="margin: 0 0 10px 0;">This is to inform you that the following customer has not completed
+                        the required payment as per the agreed terms and conditions linked with the Sales Order.</p>
+
+                    <p style="margin: 0 0 10px 0;"><strong>Details:</strong></p>
+
+                    <p style="margin: 0 0 5px 0;"><strong>Customer Name:</strong> <t
+                            t-out="object.partner_id.name or ''">BANGLADESH RURAL ELECTRIFICATION BOARD</t></p>
+                    <p style="margin: 0 0 5px 0;"><strong>Sales Order No.:</strong> <t t-out="object.name or ''">
+                        S00153</t></p>
+                    <p style="margin: 0 0 5px 0;"><strong>Payment Term:</strong></p>
+
+                    <t t-set="so_confirm"
+                       t-value="int(object.so_confirmation_advance) if object.so_confirmation_advance else 10"/>
+                    <t t-set="so_delivery"
+                       t-value="int(object.so_delivery_advance) if object.so_delivery_advance else 40"/>
+                    <t t-set="so_after_delivery" t-value="100 - so_confirm - so_delivery"/>
+
+                    <ol style="margin: 0 0 5px 20px; padding: 0;">
+                        <li><t t-out="so_confirm">10</t>% advance on Sales Order creation,</li>
+                        <li><t t-out="so_delivery">40</t>% before delivery,</li>
+                        <li><t t-out="so_after_delivery">50</t>% after delivery.</li>
+                    </ol>
+
+                    <p style="margin: 0 0 5px 0;">Delivery will not proceed without approvals and compliance with linked
+                        sales order terms.</p>
+
+                    <t t-set="due_amount" t-value="object.amount_total - object.total_advance"/>
+                    <p style="margin: 0 0 5px 0;"><strong>Due Amount:</strong> <t t-out="'{:,.0f}'.format(due_amount)">
+                        16000</t> <t t-out="object.currency_id.name or 'BDT'">BDT</t></p>
+
+                    <p style="margin: 0 0 5px 0;"><strong>Due Date:</strong>
+                        <t t-if="object.last_payment_date">
+                            <t t-out="object.last_payment_date.strftime('%d/%m/%y')">19/10/25</t>
+                        </t>
+                        <t t-else="">N/A</t>
+                    </p>
+
+                    <t t-set="days_overdue" t-value="0"/>
+                    <t t-if="object.last_payment_date">
+                        <t t-set="today_date" t-value="datetime.datetime.now().date()"/>
+                        <t t-if="object.last_payment_date &lt; today_date">
+                            <t t-set="days_overdue" t-value="(today_date - object.last_payment_date).days"/>
+                        </t>
+                    </t>
+
+                    <p style="margin: 0 0 10px 0;"><strong>Days Overdue:</strong> <t t-out="days_overdue">
+                        10</t> days</p>
+
+                    <p style="margin: 0 0 10px 0;">As per our system integration and approval workflow, this payment
+                        delay prevents further delivery or order processing without special management approval.</p>
+
+                    <p style="margin: 0 0 10px 0;">Please review and take the necessary action.</p>
+
+                    <p style="margin: 20px 0 10px 0; font-style: italic;">Do not need to reply this mail.</p>
+
+                    <p style="margin: 0; font-style: italic; font-weight: bold;">Note: This notification is
+                        system-generated for internal reference only.</p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

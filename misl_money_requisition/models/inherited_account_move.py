@@ -16,6 +16,8 @@ class InheritedAccountMove(models.Model):
     # adjust_with_IOU = fields.Boolean(string='Adjust With IOU?', default=False)
 
     has_money_requisition = fields.Boolean(string='Has Money Requisition', default=False)
+    is_journal_from_money_req = fields.Boolean(string='Is Journal From Money Requisition', default=False)
+    is_journal_from_pay_wizard = fields.Boolean(string='Is Journal From Pay Wizard', default=False)
 
     # cheque references for cheque pay if exists:
     cheque_number = fields.Char("Cheque Number")
@@ -85,3 +87,53 @@ class InheritedAccountMove(models.Model):
                     else:
                         requisition.state = 'closed'
         return res
+
+    #     on change journal relevant voucher type placing for entry type:
+    @api.onchange('journal_id')
+    def _onchange_journal_id_set_voucher_type(self):
+        for move in self:
+            move._set_voucher_type_from_journal()
+
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            journal_id = vals.get('journal_id')
+            move_type = vals.get('move_type', 'entry')
+            if not journal_id:
+                continue
+
+            journal = self.env['account.journal'].browse(journal_id)
+
+            # Determine source flags
+            is_from_money_req = vals.get('is_journal_from_money_req', False) or self.env.context.get(
+                'default_is_journal_from_money_req', False)
+            is_from_pay_wizard = vals.get('is_journal_from_pay_wizard', False) or self.env.context.get(
+                'default_is_journal_from_pay_wizard', False)
+
+            if is_from_pay_wizard:
+                vals['voucher_type'] = self.env.context.get('default_voucher_type', journal.acc_voucher_type)
+
+            elif is_from_money_req:
+                vals['voucher_type'] = journal.acc_voucher_type
+
+            else:
+                if journal.type not in ('bank', 'cash') and move_type == 'entry':
+                    vals['voucher_type'] = journal.acc_voucher_type
+                else:
+                    vals['voucher_type'] = False
+
+        return super().create(vals_list)
+
+    def _set_voucher_type_from_journal(self):
+        """Helper method for reuse between onchange and create."""
+        for move in self:
+            if move.journal_id:
+
+                if not self.is_journal_from_money_req:
+                    if move.journal_id.type not in ('bank', 'cash') and move.move_type == 'entry':
+                        move.voucher_type = move.journal_id.acc_voucher_type
+                    else:
+                        move.voucher_type = False
+                else:
+                    move.voucher_type = move.journal_id.acc_voucher_type

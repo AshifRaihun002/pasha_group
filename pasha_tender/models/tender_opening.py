@@ -25,11 +25,11 @@ class TenderOpening(models.Model):
         string='Status',
         tracking=True
     )
-    estimated_total_cost_price = fields.Float(
-        string='Estimated Cost Total Price',
-        related='tender_id.estimated_total_cost_price',
-        store=True, tracking=True
-    )
+    # estimated_total_cost_price = fields.Float(
+    #     string='Estimated Cost Total Price',
+    #     related='tender_id.estimated_total_cost_price',
+    #     store=True, tracking=True
+    # )
     actual_est_total_price = fields.Float(
         string='Actual Estimated Total Price',
         related='tender_id.actual_est_total_price',

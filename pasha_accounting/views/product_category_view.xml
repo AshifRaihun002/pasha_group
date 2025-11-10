@@ -8,6 +8,7 @@
             <field name="property_account_expense_categ_id" position="after">
                 <field name="input_categ_account_id" options="{'no_create': True}"/>
                 <field name="billing_in_process_account_id" options="{'no_create': True}"/>
+                <field name="delivery_interim_account_id" options="{'no_create': True}"/>
             </field>
         </field>
     </record>

@@ -224,6 +224,7 @@
                                        options="{'no_create_edit': True, 'no_create':True}"
                                        required="not is_general_requisition" invisible="is_general_requisition"/>
                                 <field name="is_general_requisition" invisible="1"/>
+                                <field name="is_from_sr_requisition" invisible="1"/>
                                 <!--                                       required="requisition_type == 'use'"/>-->
                                 <field name="budget_id"
                                        options="{'no_create_edit': True, 'no_create':True}"
@@ -252,7 +253,7 @@
                                        widget="many2many_tags"
                                        force_save="1"
                                        invisible="requisition_type in ('use', 'general')"
-                                       readonly="state == 'approved' or is_from_sr_wizard"/>
+                                       readonly="state == 'approved' or is_from_sr_wizard or is_from_sr_requisition"/>
 
 
                                 <!--                                <field name="master_requisition" options="{'no_create_edit': True, 'no_create':True}"-->
@@ -306,7 +307,7 @@
                                        invisible="state not in ('approved', 'closed', 'cancel')"/>
                                 <!--                                <field name="agreement_id" attrs="{'invisible': [('requisition_type', '!=', 'purchase')]}"/>-->
                                 <field name="description" string="Reason"
-                                       required="1"
+                                       required="0"
                                        readonly="state in ('approved', 'closed', 'cancel')"/>
                             </group>
                         </group>
