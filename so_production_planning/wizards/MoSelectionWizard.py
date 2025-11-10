@@ -107,6 +107,52 @@ class MoSelectionWizard(models.TransientModel):
                 'target': 'current',
             }
 
+    # def _auto_split_mo(self, mo, planning_lines):
+    #     """Automatically split MO according to planning lines - Simple approach"""
+    #
+    #     # Prepare the quantities
+    #     quantities = []
+    #     date_times = []
+    #     user_ids = []
+    #
+    #     for line in planning_lines:
+    #         start_time_float = line.shift.start_time
+    #         start_hours = int(start_time_float)
+    #         start_minutes = int((start_time_float - start_hours) * 60)
+    #
+    #         combined_datetime = datetime(
+    #             year=line.from_date.year,
+    #             month=line.from_date.month,
+    #             day=line.from_date.day,
+    #             hour=start_hours,
+    #             minute=start_minutes
+    #         )
+    #
+    #         quantities.append(line.target_quantity)
+    #         date_times.append(combined_datetime)
+    #         user_ids.append(self.env.user.id)  # Store user ID directly
+    #
+    #     # Perform the split
+    #     all_mos = mo._split_productions({mo: quantities})
+    #
+    #     # Update all MOs with correct dates using ORM
+    #     for i, split_mo in enumerate(all_mos):
+    #         if i < len(date_times):
+    #             split_mo.write({
+    #                 'date_start': date_times[i],
+    #                 'user_id': user_ids[i],
+    #             })
+    #
+    #             # Update the corresponding planning line
+    #             if i < len(planning_lines):
+    #                 planning_lines[i].write({
+    #                     'mrp_id': split_mo.id
+    #                 })
+    #
+    #             print(f"Updated MO {split_mo.name} with date_start: {split_mo.date_start}")
+    #
+    #     return all_mos
+
     def _auto_split_mo(self, mo, planning_lines):
         """Automatically split MO according to planning lines - Simple approach"""
 
@@ -116,32 +162,43 @@ class MoSelectionWizard(models.TransientModel):
         user_ids = []
 
         for line in planning_lines:
+            # Convert float time to proper time object
             start_time_float = line.shift.start_time
             start_hours = int(start_time_float)
-            start_minutes = int((start_time_float - start_hours) * 60)
+            start_minutes = int(round((start_time_float - start_hours) * 60))
 
-            combined_datetime = datetime(
-                year=line.from_date.year,
-                month=line.from_date.month,
-                day=line.from_date.day,
-                hour=start_hours,
-                minute=start_minutes
+            # Ensure minutes don't exceed 59
+            if start_minutes >= 60:
+                start_hours += 1
+                start_minutes = 0
+
+            # Create time object
+            start_time = time(hour=start_hours, minute=start_minutes)
+
+            # Combine date from planning line with time from shift
+            combined_datetime = datetime.combine(
+                line.from_date,
+                start_time
             )
 
             quantities.append(line.target_quantity)
             date_times.append(combined_datetime)
-            user_ids.append(self.env.user.id)  # Store user ID directly
+            user_ids.append(self.env.user.id)
 
         # Perform the split
         all_mos = mo._split_productions({mo: quantities})
+        print(all_mos, 'm-0000000000000000')
+
 
         # Update all MOs with correct dates using ORM
         for i, split_mo in enumerate(all_mos):
             if i < len(date_times):
+                print(date_times[i], '*************************')
                 split_mo.write({
                     'date_start': date_times[i],
                     'user_id': user_ids[i],
                 })
+                split_mo.date_start = date_times[i]
 
                 # Update the corresponding planning line
                 if i < len(planning_lines):
