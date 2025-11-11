@@ -24,6 +24,13 @@ class MrpProduction(models.Model):
         string='Daily Production Lines'
     )
 
+    @api.onchange('daily_production_ids')
+    def change_mrp_quantity(self):
+        for rec in self:
+            product_qty = sum(line.quantity for line in rec.daily_production_ids)
+            # Update the field in the UI without writing to database
+            rec.qty_producing = product_qty
+
     is_planned = fields.Boolean(default=False)
 
     @api.depends('so_planning_id')

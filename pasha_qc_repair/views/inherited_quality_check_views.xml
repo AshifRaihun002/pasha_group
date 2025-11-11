@@ -53,5 +53,25 @@
         <record id="quality_control.menu_quality_root" model="ir.ui.menu">
             <field name="groups_id" eval="[(4, ref('pasha_qc_repair.group_quality_view_access'))]"/>
         </record>
+
+
+        <!-- Override quality check Pass/Fail buttons to use Pasha QC User group -->
+    <record id="quality_check_view_form_inherit_pasha_qc" model="ir.ui.view">
+        <field name="name">quality.check.view.form.inherit.pasha.qc</field>
+        <field name="model">quality.check</field>
+        <field name="inherit_id" ref="quality_control.quality_check_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Override Pass button (when quality_state is 'none') -->
+            <xpath expr="//button[@name='do_pass'][@invisible=&quot;quality_state != 'none'&quot;]" position="attributes">
+                <attribute name="groups">pasha_qc_repair.group_pasha_qc_user</attribute>
+            </xpath>
+            <!-- Override Pass button (when quality_state is 'fail') already has quality_manager group, keep it -->
+            <!-- Override Fail button (when quality_state is 'none') -->
+            <xpath expr="//button[@name='do_fail'][@invisible=&quot;quality_state != 'none'&quot;]" position="attributes">
+                <attribute name="groups">pasha_qc_repair.group_pasha_qc_user</attribute>
+            </xpath>
+            <!-- Override Fail button (when quality_state is 'pass') already has quality_manager group, keep it -->
+        </field>
+    </record>
     </data>
 </odoo>

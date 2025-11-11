@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form view for the Material Receive Report Wizard -->
+    <record id="view_receive_pending_report_form" model="ir.ui.view">
+        <field name="name">Material Receive &amp; Pending Report Wizard Form</field>
+        <field name="model">material.receive.pending.report.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                        <field name="vendor_ids" widget="many2many_tags"/>
+                        <field name="product_ids" widget="many2many_tags"/>
+                        <field name="purchase_ids" widget="many2many_tags"/>
+                        <field name="picking_ids" widget="many2many_tags" domain="[('state', '=', 'done'), ('picking_type_code', '=', 'incoming')]"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button class="btn-info" name="print_xl" string="XLSX" type="object"/>
+                    <button class="btn-secondary" special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <!-- Action to open the wizard -->
+    <record id="action_receive_pending_report_wizard" model="ir.actions.act_window">
+        <field name="name">Material Receive &amp; Pending Report Wizard</field>
+        <field name="res_model">material.receive.pending.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_receive_pending_report_form"/>
+        <field name="target">new</field>
+    </record>
+    <!-- Menu item to access the wizard -->
+    <menuitem name="Material Receive &amp; Pending Report" id="menu_receive_pending_report" parent="purchase.purchase_report_main" action="action_receive_pending_report_wizard" sequence="110"/>
+</odoo>
