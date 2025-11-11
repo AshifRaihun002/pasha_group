@@ -100,20 +100,9 @@ class MrpProduction(models.Model):
     #             for move in mo.move_raw_ids.filtered(lambda m: m.product_id.type in ['consu',])
     #         )
 
-    from odoo import models, fields, api, _
-    from odoo.exceptions import UserError
 
-    class MrpProduction(models.Model):
-        _inherit = 'mrp.production'
-
-        has_positive_raw_moves = fields.Boolean(
-            string='Has Positive Raw Moves',
-            compute='_compute_has_positive_raw_moves',
-            store=False
-        )
-
-        @api.depends('move_raw_ids', 'move_raw_ids.product_uom_qty', 'move_raw_ids.quantity')
-        def _compute_has_positive_raw_moves(self):
+    @api.depends('move_raw_ids', 'move_raw_ids.product_uom_qty', 'move_raw_ids.quantity')
+    def _compute_has_positive_raw_moves(self):
             """Compute whether any consumable raw move has shortage (needs requisition)."""
             for mo in self:
                 has_shortage = False
@@ -175,8 +164,6 @@ class MrpProduction(models.Model):
         }
 
     def action_create_budget_store_requisition(self):
-        self.action_assign()
-
         RequisitionMaster = self.env['requisition.master']
         # RequisitionLine = self.env['requisition.product.service']
 
@@ -201,23 +188,16 @@ class MrpProduction(models.Model):
                 # Get outgoing quantities from this location
                 outgoing_qty = product_with_location.outgoing_qty
 
+                # Calculate forecasted availability at source location
+                forecasted_qty_at_source = available_qty + incoming_qty - outgoing_qty
 
                 # Calculate required quantity for this specific move line
                 move_qty_required = move.product_uom_qty
 
-                # Calculate forecasted availability at source location
-
-                # forecasted_qty_at_source = available_qty + incoming_qty - outgoing_qty
-                forecasted_qty_at_source = move_qty_required - max(0, move.quantity)
-
                 # Calculate shortage for this specific move line
                 if forecasted_qty_at_source < move_qty_required:
                     # Only request the shortage for this move, not the total shortage at location
-                    # required_qty = move_qty_required - max(0, forecasted_qty_at_source)
-                    required_qty = forecasted_qty_at_source
-                    if required_qty <= 0:
-                        raise UserError(
-                            _("All required raw materials are available at the source location. No requisition necessary."))
+                    required_qty = move_qty_required - max(0, forecasted_qty_at_source)
 
                     product_lines.append((0, 0, {
                         'product_id': product.id,
@@ -227,7 +207,6 @@ class MrpProduction(models.Model):
                     }))
 
                     production.is_sr_created = True
-
 
                 # Reduce available quantity for subsequent moves of same product
                 forecasted_qty_at_source = max(0, forecasted_qty_at_source - move_qty_required)
