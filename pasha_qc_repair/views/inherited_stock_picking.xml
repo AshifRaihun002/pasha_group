@@ -54,4 +54,26 @@
         </field>
     </record>
 
+    <record id="stock_picking_view_form_inherit_pasha_qc" model="ir.ui.view">
+        <field name="name">stock.picking.view.form.inherit.pasha.qc</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="quality_control.stock_picking_view_form_inherit_quality"/>
+        <field name="arch" type="xml">
+            <!-- Override the 3 action_open_quality_check_picking buttons to use pasha group -->
+<!--            <xpath expr="//button[@name='action_open_quality_check_picking'][1]" position="attributes">-->
+<!--                <attribute name="groups">pasha_qc_repair.group_pasha_qc_user</attribute>-->
+<!--            </xpath>-->
+<!--            <xpath expr="//button[@name='action_open_quality_check_picking'][2]" position="attributes">-->
+<!--                <attribute name="groups">pasha_qc_repair.group_pasha_qc_user</attribute>-->
+<!--            </xpath>-->
+<!--            <xpath expr="//button[@name='action_open_quality_check_picking'][3]" position="attributes">-->
+<!--                <attribute name="groups">pasha_qc_repair.group_pasha_qc_user</attribute>-->
+<!--            </xpath>-->
+
+            <xpath expr="//button[@name='check_quality']" position="attributes">
+               <attribute name="groups">pasha_qc_repair.group_pasha_qc_user</attribute>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>
