@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import fields, models, api
 
 
 class SaleOrderLine(models.Model):
@@ -8,4 +8,76 @@ class SaleOrderLine(models.Model):
         string='Warranty (Days)',
         help='Warranty period in days for this product'
     )
+
+    # Line-specific technical specification fields
+    line_technical_description = fields.Html(
+        string="Line Technical Description",
+        help="Technical description specific to this order line. "
+             "If empty, will use product template's technical description."
+    )
+    line_raw_material_ids = fields.One2many(
+        'sale.order.line.raw.material',
+        'sale_line_id',
+        string='Line Raw Materials'
+    )
+    has_custom_specification = fields.Boolean(
+        string="Has Custom Specification",
+        default=False,
+        help="Indicates if this line has customized technical specifications"
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Pre-load technical specification from product when creating line"""
+        lines = super().create(vals_list)
+        for line in lines:
+            if line.product_id and not line.has_custom_specification:
+                # Don't auto-copy, let user explicitly click the button
+                pass
+        return lines
+
+    def action_open_specification_wizard(self):
+        """Open wizard to edit technical specification for this line"""
+        self.ensure_one()
+
+        # If first time opening, copy from product template
+        if not self.has_custom_specification and self.product_id:
+            self.line_technical_description = self.product_id.technical_description
+            # Copy raw materials
+            if self.product_id.raw_material_ids:
+                for raw_mat in self.product_id.raw_material_ids:
+                    self.env['sale.order.line.raw.material'].create({
+                        'sale_line_id': self.id,
+                        'product_id': raw_mat.product_id.id,
+                        'row_material_type': raw_mat.row_material_type,
+                        'quantity': raw_mat.quantity,
+                        'raw_material_description': raw_mat.raw_material_description,
+                    })
+            self.has_custom_specification = True
+
+        return {
+            'name': 'Edit Technical Specification',
+            'type': 'ir.actions.act_window',
+            'res_model': 'sale.order.line.specification.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_sale_line_id': self.id,
+                'default_line_technical_description': self.line_technical_description,
+            }
+        }
+
+    def get_technical_description(self):
+        """Get technical description, prioritizing line-specific over product template"""
+        self.ensure_one()
+        if self.has_custom_specification and self.line_technical_description:
+            return self.line_technical_description
+        return self.product_id.technical_description if self.product_id else ''
+
+    def get_raw_materials(self):
+        """Get raw materials, prioritizing line-specific over product template"""
+        self.ensure_one()
+        if self.has_custom_specification and self.line_raw_material_ids:
+            return self.line_raw_material_ids
+        return self.product_id.raw_material_ids if self.product_id else self.env['product.raw.material']
 

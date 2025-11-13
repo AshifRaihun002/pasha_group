@@ -1,7 +1,7 @@
 /* Custom font for sales quotation report */
 @font-face {
     font-family: 'Verdana';
-    src: url('/pasha_private_sale/static/src/fonts/Verdana.ttf') format('truetype'); /* VERDANA.TTF not found, this is a placeholder */
+    src: url('/pasha_private_sale/static/src/fonts/Verdana.ttf') format('truetype');
     font-weight: normal;
     font-style: normal;
 }
@@ -42,18 +42,40 @@
     table {
         font-family: 'Verdana', 'Verdana-Italic', Arial, sans-serif !important;
 
+        /* Prevent table headers from being orphaned */
+        thead {
+            display: table-header-group;
+        }
+
+        tbody {
+            display: table-row-group;
+        }
+
         td, th {
             font-family: 'Verdana', 'Verdana-Italic', Arial, sans-serif !important;
+        }
+
+        /* Technical specification table specific styles */
+        &.table-bordered {
+            tbody tr {
+                page-break-inside: avoid !important;
+            }
         }
     }
 
     /* Headers and titles */
     h1, h2, h3, h4, h5, h6 {
         font-family: 'Verdana', 'Verdana-Italic', Arial, sans-serif !important;
+        page-break-after: avoid !important;
     }
 
     /* Strong and bold text */
     strong, b {
         font-family: 'Verdana', 'Verdana-Italic', Arial, sans-serif !important;
+    }
+
+    /* Prevent orphaned headers in technical specification section */
+    h2 + table {
+        page-break-before: auto;
     }
 }

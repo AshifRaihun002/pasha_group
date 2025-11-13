@@ -1,4 +1,4 @@
-from odoo import api, models
+from odoo import models
 from collections import defaultdict
 
 class CustomOfferQuotation(models.AbstractModel):
@@ -31,21 +31,22 @@ class CustomOfferQuotation(models.AbstractModel):
 
         lines_with_tech_or_raw = [
             line for line in docs.order_line
-            if line.product_id.technical_description
-               or line.product_id.raw_material_ids
+            if line.get_technical_description()
+               or line.get_raw_materials()
         ]
 
         grouped_products = []
         serial = 1
         for line in lines_with_tech_or_raw:
-            raw_materials = line.product_id.raw_material_ids
+            # Get line-specific or product template raw materials
+            raw_materials = line.get_raw_materials()
             incoming = raw_materials.filtered(lambda l: l.row_material_type == 'Incoming')
             outgoing = raw_materials.filtered(lambda l: l.row_material_type == 'Outgoing')
             none_type = raw_materials.filtered(lambda l: not l.row_material_type)
             has_raw_material = bool(incoming or outgoing or none_type)
             grouped_products.append({
                 'serial': serial,
-                'technical_specification': line.product_id.technical_description,
+                'technical_specification': line.get_technical_description(),
                 'incoming_raw_materials': incoming,
                 'outgoing_raw_materials': outgoing,
                 'none_type': none_type,
