@@ -115,6 +115,8 @@ class TenderFloating(models.Model):
     apg_amount = fields.Float(string='Advance Performance Guarantee Amount', tracking=True)
     sale_order_ids = fields.One2many('sale.order', 'tender_id', string='Sale Orders')
     sale_order_count = fields.Integer(compute='_compute_sale_order_count', string='Sale Order Count')
+    total_sale_price = fields.Float(string='Total Sale Price', compute='_compute_total_sale_price', store=True,
+                                    default=0.0)
     sold_status = fields.Selection([
         ('not_sold', 'Not Sold'),
         ('partially_sold', 'Partially Sold'),
@@ -139,11 +141,20 @@ class TenderFloating(models.Model):
     performance_certificate_date = fields.Date(string='Performance Certificate Date', tracking=True)
     performance_certificate = fields.Binary(string='Performance Certificate')
     completion_date = fields.Date(string='Completion Date', tracking=True)
-    completion_certificate = fields.Binary(string='Completion Certificate', tracking=True)
+    completion_certificate = fields.Binary(string='Completion Certificate')
     all_tenders_id = fields.Many2one('all.tenders', string='All Tender')
     upcoming_tender_id = fields.Many2one('upcoming.tender', string='Upcoming Tender')
     delivery_schedule_file = fields.Binary(string='Delivery Schedule File')
     price_schedule_file = fields.Binary(string='Price Schedule File')
+
+    @api.depends('sale_order_ids.amount_total', 'sale_order_ids.state')
+    def _compute_total_sale_price(self):
+        for tender in self:
+            sales = self.sale_order_ids.filtered(lambda so: so.state == 'sale')
+            if sales:
+                tender.total_sale_price = sum(sales.mapped('amount_total'))
+            else:
+                tender.total_sale_price = 0
 
     def action_send_tender_mail(self):
         self.ensure_one()
