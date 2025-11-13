@@ -38,7 +38,7 @@
                             <group string="Tender Information">
                                 <field name="tender_id" readonly="1" force_save="1"/>
                                 <field name="pe_name" invisible="1"/>
-                                <field name="pe_id"/>
+                                <field name="pe_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
 <!--                                <field name="estimated_total_cost_price"/>-->
                                 <field name="actual_est_total_price"/>
                                 <field name="total_quantity"/>

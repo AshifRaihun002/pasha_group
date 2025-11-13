@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_order_line_specification_wizard_form" model="ir.ui.view">
+        <field name="name">sale.order.line.specification.wizard.form</field>
+        <field name="model">sale.order.line.specification.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Edit Technical Specification">
+                <sheet>
+                    <group>
+                        <field name="sale_line_id" readonly="1"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Technical Description">
+                            <field name="line_technical_description" widget="html"/>
+                        </page>
+
+                        <page string="Raw Materials">
+                            <field name="line_raw_material_ids">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="row_material_type"/>
+                                    <field name="quantity"/>
+                                    <field name="raw_material_description" widget="html"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <footer>
+                    <button string="Save" name="action_save_specification" type="object" class="btn-primary"/>
+                    <button string="Reset to Template" name="action_reset_to_template" type="object" class="btn-secondary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
+

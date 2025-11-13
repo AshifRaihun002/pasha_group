@@ -1,6 +1,6 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
-from datetime import datetime
+from datetime import datetime, timedelta
 
 
 class AdvancePerformanceGuarantee(models.Model):
@@ -15,11 +15,13 @@ class AdvancePerformanceGuarantee(models.Model):
         'res.company', string='Company', default=lambda self: self.env.company, tracking=True)
     user_id = fields.Many2one(
         'res.users', string='Created By', default=lambda self: self.env.user, tracking=True)
-    tender_id = fields.Many2one('tender.floating', required=True)
-    pe_name = fields.Char(related='tender_id.pe_name')
+    tender_id = fields.Many2one('tender.floating', required=True, tracking=True)
+    bid_package_no = fields.Char(related='tender_id.bid_package_no', string='Bid Package No.', store=True,
+                                 tracking=True)
+    pe_name = fields.Char(related='tender_id.pe_name', tracking=True)
     pe_id = fields.Many2one('procuring.entity', related='tender_id.pe_id', store=True, string='Procuring Entity')
-    bank_id = fields.Many2one('res.bank', string='Bank Name')
-    expiry_date = fields.Date('Expiry Date')
+    bank_id = fields.Many2one('res.bank', string='Bank Name', tracking=True)
+    expiry_date = fields.Date('Expiry Date', compute='_compute_expiry_date', store=True, tracking=True)
     state = fields.Selection([
         ('draft', 'Draft'),
         ('confirm', 'Confirmed'),
@@ -52,13 +54,13 @@ class AdvancePerformanceGuarantee(models.Model):
                                                   default=lambda self: float(
                                                       self.env['ir.config_parameter'].sudo().get_param(
                                                           'pasha_tender.bank_vat_percentage')))
-    journal_id = fields.Many2one('account.journal', string='Journal')
-    margin_debit_account_id = fields.Many2one('account.account', string='Margin Account')
+    journal_id = fields.Many2one('account.journal', string='Journal', tracking=True)
+    margin_debit_account_id = fields.Many2one('account.account', string='Margin Account', tracking=True)
     commission_debit_account_id = fields.Many2one('account.account', string='Commission Account',
-                                                  domain="[('account_type', '=', 'expense')]")
+                                                  domain="[('account_type', '=', 'expense')]", tracking=True)
     vat_debit_account_id = fields.Many2one('account.account', string='VAT Account',
-                                           domain="[('account_type', '=', 'expense')]")
-    no_of_quarters = fields.Integer(string='Number of Quarters', default=1)
+                                           domain="[('account_type', '=', 'expense')]", tracking=True)
+    no_of_quarters = fields.Integer(string='Number of Quarters', default=1, tracking=True)
     total_adv_performance_guarantee_amount = fields.Float(string='Total Advance Performance Guarantee Amount',
                                                       compute='_compute_total_amount', store=True)
     move_ids = fields.One2many('account.move', 'adv_performance_guarantee_id', string='Account Moves')
@@ -66,6 +68,15 @@ class AdvancePerformanceGuarantee(models.Model):
     apg_extension_line_ids = fields.One2many('apg.extension.history', 'adv_performance_guarantee_id',
                                             string='Extension History')
     total_margin_amount = fields.Float(string='Total Margin Amount', compute='_compute_total_margin_amount')
+    requisition_date = fields.Date(string='Requisition Date', tracking=True, default=fields.Date.context_today)
+    pg_issue_date = fields.Date(string='APG Issue Date', tracking=True)
+    guarantee_period = fields.Integer('Guarantee Period (Days)', tracking=True)
+
+    @api.depends('requisition_date', 'guarantee_period')
+    def _compute_expiry_date(self):
+        for record in self:
+            if record.requisition_date and record.guarantee_period:
+                record.expiry_date = record.requisition_date + timedelta(days=record.guarantee_period - 1)
 
     @api.depends('apg_extension_line_ids.extension_margin_amount', 'margin_amount')
     def _compute_total_margin_amount(self):

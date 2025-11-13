@@ -16,7 +16,7 @@
 
                     <sheet>
                         <group string="Tender Information">
-                            <field name="pe_id" options="{'no_create': True, 'no_edit': True, 'no_create_edit': True}"/>
+                            <field name="pe_id"  options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
                             <field name="company_id"/>
                             <field name="capacity"/>
                             <field name="quantity"/>

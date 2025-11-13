@@ -1,0 +1,81 @@
+/* Custom font for sales quotation report */
+@font-face {
+    font-family: 'Verdana';
+    src: url('/pasha_private_sale/static/src/fonts/Verdana.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Verdana-Italic';
+    src: url('/pasha_private_sale/static/src/fonts/VERDANAI.TTF') format('truetype');
+    font-weight: normal;
+    font-style: italic;
+}
+
+/* Apply Verdana font and justification to report */
+.sales-quotation-report {
+    font-family: 'Verdana', 'Verdana-Italic', Arial, sans-serif !important;
+    text-align: justify !important;
+    text-justify: inter-word;
+
+    p, div:not(.text-center):not(.text-start):not(.text-right):not(.text-end),
+    span:not(.text-center):not(.text-start):not(.text-right):not(.text-end) {
+        text-align: justify !important;
+        text-justify: inter-word;
+    }
+
+    /* Keep specific elements with their alignment */
+    .text-center {
+        text-align: center !important;
+    }
+
+    .text-start {
+        text-align: left !important;
+    }
+
+    .text-right, .text-end {
+        text-align: right !important;
+    }
+
+    /* Tables should maintain their specific alignment */
+    table {
+        font-family: 'Verdana', 'Verdana-Italic', Arial, sans-serif !important;
+
+        /* Prevent table headers from being orphaned */
+        thead {
+            display: table-header-group;
+        }
+
+        tbody {
+            display: table-row-group;
+        }
+
+        td, th {
+            font-family: 'Verdana', 'Verdana-Italic', Arial, sans-serif !important;
+        }
+
+        /* Technical specification table specific styles */
+        &.table-bordered {
+            tbody tr {
+                page-break-inside: avoid !important;
+            }
+        }
+    }
+
+    /* Headers and titles */
+    h1, h2, h3, h4, h5, h6 {
+        font-family: 'Verdana', 'Verdana-Italic', Arial, sans-serif !important;
+        page-break-after: avoid !important;
+    }
+
+    /* Strong and bold text */
+    strong, b {
+        font-family: 'Verdana', 'Verdana-Italic', Arial, sans-serif !important;
+    }
+
+    /* Prevent orphaned headers in technical specification section */
+    h2 + table {
+        page-break-before: auto;
+    }
+}
