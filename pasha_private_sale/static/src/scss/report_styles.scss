@@ -1,5 +1,12 @@
 /* Custom font for sales quotation report */
 @font-face {
+    font-family: 'Verdana';
+    src: url('/pasha_private_sale/static/src/fonts/Verdana.ttf') format('truetype'); /* VERDANA.TTF not found, this is a placeholder */
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
     font-family: 'Verdana-Italic';
     src: url('/pasha_private_sale/static/src/fonts/VERDANAI.TTF') format('truetype');
     font-weight: normal;
@@ -50,4 +57,3 @@
         font-family: 'Verdana', 'Verdana-Italic', Arial, sans-serif !important;
     }
 }
-
