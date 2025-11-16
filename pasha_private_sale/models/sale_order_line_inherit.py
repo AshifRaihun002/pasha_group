@@ -62,8 +62,7 @@ class SaleOrderLine(models.Model):
             'view_mode': 'form',
             'target': 'new',
             'context': {
-                'default_sale_line_id': self.id,
-                'default_line_technical_description': self.line_technical_description,
+                'sale_line_id': self.id,
             }
         }
 
