@@ -76,9 +76,9 @@ class SaleDeliverySchedule(models.Model):
     def _compute_delivery_date(self):
         for rec in self:
             if rec.sale_order_id.date_order and rec.days and not rec.sale_order_id.tender_id:
-                rec.delivery_date = rec.sale_order_id.date_order + timedelta(days=rec.days)
+                rec.delivery_date = rec.sale_order_id.date_order + timedelta(days=rec.days - 1)
             elif rec.sale_order_id.tender_id.contract_date and rec.days:
-                rec.delivery_date = rec.sale_order_id.tender_id.contract_date + timedelta(days=rec.days)
+                rec.delivery_date = rec.sale_order_id.tender_id.contract_date + timedelta(days=rec.days - 1)
             else:
                 rec.delivery_date = False
 

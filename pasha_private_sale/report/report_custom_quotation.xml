@@ -31,7 +31,7 @@
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
                 <t t-call="web.basic_layout">
-                    <div class="page" style="font-family: 'Arial'; font-size: 15px;">
+                    <div class="page sales-quotation-report">
 
                         <!-- Header Logo and Title -->
                         <t t-set="company" t-value="docs.company_id"/>
@@ -288,96 +288,91 @@
                                 </thead>
                                 <tbody>
                                     <t t-foreach="grouped_products" t-as="product">
-                                        <tr style="page-break-inside: avoid; border-bottom: none">
-                                            <td class="text-center" style="border-bottom: none">
+                                        <!-- Main product specification row -->
+                                        <tr style="page-break-inside: avoid; border-bottom: none;">
+                                            <td class="text-center" style="border-bottom: none; vertical-align: top;">
                                                 <t t-esc="product['serial']"></t>
                                             </td>
-                                            <td style="border-bottom: none"></td>
-                                            <td style="border-bottom: none">
-                                                <span>
-                                                    <t t-esc="product['technical_specification']"></t>
-                                                </span>
-                                                <br/>
+                                            <td style="border-bottom: none; vertical-align: top;"></td>
+                                            <td style="border-bottom: none; text-align: justify;">
+                                                <t t-esc="product['technical_specification']"></t>
                                                 <t t-if="product['has_raw_material']">
+                                                    <br/><br/>
                                                     <strong>Raw Materials</strong>
                                                 </t>
-
                                             </td>
                                         </tr>
+
+                                        <!-- None type raw materials -->
                                         <t t-if="product['none_type']">
                                             <t t-foreach="product['none_type']" t-as="none_type">
-                                                <tr style="border: none">
-                                                    <td style="border: none"></td>
-                                                    <td style="border: none" class="center-row">
+                                                <tr style="border: none; page-break-inside: avoid;">
+                                                    <td style="border: none; vertical-align: top;"></td>
+                                                    <td style="border: none; vertical-align: top;" class="center-row">
                                                         <t t-esc="none_type.quantity"></t>
                                                     </td>
-                                                    <td style="border: none">
-                                                        <span>
-                                                            <t t-esc="none_type.product_id.name"></t>
-                                                            <br/>
-                                                            <t t-esc="none_type.raw_material_description"></t>
-                                                        </span>
+                                                    <td style="border: none; text-align: justify;">
+                                                        <t t-esc="none_type.product_id.name"></t>
+                                                        <br/>
+                                                        <t t-esc="none_type.raw_material_description"></t>
                                                     </td>
                                                 </tr>
                                             </t>
                                         </t>
 
+                                        <!-- Incoming raw materials -->
                                         <t t-if="product['incoming_raw_materials']">
-                                            <tr style="border: none">
-                                                <td style="border: none"></td>
-                                                <td style="border: none" class="center-row"></td>
-                                                <td style="border: none">
+                                            <tr style="border: none; page-break-inside: avoid;">
+                                                <td style="border: none; vertical-align: top;"></td>
+                                                <td style="border: none; vertical-align: top;" class="center-row"></td>
+                                                <td style="border: none; text-align: justify;">
                                                     <strong style="border-bottom: 1px solid black;">Incoming</strong>
                                                 </td>
                                             </tr>
                                             <t t-foreach="product['incoming_raw_materials']" t-as="incoming">
-                                                <tr style="border: none">
-                                                    <td style="border: none"></td>
-                                                    <td style="border: none" class="center-row">
+                                                <tr style="border: none; page-break-inside: avoid;">
+                                                    <td style="border: none; vertical-align: top;"></td>
+                                                    <td style="border: none; vertical-align: top;" class="center-row">
                                                         <t t-esc="incoming.quantity"></t>
                                                     </td>
-                                                    <td style="border: none">
-                                                        <span>
-                                                            <t t-esc="incoming.product_id.name"></t>
-                                                        </span>
+                                                    <td style="border: none; text-align: justify;">
+                                                        <t t-esc="incoming.product_id.name"></t>
                                                         <br/>
-                                                        <span>
-                                                            <t t-esc="incoming.raw_material_description"></t>
-                                                        </span>
+                                                        <t t-esc="incoming.raw_material_description"></t>
                                                     </td>
                                                 </tr>
                                             </t>
                                         </t>
+
+                                        <!-- Outgoing raw materials -->
                                         <t t-if="product['outgoing_raw_materials']">
-                                            <tr style="border: none">
-                                                <td style="border: none"></td>
-                                                <td style="border: none" class="center-row"></td>
-                                                <td style="border: none">
+                                            <tr style="border: none; page-break-inside: avoid;">
+                                                <td style="border: none; vertical-align: top;"></td>
+                                                <td style="border: none; vertical-align: top;" class="center-row"></td>
+                                                <td style="border: none; text-align: justify;">
                                                     <strong style="border-bottom: 1px solid black;">Outgoing</strong>
                                                 </td>
                                             </tr>
                                             <t t-foreach="product['outgoing_raw_materials']" t-as="outgoing">
-                                                <tr style="border: none">
-                                                    <td style="border: none"></td>
-                                                    <td style="border: none" class="center-row">
+                                                <tr style="border: none; page-break-inside: avoid;">
+                                                    <td style="border: none; vertical-align: top;"></td>
+                                                    <td style="border: none; vertical-align: top;" class="center-row">
                                                         <t t-esc="outgoing.quantity"></t>
                                                     </td>
-                                                    <td style="border: none">
-                                                        <span>
-                                                            <t t-esc="outgoing.product_id.name"></t>
-                                                        </span>
+                                                    <td style="border: none; text-align: justify;">
+                                                        <t t-esc="outgoing.product_id.name"></t>
                                                         <br/>
-                                                        <span>
-                                                            <t t-esc="outgoing.raw_material_description"></t>
-                                                        </span>
+                                                        <t t-esc="outgoing.raw_material_description"></t>
                                                     </td>
                                                 </tr>
                                             </t>
                                         </t>
 
-
+                                        <!-- Add a closing border row for this product -->
+                                        <tr style="page-break-after: avoid;">
+                                            <td colspan="3" style="border-top: 1px solid #000; padding: 0; height: 2px;"></td>
+                                        </tr>
                                     </t>
-
 
                                 </tbody>
                             </table>

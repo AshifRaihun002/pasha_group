@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 
@@ -16,18 +16,18 @@ class BankGuarantee(models.Model):
     user_id = fields.Many2one(
         'res.users', string='Created By', default=lambda self: self.env.user, tracking=True)
     tender_id = fields.Many2one('tender.floating', required=True, string='Tender',
-                                domain="[('selection_state', '=', 'selected'), ('company_id', '=', company_id)]")
-    pe_name = fields.Char(related='tender_id.pe_name', store=True)
-    pe_id = fields.Many2one('procuring.entity', related='tender_id.pe_id', store=True, string='Procuring Entity')
-    bid_package_no = fields.Char(related='tender_id.bid_package_no', string='Bid Package No.', store=True)
-    guarantee_reference = fields.Char('Guarantee Reference')
-    bank_id = fields.Many2one('res.bank', string='Bank Name')
-    guarantee_period = fields.Integer('Guarantee Period (Days)')
-    project_name = fields.Char('Project Name')
-    expiry_date = fields.Date('Expiry Date')
-    guarantee_amount = fields.Float('Guarantee Amount or Percentage')
-    bg_extension = fields.Boolean('BG Extension Required')
-    evaluated_loss_price = fields.Float('Total Evaluated Loss Capitalization Price')
+                                domain="[('selection_state', '=', 'selected'), ('company_id', '=', company_id)]", tracking=True)
+    pe_name = fields.Char(related='tender_id.pe_name', store=True, tracking=True)
+    pe_id = fields.Many2one('procuring.entity', related='tender_id.pe_id', store=True, string='Procuring Entity', tracking=True)
+    bid_package_no = fields.Char(related='tender_id.bid_package_no', string='Bid Package No.', store=True, tracking=True)
+    guarantee_reference = fields.Char('Guarantee Reference', tracking=True)
+    bank_id = fields.Many2one('res.bank', string='Bank Name', tracking=True)
+    guarantee_period = fields.Integer('Guarantee Period (Days)', tracking=True)
+    project_name = fields.Char('Project Name', tracking=True)
+    expiry_date = fields.Date('Expiry Date', tracking=True, compute="_compute_expiry_date", store=True)
+    guarantee_amount = fields.Float('Guarantee Amount or Percentage', tracking=True)
+    bg_extension = fields.Boolean('BG Extension Required', tracking=True)
+    evaluated_loss_price = fields.Float('Total Evaluated Loss Capitalization Price', tracking=True)
     state = fields.Selection([
         ('draft', 'Draft'),
         ('confirm', 'Confirmed'),
@@ -61,18 +61,25 @@ class BankGuarantee(models.Model):
                                                   default=lambda self: float(
                                                       self.env['ir.config_parameter'].sudo().get_param(
                                                           'pasha_tender.bank_vat_percentage')))
-    journal_id = fields.Many2one('account.journal', string='Journal', check_company=True)
-    margin_debit_account_id = fields.Many2one('account.account', string='Margin Account', check_company=True)
-    commission_debit_account_id = fields.Many2one('account.account', string='Commission Account', domain="[('account_type', '=', 'expense')]", check_company=True)
-    vat_debit_account_id = fields.Many2one('account.account', string='VAT Account', domain="[('account_type', '=', 'expense')]", check_company=True)
-    no_of_quarters = fields.Integer(string='Number of Quarters', default=1)
-    total_bank_guarantee_amount = fields.Float(string='Total Bank Commission Amount')
+    journal_id = fields.Many2one('account.journal', string='Journal', check_company=True, tracking=True)
+    margin_debit_account_id = fields.Many2one('account.account', string='Margin Account', check_company=True, tracking=True)
+    commission_debit_account_id = fields.Many2one('account.account', string='Commission Account', domain="[('account_type', '=', 'expense')]", check_company=True, tracking=True)
+    vat_debit_account_id = fields.Many2one('account.account', string='VAT Account', domain="[('account_type', '=', 'expense')]", check_company=True, tracking=True)
+    no_of_quarters = fields.Integer(string='Number of Quarters', default=1, tracking=True)
+    total_bank_guarantee_amount = fields.Float(string='Total Bank Commission Amount', tracking=True)
     move_ids = fields.One2many('account.move', 'bank_guarantee_id', string='Account Moves')
     move_count = fields.Integer(string='Move Count', compute='_compute_move_count', store=True)
     extension_line_ids = fields.One2many('extension.history', 'bank_guarantee_id', string='Extension History')
     total_margin_amount = fields.Float(string='Total Margin Amount', compute='_compute_total_margin_amount')
-    requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today)
-    bg_issue_date = fields.Date(string='BG Issue Date', default=fields.Date.context_today)
+    requisition_date = fields.Date(string='Requisition Date', default=fields.Date.context_today, tracking=True)
+    bg_issue_date = fields.Date(string='BG Issue Date', default=fields.Date.context_today, tracking=True)
+
+
+    @api.depends('guarantee_period', 'requisition_date')
+    def _compute_expiry_date(self):
+        for rec in self:
+            if rec.requisition_date and rec.guarantee_period:
+                rec.expiry_date = rec.requisition_date + timedelta(days=rec.guarantee_period - 1)
 
     def unlink(self):
         res = super(BankGuarantee, self).unlink()
