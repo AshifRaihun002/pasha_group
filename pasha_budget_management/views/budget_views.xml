@@ -113,7 +113,7 @@
                     <group>
                         <group>
                             <field name="budget_type" readonly="1" invisible="1"/>
-                            <field name="project_id" required="budget_type == 'project'" options="{'no_create_edit': True, 'no_create':True}" readonly="merged_from_budget_id or state != 'draft'"/>
+                            <field name="project_id" options="{'no_create_edit': True, 'no_create':True}" readonly="merged_from_budget_id or state != 'draft'"/>
                             <field name="sale_order_id" required="budget_type == 'project'" readonly="merged_from_budget_id or state != 'draft'" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="product_id" required="budget_type == 'product'" invisible="budget_type == 'project'" readonly="merged_from_budget_id" options="{'no_create_edit': True, 'no_create':True}"/>
                         </group>
@@ -207,9 +207,9 @@
                             </group>
                         </page>
                         <page string="Manufacturing Products">
-                            <field name="finish_product_line_ids" readonly="budget_type == 'product' or state != 'draft'">
+                            <field name="finish_product_line_ids" readonly="budget_type == 'product' or state != 'draft'" force_save="1">
                                 <list editable="bottom">
-                                    <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                                    <field name="product_id" options="{'no_create_edit': True, 'no_create':True}" force_save="1"/>
                                     <field name="quantity" force_save="1"/>
                                     <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}" force_save="1"/>
                                     <field name="unit_price" force_save="1"/>
