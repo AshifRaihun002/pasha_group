@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+
+    <record id="budget_management_company_wise" model="ir.rule">
+        <field name="name">Budget Management Multi Company</field>
+        <field name="model_id" ref="model_budget_management"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global">True</field>
+    </record>
     <record id="group_account_editing_manager" model="res.groups">
         <field name="name">Accounts Editing Manager</field>
     </record>
@@ -32,47 +39,47 @@
     </record>
 
 
-     <!-- Budget Management Groups -->
-        <record id="group_budget_management_all" model="res.groups">
-            <field name="name">Budget Management | All</field>
-            <field name="category_id" ref="base.module_category_manufacturing"/>
-        </record>
-        <record id="group_budget_management_read" model="res.groups">
-            <field name="name">Budget Management | Read</field>
-            <field name="category_id" ref="base.module_category_manufacturing"/>
-        </record>
-        <record id="group_budget_management_create" model="res.groups">
-            <field name="name">Budget Management | Create</field>
-            <field name="category_id" ref="base.module_category_manufacturing"/>
-        </record>
-        <record id="group_budget_management_update" model="res.groups">
-            <field name="name">Budget Management | Update</field>
-            <field name="category_id" ref="base.module_category_manufacturing"/>
-        </record>
-        <record id="group_budget_management_delete" model="res.groups">
-            <field name="name">Budget Management | Delete</field>
-            <field name="category_id" ref="base.module_category_manufacturing"/>
-        </record>
+    <!-- Budget Management Groups -->
+    <record id="group_budget_management_all" model="res.groups">
+        <field name="name">Budget Management | All</field>
+        <field name="category_id" ref="base.module_category_manufacturing"/>
+    </record>
+    <record id="group_budget_management_read" model="res.groups">
+        <field name="name">Budget Management | Read</field>
+        <field name="category_id" ref="base.module_category_manufacturing"/>
+    </record>
+    <record id="group_budget_management_create" model="res.groups">
+        <field name="name">Budget Management | Create</field>
+        <field name="category_id" ref="base.module_category_manufacturing"/>
+    </record>
+    <record id="group_budget_management_update" model="res.groups">
+        <field name="name">Budget Management | Update</field>
+        <field name="category_id" ref="base.module_category_manufacturing"/>
+    </record>
+    <record id="group_budget_management_delete" model="res.groups">
+        <field name="name">Budget Management | Delete</field>
+        <field name="category_id" ref="base.module_category_manufacturing"/>
+    </record>
 
-        <!-- Costing Groups -->
-        <record id="group_costing_all" model="res.groups">
-            <field name="name">Costing | All</field>
-            <field name="category_id" ref="base.module_category_manufacturing"/>
-        </record>
-        <record id="group_costing_read" model="res.groups">
-            <field name="name">Costing | Read</field>
-            <field name="category_id" ref="base.module_category_manufacturing"/>
-        </record>
-        <record id="group_costing_create" model="res.groups">
-            <field name="name">Costing | Create</field>
-            <field name="category_id" ref="base.module_category_manufacturing"/>
-        </record>
-        <record id="group_costing_update" model="res.groups">
-            <field name="name">Costing | Update</field>
-            <field name="category_id" ref="base.module_category_manufacturing"/>
-        </record>
-        <record id="group_costing_delete" model="res.groups">
-            <field name="name">Costing | Delete</field>
-            <field name="category_id" ref="base.module_category_manufacturing"/>
-        </record>
+    <!-- Costing Groups -->
+    <record id="group_costing_all" model="res.groups">
+        <field name="name">Costing | All</field>
+        <field name="category_id" ref="base.module_category_manufacturing"/>
+    </record>
+    <record id="group_costing_read" model="res.groups">
+        <field name="name">Costing | Read</field>
+        <field name="category_id" ref="base.module_category_manufacturing"/>
+    </record>
+    <record id="group_costing_create" model="res.groups">
+        <field name="name">Costing | Create</field>
+        <field name="category_id" ref="base.module_category_manufacturing"/>
+    </record>
+    <record id="group_costing_update" model="res.groups">
+        <field name="name">Costing | Update</field>
+        <field name="category_id" ref="base.module_category_manufacturing"/>
+    </record>
+    <record id="group_costing_delete" model="res.groups">
+        <field name="name">Costing | Delete</field>
+        <field name="category_id" ref="base.module_category_manufacturing"/>
+    </record>
 </odoo>
