@@ -32,12 +32,17 @@ class BudgetManagement(models.Model):
     ], string='Budget Type', required=True, default='project')
 
     project_id = fields.Many2one('project.project', string='Project' , tracking=True)
-    sale_order_id = fields.Many2one('sale.order', string='Sales Order', domain="[('state', 'in', ['draft', 'sent','sale', 'done']),('project_id', '=', project_id)]", tracking=True)
+    sale_order_id = fields.Many2one(
+        'sale.order',
+        string='Sales Order',
+        domain="[('state', 'in', ['draft', 'sent','sale', 'done']), '|', ('project_id', '=', project_id), ('project_id', '=', False)]",
+        tracking=True
+    )
     product_id = fields.Many2one('product.product', string='Product',     domain="[('id', 'in', allowed_product_ids)]")
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
-    date_from = fields.Date(string='Start Date', required=True, store=True)
-    date_to = fields.Date(string='End Date', required=True, store=True)
+    date_from = fields.Date(string='Start Date', required=False, store=True)
+    date_to = fields.Date(string='End Date', required=False, store=True)
 
     raw_material_line_ids = fields.One2many('budget.raw.material.line', 'budget_id', string='Raw Material Lines')
     finish_product_line_ids = fields.One2many('budget.finish.product.line', 'budget_id', string='Manufacturing Product Lines')
@@ -886,7 +891,7 @@ class BudgetManagement(models.Model):
         return records
 
     def action_merge_budgets(self):
-        if len(self) < 2:
+        if len(self) < 1:
             raise UserError(_("Please select at least 2 budgets to merge"))
 
         # Validate all budgets are product-wise and have sales orders
@@ -2231,6 +2236,53 @@ class BudgetFinishProductLine(models.Model):
         digits='Sales Price'
     )
 
+    # @api.depends(
+    #     'budget_id.raw_material_line_ids.subtotal',
+    #     'budget_id.other_product_line_ids.subtotal',
+    #     'budget_id.other_cost_line_ids.subtotal'
+    # )
+    # def _compute_cost_price(self):
+    #     for line in self:
+    #
+    #         if line.budget_id.budget_type == 'product':
+    #             budget = line.budget_id
+    #
+    #             total_cost = sum(budget.raw_material_line_ids.mapped('subtotal')) + \
+    #                          sum(budget.other_product_line_ids.mapped('subtotal')) + \
+    #                          sum(budget.other_cost_line_ids.mapped('subtotal'))
+    #
+    #             line.unit_price = total_cost
+    #
+    #             for finish_parent in budget.merged_from_budget_id.finish_product_line_ids:
+    #                 if finish_parent.product_id.id == budget.product_id.id:
+    #                     finish_parent.unit_price = total_cost
+    #         else:
+    #             if self.budget_id.merged_budget_ids:
+    #                 cost_item = self.budget_id.merged_budget_ids.filtered(
+    #                     lambda b: b.product_id == line.product_id
+    #                 )
+    #
+    #                 total_cost = sum(cost_item.raw_material_line_ids.mapped('subtotal')) + \
+    #                              sum(cost_item.other_product_line_ids.mapped('subtotal')) + \
+    #                              sum(cost_item.other_cost_line_ids.mapped('subtotal'))
+    #
+    #                 line.unit_price = total_cost
+    #             else:
+    #                 finish_product_cost = 0
+    #
+    #                 if line.product_id.bom_ids:
+    #                     # Get the BOM
+    #                     bom = self.env['mrp.bom'].search([
+    #                         ('product_tmpl_id', '=', line.product_id.product_tmpl_id.id),
+    #                         ('type', '=', 'normal')
+    #                     ], limit=1)
+    #
+    #                     if bom:
+    #                         for bom_line in bom.bom_line_ids:
+    #                             component_cost = bom_line.product_qty * bom_line.product_id.standard_price
+    #                             finish_product_cost += component_cost
+    #                 line.unit_price = finish_product_cost
+
     @api.depends(
         'budget_id.raw_material_line_ids.subtotal',
         'budget_id.other_product_line_ids.subtotal',
@@ -2238,21 +2290,13 @@ class BudgetFinishProductLine(models.Model):
     )
     def _compute_cost_price(self):
         for line in self:
+            # Skip computation for product-type budgets to prevent overwriting onchange data
             if line.budget_id.budget_type == 'product':
-                budget = line.budget_id
-
-                total_cost = sum(budget.raw_material_line_ids.mapped('subtotal')) + \
-                             sum(budget.other_product_line_ids.mapped('subtotal')) + \
-                             sum(budget.other_cost_line_ids.mapped('subtotal'))
-
-                line.unit_price = total_cost
-
-                for finish_parent in budget.merged_from_budget_id.finish_product_line_ids:
-                    if finish_parent.product_id.id == budget.product_id.id:
-                        finish_parent.unit_price = total_cost
+                # Don't recompute unit_price for product budgets - let onchange handle it
+                continue
             else:
-                if self.budget_id.merged_budget_ids:
-                    cost_item = self.budget_id.merged_budget_ids.filtered(
+                if line.budget_id.merged_budget_ids:
+                    cost_item = line.budget_id.merged_budget_ids.filtered(
                         lambda b: b.product_id == line.product_id
                     )
 
