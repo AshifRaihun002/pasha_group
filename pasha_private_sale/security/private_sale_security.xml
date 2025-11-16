@@ -144,4 +144,9 @@
 <!--        <field name="implied_ids" eval="[(4, ref('group_secondary_inspection_reader'))]"/>-->
 <!--    </record>-->
 
+    <record id="group_private_sale_client_po" model="res.groups">
+        <field name="name">Client Purchase Order Access</field>
+        <field name="category_id" ref="module_category_private_sale"/>
+        <field name="comment">Access to Purchase Order tab on Sale Order for private sales</field>
+    </record>
 </odoo>

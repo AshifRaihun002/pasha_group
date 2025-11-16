@@ -24,7 +24,7 @@
 
             <!-- Add SO Terms & Conditions tab at the end -->
             <xpath expr="//page[last()]" position="after">
-                <page string="SO Terms &amp; Conditions" name="so_terms_conditions_page">
+                <page string="SO Terms &amp; Conditions" name="so_terms_conditions_page" groups="pasha_private_sale.group_so_terms_condition">
                     <group>
                         <group string="Advance Payment Terms">
                             <field name="so_confirmation_advance" />
