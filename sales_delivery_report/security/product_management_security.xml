@@ -16,11 +16,13 @@
         <record id="grp_cap_product_manage" model="res.groups">
             <field name="name">CAP: Product Create And Edit</field>
             <field name="category_id" ref="base.module_category_inventory"/>
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_product_read'))]"/>
         </record>
         <!--    Delete Rights    -->
         <record id="grp_cap_product_delete" model="res.groups">
             <field name="name">CAP: Product Delete</field>
             <field name="category_id" ref="base.module_category_inventory"/>
+            <field name="implied_ids" eval="[(4, ref('sales_delivery_report.grp_cap_product_read'))]"/>
         </record>
 
         <!-- Extend Role 2 with implied rights -->
