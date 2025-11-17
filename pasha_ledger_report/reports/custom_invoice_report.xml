@@ -67,7 +67,7 @@
                             font-weight: bold;
                             }
                             .voucher-table .text-right {
-                            text-align: right;
+                            text-align: left;
                             }
                             .total-row {
                             font-weight: bold;
@@ -88,7 +88,7 @@
                         </style>
                         <div class="custom-voucher">
                             <div class="voucher-title">
-                                <span t-esc="o.get_custom_report_title()"/>
+                                <span t-esc="(dict(o.fields_get('voucher_type')['voucher_type']['selection']).get(o.voucher_type)) or o.journal_id.name"/>
                             </div>
 
                             <div class="voucher-header">
@@ -154,11 +154,18 @@
                                     <tr class="total-row">
                                         <td colspan="2">Total Taka:</td>
                                         <td class="text-right">
-                                            <span t-esc="'{:,.2f}'.format(total_debit)"/>
+                                            <span style="border-bottom: 3px double #000; padding-bottom: 2px;">
+                                                <t t-esc="'{:,.2f}'.format(total_debit)"/>
+                                            </span>
+
                                         </td>
+
                                         <td class="text-right">
-                                            <span t-esc="'{:,.2f}'.format(total_credit)"/>
+                                            <span style="border-bottom: 3px double #000; padding-bottom: 2px;">
+                                                <t t-esc="'{:,.2f}'.format(total_credit)"/>
+                                            </span>
                                         </td>
+
                                     </tr>
                                 </tbody>
                             </table>
