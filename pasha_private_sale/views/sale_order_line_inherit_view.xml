@@ -16,6 +16,15 @@
             <!-- Add warranty_days field in order line -->
             <xpath expr="//field[@name='order_line']/list//field[@name='price_subtotal']" position="after">
                 <field name="warranty_days" string="Warranty (Days)" optional="show" readonly="parent.state in ['sale', 'cancel']"/>
+                <button name="action_open_specification_wizard" type="object" string="Specification" class="btn-success" groups="pasha_private_sale.group_private_sale_offer"/>
+            </xpath>
+
+            <!-- Hide pricing columns for users who are not in the pricing-view group -->
+            <xpath expr="//field[@name='order_line']/list//field[@name='price_unit']" position="attributes">
+                <attribute name="groups">pasha_private_sale.group_private_sale_view_pricing</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list//field[@name='price_subtotal']" position="attributes">
+                <attribute name="groups">pasha_private_sale.group_private_sale_view_pricing</attribute>
             </xpath>
 
 <!--            <xpath expr="//field[@name='payment_term_id']" position="after">-->

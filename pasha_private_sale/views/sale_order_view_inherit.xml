@@ -118,6 +118,25 @@
                             <field name="offer_footer_text" nolabel="1" placeholder="Enter closing text before signature..."/>
                         </group>
                     </page>
+                    <page string="Purchase Order" name="client_purchase_order_tab"
+                          groups="pasha_private_sale.group_private_sale_client_po"
+                          invisible="not is_private_sale">
+                        <group>
+                            <group>
+                                <field name="client_po_number"/>
+                                <field name="client_po_issue_date"/>
+                                <field name="client_po_status"/>
+                                <field name="client_po_approved_total_value" widget="monetary"/>
+                                <field name="currency_id" invisible="1"/>
+                            </group>
+                            <group>
+                                <field name="client_po_payment_terms_reference"/>
+                                <field name="client_po_delivery_date"/>
+                                <field name="client_po_attachment" filename="client_po_attachment_name"/>
+                                <field name="client_po_attachment_name" invisible="1"/>
+                            </group>
+                        </group>
+                    </page>
                 </xpath>
 
                 <xpath expr="//field[@name='validity_date']" position="before">
@@ -127,6 +146,17 @@
                 <xpath expr="//field[@name='partner_id']" position="attributes">
                     <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
                     <attribute name="domain">[('is_customer', '=', True)]</attribute>
+                </xpath>
+
+                <!-- Restrict visibility of accounting/pricing fields to pricing-view group -->
+                <xpath expr="//group[@name='sale_total']" position="attributes">
+                    <attribute name="groups">pasha_private_sale.group_private_sale_view_pricing</attribute>
+                </xpath>
+                <xpath expr="//field[@name='tax_totals']" position="attributes">
+                    <attribute name="groups">pasha_private_sale.group_private_sale_view_pricing</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']//list//field[@name='price_total']" position="attributes">
+                    <attribute name="groups">pasha_private_sale.group_private_sale_view_pricing</attribute>
                 </xpath>
 
 

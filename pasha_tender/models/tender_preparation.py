@@ -10,14 +10,14 @@ class TenderPreparation(models.Model):
 
     # Basic Information
     name = fields.Char(string='Reference', copy=False, default='New')
-    tender_id = fields.Many2one('tender.floating', string='Tender', required=True)
-    package_no = fields.Char(string='Package No.', related='tender_id.bid_package_no', store=True)
-    pe_name = fields.Char(string='PE Name', related='tender_id.pe_name', store=True)
-    pe_id = fields.Many2one('procuring.entity', related='tender_id.pe_id', store=True, string='Procuring Entity')
-    source_of_fund = fields.Char(string='Source of Fund', related='tender_id.source_of_fund', store=True)
-    pe_org_name = fields.Char(string='PE Organization Name', related='tender_id.client_id.name', store=True)
-    preparation_date = fields.Date(string='Preparation Date', default=fields.Date.today)
-    responsible_id = fields.Many2one('res.users', string='Responsible', default=lambda self: self.env.user)
+    tender_id = fields.Many2one('tender.floating', string='Tender', required=True, tracking=True)
+    package_no = fields.Char(string='Package No.', related='tender_id.bid_package_no', store=True, tracking=True)
+    pe_name = fields.Char(string='PE Name', related='tender_id.pe_name', store=True, tracking=True)
+    pe_id = fields.Many2one('procuring.entity', related='tender_id.pe_id', store=True, string='Procuring Entity', tracking=True)
+    source_of_fund = fields.Char(string='Source of Fund', related='tender_id.source_of_fund', store=True, tracking=True)
+    pe_org_name = fields.Char(string='PE Organization Name', related='tender_id.client_id.name', store=True, tracking=True)
+    preparation_date = fields.Date(string='Preparation Date', default=fields.Date.today, tracking=True)
+    responsible_id = fields.Many2one('res.users', string='Responsible', default=lambda self: self.env.user, tracking=True)
     state = fields.Selection([
         ('draft', 'Draft'),
         ('confirm', 'Confirm'),],
@@ -37,53 +37,53 @@ class TenderPreparation(models.Model):
     )
 
     # Technical Documents Section
-    technical_notes = fields.Text(string='Technical Inputs')
+    technical_notes = fields.Text(string='Technical Inputs', tracking=True)
 
     # Technical Document Fields (All in one model)
     trade_license = fields.Binary(string='Trade License')
-    trade_license_filename = fields.Char('Trade License Filename')
-    trade_license_expiry = fields.Date(string='Trade License Expiry Date')
+    trade_license_filename = fields.Char('Trade License Filename', tracking=True)
+    trade_license_expiry = fields.Date(string='Trade License Expiry Date', tracking=True)
 
     cv_document = fields.Binary(string='CV')
     cv_filename = fields.Char()
 
     tin_certificate = fields.Binary(string='TIN Certificate')
     tin_filename = fields.Char()
-    tin_number = fields.Char(string='TIN Number')
+    tin_number = fields.Char(string='TIN Number', tracking=True)
 
     vat_certificate = fields.Binary(string='VAT Certificate')
     vat_filename = fields.Char()
-    vat_number = fields.Char(string='VAT Number')
+    vat_number = fields.Char(string='VAT Number', tracking=True)
 
     tax_clearance = fields.Binary(string='Tax Clearance Certificate')
     tax_clearance_filename = fields.Char()
-    tax_clearance_expiry = fields.Date(string='Tax Clearance Expiry Date')
+    tax_clearance_expiry = fields.Date(string='Tax Clearance Expiry Date', tracking=True)
 
     audit_report = fields.Binary(string='Audit Report')
     audit_report_filename = fields.Char()
-    audit_year = fields.Char(string='Audit Year')
+    audit_year = fields.Char(string='Audit Year', tracking=True)
 
     bank_solvency = fields.Binary(string='Bank Solvency Certificate')
     bank_solvency_filename = fields.Char()
-    bank_solvency_expiry = fields.Date(string='Bank Solvency Expiry Date')
+    bank_solvency_expiry = fields.Date(string='Bank Solvency Expiry Date', tracking=True)
 
     warranty_certificate = fields.Binary(string='Warranty Certificate')
     warranty_filename = fields.Char()
-    warranty_period = fields.Integer(string='Warranty Period (Months)')
+    warranty_period = fields.Integer(string='Warranty Period (Months)', tracking=True)
 
     origin_certificate = fields.Binary(string='Certificate of Origin')
     origin_filename = fields.Char()
 
     manufacturer_auth = fields.Binary(string='Manufacturer Authorization Letter')
     manufacturer_auth_filename = fields.Char()
-    manufacturer_name = fields.Char(string='Manufacturer Name')
+    manufacturer_name = fields.Char(string='Manufacturer Name', tracking=True)
 
     legal_capacity = fields.Binary(string='Declaration of Legal Capacity')
     legal_capacity_filename = fields.Char()
 
     jv_agreement = fields.Binary(string='JV Agreement')
     jv_agreement_filename = fields.Char()
-    jv_partners = fields.Text(string='JV Partners Info')
+    jv_partners = fields.Text(string='JV Partners Info', tracking=True)
 
     incorporation_cert = fields.Binary(string='Certificate of Incorporation')
     incorporation_filename = fields.Char()
@@ -101,13 +101,24 @@ class TenderPreparation(models.Model):
     docs_complete = fields.Boolean(string='All Documents Uploaded', compute='_compute_docs_complete')
 
     # Commercial Preparation Section
-    board_meeting_ref_no = fields.Char(string='Board Meeting Reference Number')
-    board_meeting_date = fields.Date(string='Board Meeting Date')
-    board_meeting_location = fields.Char(string='Board Meeting Location')
-    tender_name = fields.Char(string='Tender Name', related='tender_id.tender_name', store=True)
-    authorized_person_name = fields.Char(string='Authorized Person Name')
-    commercial_notes = fields.Text(string='Commercial Notes')
+    board_meeting_ref_no = fields.Char(string='Board Meeting Reference Number', tracking=True)
+    board_meeting_date = fields.Date(string='Board Meeting Date', tracking=True)
+    board_meeting_location = fields.Char(string='Board Meeting Location', tracking=True)
+    tender_name = fields.Char(string='Tender Name', related='tender_id.tender_name', store=True, tracking=True)
+    authorized_person_name = fields.Char(string='Authorized Person Name', tracking=True)
+    commercial_notes = fields.Text(string='Commercial Notes', tracking=True)
     attachment = fields.Binary(string='Commercial Documents')
+
+    def action_view_tender(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'tender.floating',
+            'view_mode': 'form',
+            'res_id': self.tender_id.id,
+            'target': 'current',
+            'context': {'create': False, 'delete': False},
+        }
 
     def action_complete(self):
         for rec in self:

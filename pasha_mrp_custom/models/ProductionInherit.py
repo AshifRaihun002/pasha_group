@@ -1,11 +1,5 @@
-from email.policy import default
-
-from openpyxl.styles.builtins import total
-
 from odoo import models, fields, api, _
-from odoo.api import readonly
 from odoo.exceptions import UserError
-import math
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -100,49 +94,36 @@ class MrpProduction(models.Model):
     #             for move in mo.move_raw_ids.filtered(lambda m: m.product_id.type in ['consu',])
     #         )
 
-    from odoo import models, fields, api, _
-    from odoo.exceptions import UserError
 
-    class MrpProduction(models.Model):
-        _inherit = 'mrp.production'
+    @api.depends('move_raw_ids', 'move_raw_ids.should_consume_qty', 'move_raw_ids.product_uom_qty', 'move_raw_ids.quantity')
+    def _compute_has_positive_raw_moves(self):
+        """
+        Compute whether any consumable raw move has shortage (needs requisition).
+        Checks if required quantity (should_consume_qty) exceeds reserved quantity.
+        """
+        for mo in self:
+            has_shortage = False
+            for move in mo.move_raw_ids.filtered(lambda m: m.product_id.type == 'consu'):
+                # Use should_consume_qty which reflects updated production quantity
+                # Fall back to product_uom_qty if should_consume_qty is not set
+                required_qty = move.should_consume_qty if move.should_consume_qty else move.product_uom_qty
 
-        has_positive_raw_moves = fields.Boolean(
-            string='Has Positive Raw Moves',
-            compute='_compute_has_positive_raw_moves',
-            store=False
-        )
+                # Skip if no quantity required
+                if required_qty <= 0:
+                    continue
 
-        @api.depends('move_raw_ids', 'move_raw_ids.product_uom_qty', 'move_raw_ids.quantity')
-        def _compute_has_positive_raw_moves(self):
-            """Compute whether any consumable raw move has shortage (needs requisition)."""
-            for mo in self:
-                has_shortage = False
-                for move in mo.move_raw_ids.filtered(lambda m: m.product_id.type == 'consu'):
-                    product = move.product_id
+                # Get already reserved quantity
+                reserved_qty = move.quantity
 
-                    # Context-aware product quantities at source location
-                    product_with_location = product.with_context(
-                        location=mo.location_src_id.id,
-                        compute_child=False
-                    )
+                # Calculate shortage
+                shortage = required_qty - reserved_qty
 
-                    available_qty = product_with_location.qty_available
-                    incoming_qty = product_with_location.incoming_qty
-                    outgoing_qty = product_with_location.outgoing_qty
+                # If we need more than what's reserved, there's a shortage
+                if shortage > 0:
+                    has_shortage = True
+                    break  # Found a shortage, no need to check further
 
-                    move_qty_required = move.product_uom_qty
-
-                    # Forecasted availability logic aligned with your action method
-                    forecasted_qty_at_source = move_qty_required - max(0, move.quantity)
-
-                    # If shortage exists
-                    if forecasted_qty_at_source < move_qty_required:
-                        required_qty = forecasted_qty_at_source
-                        if required_qty > 0:
-                            has_shortage = True
-                            break  # No need to check further moves
-
-                mo.has_positive_raw_moves = has_shortage
+            mo.has_positive_raw_moves = has_shortage
 
     def _compute_repair_order_count(self):
         for mo in self:
@@ -175,65 +156,88 @@ class MrpProduction(models.Model):
         }
 
     def action_create_budget_store_requisition(self):
-        self.action_assign()
+        """
+        Create store requisition based on actual shortage of components.
+        Considers:
+        - Updated component quantities (should_consume_qty) when user changes production qty
+        - Available quantity at location (free stock not reserved for any MO)
+        - Already reserved quantities for this specific MO
 
+        Logic:
+        - Required: 40 units
+        - Available in location (not reserved): 20 units -> Skip these 20
+        - Shortage: 40 - 20 = 20 units (requisition for 20)
+
+        - If 20 units are reserved for another MO -> Available free stock = 0
+        - Shortage: 40 - 0 = 40 units (requisition for 40)
+        """
         RequisitionMaster = self.env['requisition.master']
-        # RequisitionLine = self.env['requisition.product.service']
 
         for production in self:
             product_lines = []
+            # Track available quantities per product to handle multiple moves of same product
+            available_qty_tracker = {}
 
+            # FIRST: Check available quantities BEFORE calling action_assign
+            # This captures true free stock that can be used
+            for move in production.move_raw_ids.filtered(lambda m: m.product_id.type in ['consu']):
+                product = move.product_id
+                if product.id not in available_qty_tracker:
+                    product_with_location = product.with_context(
+                        location=production.location_src_id.id,
+                        compute_child=False
+                    )
+                    # qty_available gives us free stock (not reserved for any MO)
+                    available_qty_tracker[product.id] = product_with_location.qty_available
+
+            # SECOND: Try to reserve available quantities
+            self.action_assign()
+
+            # THIRD: Calculate shortages
             for move in production.move_raw_ids.filtered(lambda m: m.product_id.type in ['consu']):
                 product = move.product_id
 
-                # Get forecasted availability specifically from the production's source location
-                product_with_location = product.with_context(
-                    location=production.location_src_id.id,
-                    compute_child=False
-                )
+                # Use should_consume_qty which reflects updated production quantity
+                # Fall back to product_uom_qty if should_consume_qty is not set
+                move_qty_required = move.should_consume_qty if move.should_consume_qty else move.product_uom_qty
 
-                # Calculate available quantity at the specific source location
-                available_qty = product_with_location.qty_available
-
-                # Get incoming quantities to this location
-                incoming_qty = product_with_location.incoming_qty
-
-                # Get outgoing quantities from this location
-                outgoing_qty = product_with_location.outgoing_qty
+                if move.should_consume_qty:
+                    move.write({'picked': False})
+                    move._do_unreserve()
+                    move._action_assign()
 
 
-                # Calculate required quantity for this specific move line
-                move_qty_required = move.product_uom_qty
+                # Skip if no quantity required
+                if move_qty_required <= 0:
+                    continue
 
-                # Calculate forecasted availability at source location
+                # Get available quantity that was free before action_assign
+                available_qty_before = available_qty_tracker.get(product.id, 0)
 
-                # forecasted_qty_at_source = available_qty + incoming_qty - outgoing_qty
-                forecasted_qty_at_source = move_qty_required - max(0, move.quantity)
+                # Get reserved quantity for THIS specific move/MO after action_assign
+                reserved_qty_for_this_mo = move.quantity
 
-                # Calculate shortage for this specific move line
-                if forecasted_qty_at_source < move_qty_required:
-                    # Only request the shortage for this move, not the total shortage at location
-                    # required_qty = move_qty_required - max(0, forecasted_qty_at_source)
-                    required_qty = forecasted_qty_at_source
-                    if required_qty <= 0:
-                        raise UserError(
-                            _("All required raw materials are available at the source location. No requisition necessary."))
+                shortage_qty = move_qty_required - reserved_qty_for_this_mo
 
+                # Only create requisition line if there's actual shortage
+                if shortage_qty > 0:
+                    # Add to requisition
                     product_lines.append((0, 0, {
                         'product_id': product.id,
                         'mo_origin': production.name,
-                        'product_qty': required_qty,
+                        'product_qty': shortage_qty,  # Request only the shortage amount
                         'product_uom_id': move.product_uom.id,
                     }))
 
-                    production.is_sr_created = True
 
-
-                # Reduce available quantity for subsequent moves of same product
-                forecasted_qty_at_source = max(0, forecasted_qty_at_source - move_qty_required)
+                used_from_available = min(reserved_qty_for_this_mo, available_qty_before)
+                available_qty_tracker[product.id] = max(0, available_qty_before - used_from_available)
 
             if not product_lines:
-                raise UserError(_("All required raw materials are available at the source location. No requisition necessary."))
+                raise UserError(
+                    _("All required raw materials are available at the source location. "
+                      "No store requisition is necessary.")
+                )
 
             requisition = RequisitionMaster.create({
                 'requisition_type': 'use',
@@ -334,6 +338,7 @@ class MrpProduction(models.Model):
             'origin': production.name,
             'move_ids_without_package': [(0, 0, move_vals)],
             'group_id': production.procurement_group_id.id,
+            'project_id': production.project_id.id,
         })
 
         picking.action_confirm()
@@ -375,7 +380,25 @@ class MrpProduction(models.Model):
     #             raise UserError(_("Failed to create post-production transfer: %s") % str(e))
     #
     #     return super(MrpProduction, self).button_mark_done()
+    def action_reset_to_draft(self):
+        """Reset manufacturing order from cancelled state to draft"""
+        for record in self:
+            if record.state != 'cancel':
+                raise UserError(_('Only cancelled manufacturing orders can be reset to draft.'))
 
+            # Reset the MO to draft state
+            record.write({
+                'state': 'draft',
+                'is_locked': False
+            })
+
+            # Reset related stock moves
+            if record.move_raw_ids:
+                record.move_raw_ids.write({'state': 'draft'})
+            if record.move_finished_ids:
+                record.move_finished_ids.write({'state': 'draft'})
+
+        return True
 class InheritMasterRequisitionLine(models.Model):
     _inherit = 'requisition.product.service'
 

@@ -42,5 +42,5 @@
               parent="pasha_tender.tender_main_menu"
               action="procuring_entity_act_window"
               sequence="4"
-              groups="pasha_tender.group_tender_only_view"/>
+              groups="pasha_tender.group_procuring_entity"/>
 </odoo>

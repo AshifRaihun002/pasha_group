@@ -11,7 +11,7 @@
 
                         <button name="action_submit_performance_guarantee" string="Submit Advance Performance Guarantee"
                                 type="object" class="btn-success"
-                                invisible="state not in ('confirm','cancel')"/>
+                                invisible="state != 'confirm'"/>
 
                         <button name="action_open_extension_wizard" string="Extend PG" type="object" class="btn-info"
                                 confirm="Are you sure want to extend this Advance Performance Guarantee?"
@@ -48,10 +48,14 @@
                                 <field name="user_id" readonly="1" force_save="1"/>
                                 <field name="tender_id" domain="[('state', 'in', ('is_won', 'completed'))]"
                                        options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
+                                <field name="bid_package_no"/>
                                 <field name="pe_name" invisible="1"/>
-                                <field name="pe_id"/>
+                                <field name="pe_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
                                 <field name="bank_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
                                 <field name="expiry_date"/>
+                                <field name="requisition_date"/>
+                                <field name="pg_issue_date"/>
+                                <field name="guarantee_period"/>
                             </group>
                             <group string="Financial Information">
                                 <field name="tender_total_price" force_save="1"/>
@@ -113,6 +117,8 @@
                 <field name="company_id"/>
                 <field name="user_id"/>
                 <field name="tender_id"/>
+                <field name="bid_package_no"/>
+                <field name="expiry_date"/>
                 <field name="tender_total_price"/>
                 <field name="state"/>
             </list>

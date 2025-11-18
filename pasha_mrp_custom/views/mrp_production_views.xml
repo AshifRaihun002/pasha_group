@@ -13,7 +13,8 @@
                         icon="fa-clipboard"
                         invisible="store_requisition_count == 0">
                     <div class="o_stat_info">
-                        <span class="o_stat_value"> <field name="store_requisition_count"/>
+                        <span class="o_stat_value">
+                            <field name="store_requisition_count"/>
                         </span>
                         <span class="o_stat_text">Store Requisition</span>
                     </div>
@@ -45,18 +46,24 @@
                 </button>
             </xpath>
             <xpath expr="//header" position="inside">
-<!--                repair will be from the qc failure-->
-<!--                <button name="action_create_repair"-->
-<!--                        string="Repair"-->
-<!--                        type="object"-->
-<!--                        class="oe_highlight"-->
-<!--                        invisible="state not in ('done')"-->
-<!--                />-->
+                <!--                repair will be from the qc failure-->
+                <!--                <button name="action_create_repair"-->
+                <!--                        string="Repair"-->
+                <!--                        type="object"-->
+                <!--                        class="oe_highlight"-->
+                <!--                        invisible="state not in ('done')"-->
+                <!--                />-->
+                <button name="action_reset_to_draft"
+                        string="Reset to Draft"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="state !=  'cancel'"/>
+
                 <button name="action_create_budget_store_requisition"
                         string="Create Store Requisition"
                         type="object"
                         class="oe_highlight"
-                        invisible="state in ('draft', 'cancel') or not has_positive_raw_moves"
+                        invisible="state in ('draft', 'cancel')"
                 />
             </xpath>
 

@@ -1,4 +1,5 @@
 from odoo import models, fields, api, _
+import math
 
 
 class PurchaseOrder(models.Model):
@@ -10,5 +11,7 @@ class PurchaseOrder(models.Model):
     @api.depends('order_line.price_subtotal', 'order_line.tax_amount', 'amount_untaxed')
     def _compute_total_tax(self):
         for order in self:
-            order.total_tax = sum(line.tax_amount for line in order.order_line)
-            order.price_subtotal_wo_tax = order.amount_untaxed - order.total_tax
+            total_tax = sum(line.tax_amount for line in order.order_line)
+            order.total_tax = math.ceil(total_tax)
+            price_subtotal_wo_tax = order.amount_untaxed - order.total_tax
+            order.price_subtotal_wo_tax = price_subtotal_wo_tax

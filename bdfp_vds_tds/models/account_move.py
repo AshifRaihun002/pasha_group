@@ -1,5 +1,5 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import ValidationError
+import math
 
 
 class AccountMove(models.Model):
@@ -12,8 +12,10 @@ class AccountMove(models.Model):
     @api.depends('invoice_line_ids.price_subtotal', 'invoice_line_ids.tax_amount', 'amount_untaxed')
     def _compute_total_tax(self):
         for move in self:
-            move.total_tax = sum(line.tax_amount for line in move.invoice_line_ids)
-            move.total_vat = sum(line.vat_amount for line in move.invoice_line_ids)
+            total_tax = sum(line.tax_amount for line in move.invoice_line_ids)
+            move.total_tax = math.ceil(total_tax)
+            total_vat = sum(line.vat_amount for line in move.invoice_line_ids)
+            move.total_vat = math.ceil(total_vat)
             move.price_subtotal_wo_tax = move.amount_untaxed - move.total_tax
 
     def _prepare_product_base_line_for_taxes_computation(self, product_line):

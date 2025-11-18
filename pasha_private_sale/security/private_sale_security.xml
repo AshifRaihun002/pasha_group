@@ -32,6 +32,13 @@
         <field name="comment">Users who can confirm private sale orders</field>
     </record>
 
+    <!-- Pricing visibility group -->
+    <record id="group_private_sale_view_pricing" model="res.groups">
+        <field name="name">View Pricing Information</field>
+        <field name="category_id" ref="module_category_private_sale"/>
+        <field name="comment">Users who can view pricing and accounting fields on sales</field>
+    </record>
+
     <record id="group_tender_sale_direct_confirm" model="res.groups">
         <field name="name">Tender Sale Direct Confirm</field>
         <field name="category_id" ref="module_category_private_sale"/>
@@ -144,4 +151,9 @@
 <!--        <field name="implied_ids" eval="[(4, ref('group_secondary_inspection_reader'))]"/>-->
 <!--    </record>-->
 
+    <record id="group_private_sale_client_po" model="res.groups">
+        <field name="name">Client Purchase Order Access</field>
+        <field name="category_id" ref="module_category_private_sale"/>
+        <field name="comment">Access to Purchase Order tab on Sale Order for private sales</field>
+    </record>
 </odoo>
