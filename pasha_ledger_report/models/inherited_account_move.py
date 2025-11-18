@@ -13,15 +13,13 @@ class AccountMove(models.Model):
         return self.env.ref('pasha_ledger_report.report_custom_invoice').report_action(self)
 
     def get_custom_report_title(self):
-        # Priority 1: voucher_type
+        # Fallback
         if self.voucher_type:
-            return self.voucher_type
+            return ' '.join(word.capitalize() for word in self.voucher_type.split('_'))
 
         # Priority 2: journal name
         if self.journal_id:
             return self.journal_id.name
-
-        # Fallback
         return "Invoice"
 
     def get_amount_in_words(self):
