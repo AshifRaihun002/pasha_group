@@ -65,6 +65,18 @@ class SaleOrder(models.Model):
         default='Thanking you and assuring you of our best attention at all times.',
         help='Closing text before signature'
     )
+    # Purchase Order simple tracking fields (visible only for Private Sale and group)
+    client_po_number = fields.Char(string="Client's PO Number", help="Client official PO/WO number", tracking=False)
+    client_po_issue_date = fields.Date(string='PO Issue Date')
+    client_po_attachment = fields.Binary(string='Scanned Copy of PO')
+    client_po_attachment_name = fields.Char(string='PO Filename')
+    client_po_approved_total_value = fields.Monetary(string='Approved Total Value', currency_field='currency_id')
+    client_po_payment_terms_reference = fields.Text(string='Payment Terms Reference')
+    client_po_delivery_date = fields.Date(string='Delivery Date (as per PO)')
+    client_po_status = fields.Selection([
+        ('received', 'Received'),
+        ('awaiting_approval', 'Awaiting Final Approval')
+    ], string='PO Status', default='received')
 
     # @api.model_create_multi
     # def create(self, vals_list):
