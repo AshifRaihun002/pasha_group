@@ -5,12 +5,12 @@
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
             <xpath expr="//button[@name='button_draft']" position="after">
-                <button name="action_custom_print"
-                        type="object"
-                        string="Print Journal"
-                         class="oe_highlight"
-                        invisible="state != 'posted'"
-                        data-hotkey="p"/>
+<!--                <button name="action_custom_print"-->
+<!--                        type="object"-->
+<!--                        string="Print Journal"-->
+<!--                         class="oe_highlight"-->
+<!--                        invisible="state != 'posted'"-->
+<!--                        data-hotkey="p"/>-->
             </xpath>
         </field>
     </record>

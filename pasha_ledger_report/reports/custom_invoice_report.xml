@@ -1,6 +1,6 @@
 <odoo>
     <record id="report_custom_invoice" model="ir.actions.report">
-        <field name="name">Custom Invoice</field>
+        <field name="name">Print Journal</field>
         <field name="model">account.move</field>
         <field name="report_type">qweb-html</field>
         <field name="report_name">pasha_ledger_report.report_custom_invoice_document</field>
