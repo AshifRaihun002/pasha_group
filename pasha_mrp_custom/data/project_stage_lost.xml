@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="project_stage_lost" model="project.project.stage">
+            <field name="name">Lost</field>
+            <field name="sequence">100</field>
+            <field name="fold">True</field>
+        </record>
+    </data>
+</odoo>
