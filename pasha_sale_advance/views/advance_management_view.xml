@@ -103,7 +103,7 @@
                                    options="{'no_create_edit': True, 'no_create':True, 'no_edit':True}"/>
                             <field name="local_currency"
                                    invisible="purchase_process != 'foreign_purchase'"
-                                   readonly="1"
+                                   readonly="0"
                                    force_save="1"/>
                             <field name="po_amount_foreign_total"
                                    invisible="purchase_process != 'foreign_purchase'"
