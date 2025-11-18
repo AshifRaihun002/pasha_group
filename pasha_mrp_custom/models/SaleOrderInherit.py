@@ -143,6 +143,26 @@ class SaleOrderInherit(models.Model):
                 'context': {'active_id': self.id},
             }
 
+    def action_mark_project_lost(self):
+        """Mark the linked project as lost and archive it along with analytic account"""
+        for order in self:
+            if not order.project_id:
+                raise UserError(_("No project linked to this sale order."))
+
+            # Update project state to 'lost'
+            order.project_id.write({
+                'stage_id': self.env.ref('pasha_mrp_custom.project_stage_lost').id
+            })
+
+            # Archive the project and its analytic account
+            order.project_id.write({'active': False})
+            if order.project_id.account_id:
+                order.project_id.account_id.write({'active': False})
+
+            # Update sale order field to indicate project is lost
+            order.write({'is_project_closed': True})
+
+        return True
     # @api.model_create_multi
     # def create(self, vals_list):
     #     # First create the sale orders without handling projects
