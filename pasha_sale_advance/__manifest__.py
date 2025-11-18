@@ -6,7 +6,7 @@
     "description": """PASHA Sales Advance Management""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.0.0.8",
+    "version": "18.0.0.0.9",
     # any module necessary for this one to work correctly
     "depends": ["base", "mail", "portal", "purchase", "sale", "misl_partner", "account", 'pasha_lc_process', 'stock'],
     # always loaded
