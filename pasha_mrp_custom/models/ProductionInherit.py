@@ -364,7 +364,8 @@ class MrpProduction(models.Model):
             # Skip transfer creation for parent MOs of serial products
             if not self._should_skip_transfer(order):
                 try:
-                    self._prepare_post_production_transfer(order)
+                    if order.product_qty == order.qty_producing:
+                        self._prepare_post_production_transfer(order)
                 except Exception as e:
                     # For button_mark_done, we should raise error to prevent completion
                     raise UserError(_("Failed to create post-production transfer: %s") % str(e))

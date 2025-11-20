@@ -4,26 +4,81 @@
         <t t-call="web.html_container">
             <t t-call="web.external_layout">
                 <div class="page">
+                    <style>
+                        .table-bordered {
+                            border: 1px solid #000000 !important;
+                            border-collapse: collapse !important;
+                        }
+                        .table-bordered th,
+                        .table-bordered td {
+                            border: 1px solid #000000 !important;
+                            padding: 4px 8px;
+                        }
+                        .table-bordered thead th {
+                            border-bottom: 2px solid #000000 !important;
+                        }
+                        .border-0 {
+                            border: none !important;
+                        }
+                        .text-start {
+                            text-align: left !important;
+                        }
+                        .text-center {
+                            text-align: center !important;
+                        }
+                        .text-end {
+                            text-align: right !important;
+                        }
+                        .fw-bold {
+                            font-weight: bold !important;
+                        }
+                        .mb-5 {
+                            margin-bottom: 3rem !important;
+                        }
+                        .mt-4 {
+                            margin-top: 1.5rem !important;
+                        }
+                        .d-flex {
+                            display: flex !important;
+                        }
+                        .justify-content-between {
+                            justify-content: space-between !important;
+                        }
+                        .row {
+                            display: flex;
+                            flex-wrap: wrap;
+                            margin-right: -15px;
+                            margin-left: -15px;
+                        }
+                        .col-12 {
+                            flex: 0 0 100%;
+                            max-width: 100%;
+                            padding-right: 15px;
+                            padding-left: 15px;
+                        }
+                    </style>
                     <t t-foreach="docs" t-as="doc">
                         <!-- Header -->
                         <div class="mb-5">
                             <h3 class="text-center">ORDER BUDGETARY COSTING</h3>
                         </div>
                         <div class="d-flex justify-content-between">
-                            <div class="">
-                                <table class="table table-bordered">
+                            <div class="" style="padding-right: 20px;">
+                                <table class="table-bordered" style="width: 100%; border: 1px solid #000000; ">
                                     <thead>
                                         <tr>
-                                            <th class="text-start p-2" t-esc="doc.sale_order_id.quotation_title"/>
+                                            <th class="text-start p-2" style="border: 1px solid #000000;" t-esc="doc.sale_order_id.quotation_title"/>
                                         </tr>
                                         <tr>
-                                             <th class="text-start p-2">Project Name: <span t-esc="doc.project_id.name" /></th>
+                                            <th class="text-start p-2" style="border: 1px solid #000000;">Project Name:
+                                                <span t-esc="doc.project_id.name"/>
+                                            </th>
                                         </tr>
 
-                                       <tr>
-                                        <th class="text-start p-2" style="white-space: nowrap;">
-                                            Location:
-                                            <span t-esc="', '.join(filter(None, [
+                                        <tr>
+                                            <th class="text-start p-2" style="border: 1px solid #000000; white-space: nowrap;">
+                                                Location:
+                                                <span t-esc="', '.join(filter(None, [
                                                 doc.sale_order_id.partner_id.street,
                                                 doc.sale_order_id.partner_id.street2,
                                                 doc.sale_order_id.partner_id.city,
@@ -31,42 +86,46 @@
                                                 doc.sale_order_id.partner_id.zip,
                                                 doc.sale_order_id.partner_id.country_id.name
                                             ]))"/>
-                                        </th>
-                                    </tr>
+                                            </th>
+                                        </tr>
                                     </thead>
                                 </table>
                             </div>
                             <div class="">
-                                 <table class="table table-bordered">
+                                <table class="table-bordered" style="width: 100%; border: 1px solid #000000;">
                                     <thead>
-                                        <tr style="border-left:0;">
-                                            <th class="text-center border-0" style="border-left:0;">Offer No.</th>
-                                            <th colspan="2" class="text-center"></th>
+                                        <tr>
+                                            <th class="text-start" style="border: 1px solid #000000;">Offer No.</th>
+                                            <th colspan="2" class="text-center" style="border: 1px solid #000000;"></th>
                                         </tr>
                                         <tr>
-                                            <th class="text-center border-0 p-2" style="border: none;">Project Offer Value</th>
-                                            <th class="text-center" t-esc="format_number(get_totals(doc)['grand']['sales'])"/>
-                                            <th class="text-center"></th>
-                                        </tr>
-                                         <tr>
-                                            <th class="text-center border-0" style="border: none;">Discount</th>
-                                             <th class="text-center">-</th>
-                                            <th class="text-center">0%</th>
+                                            <th class="text-start p-2" style="border: 1px solid #000000;">Project Offer Value</th>
+                                            <th class="text-center" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['grand']['sales'])"/>
+                                            <th class="text-center" style="border: 1px solid #000000;"></th>
                                         </tr>
                                         <tr>
-                                            <th class="text-center border-0" style="border: none;">Total Project Value</th>
-                                            <th class="text-center" t-esc="format_number(get_totals(doc)['grand']['sales'])"/>
-                                            <th class="text-center"></th>
+                                            <th class="text-start" style="border: 1px solid #000000;">Discount</th>
+                                            <th class="text-center" style="border: 1px solid #000000;">-</th>
+                                            <th class="text-center" style="border: 1px solid #000000;">0%</th>
                                         </tr>
                                         <tr>
-                                            <th class="text-center border-0" style="border: none;">NM</th>
-                                            <th class="text-center p-2" t-esc="format_number(get_totals(doc)['grand']['net_margin'])"/>
-                                            <th class="text-center p-2" t-esc="'%.2f' % get_totals(doc)['grand']['margin_percent']  + ' %'"/>
+                                            <th class="text-start" style="border: 1px solid #000000;">Total Project Value</th>
+                                            <th class="text-center" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['grand']['sales'])"/>
+                                            <th class="text-center" style="border: 1px solid #000000;"></th>
                                         </tr>
                                         <tr>
-                                            <th class="text-center border-0">Advance Received</th>
-                                            <th class="text-center">-</th>
-                                            <th class="text-center">0%</th>
+                                            <th class="text-start" style="border: 1px solid #000000;">NM</th>
+                                            <th class="text-center p-2" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['grand']['net_margin'])"/>
+                                            <th class="text-center p-2" style="border: 1px solid #000000;"
+                                                t-esc="'%.2f' % get_totals(doc)['grand']['margin_percent']  + ' %'"/>
+                                        </tr>
+                                        <tr>
+                                            <th class="text-start" style="border: 1px solid #000000;">Advance Received</th>
+                                            <th class="text-center" style="border: 1px solid #000000;">-</th>
+                                            <th class="text-center" style="border: 1px solid #000000;" t-esc="doc.sale_order_id.total_advance"/>
                                         </tr>
                                     </thead>
                                 </table>
@@ -84,121 +143,163 @@
                         <!-- Manufacturing Section -->
                         <div class="row mt-4">
                             <div class="col-12">
-                                <table class="table table-bordered">
-                                   <thead style="background-color: #f2f2f2;">
+                                <table class="table-bordered" style="width: 100%; border: 1px solid #000000; border-collapse: collapse;">
+                                    <thead style="background-color: #f2f2f2;">
                                         <tr>
-                                            <th class="text-center fw-bold">SIN No.</th>
-                                            <th class="text-center fw-bold">Items</th>
-                                            <th class="text-center fw-bold">Sales Value (Tk.)</th>
-                                            <th class="text-center fw-bold">Cost (Approx) (Tk.)</th>
-                                            <th class="text-center fw-bold">Margin (Tk.)</th>
-                                            <th class="text-center fw-bold">% on Total Value</th>
+                                            <th class="text-center fw-bold" style="border: 1px solid #000000;">SIN No.</th>
+                                            <th class="text-center fw-bold" style="border: 1px solid #000000;">Items</th>
+                                            <th class="text-center fw-bold" style="border: 1px solid #000000;">Quantity</th>
+                                            <th class="text-center fw-bold" style="border: 1px solid #000000;">Unit Cost (Tk.)</th>
+                                            <th class="text-center fw-bold" style="border: 1px solid #000000;">Cost (Approx) (Tk.)</th>
+                                            <th class="text-center fw-bold" style="border: 1px solid #000000;">Sales Value (Tk.)</th>
+                                            <th class="text-center fw-bold" style="border: 1px solid #000000;">Margin (Tk.)</th>
+                                            <th class="text-center fw-bold" style="border: 1px solid #000000;">% on Total Value</th>
                                         </tr>
                                     </thead>
 
                                     <tbody>
                                         <!-- Manufacturing Products Section -->
                                         <tr>
-                                            <td></td>
-                                            <td class="text-center fw-bold"><strong>Manufacturing:</strong></td>
-                                            <td colspan="4"></td>
+                                            <td style="border: 1px solid #000000;"></td>
+                                            <td class="text-center fw-bold" style="border: 1px solid #000000;">
+                                                <strong>Manufacturing:</strong>
+                                            </td>
+                                            <td colspan="6" style="border: 1px solid #000000;"></td>
                                         </tr>
                                         <t t-foreach="get_data(doc)['manufacturing']" t-as="product">
                                             <tr>
-                                                <td></td>
-                                                <td t-esc="product['name']"/>
-                                                <td class="text-end" t-esc="format_number(product['sales_value'])"/>
-                                                <td class="text-end" t-esc="format_number(product['cost'])"/>
-                                                <td class="text-end" t-esc="format_number(product['margin'])"/>
-                                                <td class="text-end" t-esc="'%.2f' % product['margin_percent'] + ' %'"/>
+                                                <td style="border: 1px solid #000000;"></td>
+                                                <td style="border: 1px solid #000000;" t-esc="product['name']"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="format_number(product['quantity'])"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="format_number(product['unit_cost'])"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="format_number(product['cost'])"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="format_number(product['sales_value'])"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="format_number(product['margin'])"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="'%.2f' % product['margin_percent'] + ' %'"/>
                                             </tr>
                                         </t>
                                         <tr>
-                                            <td></td>
-                                            <td colspan="1" class="fw-bold"><strong>Sub Total: MFG</strong></td>
-                                            <td class="text-end" t-esc="format_number(get_totals(doc)['manufacturing']['sales'])"/>
-                                            <td class="text-end" t-esc="format_number(get_totals(doc)['manufacturing']['cost'])"/>
-                                            <td class="text-end" t-esc="format_number(get_totals(doc)['manufacturing']['margin'])"/>
-                                            <td class="text-end" t-esc="'%.2f' % get_totals(doc)['manufacturing']['margin_percent'] + ' %'"/>
+                                            <td style="border: 1px solid #000000;"></td>
+                                            <td colspan="1" class="fw-bold" style="border: 1px solid #000000;">
+                                                <strong>Sub Total: MFG</strong>
+                                            </td>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['manufacturing']['quantity'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['manufacturing']['unit_cost'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['manufacturing']['cost'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['manufacturing']['sales'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['manufacturing']['margin'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="'%.2f' % get_totals(doc)['manufacturing']['margin_percent'] + ' %'"/>
                                         </tr>
 
                                         <!-- Other Products Section -->
                                         <tr>
-                                            <td></td>
-                                            <td class="text-center fw-bold"><strong>Others:</strong></td>
-                                            <td colspan="4"></td>
-
+                                            <td style="border: 1px solid #000000;"></td>
+                                            <td class="text-center fw-bold" style="border: 1px solid #000000;">
+                                                <strong>Others:</strong>
+                                            </td>
+                                            <td colspan="6" style="border: 1px solid #000000;"></td>
                                         </tr>
                                         <t t-foreach="get_data(doc)['other_products']" t-as="product">
                                             <tr>
-                                                <td></td>
-                                                <td t-esc="product['name']"/>
-                                                <td class="text-end" t-esc="format_number( product['sales_value'])"/>
-                                                <td class="text-end" t-esc="format_number(product['cost'])"/>
-                                                <td class="text-end" t-esc="format_number(product['margin'])"/>
-                                                <td class="text-end" t-esc="'%.2f' % product['margin_percent'] + ' %'"/>
+                                                <td style="border: 1px solid #000000;"></td>
+                                                <td style="border: 1px solid #000000;" t-esc="product['name']"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="format_number(product['quantity'])"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="format_number(product['unit_cost'])"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="format_number(product['cost'])"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="format_number(product['sales_value'])"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="format_number(product['margin'])"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="'%.2f' % product['margin_percent'] + ' %'"/>
                                             </tr>
                                         </t>
 
                                         <tr>
-                                            <td></td>
-                                            <td colspan="1" class="fw-bold"><strong>Sub Total: Others</strong></td>
-                                            <td class="text-end" t-esc="format_number(get_totals(doc)['other_products']['sales'])"/>
-                                            <td class="text-end" t-esc="format_number( get_totals(doc)['other_products']['cost'])"/>
-                                            <td class="text-end" t-esc="format_number(get_totals(doc)['other_products']['margin'])"/>
-                                            <td class="text-end" t-esc="'%.2f' % get_totals(doc)['other_products']['margin_percent'] + ' %'"/>
+                                            <td style="border: 1px solid #000000;"></td>
+                                            <td colspan="1" class="fw-bold" style="border: 1px solid #000000;">
+                                                <strong>Sub Total: Others</strong>
+                                            </td>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['other_products']['quantity'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['other_products']['unit_cost'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['other_products']['cost'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['other_products']['sales'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['other_products']['margin'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="'%.2f' % get_totals(doc)['other_products']['margin_percent'] + ' %'"/>
                                         </tr>
                                         <tr>
-                                            <td></td>
-                                            <td colspan="1" class="fw-bold"><strong>TOTAL VALUE</strong></td>
-                                            <td class="text-end" t-esc="format_number(get_totals(doc)['total_cost']['sales'])"/>
-                                            <td class="text-end" t-esc="format_number(get_totals(doc)['total_cost']['cost'])"/>
-                                            <td class="text-end" t-esc="format_number(get_totals(doc)['total_cost']['margin'])"/>
-                                            <td class="text-end" t-esc="'%.2f' % get_totals(doc)['total_cost']['margin_percent'] + ' %'"/>
+                                            <td style="border: 1px solid #000000;"></td>
+                                            <td colspan="1" class="fw-bold" style="border: 1px solid #000000;">
+                                                <strong>TOTAL VALUE</strong>
+                                            </td>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['total_cost']['quantity'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['total_cost']['unit_cost'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['total_cost']['cost'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['total_cost']['sales'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['total_cost']['margin'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="'%.2f' % get_totals(doc)['total_cost']['margin_percent'] + ' %'"/>
                                         </tr>
 
                                         <!-- Other Costs Section -->
                                         <tr>
-                                            <td></td>
-                                            <td class="text-start fw-bold">Less:</td>
-                                            <td colspan="4"></td>
-
+                                            <td style="border: 1px solid #000000;"></td>
+                                            <td class="text-start fw-bold" style="border: 1px solid #000000;">Less:</td>
+                                            <td colspan="6" style="border: 1px solid #000000;"></td>
                                         </tr>
                                         <t t-foreach="get_data(doc)['other_costs']" t-as="cost">
                                             <tr>
-                                                <td></td>
-                                                <td colspan="3" t-esc="cost['name']"/>
-<!--                                                <td class="text-end" t-esc="'%.2f' % cost['sales_value']"/>-->
-                                                <td class="text-end" t-esc="format_number(cost['cost'])"/>
-<!--                                                <td class="text-end" t-esc="'%.2f' % cost['margin']"/>-->
-                                                <td class="text-end" t-esc="'%.2f' % cost['margin_percent'] + ' %'"/>
-<!--                                                <td></td>-->
-
+                                                <td style="border: 1px solid #000000;"></td>
+                                                <td colspan="4" style="border: 1px solid #000000;" t-esc="cost['name']"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="format_number(cost['quantity'])"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="format_number(cost['cost'])"/>
+                                                <td class="text-end" style="border: 1px solid #000000;" t-esc="'%.2f' % cost['margin_percent'] + ' %'"/>
                                             </tr>
                                         </t>
                                         <tr>
-                                            <td colspan="4" class="text-end fw-bold"><strong>Total Others OH</strong></td>
-<!--                                            <td class="text-end" t-esc="'%.2f' % get_totals(doc)['other_costs']['sales']"/>-->
-                                            <td class="text-end" t-esc="format_number(get_totals(doc)['other_costs']['cost'])"/>
-<!--                                            <td class="text-end" t-esc="'%.2f' % get_totals(doc)['other_costs']['margin']"/>-->
-<!--                                            <td class="text-end" t-esc="'%.2f' % get_totals(doc)['other_costs']['margin_percent'] + ' %'"/>-->
-                                            <td></td>
+                                            <td colspan="5" class="text-end fw-bold" style="border: 1px solid #000000;">
+                                                <strong>Total Others OH</strong>
+                                            </td>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['other_costs']['quantity'])"/>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['other_costs']['cost'])"/>
+                                            <td style="border: 1px solid #000000;"></td>
                                         </tr>
 
                                         <!-- Grand Total -->
                                         <tr>
-                                            <td colspan="4" class="text-end fw-bold"><strong>Total Cost in Taka</strong></td>
-                                            <td class="text-end" t-esc="format_number(get_totals(doc)['grand']['cost'])"/>
-<!--                                            <td class="text-end" t-esc="'%.2f' % get_totals(doc)['grand']['cost']"/>-->
-<!--                                            <td class="text-end" t-esc="'%.2f' % get_totals(doc)['grand']['margin']"/>-->
-                                            <td></td>
+                                            <td colspan="5" class="text-end fw-bold" style="border: 1px solid #000000;">
+                                                <strong>Total Cost in Taka</strong>
+                                            </td>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['grand']['cost'])"/>
+                                            <td style="border: 1px solid #000000;"></td>
+                                            <td style="border: 1px solid #000000;"></td>
                                         </tr>
-                                         <tr>
-                                            <td colspan="4" class="text-end fw-bold"><strong>Net Margin</strong></td>
-                                            <td class="text-end" t-esc="format_number(get_totals(doc)['grand']['net_margin'])"/>
-<!--                                            <td class="text-end" t-esc="'%.2f' % get_totals(doc)['grand']['cost']"/>-->
-<!--                                            <td class="text-end" t-esc="'%.2f' % get_totals(doc)['grand']['margin']"/>-->
-                                            <td class="text-end" t-esc="'%.2f' % get_totals(doc)['grand']['margin_percent'] + ' %'"/>
+                                        <tr>
+                                            <td colspan="5" class="text-end fw-bold" style="border: 1px solid #000000;">
+                                                <strong>Net Margin</strong>
+                                            </td>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="format_number(get_totals(doc)['grand']['net_margin'])"/>
+                                            <td style="border: 1px solid #000000;"></td>
+                                            <td class="text-end" style="border: 1px solid #000000;"
+                                                t-esc="'%.2f' % get_totals(doc)['grand']['margin_percent'] + ' %'"/>
                                         </tr>
                                     </tbody>
                                 </table>
