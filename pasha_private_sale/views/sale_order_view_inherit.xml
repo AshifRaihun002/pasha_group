@@ -148,6 +148,17 @@
                     <attribute name="domain">[('is_customer', '=', True)]</attribute>
                 </xpath>
 
+                <!-- Restrict visibility of accounting/pricing fields to pricing-view group -->
+                <xpath expr="//group[@name='sale_total']" position="attributes">
+                    <attribute name="groups">pasha_private_sale.group_private_sale_view_pricing</attribute>
+                </xpath>
+                <xpath expr="//field[@name='tax_totals']" position="attributes">
+                    <attribute name="groups">pasha_private_sale.group_private_sale_view_pricing</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']//list//field[@name='price_total']" position="attributes">
+                    <attribute name="groups">pasha_private_sale.group_private_sale_view_pricing</attribute>
+                </xpath>
+
 
             </field>
 

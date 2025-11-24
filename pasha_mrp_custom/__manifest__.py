@@ -1,6 +1,6 @@
 {
     'name': 'Pasha MRP Custom',
-    'version': '18.0.1.3.6',
+    'version': '18.0.1.3.8',
     'summary': 'Manufacturing Customization',
     'description': """
         Manufacturing customization
@@ -12,6 +12,7 @@
     'data': [
         'security/groups.xml',
         'security/ir.model.access.csv',
+        'data/project_stage_lost.xml',
         'wizards/sale_order_create_project_wizard_views.xml',
         'wizards/repair_product_selection_wizard_views.xml',
         'views/mrp_production_views.xml',

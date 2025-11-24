@@ -67,6 +67,14 @@
                             class="oe_stat_button"
                             invisible="state != 'sale'"
                             icon="fa-wrench"/>
+                    <button
+                            name="action_mark_project_lost"
+                            string="Mark Project as Lost"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="not project_id or is_project_closed"
+                            confirm="Are you sure you want to mark this project as lost? This will archive the project and its analytic account."
+                    />
                 </xpath>
                 <xpath expr="//field[@name='payment_term_id']" position="before">
                     <field name="total_repair_adjustment"/>

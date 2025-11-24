@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import fields, models, api
 from odoo.exceptions import UserError
 
 
@@ -15,6 +15,45 @@ class CRMLead(models.Model):
         string='Is Won Stage',
         store=True
     )
+
+    def write(self, vals):
+        """Override write to detect when CRM lead is marked as lost"""
+        # Check if this write operation marks the lead as lost
+        for lead in self:
+            is_being_lost = False
+            
+            # Check various ways a lead can be marked as lost
+            if 'active' in vals and not vals['active']:
+                is_being_lost = True
+            elif 'probability' in vals and vals['probability'] == 0:
+                is_being_lost = True
+            # elif 'stage_id' in vals:
+            #     new_stage = self.env['crm.stage'].browse(vals['stage_id'])
+            #     if new_stage.probability == 0 and new_stage.id != lead.stage_id.id:
+            #         is_being_lost = True
+            
+            # If lead is being marked as lost, mark related sale orders' projects as lost
+            if is_being_lost:
+                sale_orders = self.env['sale.order'].search([
+                    ('opportunity_id', '=', lead.id),
+                    ('project_id', '!=', False)
+                ])
+                for sale_order in sale_orders:
+                    try:
+                        sale_order.action_mark_project_lost()
+                    except Exception as e:
+                        # Log error but don't block the CRM update
+                        self.env['ir.logging'].sudo().create({
+                            'name': 'crm.lead.mark_lost',
+                            'type': 'server',
+                            'level': 'warning',
+                            'message': f'Failed to mark project as lost for SO {sale_order.name}: {str(e)}',
+                            'path': 'crm_product_quotation',
+                            'line': '0',
+                            'func': 'write'
+                        })
+        
+        return super(CRMLead, self).write(vals)
 
     def action_quotations_view(self):
         order_line = []
