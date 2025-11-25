@@ -73,9 +73,9 @@
                         <p style="margin-top: 10px;">
                             <t t-if="doc.partner_id">
                                 <span t-if="doc.partner_id.function" t-esc="doc.partner_id.function"/>
-<!--                                <span t-else="">The Managing Director</span>-->
+                                <span t-else="">Managing Director</span>
                                 <br/>
-                                <strong t-esc="doc.partner_id.name"/>
+                                <strong t-esc="doc.partner_id.parent_id.name"/>
                                 <br/>
                                 <span t-if="doc.partner_id.street" t-esc="doc.partner_id.street"/><br t-if="doc.partner_id.street"/>
                                 <span t-if="doc.partner_id.street2" t-esc="doc.partner_id.street2"/><br t-if="doc.partner_id.street2"/>
@@ -107,7 +107,7 @@
                                 <div>
                                     <strong t-esc="doc.user_id.name"/>
                                     <br/>
-                                    <span t-if="doc.user_id.function" t-esc="doc.user_id.function"/>
+                                    <span t-if="doc.user_id.job_title" t-esc="doc.user_id.job_title"/>
                                     <span t-else="">Sales Representative</span>
                                     <br/>
                                     Mobile: <span t-esc="doc.user_id.mobile or doc.user_id.phone or 'N/A'"/>
