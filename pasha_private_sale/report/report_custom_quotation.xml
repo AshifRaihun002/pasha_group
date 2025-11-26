@@ -300,7 +300,7 @@
                                                 <t t-esc="product['technical_specification']"></t>
                                                 <t t-if="product['has_raw_material']">
                                                     <br/><br/>
-                                                    <strong>Raw Materials</strong>
+<!--                                                    <strong>Raw Materials</strong>-->
                                                 </t>
                                             </td>
                                         </tr>
