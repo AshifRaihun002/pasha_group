@@ -564,16 +564,31 @@ class TenderFloating(models.Model):
         }
 
     def create_tender_opening(self):
-        for rec in self:
-            if rec.tender_opening_ids:
-                raise ValidationError(_('You can not create more than one tender opening.'))
+        """Create Tender Opening with tender product"""
+        self.ensure_one()
+        if self.tender_opening_ids:
+            raise ValidationError(_('You can not create more than one tender opening.'))
+
+        product_list = []
+        for line in self.tender_line_ids:
+            product_list.append((0, 0, {
+                'product_id': line.product_id.id,
+                'quantity': line.quantity,
+                'uom_id': line.uom_id.id,
+                'unit_price': line.actual_est_unit_price,
+                'total_price': line.actual_est_total_price,
+            }))
+
         return {
             'type': 'ir.actions.act_window',
             'name': 'Tender Opening',
             'view_mode': 'form',
             'res_model': 'tender.opening',
             'target': 'current',
-            'context': {'default_tender_id': self.id},
+            'context': {
+                'default_tender_id': self.id,
+                'default_tender_product_line_ids': product_list,
+            },
         }
 
     @api.depends('tender_line_ids.quantity')

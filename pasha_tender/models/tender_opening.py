@@ -40,6 +40,7 @@ class TenderOpening(models.Model):
         related='tender_id.total_quantity',
         store=True, tracking=True
     )
+    tender_product_line_ids = fields.One2many('tender.opening.product.line', 'tender_opening_id', string='Tender Opening Product Lines')
     # contract_number = fields.Char(string='Contract Number')
     # contract_price = fields.Float(string='Contract Price')
     # contract_document = fields.Binary(string='Contract Document')
@@ -110,8 +111,11 @@ class TenderOpeningLine(models.Model):
     _description = 'Tender Opening Line'
 
     all_tenders_id = fields.Many2one('all.tenders', string='All APP')
-    type = fields.Selection([('distribution', 'Distribution Transformer'), ('power', 'Power Transformer')], string='Type',
-                            default='distribution')
+    type = fields.Selection([
+        ('distribution', 'Distribution Transformer'),
+        ('power', 'Power Transformer'),
+        ('other', 'Other')
+    ], string='Type', default='distribution')
     tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening')
     bidder_id = fields.Many2one('res.partner', string='Bidder')
     quoted_price = fields.Float(string='Total Quoted Price')
@@ -139,6 +143,22 @@ class TenderOpeningLine(models.Model):
     fl = fields.Float(string='FL', compute='_compute_fl', store=True, default=0.0)
     total_loss_price = fields.Float(string='Total Loss Price', compute='_compute_total_loss_price', store=True, default=0.0)
     uni_capitalization_price = fields.Float(string='Unit Capitalization Price', compute='_compute_unit_capitalization_price', store=True, default=0.0)
+    tender_opening_bidder_ids = fields.One2many('tender.opening.bidder', 'tender_opening_line_id', string='Tender Opening Bidder')
+
+    @api.onchange('tender_opening_id')
+    def onchange_tender_opening_id(self):
+        for record in self:
+            if product_line := record.tender_opening_id.tender_product_line_ids:
+                record.tender_opening_bidder_ids = [(0, 0, {
+                    'tender_opening_id': product_line.tender_opening_id.id,
+                    'tender_opening_line_id': record.id,
+                    'product_id': product.product_id.id,
+                    'quantity': product.quantity,
+                    'uom_id': product.uom_id.id,
+                    'unit_price': product.unit_price,
+                    'total_price': product.total_price,
+                }) for product in product_line]
+
 
     @api.depends('type', 'dollar', 'nll_dollar', 'nll')
     def _compute_nl(self):
@@ -216,5 +236,29 @@ class TenderOpeningLine(models.Model):
         except ZeroDivisionError as e:
             raise ValidationError(f"Total Quantity cannot be zero. {e}")
 
+
+class TenderOpeningProductLine(models.Model):
+    _name = 'tender.opening.product.line'
+    _description = 'Tender Opening Product Line'
+
+    tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening')
+    product_id = fields.Many2one(comodel_name='product.product', string='Product')
+    quantity = fields.Float(string='Quantity')
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
+    unit_price = fields.Float(string='Unit Price')
+    total_price = fields.Float(string='Total Price')
+
+
+class TenderOpeningBidder(models.Model):
+    _name = 'tender.opening.bidder'
+    _description = 'Tender Opening Bidder'
+
+    tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening')
+    tender_opening_line_id = fields.Many2one('tender.opening.line')
+    product_id = fields.Many2one('product.product', string='Product')
+    quantity = fields.Float(string='Quantity')
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
+    unit_price = fields.Float(string='Unit Price')
+    total_price = fields.Float(string='Total Price')
 
 

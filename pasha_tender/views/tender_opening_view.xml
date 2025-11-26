@@ -52,7 +52,7 @@
                         <notebook>
                             <page string="Opening Details">
                                 <field name="tender_opening_line_ids">
-                                    <list editable="bottom">
+                                    <list>
                                         <field name="all_tenders_id" column_invisible="1"/>
                                         <field name="tender_opening_id" column_invisible="1"/>
                                         <field name="bidder_id" required="1"/>
@@ -81,17 +81,81 @@
                                     </list>
                                 </field>
                             </page>
-<!--                            <page string="Contract Details">-->
-<!--                                <group>-->
-<!--                                    <field name="contract_number"/>-->
-<!--                                    <field name="contract_price"/>-->
-<!--                                    <field name="contract_document"/>-->
-<!--                                    <field name="contract_date"/>-->
-<!--                                </group>-->
-<!--                            </page>-->
+
+                            <page string="Product Lines">
+                                <field name="tender_product_line_ids">
+                                    <list editable="bottom">
+                                        <field name="tender_opening_id" column_invisible="0"/>
+                                        <field name="product_id"/>
+                                        <field name="quantity"/>
+                                        <field name="uom_id"/>
+                                        <field name="unit_price"/>
+                                        <field name="total_price"/>
+                                    </list>
+                                </field>
+                            </page>
                         </notebook>
                     </sheet>
                     <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="tender_opening_line_bidder_form" model="ir.ui.view">
+            <field name="name">Tender Opening List (Bidder Wise)</field>
+            <field name="model">tender.opening.line</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="all_tenders_id" column_invisible="1" invisible="1"/>
+                                <field name="tender_opening_id" column_invisible="1" readonly="1"
+                                       force_save="1"/>
+                                <field name="bidder_id" required="1"/>
+                                <field name="type" required="1"/>
+                                <field name="dollar" optional="hide"/>
+                                <field name="nll_dollar" optional="hide"/>
+                                <field name="ll_dollar" optional="hide"/>
+                                <field name="nll" optional="hide"/>
+                                <field name="fll" optional="hide"/>
+                                <field name="quoted_price"/>
+                                <field name="unit_price"/>
+                                <field name="nl" optional="hide"/>
+                                <field name="fl" optional="hide"/>
+                            </group>
+                            <group>
+                                <field name="total_loss_price" optional="hide"/>
+                                <field name="uni_capitalization_price" optional="hide"/>
+                                <field name="avg_sell_price" optional="hide"/>
+                                <field name="iron_loss" optional="hide"/>
+                                <field name="copper_loss" optional="hide"/>
+                                <field name="evaluated_unit_price" optional="hide"/>
+                                <field name="evaluated_total_price" optional="hide"/>
+                                <field name="total_evaluated_loss_capital_price" optional="hide"/>
+                                <field name="estimated_amount"/>
+                                <field name="difference"/>
+                                <field name="status_decision"/>
+                                <field name="remarks"/>
+                            </group>
+
+                        </group>
+                        <notebook>
+                            <page string="Bidder Product Details">
+                                <field name="tender_opening_bidder_ids">
+                                    <list string="Bidder Items" editable="bottom">
+                                        <field name="tender_opening_id"/>
+                                        <field name="tender_opening_line_id"/>
+                                        <field name="product_id"/>
+                                        <field name="quantity"/>
+                                        <field name="uom_id"/>
+                                        <field name="unit_price"/>
+                                        <field name="total_price"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
                 </form>
             </field>
         </record>
@@ -177,6 +241,26 @@
                   action="tender_opening_bidder_list_view"
                   sequence="4"
                   groups="pasha_tender.group_tender_only_view"/>
+
+        <record id="tender_opening_bidder_form_view" model="ir.ui.view">
+            <field name="name">Tender Opening Bidder</field>
+            <field name="model">tender.opening.bidder</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <field name="tender_opening_id" invisible="1"/>
+                            <field name="tender_opening_line_id" invisible="1"/>
+                            <field name="product_id"/>
+                            <field name="quantity"/>
+                            <field name="uom_id"/>
+                            <field name="unit_price"/>
+                            <field name="total_price"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
 
     </data>
 </odoo>
