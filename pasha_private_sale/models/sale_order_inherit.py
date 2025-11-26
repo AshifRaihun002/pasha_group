@@ -78,12 +78,6 @@ class SaleOrder(models.Model):
         ('awaiting_approval', 'Awaiting Final Approval')
     ], string='PO Status', default='received')
 
-    # @api.model_create_multi
-    # def create(self, vals_list):
-    #     for rec in vals_list:
-    #         if not rec.get("order_line"):
-    #             raise UserError(_("No Order Line is added. Hence, You cannot create an empty Sale Order!"))
-    #     return super(SaleOrder, self).create(vals_list)
 
     @api.constrains('order_line')
     def _check_order_line_existence(self):

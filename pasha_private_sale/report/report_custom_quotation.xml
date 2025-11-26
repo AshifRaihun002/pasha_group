@@ -73,9 +73,9 @@
                         <p style="margin-top: 10px;">
                             <t t-if="doc.partner_id">
                                 <span t-if="doc.partner_id.function" t-esc="doc.partner_id.function"/>
-<!--                                <span t-else="">The Managing Director</span>-->
+                                <span t-else="">Managing Director</span>
                                 <br/>
-                                <strong t-esc="doc.partner_id.name"/>
+                                <strong t-esc="doc.partner_id.parent_id.name"/>
                                 <br/>
                                 <span t-if="doc.partner_id.street" t-esc="doc.partner_id.street"/><br t-if="doc.partner_id.street"/>
                                 <span t-if="doc.partner_id.street2" t-esc="doc.partner_id.street2"/><br t-if="doc.partner_id.street2"/>
@@ -89,33 +89,35 @@
                         </p>
 
                         <!-- Body -->
-                        <div t-raw="doc.offer_body_intro.replace('{company_name}', company.name)"/>
+                        <div t-raw="(doc.offer_body_intro or '').replace('{company_name}', company.name).strip()"/>
 
                         <!-- Terms & Conditions -->
-                        <div t-raw="doc.offer_terms_conditions"/>
+                        <div t-raw="(doc.offer_terms_conditions or '').strip()"/>
 
-                        <!-- Footer -->
-                        <div t-raw="doc.offer_footer_text"/>
-                        <p>
-                            <br/>
-                            For
-                            <strong t-esc="company.name"/>
-                        </p>
-
-                        <div style="display: flex; justify-content: space-between;">
-                            <t t-if="doc.user_id">
-                                <div>
-                                    <strong t-esc="doc.user_id.name"/>
-                                    <br/>
-                                    <span t-if="doc.user_id.function" t-esc="doc.user_id.function"/>
-                                    <span t-else="">Sales Representative</span>
-                                    <br/>
-                                    Mobile: <span t-esc="doc.user_id.mobile or doc.user_id.phone or 'N/A'"/>
-                                </div>
-                            </t>
+                        <!-- Footer Section - Keep together, move to next page if needed -->
+                        <div style="page-break-inside: avoid;">
+                            <!-- Footer -->
+                            <div t-raw="(doc.offer_footer_text or '').strip()"/>
+                            <p>
+                                <br/>
+                                For
+                                <strong t-esc="company.name"/>
+                            </p>
+                            <!-- Contact Info -->
+                            <div style="display: flex; justify-content: space-between;">
+                                <t t-if="doc.user_id">
+                                    <div>
+                                        <strong t-esc="doc.user_id.name"/>
+                                        <br/>
+                                        <span t-if="doc.user_id.job_title" t-esc="doc.user_id.job_title"/>
+                                        <span t-else="">Sales Representative</span>
+                                        <br/>
+                                        Mobile: <span t-esc="doc.user_id.mobile or doc.user_id.phone or 'N/A'"/>
+                                    </div>
+                                </t>
+                            </div>
                         </div>
 
-                        <!-- Contact Info -->
 
 
                         <div style="page-break-after: always;"></div>
@@ -298,7 +300,7 @@
                                                 <t t-esc="product['technical_specification']"></t>
                                                 <t t-if="product['has_raw_material']">
                                                     <br/><br/>
-                                                    <strong>Raw Materials</strong>
+<!--                                                    <strong>Raw Materials</strong>-->
                                                 </t>
                                             </td>
                                         </tr>
