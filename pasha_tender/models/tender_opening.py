@@ -1,3 +1,5 @@
+from num2words import num2words
+
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
 
@@ -40,6 +42,17 @@ class TenderOpening(models.Model):
         related='tender_id.total_quantity',
         store=True, tracking=True
     )
+    avg_elec_sell_price = fields.Float(string='Avg. Elec. Sell. Price')
+    tender_product_line_ids = fields.One2many(
+        'tender.opening.product.line',
+        'tender_opening_id',
+        string='Tender Opening Product Lines'
+    )
+    type = fields.Selection([
+        ('distribution', 'Distribution Transformer'),
+        ('power', 'Power Transformer'),
+        ('other', 'Other')
+    ], string='Type', default='distribution')
     # contract_number = fields.Char(string='Contract Number')
     # contract_price = fields.Float(string='Contract Price')
     # contract_document = fields.Binary(string='Contract Document')
@@ -110,9 +123,8 @@ class TenderOpeningLine(models.Model):
     _description = 'Tender Opening Line'
 
     all_tenders_id = fields.Many2one('all.tenders', string='All APP')
-    type = fields.Selection([('distribution', 'Distribution Transformer'), ('power', 'Power Transformer')], string='Type',
-                            default='distribution')
     tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening')
+    type = fields.Selection(related='tender_opening_id.type', string='Type', store=True)
     bidder_id = fields.Many2one('res.partner', string='Bidder')
     quoted_price = fields.Float(string='Total Quoted Price')
     unit_price = fields.Float(string='Quoted Unit Price')
@@ -137,8 +149,66 @@ class TenderOpeningLine(models.Model):
     fll = fields.Float(string='FLL')
     nl = fields.Float(string='NL', compute='_compute_nl', store=True, default=0.0)
     fl = fields.Float(string='FL', compute='_compute_fl', store=True, default=0.0)
+    total_qty = fields.Float(string='Total Qty', default=0.0)
     total_loss_price = fields.Float(string='Total Loss Price', compute='_compute_total_loss_price', store=True, default=0.0)
-    uni_capitalization_price = fields.Float(string='Unit Capitalization Price', compute='_compute_unit_capitalization_price', store=True, default=0.0)
+    uni_capitalization_price = fields.Float(
+        string='Unit Capitalization Price',
+        compute='_compute_unit_capitalization_price',
+        store=True, default=0.0
+    )
+    tender_opening_bidder_ids = fields.One2many(
+        'tender.opening.bidder',
+        'tender_opening_line_id',
+        string='Tender Opening Bidder'
+    )
+    position = fields.Float(string='Position', compute='_compute_update_position', store=True)
+    # total_Quoted_price = fields.Float(string='Total Quoted Price', default=0.0)
+    total_capitalization_cost = fields.Float(string='Total  Capitalization Cost', default=0.0)
+
+    @api.depends('total_capitalization_cost', 'tender_opening_id.tender_opening_line_ids', 'type', 'quoted_price')
+    def _compute_update_position(self):
+        """Quotation Order position update based on cs_id.quotation_order_ids"""
+        for rec in self:
+            if rec.tender_opening_id.tender_opening_line_ids and rec.type in ('distribution', 'power'):
+                line_ids = rec.tender_opening_id.tender_opening_line_ids
+                sorted_line = sorted(line_ids, key=lambda x: x.total_capitalization_cost)
+                for idx, line in enumerate(sorted_line, start=1):
+                    line.position = idx
+            elif rec.tender_opening_id.tender_opening_line_ids and rec.type in ('other'):
+                line_ids = rec.tender_opening_id.tender_opening_line_ids
+                sorted_line = sorted(line_ids, key=lambda x: x.quoted_price)
+                for idx, line in enumerate(sorted_line, start=1):
+                    line.position = idx
+            else:
+                rec.position = 0.0
+
+    @api.onchange('tender_opening_bidder_ids', 'uni_capitalization_price')
+    def _onchange_total_Quoted_price(self):
+        for rec in self:
+            if rec.type == 'distribution':
+                rec.quoted_price = sum([bidder.total_price for bidder in rec.tender_opening_bidder_ids]) or 0.0
+                rec.total_capitalization_cost = sum([bidder.total_Capitalization_cost for bidder in rec.tender_opening_bidder_ids]) or 0.0
+                rec.total_qty = rec.tender_opening_id.total_quantity
+            elif rec.type == 'power':
+                rec.total_qty = rec.tender_opening_id.total_quantity
+                rec.total_capitalization_cost = rec.uni_capitalization_price * rec.tender_opening_id.total_quantity
+            else:
+                rec.total_qty = rec.tender_opening_id.total_quantity
+
+    @api.onchange('tender_opening_id')
+    def onchange_tender_opening_id(self):
+        for record in self:
+            if product_line := record.tender_opening_id.tender_product_line_ids:
+                record.tender_opening_bidder_ids = [(0, 0, {
+                    'tender_opening_id': product_line.tender_opening_id.id,
+                    'tender_opening_line_id': record.id,
+                    'product_id': product.product_id.id,
+                    'quantity': product.quantity,
+                    'uom_id': product.uom_id.id,
+                    'unit_price': product.unit_price,
+                    'total_price': product.total_price,
+                }) for product in product_line]
+
 
     @api.depends('type', 'dollar', 'nll_dollar', 'nll')
     def _compute_nl(self):
@@ -216,5 +286,47 @@ class TenderOpeningLine(models.Model):
         except ZeroDivisionError as e:
             raise ValidationError(f"Total Quantity cannot be zero. {e}")
 
+
+class TenderOpeningProductLine(models.Model):
+    _name = 'tender.opening.product.line'
+    _description = 'Tender Opening Product Line'
+
+    tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening')
+    product_id = fields.Many2one(comodel_name='product.product', string='Product')
+    quantity = fields.Float(string='Quantity')
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
+    unit_price = fields.Float(string='Unit Price')
+    total_price = fields.Float(string='Total Price')
+
+
+class TenderOpeningBidder(models.Model):
+    _name = 'tender.opening.bidder'
+    _description = 'Tender Opening Bidder'
+
+    tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening')
+    tender_opening_line_id = fields.Many2one('tender.opening.line')
+    product_id = fields.Many2one('product.product', string='Product')
+    quantity = fields.Float(string='Qty')
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
+    unit_price = fields.Float(string='Quoted Unit Price')
+    total_price = fields.Float(string='Total Quoted Price(Cp)')
+    nll_po = fields.Float(string='NLL in KW (Po)', digits=(16,5))
+    fll_po = fields.Float(string='FLL in KW (PFL)', digits=(16,5))
+    total_Capitalization_cost = fields.Float(string='Total Capitalization Cost in Taka', digits=(16,5))
+
+    @api.onchange('tender_opening_id.avg_elec_sell_price', 'nll_po', 'fll_po')
+    def onchange_total_Capitalization_cost(self):
+        for rec in self:
+            rec.total_Capitalization_cost = (
+                    (
+                        (65432 * rec.tender_opening_id.avg_elec_sell_price * rec.nll_po) + (
+                        26173 * rec.tender_opening_id.avg_elec_sell_price * rec.fll_po)
+                    ) * rec.quantity
+            ) + rec.total_price
+
+    @api.onchange('quantity', 'unit_price')
+    def onchange_total_price(self):
+        for rec in self:
+            rec.total_price = rec.quantity * rec.unit_price
 
 
