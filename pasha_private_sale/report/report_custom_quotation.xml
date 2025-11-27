@@ -301,7 +301,7 @@
                                             <td style="border-bottom: none; text-align: justify;">
                                                 <t t-esc="product['technical_specification']"></t>
                                                 <t t-if="product['has_raw_material']">
-                                                    <br/><br/>
+<!--                                                    <br/><br/>-->
 <!--                                                    <strong>Raw Materials</strong>-->
                                                 </t>
                                             </td>
