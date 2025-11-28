@@ -28,6 +28,8 @@ class TenderOpening(models.Model):
     is_retendered = fields.Boolean(string='Is Retendered', default=False)
     tender_id = fields.Many2one('tender.floating', string='Tender')
     tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening', ondelete='cascade')
+    tender_opening_line_ids = fields.One2many('tender.opening.line', 'tender_opening_status_id', string='Tender Opening List')
+
 
     @api.depends('pe_id.name')
     def _compute_display_name(self):

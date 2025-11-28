@@ -53,6 +53,7 @@ class TenderOpening(models.Model):
         ('power', 'Power Transformer'),
         ('other', 'Other')
     ], string='Type', default='distribution')
+    tender_opening_status_id = fields.Many2one('tender.opening.status', string='Tender Opening Status')
     # contract_number = fields.Char(string='Contract Number')
     # contract_price = fields.Float(string='Contract Price')
     # contract_document = fields.Binary(string='Contract Document')
@@ -91,19 +92,20 @@ class TenderOpening(models.Model):
         records = super(TenderOpening, self).create(vals_list)
 
         for rec in records:
-            self.env['tender.opening.status'].sudo().create({
+            status = self.env['tender.opening.status'].sudo().create({
                 'opening_date': rec.opening_date,
                 'company_id': rec.company_id.id,
                 'tender_id': rec.tender_id.id,
-                # 'name': rec.pe_name,
                 'pe_id': rec.pe_id.id,
                 'quantity': rec.total_quantity,
                 'tender_opening_id': rec.id,
-                'tender_opening_status_line_ids': [(0, 0, {
-                    'bidder_id': l.bidder_id.id,
-                    'quoted_price': l.quoted_price
-                }) for l in rec.tender_opening_line_ids]
             })
+
+            rec.tender_opening_status_id = status.id
+            rec.tender_opening_line_ids.write({
+                'tender_opening_status_id': status.id
+            })
+
         return records
 
     def button_re_tender(self):
@@ -165,6 +167,16 @@ class TenderOpeningLine(models.Model):
     # total_Quoted_price = fields.Float(string='Total Quoted Price', default=0.0)
     total_capitalization_cost = fields.Float(string='Total  Capitalization Cost', default=0.0)
 
+    tender_opening_status_id = fields.Many2one('tender.opening.status', string='Tender Opening Status')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        for rec in records:
+            if rec.tender_opening_id and rec.tender_opening_id.tender_opening_status_id:
+                rec.tender_opening_status_id = rec.tender_opening_id.tender_opening_status_id.id
+        return records
+
     @api.depends('total_capitalization_cost', 'tender_opening_id.tender_opening_line_ids', 'type', 'quoted_price')
     def _compute_update_position(self):
         """Quotation Order position update based on cs_id.quotation_order_ids"""
@@ -174,7 +186,7 @@ class TenderOpeningLine(models.Model):
                 sorted_line = sorted(line_ids, key=lambda x: x.total_capitalization_cost)
                 for idx, line in enumerate(sorted_line, start=1):
                     line.position = idx
-            elif rec.tender_opening_id.tender_opening_line_ids and rec.type in ('other'):
+            elif rec.tender_opening_id.tender_opening_line_ids and rec.type == 'other':
                 line_ids = rec.tender_opening_id.tender_opening_line_ids
                 sorted_line = sorted(line_ids, key=lambda x: x.quoted_price)
                 for idx, line in enumerate(sorted_line, start=1):
