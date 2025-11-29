@@ -169,6 +169,17 @@ class TenderOpeningLine(models.Model):
 
     tender_opening_status_id = fields.Many2one('tender.opening.status', string='Tender Opening Status')
 
+    deviation_from_estimate = fields.Float(string='Deviation from Estimate', compute='_compute_deviation_from_estimate',
+                                           store=True, default=0.0)
+
+    @api.depends('quoted_price', 'tender_opening_id.actual_est_total_price')
+    def _compute_deviation_from_estimate(self):
+        for rec in self:
+            if rec.quoted_price and rec.tender_opening_id.actual_est_total_price:
+                rec.deviation_from_estimate = ((rec.quoted_price - rec.tender_opening_id.actual_est_total_price) / rec.tender_opening_id.actual_est_total_price) * 100
+            else:
+                rec.deviation_from_estimate = 0
+
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)

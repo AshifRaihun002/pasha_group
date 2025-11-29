@@ -65,7 +65,7 @@
                                         <field name="nll" optional="hide"/>
                                         <field name="fll" optional="hide"/>
                                         <field name="quoted_price"/>
-                                        <field name="unit_price"/>
+                                        <field name="unit_price" optional="hide"/>
                                         <field name="nl" optional="hide"/>
                                         <field name="fl" optional="hide"/>
                                         <field name="total_loss_price" optional="hide"/>
@@ -76,8 +76,9 @@
                                         <field name="evaluated_unit_price" optional="hide"/>
                                         <field name="evaluated_total_price" optional="hide"/>
                                         <field name="total_evaluated_loss_capital_price" optional="hide"/>
-                                        <field name="estimated_amount"/>
-                                        <field name="difference"/>
+                                        <field name="estimated_amount" optional="hide"/>
+                                        <field name="difference" column_invisible="1"/>
+                                        <field name="deviation_from_estimate"/>
                                         <field name="status_decision"/>
                                         <field name="total_capitalization_cost" invisible="type == 'other'"/>
                                         <field name="position"/>
@@ -129,18 +130,19 @@
 
                                 <field name="total_qty"/>
                                 <field name="total_capitalization_cost"  invisible="type == 'other'"/>
+                                <field name="deviation_from_estimate"  />
                             </group>
                             <group>
                                 <field name="total_loss_price" invisible="type != 'power'"/>
                                 <field name="uni_capitalization_price" invisible="type != 'power'"/>
                                 <field name="avg_sell_price" invisible="1"/>
-                                <field name="iron_loss" invisible="type != 'power'"/>
-                                <field name="copper_loss" invisible="type != 'power'"/>
-                                <field name="evaluated_unit_price" invisible="type != 'power'"/>
-                                <field name="evaluated_total_price" invisible="type != 'power'"/>
+                                <field name="iron_loss" invisible="1"/>
+                                <field name="copper_loss" invisible="1"/>
+                                <field name="evaluated_unit_price" invisible="1"/>
+                                <field name="evaluated_total_price" invisible="1"/>
                                 <field name="total_evaluated_loss_capital_price" invisible="type != 'power'"/>
-                                <field name="estimated_amount" invisible="type not in ('power', 'other')"/>
-                                <field name="difference" invisible="type not in ('power', 'other')"/>
+                                <field name="estimated_amount" invisible="1"/>
+                                <field name="difference" invisible="1"/>
                                 <field name="status_decision"/>
                                 <field name="position"/>
                                 <field name="remarks"/>
