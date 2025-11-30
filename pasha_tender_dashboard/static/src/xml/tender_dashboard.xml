@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tender_dashboard.TenderDashboard" owl="1">
+        <div class="tender_dashboard">
+            <!-- Loading Spinner -->
+            <div t-if="state.isLoading" class="loading-overlay">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+
+            <!-- Main Container -->
+            <div class="dashboard-container">
+                <!-- Sidebar -->
+                <div t-attf-class="sidebar {{state.sidebarCollapsed ? 'collapsed' : ''}}">
+                    <div class="sidebar-header">
+                        <h5 t-if="!state.sidebarCollapsed">Filters</h5>
+                        <button class="btn btn-sm btn-light toggle-btn" t-on-click="toggleSidebar">
+                            <i t-attf-class="fa {{state.sidebarCollapsed ? 'fa-chevron-right' : 'fa-chevron-left'}}"/>
+                        </button>
+                    </div>
+
+                    <div t-if="!state.sidebarCollapsed" class="sidebar-content">
+                        <!-- Company Filter -->
+                        <div class="filter-group">
+                            <label class="form-label">Company</label>
+                            <select class="form-select" t-model="state.companyFilter" t-on-change="onCompanyChange">
+                                <option value="">All Companies</option>
+                                <t t-foreach="state.companies" t-as="company" t-key="company.id">
+                                    <option t-att-value="company.id">
+                                        <t t-esc="company.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+
+                        <!-- State Filter -->
+                        <div class="filter-group">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" t-model="state.stateFilter" t-on-change="onStateChange">
+                                <option value="">All States</option>
+                                <t t-foreach="state.states" t-as="stateOpt" t-key="stateOpt.id">
+                                    <option t-att-value="stateOpt.id">
+                                        <t t-esc="stateOpt.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+
+                        <!-- Date From -->
+                        <div class="filter-group">
+                            <label class="form-label">Date From</label>
+                            <input type="date" class="form-control" t-model="state.dateFrom"
+                                   t-on-change="onDateFromChange"/>
+                        </div>
+
+                        <!-- Date To -->
+                        <div class="filter-group">
+                            <label class="form-label">Date To</label>
+                            <input type="date" class="form-control" t-model="state.dateTo"
+                                   t-on-change="onDateToChange"/>
+                        </div>
+
+                        <!-- Clear Filters Button -->
+                        <div class="filter-group">
+                            <button class="btn btn-secondary w-100" t-on-click="clearFilters">
+                                <i class="fa fa-refresh"/>
+                                Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="main-content">
+                    <!-- Header -->
+                    <div class="dashboard-header">
+                        <h3>Tender Dashboard</h3>
+                        <button class="btn btn-primary" t-on-click="refreshDashboard">
+                            <i class="fa fa-refresh"/>
+                            Refresh
+                        </button>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="kpi-section">
+                        <div class="kpi-card card-draft" t-on-click="() => this.openTenderList('draft')">
+                            <div class="kpi-icon">
+                                <i class="fa fa-file-text"/>
+                            </div>
+                            <div class="kpi-content">
+                                <div class="kpi-label">Draft</div>
+                                <div class="kpi-value">
+                                    <t t-esc="state.kpiData.draft"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card card-submitted" t-on-click="() => this.openTenderList('submitted')">
+                            <div class="kpi-icon">
+                                <i class="fa fa-paper-plane"/>
+                            </div>
+                            <div class="kpi-content">
+                                <div class="kpi-label">Submitted</div>
+                                <div class="kpi-value">
+                                    <t t-esc="state.kpiData.submitted"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card card-won" t-on-click="() => this.openTenderList('is_won')">
+                            <div class="kpi-icon">
+                                <i class="fa fa-trophy"/>
+                            </div>
+                            <div class="kpi-content">
+                                <div class="kpi-label">Won</div>
+                                <div class="kpi-value">
+                                    <t t-esc="state.kpiData.won"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card card-completed" t-on-click="() => this.openTenderList('completed')">
+                            <div class="kpi-icon">
+                                <i class="fa fa-check-circle"/>
+                            </div>
+                            <div class="kpi-content">
+                                <div class="kpi-label">Completed</div>
+                                <div class="kpi-value">
+                                    <t t-esc="state.kpiData.completed"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card card-purchased" t-on-click="() => this.openTenderList('purchased')">
+                            <div class="kpi-icon">
+                                <i class="fa fa-shopping-cart"/>
+                            </div>
+                            <div class="kpi-content">
+                                <div class="kpi-label">Purchased</div>
+                                <div class="kpi-value">
+                                    <t t-esc="state.kpiData.purchased"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card card-cancelled" t-on-click="() => this.openTenderList('cancel')">
+                            <div class="kpi-icon">
+                                <i class="fa fa-times-circle"/>
+                            </div>
+                            <div class="kpi-content">
+                                <div class="kpi-label">Cancelled</div>
+                                <div class="kpi-value">
+                                    <t t-esc="state.kpiData.cancelled"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-section" style="margin-bottom: 60px;">
+                        <!-- Row 1: Pie Chart for States -->
+                        <div class="chart-row">
+                            <div class="chart-container">
+                                <canvas id="stateChart"/>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Monthly Trend and Opening Status -->
+                        <div class="chart-row">
+                              <div class="chart-container">
+                                <canvas id="preparationChart"/>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="openingChart"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
