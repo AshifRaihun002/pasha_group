@@ -1,0 +1,97 @@
+/* Container for buttons */
+.o_form_status_indicator_buttons {
+    gap: 12px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* Base styles for both buttons - Using Bootstrap variables */
+.custom-save-btn,
+.custom-discard-btn {
+    /* Use exact Bootstrap button dimensions */
+    --btn-padding-x: 0.625rem;
+    --btn-padding-y: 0.3125rem;
+    --btn-font-size: 0.875rem;
+    --btn-font-weight: 500;
+    --btn-line-height: 1.5;
+    --btn-border-width: var(--border-width);
+    --btn-border-radius: var(--border-radius);
+
+    /* Apply Bootstrap spacing */
+    padding: var(--btn-padding-y) var(--btn-padding-x) !important;
+    font-size: var(--btn-font-size) !important;
+    font-weight: var(--btn-font-weight) !important;
+    line-height: var(--btn-line-height) !important;
+    border-radius: var(--btn-border-radius) !important;
+
+    /* Additional styling */
+    min-width: 100px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    user-select: none !important;
+    border: var(--btn-border-width) solid transparent !important;
+    transition: all 0.2s ease !important;
+}
+
+/* Save button - Emerald Green */
+.custom-save-btn {
+    background-color: #10b981 !important;
+    color: white !important;
+}
+
+.custom-save-btn:hover {
+    background-color: #059669 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3) !important;
+}
+
+.custom-save-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 3px rgba(16, 185, 129, 0.3) !important;
+}
+
+/* Discard button - Neutral Gray */
+.custom-discard-btn {
+    background-color: #6b7280 !important;
+    color: white !important;
+}
+
+.custom-discard-btn:hover {
+    background-color: #4b5563 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(107, 114, 128, 0.3) !important;
+}
+
+.custom-discard-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 3px rgba(107, 114, 128, 0.3) !important;
+}
+
+/* Focus states for accessibility - Using Bootstrap variables */
+.custom-save-btn:focus,
+.custom-discard-btn:focus {
+    --btn-focus-shadow-rgb: 16, 185, 129; /* Emerald for save */
+    box-shadow: var(--btn-focus-box-shadow, 0 0 0 0.25rem rgba(var(--btn-focus-shadow-rgb), 0.5)) !important;
+    outline: 0;
+}
+
+.custom-discard-btn:focus {
+    --btn-focus-shadow-rgb: 107, 114, 128; /* Gray for discard */
+}
+
+/* Disabled state - Using Bootstrap variables */
+.custom-save-btn:disabled,
+.custom-discard-btn:disabled {
+    --btn-disabled-opacity: 0.5;
+    opacity: var(--btn-disabled-opacity) !important;
+    pointer-events: none !important;
+    transform: none !important;
+}
+
+/* Status indicator alignment */
+.o_form_status_indicator {
+    padding-top: 4px;
+}
