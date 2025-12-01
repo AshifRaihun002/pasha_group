@@ -80,9 +80,9 @@ class RequisitionMain(models.Model):
             ])
             approved_budgets_for_pr = self.env['project.project'].sudo().search([
                 ('company_id', '=', self.company_id.id),
-                ('date_start', '<=', today),
-                ('date', '>=', today),
+
             ])
+            # ('date_start', '<=', today),('date', '>=', today),
 
             if rec.requisition_type == 'purchase':
                 rec.approved_project_ids = approved_budgets_for_pr.ids
