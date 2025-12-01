@@ -179,7 +179,8 @@
                             <!-- Narration -->
                             <div class="narration-section" style="margin-top: 20px;">
                                 <strong>Narration :</strong>
-                                <span t-field="o.narration"/>
+<!--                                <span t-field="o.narration"/>-->
+                                <span t-field="o.custom_narration"/>
                             </div>
 
                             <!-- Dynamic Approval Stages Table with Administrator Fallback -->

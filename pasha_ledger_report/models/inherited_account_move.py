@@ -8,6 +8,9 @@ class AccountMove(models.Model):
         'approval.config',
         string='Approval Configuration'
     )
+    custom_narration = fields.Char(
+        string='Custom Narration'
+    )
 
     def action_custom_print(self):
         return self.env.ref('pasha_ledger_report.report_custom_invoice').report_action(self)
