@@ -9,7 +9,7 @@ class AccountMove(models.Model):
         string='Approval Configuration'
     )
     custom_narration = fields.Char(
-        string='Custom Narration'
+        string='Narration'
     )
 
     def action_custom_print(self):
