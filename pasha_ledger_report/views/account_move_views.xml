@@ -23,8 +23,8 @@
             <!--            <xpath expr="//field[@name='invoice_line_ids']//sheet//field[@name='price_subtotal']" position="before">-->
             <xpath expr="//page[@id='aml_tab']" position="inside">
                 <div class="w-90">
-                    <label for="custom_narration" class="text-bold">Custom Narration:</label>
-                    <field name="custom_narration" string="Custom Narration"/>
+                    <label for="custom_narration" class="text-bold">Narration:</label>
+                    <field name="custom_narration" string="Narration"/>
                 </div>
             </xpath>
         </field>
