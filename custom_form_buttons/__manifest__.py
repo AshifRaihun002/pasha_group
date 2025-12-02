@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Custom Form Buttons Style',
-    'version': '1.0',
+    'version': '18.1',
     'category': 'Web',
     'summary': 'Customize Save and Discard button appearance',
     'description': """
