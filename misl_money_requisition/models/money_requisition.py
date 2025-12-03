@@ -44,12 +44,20 @@ class MislMoneyRequisition(models.Model):
         required=True,
     )
 
-    iou_journal_id = fields.Many2one(related="employee_id.employee_iou_journal_id", string='IOU Journal',
-                                     domain="[('type', 'in', ('general', 'purchase'))]",
-                                     help='This journal from HR Employee->Setting Tab->'
-                                          'Employee IOU Accounting:'
-                                          'Selection of Available Journal',
-                                     tracking=True)
+    # iou_journal_id = fields.Many2one(related="employee_id.employee_iou_journal_id", string='IOU Journal',
+    #                                  domain="[('type', 'in', ('general', 'purchase'))]",
+    #                                  help='This journal from HR Employee->Setting Tab->'
+    #                                       'Employee IOU Accounting:'
+    #                                       'Selection of Available Journal',
+    #                                  tracking=True)
+
+    iou_journal_id = fields.Many2one(
+        'account.journal',
+        string="IOU Journal",
+        default=lambda self: self.env.company.empl_journal_id.id,
+        help="Journal automatically loaded from company configuration.",
+    )
+
     iou_account_id = fields.Many2one(related="employee_id.employee_iou_account_id",
                                      string="Iou Account", tracking=True, store=True)
     account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', readonly=True)
@@ -282,7 +290,8 @@ class MislMoneyRequisition(models.Model):
             if not rec.employee_id:
                 raise ValidationError(_('Please Select Employee Before Confirm.'))
             if not rec.iou_journal_id:
-                raise ValidationError(_('Please Set The IOU Journal From Employee Settings .'))
+                # raise ValidationError(_('Please Set The IOU Journal From Employee Settings .'))
+                raise ValidationError(_('Please Set The IOU Journal From The Requisition Settings(Configuration/Setting) .'))
             rec.sudo().write({"state": "confirmed"})
 
     def approve(self):
