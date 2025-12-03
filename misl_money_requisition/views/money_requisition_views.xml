@@ -486,7 +486,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//page[@name='hr_settings']" position="inside">
                     <group name="employee_accounting" string="Employee IOU Accounting"
-                           groups="misl_money_requisition.misl_money_requisitions">
+                           groups="misl_money_requisition.misl_money_requisitions" invisible="1">
                         <!--                        <group>-->
                         <!--                            <field name="employee_iou_account_id"/>-->
                         <!--                        </group>-->
