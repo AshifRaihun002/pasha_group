@@ -6,7 +6,7 @@
     "description": """PASHA Accounting""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.1.0",
+    "version": "18.0.1.1",
     # any module necessary for this one to work correctly
     "depends": ["base", "account","stock"],
     'external_dependencies': {

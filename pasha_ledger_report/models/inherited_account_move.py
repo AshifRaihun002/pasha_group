@@ -8,7 +8,7 @@ class AccountMove(models.Model):
         'approval.config',
         string='Approval Configuration'
     )
-    custom_narration = fields.Char(
+    custom_narration = fields.Text(
         string='Narration'
     )
 
