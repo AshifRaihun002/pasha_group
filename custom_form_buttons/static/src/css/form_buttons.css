@@ -1,0 +1,4 @@
+.o_form_status_indicator_buttons {
+    display: flex !important;
+    gap: 6px !important;
+}

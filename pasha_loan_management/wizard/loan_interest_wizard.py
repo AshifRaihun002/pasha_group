@@ -48,7 +48,7 @@ class LoanInterestWizard(models.TransientModel):
 
         is_overdue = end_date > due_date
         rate = loan.overdue_rate if is_overdue else loan.interest_rate
-        interest_per_day = loan.principle_amount * (rate / 100.0) / 365
+        interest_per_day = loan.principle_amount * (rate / 100.0) / 360
         total_interest = round(interest_per_day * days_diff, 2) + self.adjusted_amount
         total = round((loan.loan_line_ids[-1].rounding_total if loan.loan_line_ids else loan.principle_amount) + total_interest, 2)
 

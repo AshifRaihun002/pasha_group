@@ -1,0 +1,28 @@
+<templates xml:space="preserve">
+    <t t-inherit="web.FormStatusIndicator" t-inherit-mode="extension">
+
+        <!-- SAVE (Primary / Confirm Style) -->
+        <xpath expr="//button[contains(@class, 'o_form_button_save')]" position="replace">
+            <button
+                type="button"
+                t-ref="save"
+                class="o_form_button_save btn btn-primary"
+                data-hotkey="s"
+                t-on-click.stop="save">
+                Save
+            </button>
+        </xpath>
+
+        <!-- DISCARD (Outline Primary instead of Secondary) -->
+        <xpath expr="//button[contains(@class, 'o_form_button_cancel')]" position="replace">
+            <button
+                type="button"
+                class="o_form_button_cancel btn btn-outline-primary"
+                data-hotkey="j"
+                t-on-click.stop="discard">
+                Discard
+            </button>
+        </xpath>
+
+    </t>
+</templates>
