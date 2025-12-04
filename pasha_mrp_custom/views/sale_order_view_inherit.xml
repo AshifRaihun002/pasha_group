@@ -45,7 +45,7 @@
                             string="Create Project"
                             type="action"
                             class="btn-primary"
-                            invisible="is_project_created or state in ['sale', 'cancel']"
+                            invisible="is_project_created or state in ['sale', 'cancel'] or is_general_sales"
                             readonly="project_id"
                     />
                     <button

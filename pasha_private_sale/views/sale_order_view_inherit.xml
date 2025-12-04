@@ -17,6 +17,11 @@
                                string="Returned Deliveries"/>
                     </button>
                 </xpath>
+
+
+                <xpath expr="//field[@name='project_id']" position="attributes">
+                    <attribute name="invisible">is_general_sales == True</attribute>
+                </xpath>
                 <!--   Delivery return smart button (ends)-->
 
                 <xpath expr="//field[@name='partner_invoice_id']" position="attributes">
@@ -46,7 +51,7 @@
 
                     <button name="action_direct_confirm"
                             string="Confirm" class="btn-primary" type="object"
-                            groups="pasha_private_sale.group_tender_sale_direct_confirm" invisible="state == 'sale' or not project_id"/>
+                            groups="pasha_private_sale.group_tender_sale_direct_confirm" invisible="state == 'sale' or not project_id or not is_general_sales"/>
                     <button name="approve_quotation" type="object" string="Approve"
                             confirm="Are you sure you want to approve?"
                             class="btn-primary" invisible="is_approval_toggle"
@@ -140,7 +145,8 @@
                 </xpath>
 
                 <xpath expr="//field[@name='validity_date']" position="before">
-                    <field name="quotation_title"/>
+                    <field name="is_general_sales" readonly="state in ['sale', 'cancel']"/>
+                    <field name="quotation_title" readonly="state in ['sale', 'cancel']"/>
                 </xpath>
 
                 <xpath expr="//field[@name='partner_id']" position="attributes">
