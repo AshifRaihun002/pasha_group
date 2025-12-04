@@ -45,10 +45,13 @@ class InheritPurchaseOrder(models.Model):
         'hr.employee', domain="[('company_id', '=', company_id)]", string='Company Approver Person'
     )
     company_responsible_person_ids = fields.Many2many(
-        'hr.employee', domain="[('company_id', '=', company_id)]", string='Company Responsible Person'
+        'hr.employee', domain="[('company_id', '=', company_id)]", string='Company Responsible Person (Copy)'
     )
-    vendor_contact_person_id = fields.Many2one(
-        'hr.employee', domain="[('company_id', '=', company_id)]", string='Vendor Contract Person'
+    responsible_person_copy = fields.Html(string='Responsible Person (Copy)')
+    ven_contact_person_id = fields.Many2one(
+        'res.partner',
+        domain="[('parent_id', '=', partner_id)]",
+        string='Vendor Contact Person (Attention)'
     )
     email_subject = fields.Char("Email Subject")
     email_top_body = fields.Html("Email Body")
@@ -80,6 +83,7 @@ class InheritPurchaseOrder(models.Model):
     def onchange_terms_and_conditions_id(self):
         for rec in self:
             rec.terms_and_conditions = rec.terms_and_conditions_id.terms_condition if rec.terms_and_conditions_id else ''
+            rec.responsible_person_copy = rec.terms_and_conditions_id.responsible_person_copy if rec.terms_and_conditions_id else ''
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -108,11 +112,12 @@ class InheritPurchaseOrder(models.Model):
     def total_amount_inwords(self):
         self.ensure_one()
         # Convert the number to words using num2words
-        amount_in_words = num2words(self.amount_untaxed, lang='en')  # Use 'en_IN' for the Indian numbering system
+        amount_in_words = num2words(self.amount_untaxed, lang='en_IN')  # Use 'en_IN' for the Indian numbering system
+        amount_in_words = amount_in_words.replace(',', '')
 
         # Customize the output based on your requirements
         if self.currency_id.name == 'BDT':
-            amount_in_words = 'BDT ' + amount_in_words.upper() + ' ONLY.'
+            amount_in_words = amount_in_words.upper() + ' TAKA ONLY.'
         elif self.currency_id.name == 'USD':
             amount_in_words = 'USD ' + amount_in_words.upper() + ' ONLY.'
         # Add more currencies as needed
