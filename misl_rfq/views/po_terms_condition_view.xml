@@ -10,6 +10,7 @@
                         <field name="name"/>
                         <field name="company_id"/>
                         <field name="assign_user_ids" widget="many2many_tags"/>
+                        <field name="responsible_person_copy"/>
                         <field name="terms_condition" widget="html"/>
                     </group>
                 </sheet>
