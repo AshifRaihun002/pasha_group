@@ -4,8 +4,8 @@
         <template id="pasha_external_layout_standard_po">
             <div t-attf-class="header o_company_#{company.id}_layout">
                 <div class="row d-flex justify-content-between">
-                    <div class="col-4 d-flex justify-content-start">
-                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" height="100" width="100" alt="Company Logo"/>
+                    <div class="col-4 d-flex justify-content-start align-items-center">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" height="100" width="150" alt="Company Logo"/>
                     </div>
                     <div class="col-8" name="company_address">
                         <ul class="list-unstyled" name="company_address_list">
