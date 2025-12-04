@@ -44,6 +44,9 @@ class InheritPurchaseOrder(models.Model):
     company_approver_id = fields.Many2one(
         'hr.employee', domain="[('company_id', '=', company_id)]", string='Company Approver Person'
     )
+    vendor_contact_person_id = fields.Many2one(
+        'hr.employee', domain="[('company_id', '=', company_id)]", string='Vendor Contract Person'
+    )
     company_responsible_person_ids = fields.Many2many(
         'hr.employee', domain="[('company_id', '=', company_id)]", string='Company Responsible Person (Copy)'
     )
