@@ -14,7 +14,7 @@
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Accounting/Accounting',
-    'version': '18.0.2.1.8',
+    'version': '18.0.2.1.11',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'misl_requisition', 'account', 'misl_rfq', 'project', 'hr_expense'],
@@ -28,6 +28,7 @@
         'data/requisition_store_action.xml',
         'data/custom_expense_sequence.xml',
         'views/res_config_setting_view.xml',
+        'views/res_company_views.xml',
         'views/money_requisition_views.xml',
         'views/money_requisition_menues.xml',
         'views/inherited_stock_picking_view.xml',
