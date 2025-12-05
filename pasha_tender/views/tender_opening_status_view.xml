@@ -62,6 +62,7 @@
                                         <field name="total_loss_price" optional="hide"/>
                                         <field name="uni_capitalization_price" optional="hide"/>
                                         <field name="avg_sell_price" optional="hide"/>
+                                        <field name="avg_elec_sell_price" optional="hide"/>
                                         <field name="iron_loss" optional="hide"/>
                                         <field name="copper_loss" optional="hide"/>
                                         <field name="evaluated_unit_price" optional="hide"/>

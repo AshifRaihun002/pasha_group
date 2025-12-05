@@ -85,6 +85,7 @@ class ComingTenders(models.Model):
                 'default_submission_datetime': self.submission_datetime,
                 'default_source_of_fund': self.source_of_fund,
                 'default_bg_amount': self.bg_amount,
+                'default_product_id': self.product_id.id if self.product_id else False,
                 'default_tender_line_ids': tender_line_ids,
             }
         }

@@ -147,6 +147,8 @@ class TenderFloating(models.Model):
     delivery_schedule_file = fields.Binary(string='Delivery Schedule File')
     price_schedule_file = fields.Binary(string='Price Schedule File')
 
+    product_id = fields.Many2one('product.product', string='Product', tracking=True)
+
     @api.depends('sale_order_ids.amount_total', 'sale_order_ids.state')
     def _compute_total_sale_price(self):
         for tender in self:

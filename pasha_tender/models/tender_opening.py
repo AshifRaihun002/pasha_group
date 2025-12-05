@@ -13,7 +13,7 @@ class TenderOpening(models.Model):
     name = fields.Char(string='Name', copy=False, default='New')
     tender_id = fields.Many2one('tender.floating', string='Tender')
     pe_name = fields.Char(related='tender_id.pe_name', store=True)
-    pe_id = fields.Many2one('procuring.entity', related='tender_id.pe_id', store=True, string='Procuring Entity')
+    pe_id = fields.Many2one('procuring.entity', string='Procuring Entity')
     opening_date = fields.Date(string='Opening Date')
     company_id = fields.Many2one('res.company', domain="[('id', '=', company_id)]", string='Company', default=lambda self: self.env.company)
     create_by = fields.Many2one('res.users', string='Created By', default=lambda self: self.env.user)
@@ -33,14 +33,10 @@ class TenderOpening(models.Model):
     #     store=True, tracking=True
     # )
     actual_est_total_price = fields.Float(
-        string='Actual Estimated Total Price',
-        related='tender_id.actual_est_total_price',
-        store=True, tracking=True
+        string='Actual Estimated Total Price', tracking=True
     )
     total_quantity = fields.Float(
-        string='Total Quantity',
-        related='tender_id.total_quantity',
-        store=True, tracking=True
+        string='Total Quantity', tracking=True
     )
     avg_elec_sell_price = fields.Float(string='Avg. Elec. Sell. Price')
     tender_product_line_ids = fields.One2many(
@@ -54,14 +50,27 @@ class TenderOpening(models.Model):
         ('other', 'Other')
     ], string='Type', default='distribution')
     tender_opening_status_id = fields.Many2one('tender.opening.status', string='Tender Opening Status')
-    # contract_number = fields.Char(string='Contract Number')
-    # contract_price = fields.Float(string='Contract Price')
-    # contract_document = fields.Binary(string='Contract Document')
-    # contract_date = fields.Date(string='Contract Date')
-    # is_cron_send_mail = fields.Boolean(string='Is Cron Send Mail', default=False)
+    bid_package_no = fields.Char(string='Bid Package', tracking=True)
+    product_id = fields.Many2one('product.product', string='Product', tracking=True)
+    dollar = fields.Float(string='Dollar', tracking=True)
+    nll_dollar = fields.Float(string='NLL/W $', tracking=True)
+    ll_dollar = fields.Float(string='LL/W $', tracking=True)
 
-    # @api.model
-    # def contact_mail_send(self):
+    @api.onchange('tender_id', 'tender_product_line_ids')
+    def _onchange_tender_id(self):
+        for rec in self:
+            if rec.tender_id:
+                rec.pe_id = rec.tender_id.pe_id
+                rec.actual_est_total_price = rec.tender_id.actual_est_total_price
+                rec.total_quantity = rec.tender_id.total_quantity
+                rec.bid_package_no = rec.tender_id.bid_package_no
+                rec.product_id = rec.tender_id.product_id
+            elif rec.tender_product_line_ids:
+                rec.actual_est_total_price  = sum(rec.tender_product_line_ids.mapped('total_price'))
+                rec.total_quantity = sum(rec.tender_product_line_ids.mapped('quantity'))
+            else:
+                rec.actual_est_total_price = 0.0
+                rec.total_quantity = 0
 
 
     def action_view_tender(self):
@@ -126,7 +135,9 @@ class TenderOpeningLine(models.Model):
 
     all_tenders_id = fields.Many2one('all.tenders', string='All APP')
     tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening')
+    product_id = fields.Many2one('product.product', string='Product', related='tender_opening_id.product_id', store=True)
     type = fields.Selection(related='tender_opening_id.type', string='Type', store=True)
+    bid_package_no = fields.Char(related='tender_opening_id.bid_package_no', string='Bid Package', store=True)
     bidder_id = fields.Many2one('res.partner', string='Bidder')
     quoted_price = fields.Float(string='Total Quoted Price')
     unit_price = fields.Float(string='Quoted Unit Price')
@@ -142,11 +153,12 @@ class TenderOpeningLine(models.Model):
     iron_loss = fields.Float(string='Iron Loss')
     copper_loss = fields.Float(string='Copper Loss')
     avg_sell_price = fields.Float(string='Average Sell Price')
+    avg_elec_sell_price = fields.Float(string='Average Sell Price', related='tender_opening_id.avg_elec_sell_price', store=True)
     evaluated_unit_price = fields.Float(string='Evaluated Unit Price', compute='_compute_evaluated_unit_price', store=True)
     evaluated_total_price = fields.Float(string='Evaluated Total Price', compute='_compute_evaluated_total_price', store=True)
-    dollar = fields.Float(string='Dollar')
-    nll_dollar = fields.Float(string='NLL/W $')
-    ll_dollar = fields.Float(string='LL/W $')
+    dollar = fields.Float(string='Dollar', related='tender_opening_id.dollar', store=True)
+    nll_dollar = fields.Float(string='NLL/W $', related='tender_opening_id.nll_dollar', store=True)
+    ll_dollar = fields.Float(string='LL/W $', related='tender_opening_id.ll_dollar', store=True)
     nll = fields.Float(string='NLL')
     fll = fields.Float(string='FLL')
     nl = fields.Float(string='NL', compute='_compute_nl', store=True, default=0.0)
@@ -265,11 +277,11 @@ class TenderOpeningLine(models.Model):
         for rec in self:
             rec.uni_capitalization_price = rec.total_loss_price + rec.unit_price
 
-    @api.depends('iron_loss', 'copper_loss', 'avg_sell_price')
+    @api.depends('iron_loss', 'copper_loss', 'avg_elec_sell_price')
     def _compute_evaluated_unit_price(self):
         for rec in self:
-            if rec.iron_loss and rec.copper_loss and rec.avg_sell_price:
-                rec.evaluated_unit_price = (65432 * rec.avg_sell_price * rec.iron_loss) + (26173 * rec.avg_sell_price * rec.copper_loss)
+            if rec.iron_loss and rec.copper_loss and rec.avg_elec_sell_price:
+                rec.evaluated_unit_price = (65432 * rec.avg_elec_sell_price * rec.iron_loss) + (26173 * rec.avg_elec_sell_price * rec.copper_loss)
             else:
                 rec.evaluated_unit_price = 0
 
@@ -319,8 +331,21 @@ class TenderOpeningProductLine(models.Model):
     quantity = fields.Float(string='Quantity')
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
     unit_price = fields.Float(string='Unit Price')
-    total_price = fields.Float(string='Total Price')
+    total_price = fields.Float(string='Total Price', compute='_compute_total_price', inverse='_inverse_total_price',
+                               store=True, default=0.0, readonly=False)
 
+    @api.depends('quantity', 'unit_price')
+    def _compute_total_price(self):
+        for rec in self:
+            if rec.quantity and rec.unit_price:
+                rec.total_price = rec.quantity * rec.unit_price
+            else:
+                rec.total_price = 0
+
+    def _inverse_total_price(self):
+        for rec in self:
+            if rec.quantity:
+                rec.unit_price = rec.total_price / rec.quantity if rec.total_price else 0.0
 
 class TenderOpeningBidder(models.Model):
     _name = 'tender.opening.bidder'
@@ -328,22 +353,23 @@ class TenderOpeningBidder(models.Model):
 
     tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening')
     tender_opening_line_id = fields.Many2one('tender.opening.line')
+    avg_elec_sell_price = fields.Float(related='tender_opening_id.avg_elec_sell_price', store=True)
     product_id = fields.Many2one('product.product', string='Product')
     quantity = fields.Float(string='Qty')
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', related='product_id.uom_id', store=True)
-    unit_price = fields.Float(string='Quoted Unit Price')
-    total_price = fields.Float(string='Total Quoted Price(Cp)')
+    unit_price = fields.Float(string='Quoted Unit Price', default=0.0)
+    total_price = fields.Float(string='Total Quoted Price(Cp)', default=0.0)
     nll_po = fields.Float(string='NLL in KW (Po)', digits=(16,5))
     fll_po = fields.Float(string='FLL in KW (PFL)', digits=(16,5))
     total_Capitalization_cost = fields.Float(string='Total Capitalization Cost in Taka', digits=(16,5))
 
-    @api.onchange('tender_opening_id.avg_elec_sell_price', 'nll_po', 'fll_po')
+    @api.onchange('avg_elec_sell_price', 'nll_po', 'fll_po')
     def onchange_total_Capitalization_cost(self):
         for rec in self:
             rec.total_Capitalization_cost = (
                     (
-                        (65432 * rec.tender_opening_id.avg_elec_sell_price * rec.nll_po) + (
-                        26173 * rec.tender_opening_id.avg_elec_sell_price * rec.fll_po)
+                        (65432 * rec.avg_elec_sell_price * rec.nll_po) + (
+                        26173 * rec.avg_elec_sell_price * rec.fll_po)
                     ) * rec.quantity
             ) + rec.total_price
 
