@@ -386,7 +386,8 @@ class MislMoneyRequisition(models.Model):
                     'action_type': 'reset',
                     'from_stage': record.approval_stage_id.id,
                     'to_stage': False,
-                    'requisition_id': record.id,
+                    # 'requisition_id': record.id,
+                    'money_requisition_id': record.id,
                     'user_id': record.env.user.id,
                     'date': fields.Datetime.now()
                 }

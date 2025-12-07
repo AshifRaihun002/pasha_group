@@ -7,7 +7,7 @@
             <xpath expr="//form/app[@name='requisition_settings']" position="inside">
                 <block title="IOU Journal Configurations" name="iou_journal_config_block">
                     <group>
-                        <field name="empl_journal_id" options="{'no_create': True}"/>
+                        <field name="empl_journal_id" options="{'no_create': True}"  domain="[('company_id', '=', company_id)]"/>
                     </group>
 
                 </block>
