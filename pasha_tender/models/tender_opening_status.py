@@ -11,7 +11,11 @@ class TenderOpening(models.Model):
     name = fields.Char(string='Package No/PE')
     pe_id = fields.Many2one('procuring.entity', string='Procuring Entity')
     capacity = fields.Char(string='Capacity')
-    quantity = fields.Float(string='Quantity', tracking=True)
+    quantity = fields.Float(string='Quantity', tracking=True, related='tender_opening_id.total_quantity', store=True)
+    avg_elec_sell_price = fields.Float(string='Avg. Elec. Sell. Price', tracking=True,
+                                       related='tender_opening_id.avg_elec_sell_price', store=True)
+    actual_est_total_price = fields.Float(string='Actual Estimated Total Price', tracking=True,
+                                          related='tender_opening_id.actual_est_total_price', store=True)
     opening_date = fields.Date(string='Opening Date')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     status_decision = fields.Selection([
@@ -28,6 +32,8 @@ class TenderOpening(models.Model):
     is_retendered = fields.Boolean(string='Is Retendered', default=False)
     tender_id = fields.Many2one('tender.floating', string='Tender')
     tender_opening_id = fields.Many2one('tender.opening', string='Tender Opening', ondelete='cascade')
+    type = fields.Selection(related='tender_opening_id.type', store=True, string='Type')
+    bid_package_no = fields.Char(related='tender_opening_id.bid_package_no', store=True, string='Bid Package')
     tender_opening_line_ids = fields.One2many('tender.opening.line', 'tender_opening_status_id', string='Tender Opening List')
 
 

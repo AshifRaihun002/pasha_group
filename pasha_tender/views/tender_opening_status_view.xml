@@ -16,17 +16,26 @@
 
                     <sheet>
                         <group string="Tender Information">
-                            <field name="pe_id"  options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
-                            <field name="company_id"/>
-                            <field name="capacity"/>
-                            <field name="quantity"/>
-                            <field name="opening_date"/>
-                            <field name="status_decision"/>
-                            <field name="remarks"/>
-                            <field name="convenor"/>
-                            <field name="other_committee_member"/>
-                            <field name="tender_id" readonly="1" force_save="1"/>
-                            <field name="tender_opening_id" readonly="1" force_save="1"/>
+                            <group>
+                                <field name="pe_id"
+                                       options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
+                                <field name="company_id"/>
+                                <field name="type"/>
+                                <field name="bid_package_no"/>
+                                <field name="avg_elec_sell_price"/>
+                                <field name="quantity"/>
+                                <field name="actual_est_total_price"/>
+                            </group>
+                            <group>
+                                <field name="capacity"/>
+                                <field name="opening_date"/>
+                                <field name="status_decision"/>
+                                <field name="remarks"/>
+                                <field name="convenor"/>
+                                <field name="other_committee_member"/>
+                                <field name="tender_id" readonly="1" force_save="1"/>
+                                <field name="tender_opening_id" readonly="1" force_save="1"/>
+                            </group>
                         </group>
                         <notebook>
                             <page string="Opening Details">
@@ -50,18 +59,18 @@
                                         <field name="tender_opening_id" column_invisible="1"/>
                                         <field name="bidder_id" required="1"/>
                                         <field name="type" required="1"/>
+                                        <field name="avg_elec_sell_price" column_invisible="parent.type != 'distribution'"/>
                                         <field name="dollar" optional="hide"/>
                                         <field name="nll_dollar" optional="hide"/>
                                         <field name="ll_dollar" optional="hide"/>
-                                        <field name="nll" optional="hide"/>
-                                        <field name="fll" optional="hide"/>
+                                        <field name="nll" column_invisible="parent.type != 'power'"/>
+                                        <field name="fll" column_invisible="parent.type != 'power'"/>
                                         <field name="quoted_price"/>
-                                        <field name="unit_price" optional="hide"/>
+                                        <field name="unit_price" column_invisible="parent.type != 'power'"/>
                                         <field name="nl" optional="hide"/>
                                         <field name="fl" optional="hide"/>
-                                        <field name="total_loss_price" optional="hide"/>
-                                        <field name="uni_capitalization_price" optional="hide"/>
-                                        <field name="avg_sell_price" optional="hide"/>
+                                        <field name="total_loss_price" column_invisible="parent.type != 'power'"/>
+                                        <field name="uni_capitalization_price" column_invisible="parent.type != 'power'"/>
                                         <field name="avg_elec_sell_price" optional="hide"/>
                                         <field name="iron_loss" optional="hide"/>
                                         <field name="copper_loss" optional="hide"/>
@@ -71,8 +80,8 @@
                                         <field name="estimated_amount" optional="hide"/>
                                         <field name="difference" column_invisible="1"/>
                                         <field name="deviation_from_estimate"/>
+                                        <field name="total_capitalization_cost" column_invisible="parent.type == 'other'"/>
                                         <field name="status_decision"/>
-                                        <field name="total_capitalization_cost" invisible="type == 'other'"/>
                                         <field name="position"/>
                                         <field name="remarks"/>
                                     </list>
@@ -89,12 +98,16 @@
             <field name="name">Tender Opening Status</field>
             <field name="model">tender.opening.status</field>
             <field name="arch" type="xml">
-                <list>
+                <list create="False">
                     <field name="pe_id"/>
-                    <field name="capacity"/>
+                    <field name="bid_package_no"/>
+                    <field name="type"/>
                     <field name="quantity" sum="Total Quantity"/>
+                    <field name="avg_elec_sell_price"/>
+                    <field name="capacity"/>
                     <field name="opening_date"/>
                     <field name="company_id"/>
+                    <field name="status_decision"/>
                 </list>
             </field>
         </record>
@@ -139,7 +152,7 @@
 
         <menuitem name="Tender Opening Status (Bidder Wise)" id="tender_opening_status_bidder_menu"
                   parent="pasha_tender.tender_opening_status_menu"
-                  action="tender_opening_status_bidder_act_window" sequence="20" groups="pasha_tender.group_all_tenders"/>
+                  action="tender_opening_bidder_list_view" sequence="20" groups="pasha_tender.group_all_tenders"/>
 
     </data>
 </odoo>

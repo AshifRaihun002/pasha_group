@@ -184,6 +184,12 @@ class TenderOpeningLine(models.Model):
     deviation_from_estimate = fields.Float(string='Deviation from Estimate', compute='_compute_deviation_from_estimate',
                                            store=True, default=0.0)
 
+    @api.onchange('tender_opening_status_id')
+    def onchange_tender_opening_status_id(self):
+        for rec in self:
+            if rec.tender_opening_status_id and rec.tender_opening_status_id.tender_opening_id:
+                rec.tender_opening_id = rec.tender_opening_status_id.tender_opening_id
+
     @api.depends('quoted_price', 'tender_opening_id.actual_est_total_price')
     def _compute_deviation_from_estimate(self):
         for rec in self:

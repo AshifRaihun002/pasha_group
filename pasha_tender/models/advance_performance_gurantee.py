@@ -72,11 +72,11 @@ class AdvancePerformanceGuarantee(models.Model):
     pg_issue_date = fields.Date(string='APG Issue Date', tracking=True)
     guarantee_period = fields.Integer('Guarantee Period (Days)', tracking=True)
 
-    @api.depends('requisition_date', 'guarantee_period')
+    @api.depends('pg_issue_date', 'guarantee_period')
     def _compute_expiry_date(self):
         for record in self:
-            if record.requisition_date and record.guarantee_period:
-                record.expiry_date = record.requisition_date + timedelta(days=record.guarantee_period - 1)
+            if record.pg_issue_date and record.guarantee_period:
+                record.expiry_date = record.pg_issue_date + timedelta(days=record.guarantee_period - 1)
 
     @api.depends('apg_extension_line_ids.extension_margin_amount', 'margin_amount')
     def _compute_total_margin_amount(self):
