@@ -5,12 +5,26 @@
             <field name="model">hr.expense</field>
             <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
             <field name="arch" type="xml">
-                <xpath expr="//sheet" position="inside">
-                    <group>
-                        <field name="expense_sequence" readonly="1"/>
-                    </group>
+                <xpath expr="//sheet//div[1]" position="before">
+                    <div class="oe_form_field">
+                        <h2>
+                            <field name="expense_sequence" readonly="1" nolabel="1"/>
+                        </h2>
+                    </div>
                 </xpath>
             </field>
         </record>
+
+        <record id="view_expense_form_inherit_list" model="ir.ui.view">
+            <field name="name">hr.expense.form.inherit.list</field>
+            <field name="model">hr.expense</field>
+            <field name="inherit_id" ref="hr_expense.view_my_expenses_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='name']" position="before">
+                    <field name="expense_sequence" readonly="1"/>
+                </xpath>
+            </field>
+        </record>
+
     </data>
 </odoo>
