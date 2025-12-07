@@ -9,7 +9,7 @@
                 <page string="Money Requisition" name="money_requisition">
                     <group>
                         <group string="Journal Configuration">
-                            <field name="empl_journal_id" groups="account.group_account_invoice"/>
+                            <field name="empl_journal_id" groups="account.group_account_invoice" domain="[('company_id', '=', name)]"/>
                         </group>
                     </group>
                 </page>
