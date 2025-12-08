@@ -177,8 +177,9 @@ class RequisitionMasterExt(models.Model):
             raise ValidationError(_("You can create purchase requisitions only for Approved state."))
 
         project_ids = self.mapped('project_id')
-        if not all(project_ids[0] == project  for project in project_ids if project_ids):
-            raise ValidationError(_("Your RFQ can't generate against multiple projects."))
+        """NOTE:: This is commented because pasha md want to create po under different project."""
+        # if not all(project_ids[0] == project  for project in project_ids if project_ids):
+        #     raise ValidationError(_("Your RFQ can't generate against multiple projects."))
 
         po_line = []
         for req in self:
@@ -213,7 +214,7 @@ class RequisitionMasterExt(models.Model):
                 'default_purchase_requisition_ids': self.ids,
                 "default_currency_id": currency_id,
                 "default_po_wizard_line_ids": po_line,
-                "default_project_id": project_ids[0].id if project_ids else False,
+                # "default_project_id": project_ids[0].id if project_ids else False,
             }
         }
 
