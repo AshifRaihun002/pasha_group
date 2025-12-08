@@ -75,11 +75,11 @@ class BankGuarantee(models.Model):
     bg_issue_date = fields.Date(string='BG Issue Date', default=fields.Date.context_today, tracking=True)
 
 
-    @api.depends('guarantee_period', 'requisition_date')
+    @api.depends('guarantee_period', 'bg_issue_date')
     def _compute_expiry_date(self):
         for rec in self:
-            if rec.requisition_date and rec.guarantee_period:
-                rec.expiry_date = rec.requisition_date + timedelta(days=rec.guarantee_period - 1)
+            if rec.bg_issue_date and rec.guarantee_period:
+                rec.expiry_date = rec.bg_issue_date + timedelta(days=rec.guarantee_period - 1)
 
     def unlink(self):
         res = super(BankGuarantee, self).unlink()

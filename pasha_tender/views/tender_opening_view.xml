@@ -36,18 +36,22 @@
                         </div>
                         <group>
                             <group string="Tender Information">
-                                <field name="tender_id" readonly="1" force_save="1"/>
+                                <field name="tender_id" invisible="tender_id == False" readonly="1" force_save="1"/>
                                 <field name="pe_name" invisible="1"/>
                                 <field name="pe_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
-<!--                                <field name="estimated_total_cost_price"/>-->
-                                <field name="actual_est_total_price"/>
+                                <field name="product_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
+                                <field name="bid_package_no"/>
                                 <field name="total_quantity"/>
+                                <field name="actual_est_total_price"/>
                             </group>
                             <group string="Opening Information">
                                 <field name="opening_date"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
                                 <field name="create_by"/>
-                                <field name="avg_elec_sell_price"/>
+                                <field name="avg_elec_sell_price" invisible="type != 'distribution'"/>
+                                <field name="dollar" invisible="type != 'power'"/>
+                                <field name="nll_dollar" invisible="type != 'power'"/>
+                                <field name="ll_dollar" invisible="type != 'power'"/>
                                 <field name="type"/>
                             </group>
                         </group>
@@ -59,18 +63,19 @@
                                         <field name="tender_opening_id" column_invisible="1"/>
                                         <field name="bidder_id" required="1"/>
                                         <field name="type" required="1"/>
+                                        <field name="avg_elec_sell_price" column_invisible="parent.type != 'distribution'"/>
                                         <field name="dollar" optional="hide"/>
                                         <field name="nll_dollar" optional="hide"/>
                                         <field name="ll_dollar" optional="hide"/>
-                                        <field name="nll" optional="hide"/>
-                                        <field name="fll" optional="hide"/>
+                                        <field name="nll" column_invisible="parent.type != 'power'"/>
+                                        <field name="fll" column_invisible="parent.type != 'power'"/>
                                         <field name="quoted_price"/>
-                                        <field name="unit_price" optional="hide"/>
-                                        <field name="nl" optional="hide"/>
-                                        <field name="fl" optional="hide"/>
-                                        <field name="total_loss_price" optional="hide"/>
-                                        <field name="uni_capitalization_price" optional="hide"/>
-                                        <field name="avg_sell_price" optional="hide"/>
+                                        <field name="unit_price" column_invisible="parent.type != 'power'"/>
+                                        <field name="nl" column_invisible="parent.type != 'power'"/>
+                                        <field name="fl" column_invisible="parent.type != 'power'"/>
+                                        <field name="total_loss_price" column_invisible="parent.type != 'power'"/>
+                                        <field name="uni_capitalization_price" column_invisible="parent.type != 'power'"/>
+                                        <field name="avg_elec_sell_price" optional="hide"/>
                                         <field name="iron_loss" optional="hide"/>
                                         <field name="copper_loss" optional="hide"/>
                                         <field name="evaluated_unit_price" optional="hide"/>
@@ -79,8 +84,8 @@
                                         <field name="estimated_amount" optional="hide"/>
                                         <field name="difference" column_invisible="1"/>
                                         <field name="deviation_from_estimate"/>
+                                        <field name="total_capitalization_cost" column_invisible="parent.type == 'other'"/>
                                         <field name="status_decision"/>
-                                        <field name="total_capitalization_cost" invisible="type == 'other'"/>
                                         <field name="position"/>
                                         <field name="remarks"/>
                                     </list>
@@ -118,6 +123,7 @@
                                 <field name="tender_opening_id" column_invisible="1" readonly="1" force_save="1"/>
                                 <field name="bidder_id" required="1"/>
                                 <field name="type" required="1"/>
+                                <field name="avg_elec_sell_price" invisible="type != 'distribution'"/>
                                 <field name="dollar" invisible="type != 'power'"/>
                                 <field name="nll_dollar" invisible="type != 'power'"/>
                                 <field name="ll_dollar" invisible="type != 'power'"/>
@@ -135,7 +141,7 @@
                             <group>
                                 <field name="total_loss_price" invisible="type != 'power'"/>
                                 <field name="uni_capitalization_price" invisible="type != 'power'"/>
-                                <field name="avg_sell_price" invisible="1"/>
+                                <field name="avg_elec_sell_price" invisible="1"/>
                                 <field name="iron_loss" invisible="1"/>
                                 <field name="copper_loss" invisible="1"/>
                                 <field name="evaluated_unit_price" invisible="1"/>
@@ -178,8 +184,11 @@
             <field name="arch" type="xml">
                 <list>
                     <field name="name"/>
-                    <field name="tender_id"/>
+                    <field name="bid_package_no"/>
+                    <field name="type"/>
+                    <field name="product_id"/>
                     <field name="pe_id"/>
+                    <field name="tender_id"/>
                     <field name="opening_date"/>
                     <field name="company_id"/>
                     <field name="state"/>
@@ -204,20 +213,24 @@
             <field name="name">Tender Opening List (Bidder Wise)</field>
             <field name="model">tender.opening.line</field>
             <field name="arch" type="xml">
-                <list duplicate="false" create="false" edit="false" delete="false">
+                <list duplicate="false" create="false" edit="false" delete="false" default_order="id desc"
+                      decoration-success="status_decision == 'qualified'" decoration-info="status_decision == 'disqualified'">
                     <field name="tender_opening_id" optional="show"/>
+                    <field name="bid_package_no"/>
+                    <field name="type" optional="show"/>
                     <field name="bidder_id"/>
-                    <field name="quoted_price"/>
-                    <field name="unit_price"/>
-                    <field name="total_evaluated_loss_capital_price" optional="hide"/>
-                    <field name="estimated_amount" optional="show"/>
-                    <field name="difference" optional="show"/>
-                    <field name="iron_loss" optional="hide"/>
-                    <field name="copper_loss" optional="hide"/>
-                    <field name="avg_sell_price" optional="hide"/>
-                    <field name="evaluated_unit_price" optional="hide"/>
-                    <field name="evaluated_total_price" optional="hide"/>
-                    <field name="status_decision" optional="show"/>
+                    <field name="product_id"/>
+                    <field name="avg_elec_sell_price" optional="show"/>
+                    <field name="total_qty" optional="show"/>
+                    <field name="quoted_price" optional="show"/>
+                    <field name="nl" optional="hide"/>
+                    <field name="fl" optional="hide"/>
+                    <field name="total_capitalization_cost" optional="show"/>
+                    <field name="deviation_from_estimate" optional="show"/>
+                    <field name="status_decision" optional="show" widget="badge"
+                           decoration-success="status_decision == 'qualified'"
+                           decoration-info="status_decision == 'disqualified'"/>
+                    <field name="position" optional="show" widget="badge"/>
                 </list>
             </field>
         </record>

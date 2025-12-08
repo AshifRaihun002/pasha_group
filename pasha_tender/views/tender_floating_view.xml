@@ -128,13 +128,14 @@
                                 <field name="tender_opening_ids" invisible="1"/>
                                 <field name="tender_name" required="1" readonly="state not in ('draft','confirmed')" force_save="1"/>
                                 <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1" invisible="1"/>
-                                <field name="pe_id" readonly="state in ('purchased','cancel')" force_save="1"  options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
+                                <field name="pe_id" readonly="state in ('purchased','cancel')" force_save="1" required="1"  options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
+                                <field name="product_id" options="{'no_create_edit': True, 'no_create': True, 'no_open': True}"/>
                                 <field name="bg_amount"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
                                 <field name="requested_by" readonly="1" force_save="1"/>
                                 <field name="procurement_type" readonly="state in ('purchased','cancel')"
                                        force_save="1"/>
-                                <field name="tender_type" readonly="state in ('purchased','cancel')" force_save="1"/>
+                                <field name="tender_type" readonly="state in ('purchased','cancel')" force_save="1" invisible="1"/>
                                 <field name="tender_submission_type" readonly="state in ('purchased','cancel')"
                                        force_save="1"/>
                                 <field name="bid_package_no" readonly="state in ('purchased','cancel')" force_save="1"/>
@@ -306,6 +307,7 @@
                                 class="oe_highlight btn btn-info"/>
                     </header>
                     <field name="name"/>
+                    <field name="bid_package_no"/>
                     <field name="company_id"/>
 <!--                    <field name="pe_name"/>-->
                     <field name="pe_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
@@ -313,7 +315,6 @@
                     <field name="client_id"/>
                     <field name="submission_datetime"/>
                     <field name="tender_price"/>
-                    <field name="bid_package_no" optional="show"/>
                     <field name="lot_no" optional="show"/>
                     <field name="opening_status" widget="badge" decoration-success="opening_status == 'opened'"
                            decoration-info="opening_status == 'not_opened'" optional="hide"/>

@@ -42,7 +42,7 @@ class HrExpense(models.Model):
         for vals in vals_list:
             sequence = self.env['ir.sequence'].next_by_code('hr.expense.sequence')
             # Set the sequence as the record's name and in the custom field
-            vals['name'] = sequence or '/'
+            # vals['name'] = sequence or '/'
             vals['expense_sequence'] = sequence or '/'
         
         return super(HrExpense, self).create(vals_list)

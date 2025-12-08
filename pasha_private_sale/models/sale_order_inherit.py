@@ -36,6 +36,7 @@ class SaleOrder(models.Model):
 
     quotation_selection_id = fields.One2many('quotation.selection.description', 'sale_order_id')
     quotation_title = fields.Char(string='Quotation Title', required=True, default='Quotation')
+    is_general_sales = fields.Boolean(string='General Sales', default=False, copy=False)
     is_revised = fields.Boolean(string='Is Revised', default=False, copy=False)
     parent_so_id = fields.Many2one('sale.order', string='Parent Sales Order', ondelete='cascade')
     warranty_days = fields.Integer(string='Warranty (Days)')
