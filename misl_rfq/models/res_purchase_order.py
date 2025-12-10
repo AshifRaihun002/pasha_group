@@ -128,12 +128,10 @@ class InheritPurchaseOrder(models.Model):
 
     def final_approved(self):
         for rec in self:
-            final_approved = self.env['po.approval.history'].search(
-                [('action_type', '=', 'authorized')],
-                order='id desc',  # Ensure it's ascending to get the immediate next stage
-                limit=1
-            )
-            return final_approved.user_id.name
+            final_approved = rec.approval_history_line_ids.sudo().search(
+                [('action_type', '=', 'authorized')], order='id desc', limit=1
+            ).user_id.name if rec.state =='done' else False
+            return final_approved
 
     def get_user_department(self):
         for rec in self:

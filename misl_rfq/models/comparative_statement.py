@@ -1,5 +1,5 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 
 class ComparativeStatement(models.Model):
@@ -94,12 +94,10 @@ class ComparativeStatement(models.Model):
                 # Prepare and Update PR line CS Reference Values
                 self.prepare_pr_line_cs_ref_values()
 
-            final_approved = self.env["cs.approval.history"].search(
-                [("action_type", "=", "authorized")],
-                order="id desc",  # Ensure it's ascending to get the immediate next stage
-                limit=1,
-            )
-            return final_approved.user_id.name
+            final_approved = rec.approval_history_line_ids.sudo().search(
+                [("action_type", "=", "authorized")], order="id desc", limit=1,
+            ).user_id.name if rec.state =='approved' else ''
+            return final_approved
 
     def get_user_department(self):
         for rec in self:
