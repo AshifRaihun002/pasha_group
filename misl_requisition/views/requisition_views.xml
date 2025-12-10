@@ -125,17 +125,17 @@
                                 groups="misl_requisition.misl_requisition_inventory"
                                 class="oe_highlight"/>
 
-<!--                        todo: comment section will be removed-->
-<!--                        <button name="set_recruit"-->
-<!--                                type="object"-->
-<!--                                string="Start Recruitment"-->
-<!--                                class="oe_highlight"-->
-<!--                                invisible="requisition_type  != 'recruit' or recruitment_status"/>-->
-<!--                        <button name="stop_recruit"-->
-<!--                                type="object"-->
-<!--                                string="Stop Recruitment"-->
-<!--                                class="oe_highlight"-->
-<!--                                invisible="requisition_type != 'recruit' or not recruitment_status"/>-->
+                        <!--                        todo: comment section will be removed-->
+                        <!--                        <button name="set_recruit"-->
+                        <!--                                type="object"-->
+                        <!--                                string="Start Recruitment"-->
+                        <!--                                class="oe_highlight"-->
+                        <!--                                invisible="requisition_type  != 'recruit' or recruitment_status"/>-->
+                        <!--                        <button name="stop_recruit"-->
+                        <!--                                type="object"-->
+                        <!--                                string="Stop Recruitment"-->
+                        <!--                                class="oe_highlight"-->
+                        <!--                                invisible="requisition_type != 'recruit' or not recruitment_status"/>-->
 
                         <button name="create_purchase_requisition"
                                 type="object"
@@ -168,8 +168,12 @@
                                     groups="misl_requisition.misl_requisition_inventory">
                                 <div class="o_field_widget o_stat_info px-2">
                                     <field name="sr_stock_transfer_count" widget="statinfo" nolabel="1"/>
-                                    <span invisible="sr_stock_transfer_count &lt; 2" class="o_stat_text">Inventory Requisitions</span>
-                                    <span invisible="sr_stock_transfer_count &gt; 1" class="o_stat_text">Inventory Requisition</span>
+                                    <span invisible="sr_stock_transfer_count &lt; 2" class="o_stat_text">Inventory
+                                        Requisitions
+                                    </span>
+                                    <span invisible="sr_stock_transfer_count &gt; 1" class="o_stat_text">Inventory
+                                        Requisition
+                                    </span>
                                 </div>
                             </button>
 
@@ -220,15 +224,17 @@
                                 <field name="department_id"/>
                                 <field name="approved_project_ids" invisible="1"/>
                                 <field name="project_id" readonly="state !=  'draft'"
-                                      domain="[('id', 'in', approved_project_ids)]"
+                                       domain="[('id', 'in', approved_project_ids)]"
                                        options="{'no_create_edit': True, 'no_create':True}"
-                                       required="not is_general_requisition" invisible="is_general_requisition"/>
+                                       required="not selected_general_sr or not is_general_requisition" invisible="is_general_requisition or selected_general_sr"/>
+
                                 <field name="is_general_requisition" invisible="1"/>
                                 <field name="is_from_sr_requisition" invisible="1"/>
                                 <!--                                       required="requisition_type == 'use'"/>-->
                                 <field name="budget_id"
                                        options="{'no_create_edit': True, 'no_create':True}"
-                                       invisible="requisition_type not in ['use'] or is_general_requisition" force_save="1"/>
+                                       invisible="requisition_type not in ['use'] or is_general_requisition"
+                                       force_save="1"/>
                                 <field name="warehouse_id"
                                        options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"
                                        readonly="state !=  'draft'" invisible="requisition_type not in ['inventory']"
@@ -248,11 +254,21 @@
                                        force_save="1" invisible="1"/>
                                 <field name="master_requisition_domain_ids" invisible="1"/>
                                 <field name="master_requisition_linked_domain_ids" invisible="1"/>
+                                <field name="selected_general_sr" invisible="1"/>
+                                <field name="filter_requisition_type" readonly="state !=  'draft'" invisible="requisition_type not in ('purchase', 'inventory')"/>
                                 <field name="master_requisition_linked_ids"
+                                       string="Store Requisitions"
                                        domain="[('id', 'in', master_requisition_linked_domain_ids)]"
                                        widget="many2many_tags"
                                        force_save="1"
-                                       invisible="requisition_type in ('use', 'general')"
+                                       invisible="requisition_type in ('use', 'general') or filter_requisition_type != 'filter_use'"
+                                       readonly="state == 'approved' or is_from_sr_wizard or is_from_sr_requisition"/>
+                                <field name="master_requisition_linked_ids"
+                                       string="General Requisitions"
+                                       domain="[('id', 'in', master_requisition_linked_domain_ids)]"
+                                       widget="many2many_tags"
+                                       force_save="1"
+                                       invisible="requisition_type in ('use', 'general') or filter_requisition_type != 'filter_general'"
                                        readonly="state == 'approved' or is_from_sr_wizard or is_from_sr_requisition"/>
 
 
@@ -332,7 +348,8 @@
                                                options="{'no_create': 1, 'no_edit': 1, 'no_create_edit': 1, 'no_open': 1}"
                                                string="Store Requisition" force_save="1" column_invisible="1"/>
                                         <field name="master_requisition_id"
-                                               column_invisible="parent.requisition_type in ('use', 'general')" width="30"
+                                               column_invisible="parent.requisition_type in ('use', 'general')"
+                                               width="30"
                                                force_save="1"/>
 
                                         <field name="default_code" optional="hide" width="30"/>

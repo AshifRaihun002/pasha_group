@@ -90,6 +90,16 @@ class RequisitionMain(models.Model):
                 rec.approved_project_ids = approved_budgets.mapped('project_id')
 
     is_from_sr_wizard = fields.Boolean(string='Is From SR Wizard', default=False)
+    selected_general_sr = fields.Boolean(string="Selected General SR", default=False)
+    filter_requisition_type = fields.Selection(
+        [
+            ("filter_use", "Store"),
+            ("filter_general", "General"),
+        ],
+        default="filter_use",
+        string="Filter Requisition Type",
+        tracking=True
+    )
 
     budget_id = fields.Many2one(
         'budget.management',
@@ -154,19 +164,38 @@ class RequisitionMain(models.Model):
         )
         return emp.department_id if emp.department_id else False
 
-    @api.depends('requisition_type', 'master_requisition_linked_ids')
+    @api.depends('requisition_type', 'filter_requisition_type', 'master_requisition_linked_ids')
     def _compute_master_requisition_domain_linked_ids(self):
         for rec in self:
             if rec.requisition_type == 'purchase' or rec.requisition_type == 'inventory':
-                all_ids = self.env['requisition.master'].search([
-                    ("requisition_type", "in", ["use", "general"]),
-                    ("state", "=", "approved")
-                ])
+                if rec.filter_requisition_type == 'filter_use':
+                    all_ids = self.env['requisition.master'].search([
+                        ("requisition_type", "in", ["use"]),
+                        ("state", "=", "approved")
+                    ])
+
+                elif rec.filter_requisition_type == 'filter_general':
+                    all_ids = self.env['requisition.master'].search([
+                        ("requisition_type", "in", ["general"]),
+                        ("state", "=", "approved")
+                    ])
+                else:
+                    all_ids = self.env['requisition.master'].search([
+                        ("requisition_type", "in", ["use", "general"]),
+                        ("state", "=", "approved")
+                    ])
                 selected_ids = rec.master_requisition_linked_ids.ids
                 filtered = all_ids.filtered(lambda r: r.id not in selected_ids)
                 rec.master_requisition_linked_domain_ids = filtered
             else:
                 rec.master_requisition_linked_domain_ids = False
+
+
+            if rec.master_requisition_linked_ids.filtered(lambda r: r.requisition_type == 'general') and not any(rec.master_requisition_linked_ids.filtered(lambda r: r.requisition_type == 'use')):
+                rec.selected_general_sr = True
+            else:
+                    rec.selected_general_sr = False
+
 
     def action_create_internal_transfer(self):
         self.ensure_one()
@@ -1292,7 +1321,7 @@ class RequisitionMain(models.Model):
                 for command in vals['product_service_req_id']:
                     if isinstance(command, (list, tuple)) and command[0] == 0:
                         raise UserError(
-                            _("You cannot add new requisition lines when Store Requisition(s) are already linked."))
+                            _("You cannot add new requisition lines when Store/General Requisition(s) are already linked."))
         return super(RequisitionMain, self).write(vals)
 
     # Disallowing to delete the approved or closed records
