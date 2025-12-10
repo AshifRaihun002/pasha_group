@@ -133,8 +133,8 @@
                                 <div class="col-4">
                                     <t t-set="final_approved" t-value="o.final_approved()"/>
                                     <div>
-                                        <t t-esc="final_approved"/>
-                                        <div style="border-bottom: 2px solid black; width:200px;"></div>
+                                        <t t-if="final_approved"><t t-esc="final_approved"/></t>
+                                        <div style="border-bottom: 2px solid black; width:200px;"/>
                                         Checked By
                                     </div>
                                 </div>
@@ -142,8 +142,8 @@
                                 <div class="col-4">
                                     <t t-set="final_approved" t-value="o.final_approved()"/>
                                     <div>
-                                        <t t-esc="final_approved"/>
-                                        <div style="border-bottom: 2px solid black; width:200px;"></div>
+                                        <t t-if="final_approved"><t t-if="final_approved" t-esc="final_approved"/></t>
+                                        <div style="border-bottom: 2px solid black; width:200px;"/>
                                         Approved by
                                     </div>
                                 </div>

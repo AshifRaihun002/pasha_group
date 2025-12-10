@@ -148,8 +148,7 @@
                                             Approved by
                                         </t>
                                         <t t-else="">
-                                            <t t-esc="final_approved"/>
-                                            <div style="border-bottom: 2px solid black; width:200px; padding-top:30px;"></div>
+                                            <div style="border-bottom: 2px solid black; width:200px; padding-top:30px;"/>
                                             Approved by
                                         </t>
                                     </div>

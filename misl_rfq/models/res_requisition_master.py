@@ -58,12 +58,10 @@ class RequisitionMasterExt(models.Model):
 
     def final_approved(self):
         for rec in self:
-            final_approved = self.env['approval.history'].sudo().search(
-                [('action_type', '=', 'approval')],
-                order='id desc',
-                limit=1
-            )
-            return final_approved.user_id.name
+            final_approved = rec.approval_history_ids.sudo().search(
+                [('action_type', '=', 'approval')], order='id desc', limit=1
+            ).user_id.name if rec.state =='approved' else False
+            return final_approved
 
     def _get_pos_based_on_pr_line_and_product_wise(self, requisition_id=None, product_ids:list=None):
         """ Return a list of unique purchase orders related to this record.
