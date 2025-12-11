@@ -283,13 +283,13 @@
                             <h2 style="text-align: center;">TECHNICAL SPECIFICATION</h2>
 
                             <table class="table table-bordered" style="width: 100%;">
-<!--                                <thead>-->
+                                <thead>
                                     <tr style="border: 1px solid #000; background-color: #f5f5f5;">
                                         <th style="width: 10%;">Sl. No.</th>
                                         <th style="width: 10%;">Qty.</th>
                                         <th>Description</th>
                                     </tr>
-<!--                                </thead>-->
+                                </thead>
                                 <tbody>
                                     <t t-foreach="grouped_products" t-as="product">
                                         <!-- Main product specification row -->
