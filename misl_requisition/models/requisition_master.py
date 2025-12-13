@@ -195,6 +195,15 @@ class RequisitionMain(models.Model):
                 rec.selected_general_sr = True
             else:
                     rec.selected_general_sr = False
+                    if rec.master_requisition_linked_ids and len(rec.master_requisition_linked_ids) == 1:
+                        rec.project_id = rec.master_requisition_linked_ids.project_id or False
+                    elif rec.master_requisition_linked_ids and len(rec.master_requisition_linked_ids) > 1:
+                        if all(rec.master_requisition_linked_ids[0].project_id ==
+                            pid.project_id for pid in rec.master_requisition_linked_ids):
+
+                            rec.project_id = rec.master_requisition_linked_ids[0].project_id
+                        else:
+                            rec.project_id = False
 
 
     def action_create_internal_transfer(self):
