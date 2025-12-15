@@ -132,11 +132,11 @@
 <!--                                    <field name="is_section" column_invisible="1"/>-->
 <!--                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>-->
                                     <field name="product_id" options="{'no_create_edit': True, 'no_create':True}" readonly="1" force_save="1"/>
-                                    <field name="item_origin"  />
+                                    <field name="item_origin" />
                                     <field name="specification" />
-                                    <field name="quantity" readonly="1" force_save="1"/>
+                                    <field name="quantity" force_save="1"  widget="float" options="{'precision': 4}"/>
                                     <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}" readonly="1" force_save="1"/>
-                                    <field name="unit_price" readonly="1" force_save="1"/>
+                                    <field name="unit_price"  force_save="1" widget="float" options="{'precision': 4}"/>
 <!--                                    <field name="sale_price" invisible="is_section"/>-->
                                     <field name="subtotal" force_save="1"/>
                                     <button invisible="parent.budget_type == 'product' or parent.state != 'draft'" name="action_open_plan_consumption_wizard" string="Budget Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
