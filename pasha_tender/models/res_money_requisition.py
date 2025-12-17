@@ -6,6 +6,7 @@ class InheritPurchaseOrder(models.Model):
     _inherit = 'money.requisition'
 
     tender_ids = fields.Many2many('tender.floating', string='Tender Floating')
+    bid_package_no = fields.Char(string='BID Package', tracking=True)
 
     def action_view_tender(self):
         self.ensure_one()

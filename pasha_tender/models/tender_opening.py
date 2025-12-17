@@ -147,7 +147,8 @@ class TenderOpeningLine(models.Model):
     difference = fields.Float(string='Difference in %(+/-)')
     status_decision = fields.Selection([
         ('qualified', 'Qualified'),
-        ('disqualified', 'Disqualified')
+        ('disqualified', 'Disqualified'),
+        ('awarded', 'Awarded'),
     ], string='Status')
     remarks = fields.Text(string='Remarks')
     iron_loss = fields.Float(string='Iron Loss')
@@ -379,9 +380,9 @@ class TenderOpeningBidder(models.Model):
                     ) * rec.quantity
             ) + rec.total_price
 
-    @api.onchange('quantity', 'unit_price')
+    @api.onchange('quantity', 'total_price')
     def onchange_total_price(self):
         for rec in self:
-            rec.total_price = rec.quantity * rec.unit_price
+            rec.unit_price = rec.total_price / rec.quantity if rec.quantity>0 else 0.0
 
 
