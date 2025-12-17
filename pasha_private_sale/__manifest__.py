@@ -31,6 +31,7 @@
         'views/sale_order_line_inherit_view.xml',
         'views/sale_order_line_specification_wizard_view.xml',
         'views/inherited_repair_order_view.xml',
+        'wizard/mail_compose_message_offer_view.xml',
         'data/sales_stage_data.xml',
         'data/mail_template_layout_custom.xml',
         'report/report_custom_quotation.xml',
