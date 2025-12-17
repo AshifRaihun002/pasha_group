@@ -180,7 +180,7 @@
                                                             <td colspan="2" class="text-end pe-2">Total Amount</td>
                                                             <td colspan="3" class="text-end pe-4">
                                                                 =
-                                                                <t t-esc="o.amount_untaxed"/>
+                                                                <t t-esc="o.tax_totals.get('base_amount', 0)"/>
                                                                 <t t-esc="o.currency_id.name"/>
                                                             </td>
                                                             <td/>
