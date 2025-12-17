@@ -50,7 +50,7 @@
                     <!--                    <button name="button_create_costing" type="object" string="Create Budget" invisible="not is_initial_stage"/>-->
 
                     <button name="action_direct_confirm"
-                            string="Confirm" class="btn-primary" type="object"
+                            string="Direct Confirm" class="btn-primary" type="object"
                             groups="pasha_private_sale.group_tender_sale_direct_confirm" invisible="state == 'sale' or not project_id"/>
                     <button name="action_direct_confirm"
                             string="Confirm" class="btn-primary" type="object"
