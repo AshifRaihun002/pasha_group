@@ -25,6 +25,7 @@
         'views/crm_stage_view_inherit.xml',
         'views/sale_order_view_inherit.xml',
         'views/sales_stage_views.xml',
+        'views/sales_stage_history_views.xml',
         'views/res_users_view_inherit.xml',
         'views/product_template_inherit_view.xml',
         'views/inherited_stock_picking_delivery_view.xml',
