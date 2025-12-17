@@ -18,6 +18,7 @@
                 </xpath>
                 <xpath expr="//field[@name='indentor_name']" position="after">
                     <field name="tender_ids" widget="many2many_tags" readonly="1" force_save="1"/>
+                    <field name="bid_package_no" invisible="not tender_ids" readonly="1" force_save="1"/>
                 </xpath>
                 <xpath expr="//field[@name='purchase_requisition_reference_ids']" position="attributes">
                     <attribute name="invisible">tender_ids</attribute>
