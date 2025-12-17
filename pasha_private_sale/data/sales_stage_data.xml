@@ -11,12 +11,8 @@
         <field name="sequence">2</field>
     </record>
     <record id="sales_stage_md_approval" model="sales.stage">
-        <field name="name">MD Approval</field>
+        <field name="name">Approval</field>
         <field name="sequence">3</field>
-    </record>
-    <record id="sales_stage_ceo_approval" model="sales.stage">
-        <field name="name">CEO Approval</field>
-        <field name="sequence">4</field>
     </record>
     <record id="sales_stage_offering" model="sales.stage">
         <field name="name">Offering</field>

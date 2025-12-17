@@ -3,6 +3,7 @@ from . import crm_stage_inherit
 from . import selection_description
 from . import product_raw_materials
 from . import sales_order_stages
+from . import sales_stage_history
 from . import sale_order_inherit
 from . import sale_order_line_inherit
 from . import sale_order_line_raw_material
