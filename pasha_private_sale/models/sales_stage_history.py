@@ -9,7 +9,7 @@ class SalesStageHistory(models.Model):
     _rec_name = 'stage_id'
 
     sale_order_id = fields.Many2one('sale.order', string='Sale Order', required=True, ondelete='cascade', index=True)
-    stage_id = fields.Many2one('sales.stage', string='Stage', required=True, readonly=True)
+    stage_id = fields.Many2one('sales.stage', string='Stage', required=True, readonly=True,ondelete='cascade')
     previous_stage_id = fields.Many2one('sales.stage', string='Previous Stage', readonly=True)
     approved_by = fields.Many2one('res.users', string='Approved By', required=True, readonly=True, default=lambda self: self.env.user)
     approve_date = fields.Datetime(string='Approval Date', required=True, readonly=True, default=fields.Datetime.now)
