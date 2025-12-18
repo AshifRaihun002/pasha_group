@@ -37,7 +37,7 @@
                         <t t-set="company" t-value="docs.company_id"/>
 
                         <div class="header" style="border: none !important; padding-bottom: 20px;">
-                            <table style="width: 100%; border: none !important; border-collapse: collapse; padding-top: 20px; margin-bottom: 10px;">
+                            <table style="width: 100%; border: none !important; border-collapse: collapse; padding-top: 20px; margin-bottom: 10px;border-color: transparent !important;">
                                 <tr style="border: none !important;">
                                     <!-- Company Logo -->
                                     <td style="border: none !important; width: 200px; vertical-align: middle; padding-right: 25px;">
