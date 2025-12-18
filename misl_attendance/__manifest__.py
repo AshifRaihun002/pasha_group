@@ -8,7 +8,7 @@
     "author": "Mir Info Systems Ltd.",
     "website": "https://www.mirinfosys.com",
     "category": "Human Resources",
-    "version": "18.0.1.1.2",
+    "version": "18.0.1.1.3",
     # any module necessary for this one to work correctly
     "depends": ["hr", "hr_attendance", "misl_employee", "base_geolocalize"],
     # always loaded

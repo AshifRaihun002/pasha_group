@@ -193,7 +193,10 @@ class MislAttendance(models.Model):
                 rec.single_punch = rec.check_in == rec.check_out
                 rec.worked_hours = rec.check_out - rec.check_in
                 rec.worked_hours_diff = None if rec.single_punch else rec.worked_hours - rec.expected_worked_hours
-                rec.overtime = max(0, (rec.check_out - max(rec.check_in, rec.expected_check_out)))
+                if rec.worked_hours > rec.expected_worked_hours:
+                    rec.overtime = rec.worked_hours - rec.expected_worked_hours
+                else:
+                    rec.overtime = 0.0
             else:
                 rec.single_punch = False
                 rec.worked_hours = None
@@ -226,9 +229,10 @@ class MislAttendance(models.Model):
                     ELSE d.check_out - d.check_in
                 END "worked_hours",
                 CASE
-                    WHEN a.day_type <> 'work' OR d.check_out IS NULL THEN NULL
-                    WHEN d.check_in > a.expected_check_out THEN d.check_out - d.check_in
-                    WHEN d.check_out > a.expected_check_out THEN d.check_out - a.expected_check_out
+                WHEN a.day_type <> 'work' OR d.check_in IS NULL THEN NULL
+                WHEN (d.check_out - d.check_in) > a.expected_worked_hours 
+                    THEN (d.check_out - d.check_in) - a.expected_worked_hours
+                ELSE 0
                 END "overtime",
                 CASE
                     WHEN a.day_type <> 'work' OR d.check_in IS NULL THEN NULL
@@ -259,7 +263,7 @@ class MislAttendance(models.Model):
             early_by = data.early_by,
             worked_hours = data.worked_hours,
             worked_hours_diff = data.worked_hours - data.expected_worked_hours,
-            overtime = data.overtime,
+            overtime = data.worked_hours - data.expected_worked_hours,
             state = data.state
         FROM data
         WHERE att.id = data.id

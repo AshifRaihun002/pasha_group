@@ -138,6 +138,7 @@
                 decoration-success="overtime > 0"
                 decoration-danger="0 > overtime"
                 widget="float_time"
+                force_save="1"
               />
               <field
                 name="state"

@@ -1,21 +1,22 @@
-<record id="misl_attendance_view_form_inherit" model="ir.ui.view">
-    <field name="name">misl.attendance.view.form.inherit</field>
-    <field name="model">misl.attendance</field>
-    <field name="inherit_id" ref="misl_attendance.misl_attendance_view_form"/>
-    <field name="arch" type="xml">
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="misl_attendance_view_form_inherit" model="ir.ui.view">
+        <field name="name">misl.attendance.view.form.inherit</field>
+        <field name="model">misl.attendance</field>
+        <field name="inherit_id" ref="misl_attendance.misl_attendance_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Add the new 'Approved OT' field under General Information -->
+            <xpath expr="//group[@name='general_information']" position="inside">
+                <field name="overtime_approve" readonly="1"/>
+            </xpath>
 
-        <!-- Add the new 'Approved OT' field under General Information -->
-        <xpath expr="//group[@name='general_information']" position="inside">
-            <field name="overtime_approve" readonly="1" force_save="1"/>
-        </xpath>
-
-         Add the Approve Overtime Button in the header
-        <xpath expr="//sheet" position="before">
-            <header>
-                <button name="approve_ot" type="object" string="Approve Overtime"
-                        class="oe_highlight" invisible="overtime_approve != False"/>
-            </header>
-        </xpath>
-
-    </field>
-</record>
+            <!-- Add the Approve Overtime Button in the header -->
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="approve_ot" type="object" string="Approve Overtime"
+                            class="oe_highlight" invisible="overtime_approve"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+</odoo>
