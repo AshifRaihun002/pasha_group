@@ -104,9 +104,9 @@
                             <div class="row">
                                 <div class="col-12">
                                     <div>
-                                        <span>To,</span>
-                                        <p class="fw-bold" t-esc="o.partner_id.name"/>
-                                        <p t-esc="o.partner_id.street"/>
+                                        <span>To,</span><br/>
+                                        <span class="fw-bold" t-esc="o.partner_id.name"/><br/>
+                                        <span t-esc="o.partner_id.street"/>
                                         <span t-esc="o.partner_id.state_id.name"/>
                                         <t t-if="o.partner_id.zip">
                                             - <span t-esc="o.partner_id.zip"/>
@@ -117,11 +117,7 @@
                                     </div>
                                     <div>
                                         <t t-if="o.ven_contact_person_id.name">
-                                            <p class="pt-2 pb-2">Attention:
-                                                <b>
-                                                    <t t-esc="o.ven_contact_person_id.name"/>
-                                                </b>
-                                            </p>
+                                            <strong class="pt-2 pb-2">Attention: <t t-esc="o.ven_contact_person_id.name"/></strong>
                                         </t>
                                         <p class="fw-bold">Subject:
                                             <t t-esc="o.email_subject"/>
@@ -185,10 +181,30 @@
                                                             </td>
                                                             <td/>
                                                         </tr>
+                                                        <t t-if="o.purchase_process=='local_purchase'">
+                                                            <tr>
+                                                                <td colspan="2" class="text-end pe-2">VAT/TAX</td>
+                                                                <td colspan="3" class="text-end pe-4">
+                                                                    =
+                                                                    <t t-esc="o.tax_totals.get('tax_amount', 0)"/>
+                                                                    <t t-esc="o.currency_id.name"/>
+                                                                </td>
+                                                                <td/>
+                                                            </tr>
+                                                            <tr>
+                                                                <td colspan="2" class="text-end pe-2">Total Amount With VAT/TAX</td>
+                                                                <td colspan="3" class="text-end pe-4">
+                                                                    =
+                                                                    <t t-esc="o.tax_totals.get('total_amount', 0)"/>
+                                                                    <t t-esc="o.currency_id.name"/>
+                                                                </td>
+                                                                <td/>
+                                                            </tr>
+                                                        </t>
                                                     </tfooter>
                                                 </table>
                                                 <t t-set="total_amount_inwords" t-value="o.total_amount_inwords()"/>
-                                                <b>Inwords:</b>
+                                                <b>In Words:</b>
                                                 <t t-esc="total_amount_inwords"/>
                                             </div>
                                         </div>
@@ -232,7 +248,7 @@
                                             <div class="pb-5">
                                                 <h5 class="fw-bold">For <t t-esc="o.company_id.name"/></h5>
                                             </div>
-                                            <div class="pt-5">
+                                            <div class="pt-2">
                                                 <div style="width:200px;"
                                                      class="fw-bold border-bottom border-2 border-dark text-center"/>
                                                 <span class="fw-bold">
@@ -248,7 +264,7 @@
                                             <div class="pb-5">
                                                 <h5 class="fw-bold">Unconditionally received by</h5>
                                             </div>
-                                            <div class="pt-5">
+                                            <div class="pt-2">
                                                 <div style="width:200px;"
                                                      class="fw-bold border-bottom border-2 border-dark text-center"/>
                                                 <span class="fw-bold">
@@ -262,19 +278,10 @@
                                         </div>
                                     </div>
 
-                                    <div class="row mt-5">
+                                    <div class="row mt-2">
                                         <div class="col-12">
                                             <h3>Copy:</h3>
                                             <t t-esc="o.responsible_person_copy"/>
-<!--                                            <ol>-->
-<!--                                                <t t-foreach="o.company_responsible_person_ids"-->
-<!--                                                   t-as="responsible_person">-->
-<!--                                                    <li>-->
-<!--                                                        <t t-esc="responsible_person_copy"/>,-->
-<!--                                                        <t t-esc="responsible_person.company_id.short_code"/>-->
-<!--                                                    </li>-->
-<!--                                                </t>-->
-<!--                                            </ol>-->
                                         </div>
                                     </div>
                                 </div>
