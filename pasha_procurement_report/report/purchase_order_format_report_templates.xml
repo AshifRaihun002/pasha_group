@@ -104,21 +104,30 @@
                         <div class="page">
                             <div class="row">
                                 <div class="col-12">
-                                    <div>
-                                        <span>To,</span>
-                                        <br/>
-                                        <span class="fw-bold" t-esc="o.partner_id.name"/>
-                                        <br/>
-                                        <span t-esc="o.partner_id.street"/>
-                                        <span t-esc="o.partner_id.state_id.name"/>
-                                        <t t-if="o.partner_id.zip">
-                                            -
-                                            <span t-esc="o.partner_id.zip"/>
-                                        </t>
-                                        <t t-if="o.partner_id.country_id.name">
-                                            ,
-                                            <span t-esc="o.partner_id.country_id.name"/>
-                                        </t>
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <span>To,</span>
+                                            <br/>
+                                            <span class="fw-bold" t-esc="o.partner_id.name"/>
+                                            <br/>
+                                            <span t-esc="o.partner_id.street"/>
+                                            <span t-esc="o.partner_id.state_id.name"/>
+                                            <t t-if="o.partner_id.zip">
+                                                -
+                                                <span t-esc="o.partner_id.zip"/>
+                                            </t>
+                                            <t t-if="o.partner_id.country_id.name">
+                                                ,
+                                                <span t-esc="o.partner_id.country_id.name"/>
+                                            </t>
+                                        </div>
+                                        <div>
+                                            <span>PO: <t t-esc="o.name"/> </span><br/>
+                                            <span t-if="o.date_approve">Date: <t t-esc="o.date_approve.strftime('%d-%m-%Y')"/></span><br/>
+                                            <span t-if="o.partner_id">Supplier Code: <t t-esc="o.partner_id.ref"/></span><br/>
+                                            <span t-if="o.requisition_master_ids">Req: <t t-esc="o.requisition_master_ids[0].name"/></span><br/>
+                                            <span t-if="o.requisition_master_ids">Req Date: <t t-esc="o.requisition_master_ids[0].requisition_date.strftime('%d-%m-%Y')"/></span><br/>
+                                        </div>
                                     </div>
                                     <div>
                                         <t t-if="o.ven_contact_person_id.name">
@@ -166,10 +175,10 @@
                                                                     <t t-esc="line.product_uom.name"/>
                                                                 </td>
                                                                 <td>
-                                                                    <t t-esc="line.price_unit"/>
+                                                                    <t t-esc="line.price_unit" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                                                 </td>
                                                                 <td>
-                                                                    <t t-esc="line.price_subtotal"/>
+                                                                    <t t-esc="line.price_subtotal" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                                                 </td>
                                                                 <td>
                                                                     <t t-esc="line.reason"/>
@@ -189,31 +198,31 @@
                                                             <td/>
                                                         </tr>
                                                         <t t-if="o.purchase_process=='local_purchase'">
+                                                            <!--                                                            <tr>-->
+                                                            <!--                                                                <td colspan="2" class="text-end pe-2">Total Amount with TAX</td>-->
+                                                            <!--                                                                <td colspan="3" class="text-end pe-4">-->
+                                                            <!--                                                                    =-->
+                                                            <!--                                                                    <t t-esc="o.tax_totals.get('base_amount', 0)"/>-->
+                                                            <!--                                                                    <t t-esc="o.currency_id.name"/>-->
+                                                            <!--                                                                </td>-->
+                                                            <!--                                                                <td/>-->
+                                                            <!--                                                            </tr>-->
                                                             <tr>
-                                                                <td colspan="2" class="text-end pe-2">Total Amount with TAX</td>
+                                                                <td colspan="2" class="text-end pe-2">VAT</td>
                                                                 <td colspan="3" class="text-end pe-4">
                                                                     =
-                                                                    <t t-esc="o.tax_totals.get('base_amount', 0)"/>
-                                                                    <t t-esc="o.currency_id.name"/>
-                                                                </td>
-                                                                <td/>
-                                                            </tr>
-                                                            <tr>
-                                                                <td colspan="2" class="text-end pe-2">VAT/TAX</td>
-                                                                <td colspan="3" class="text-end pe-4">
-                                                                    =
-                                                                    <t t-esc="o.tax_totals.get('tax_amount', 0)"/>
+                                                                    <t t-esc="o.tax_totals.get('tax_amount', 0)" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                                                     <t t-esc="o.currency_id.name"/>
                                                                 </td>
                                                                 <td/>
                                                             </tr>
                                                             <tr>
                                                                 <td colspan="2" class="text-end pe-2">Total Amount With
-                                                                    VAT/TAX
+                                                                    VAT
                                                                 </td>
                                                                 <td colspan="3" class="text-end pe-4">
                                                                     =
-                                                                    <t t-esc="o.tax_totals.get('total_amount', 0)"/>
+                                                                    <t t-esc="o.tax_totals.get('total_amount', 0)" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                                                     <t t-esc="o.currency_id.name"/>
                                                                 </td>
                                                                 <td/>
