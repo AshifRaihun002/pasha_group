@@ -36,18 +36,18 @@
                         <!-- Header Logo and Title -->
                         <t t-set="company" t-value="docs.company_id"/>
 
-                        <div class="header" style="border: none; padding-bottom: 20px;">
-                            <table style="width: 100%; border: none; border-collapse: collapse; padding-top: 20px; margin-bottom: 10px;">
-                                <tr style="border: none;">
+                        <div class="header" style="border: none !important; padding-bottom: 20px;">
+                            <table style="width: 100%; border: none !important; border-collapse: collapse; padding-top: 20px; margin-bottom: 10px;">
+                                <tr style="border: none !important;">
                                     <!-- Company Logo -->
-                                    <td style="border: none; width: 200px; vertical-align: middle; padding-right: 25px;">
+                                    <td style="border: none !important; width: 200px; vertical-align: middle; padding-right: 25px;">
                                         <img t-if="company.logo"
                                              t-att-src="'data:image/png;base64,%s' % (company.logo.decode())"
                                              style="height: 70px; max-width: 200px; object-fit: contain;"/>
                                     </td>
                                     <!-- Company Name -->
-                                    <td style="border: none; vertical-align: middle;">
-                                        <span style="font-weight: bold; font-size: 24px;">
+                                    <td style="border: none !important; vertical-align: middle;">
+                                        <span style="font-weight: bold; font-size: 24px; border: none !important;">
                                             <t t-esc="company.name"/>
                                         </span>
                                     </td>
@@ -386,9 +386,9 @@
 
                         <div class="footer"
                              style="margin-top: 20px; font-size: 15px; border-top: 5px solid #ccc; padding-top: 10px;">
-                            <table width="100%" style="border: none;">
-                                <tr style="border: none;">
-                                    <td style="border: none;">
+                            <table width="100%" style="border: none !important;">
+                                <tr style="border: none !important;">
+                                    <td style="border: none !important;">
                                         <strong>Head Office:</strong>
                                         South Avenue Tower
                                         <br/>
@@ -396,7 +396,7 @@
                                         <br/>
                                         Gulshan-1, Dhaka 1212, Bangladesh
                                     </td>
-                                    <td style="border: none;">
+                                    <td style="border: none !important;">
                                         <strong>Factory:</strong>
                                         Plot # 1664-1672,
                                         <br/>
@@ -405,7 +405,7 @@
                                         Sreepur, Gazipur, Bangladesh
 
                                     </td>
-                                    <td style="border: none;">
+                                    <td style="border: none !important;">
                                         <strong>PH:</strong>
                                         +88 02 8835409, Fax: 8835410
                                         <br/>
