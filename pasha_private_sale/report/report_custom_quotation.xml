@@ -40,7 +40,7 @@
                             <table style="width: 100%; border: none; border-collapse: collapse; padding-top: 20px; margin-bottom: 10px;">
                                 <tr style="border: none;">
                                     <!-- Company Logo -->
-                                    <td style="border: none; width: 200px; vertical-align: middle; padding-right: 15px;">
+                                    <td style="border: none; width: 200px; vertical-align: middle; padding-right: 25px;">
                                         <img t-if="company.logo"
                                              t-att-src="'data:image/png;base64,%s' % (company.logo.decode())"
                                              style="height: 70px; max-width: 200px; object-fit: contain;"/>
