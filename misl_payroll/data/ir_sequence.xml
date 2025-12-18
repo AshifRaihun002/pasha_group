@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+<odoo>
+	<data noupdate='0'>
+
+
+		<record id="bonus_batch_seq" model="ir.sequence">
+			<field name="name">Bonus Batch</field>
+			<field name="code">bonus.batch</field>
+			<field name="prefix">SB-</field>
+			<field name="padding">5</field>
+			<field name="company_id" eval="False"/>
+		</record>
+
+		<record id="bonus_Exceptions_seq" model="ir.sequence">
+			<field name="name">Bonus Exceptions</field>
+			<field name="code">bonus.exceptions</field>
+			<field name="prefix">EXC-</field>
+			<field name="padding">5</field>
+			<field name="company_id" eval="False"/>
+		</record>
+
+
+		<record id="seq_pf" model="ir.sequence">
+            <field name="name">Provident Fund</field>
+            <field name="code">provident.fund</field>
+            <field name="prefix">PF/</field>
+            <field name="padding">7</field>
+        </record>
+
+
+		<record id="seq_tax" model="ir.sequence">
+            <field name="name">Employee Tax</field>
+            <field name="code">misl.tax</field>
+            <field name="prefix">TAX/</field>
+            <field name="padding">7</field>
+        </record>
+
+	</data>
+</odoo>

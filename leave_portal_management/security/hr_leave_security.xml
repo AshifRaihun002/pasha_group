@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record model="ir.module.category" id="module_category_holiday_portal_user">
+        <field name="name">Holiday Portal</field>
+        <field name="description">Helps you holiday Leave Requests</field>
+        <field name="sequence">1</field>
+    </record>
+
+
+    <!--    <record id="group_leave_portal_user" model="res.groups">-->
+    <!--        <field name="name">Portal Leave User</field>-->
+    <!--        <field name="category_id" ref="leave_portal_management.module_category_holiday_portal_user"/>-->
+    <!--        <field name="users" eval="[(6, ref('base.group_portal'))]"/>-->
+    <!--    </record>-->
+    <record id="group_leave_portal_user" model="res.groups">
+        <field name="name">Portal Leave User</field>
+        <field name="category_id" ref="leave_portal_management.module_category_holiday_portal_user"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <record id="rule_leave_portal_user" model="ir.rule">
+        <field name="name">Portal User Leaves</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="groups" eval="[(4, ref('leave_portal_management.group_leave_portal_user'))]"/>
+        <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_mail_activity_type_portal_user" model="ir.rule">
+        <field name="name">Portal User - Mail Activity Type</field>
+        <field name="model_id" ref="mail.model_mail_activity_type"/>
+        <field name="groups" eval="[(4, ref('leave_portal_management.group_leave_portal_user'))]"/>
+        <field name="domain_force">[]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_calender_activity_type_portal_user" model="ir.rule">
+        <field name="name">Portal User - Calender</field>
+        <field name="model_id" ref="calendar.model_calendar_event"/>
+        <field name="groups" eval="[(4, ref('leave_portal_management.group_leave_portal_user'))]"/>
+        <field name="domain_force">[]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_calender_activity_type_portal_user" model="ir.rule">
+        <field name="name">Portal User - Calender</field>
+        <field name="model_id" ref="calendar.model_calendar_attendee"/>
+        <field name="groups" eval="[(4, ref('leave_portal_management.group_leave_portal_user'))]"/>
+        <field name="domain_force">[]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_calender_activity_type_portal_user" model="ir.rule">
+        <field name="name">Portal User - mail</field>
+        <field name="model_id" ref="calendar.model_calendar_attendee"/>
+        <field name="groups" eval="[(4, ref('leave_portal_management.group_leave_portal_user'))]"/>
+        <field name="domain_force">[]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,193 @@
+<odoo>
+  <data noupdate="1">
+
+    <!-- CONFIRMATION MAIL TEMPLATE -->
+    <record id="movement_confirmation_mail" model="mail.template">
+      <field name="name">Movement: Confirmation Mail</field>
+      <field name="model_id" ref="misl_movement.model_movement_movement" />
+      <field name="subject">Movement Request Approved</field>
+      <field name="email_from">"{{ object.company_id.name }}" &lt;{{ (object.company_id.email or user.email) }}&gt;</field>
+      <field name="email_to">{{object.employee_id.work_email and '"%s" &lt;%s&gt;' % (object.employee_id.name, object.employee_id.work_email) or ''}}</field>
+      <field name="reply_to">"{{ object.company_id.name }}" &lt;{{ (object.company_id.email or user.email) }}&gt;</field>
+      <field name="body_html" type="html">
+        <div style="font-size: 15px;">
+          <t t-set="tz" t-value="object.create_uid.tz or object.create_uid.partner_id.tz or 'Asia/Dhaka'"/>
+          <p>Dear <t t-out="object.employee_id.name or ''"> Marc Demo</t>!</p>
+          <p>I am writing to inform you that your <strong t-out="ctx.get('type') or ''"> Official Movement</strong> request from <strong t-out="format_datetime(object.from_time, tz=tz, dt_format=False) or ''"> 03/27/2023 12:00:00</strong> to <strong t-out="format_datetime(object.to_time, tz=tz, dt_format=False) or ''"> 03/29/2023 20:30:00</strong> has been approved.</p>
+
+          <p>Please note that you have been granted permission to <strong t-out="ctx.get('type') or ''"> Official Movement</strong> for <strong t-out="object.movement_hours or ''">3 days (8:30:00 hours per day)</strong>. Kindly ensure that you comply with all the necessary regulations and protocols during your movement.</p>
+          <t t-set="record_url" t-value="request.httprequest.host_url + ctx.get('url', 'uurrll') + object._name"/>
+          <p>You can view the details of movement by clicking on the following link:</p>
+          <p><a class="btn btn-info" style="background-color:#2196f3;border-radius:2px;color:#ffffff;display:inline-block;font-size:14px;line-height:36px;padding:0 16px;text-align:center;text-decoration:none;white-space:nowrap;" t-att-href="record_url">View Movement</a></p>
+          <p>If you have any questions or concerns, please do not hesitate to contact us. We appreciate your dedication to our organization and hope your movement goes smoothly.</p>
+          <br />
+         Best regards,
+          <t t-if="user.signature"><br /><t t-out="user.signature" /></t>
+          <p>
+            <t t-out="object.company_id.name or ''">YourCompany</t>
+          </p>
+          <p>
+            <t t-out="object.company_id.phone or ''">+1 650-123-4567</t>
+            <t t-if="object.company_id.email"> | <a
+                t-attf-href="'mailto:%s' % {{ object.company_id.email }}"
+                style="text-decoration:none; color: #454748;"
+                t-out="object.company_id.email or ''"
+              >info@yourcompany.com</a>
+            </t>
+            <t t-if="object.company_id.website"> | <a
+                t-attf-href="'%s' % {{ object.company_id.website }}"
+                style="text-decoration:none; color: #454748;"
+                t-out="object.company_id.website or ''"
+              >http://www.example.com</a>
+            </t>
+          </p>
+        </div>
+
+      </field>
+      <field name="lang">{{ object.create_uid.partner_id.lang }}</field>
+      <field name="auto_delete" eval="True" />
+    </record>
+
+    <!-- REJECTION MAIL TEMPLATE -->
+    <record id="movement_rejection_mail" model="mail.template">
+      <field name="name">Movement: Rejection Mail</field>
+      <field name="model_id" ref="misl_movement.model_movement_movement" />
+      <field name="subject">Movement Request Rejected</field>
+      <field name="email_from">"{{ object.company_id.name }}" &lt;{{ (object.company_id.email or user.email) }}&gt;</field>
+      <field name="email_to">{{object.employee_id.work_email and '"%s" &lt;%s&gt;' % (object.employee_id.name, object.employee_id.work_email) or ''}}</field>
+      <field name="body_html" type="html">
+        <div style="font-size: 16px;">
+          <t t-set="tz" t-value="object.create_uid.tz or object.create_uid.partner_id.tz or 'Asia/Dhaka'"/>
+          <p>Dear <t t-out="object.employee_id.name or ''"> Marc Demo</t>!</p>
+          <p>We regret to inform you that your request for movement from <strong t-out="format_datetime(object.from_time, tz=tz, dt_format=False) or ''"> 03/27/2023 12:00:00</strong> to <strong t-out="format_datetime(object.to_time, tz=tz, dt_format=False) or ''"> 03/29/2023 20:30:00</strong> : <strong t-out="object.movement_hours or ''">3 days ( 8:30:00 hours per day)</strong> has been denied. We understand that this news may be disappointing, and we would like to express our sincere apologies for any inconvenience this may cause.</p>
+
+          <p>We would like to remind you that the company has a strict policy regarding <t t-out="ctx.get('type') or ''"> Official Movement</t>, and we must ensure that all employees adhere to this policy to maintain fairness and consistency within the organization.</p>
+
+          <t t-set="record_url" t-value="request.httprequest.host_url + ctx.get('url', 'uurrll') + object._name"/>
+          <p>You can view the details of movement by clicking on the following link:</p>
+          <p><a class="btn btn-info" style="background-color:#2196f3;border-radius:2px;color:#ffffff;display:inline-block;font-size:14px;line-height:36px;padding:0 16px;text-align:center;text-decoration:none;white-space:nowrap;" t-att-href="record_url">View Movement</a></p>
+          <p>We appreciate your understanding and cooperation in this matter. If you have any questions or concerns, please do not hesitate to reach out to us.</p>
+          <p>Thank you for your continued dedication to the company.</p>
+          <br/>
+         Best regards,
+          <t t-if="user.signature"><br /><t t-out="user.signature" /></t>
+          <p>
+            <t t-out="object.company_id.name or ''">YourCompany</t>
+          </p>
+          <p>
+            <t t-out="object.company_id.phone or ''">+1 650-123-4567</t>
+            <t t-if="object.company_id.email"> | <a
+                t-attf-href="'mailto:%s' % {{ object.company_id.email }}"
+                style="text-decoration:none; color: #454748;"
+                t-out="object.company_id.email or ''"
+              >info@yourcompany.com</a>
+            </t>
+            <t t-if="object.company_id.website"> | <a
+                t-attf-href="'%s' % {{ object.company_id.website }}"
+                style="text-decoration:none; color: #454748;"
+                t-out="object.company_id.website or ''"
+              >http://www.example.com</a>
+            </t>
+          </p>
+        </div>
+
+      </field>
+      <field name="lang">{{ object.create_uid.partner_id.lang }}</field>
+      <field name="auto_delete" eval="True" />
+    </record>
+
+  <!-- FINAL APPROVAL NOTIFICATION MAIL -->
+    <record id="movement_final_approved_notification_mail" model="mail.template">
+      <field name="name">Movement: Final Approved Notification Mail</field>
+      <field name="model_id" ref="misl_movement.model_movement_movement" />
+      <field name="subject">Movement Request Approved - {{object.employee_id.name}}</field>
+      <field name="email_from">"{{ object.company_id.name }}" &lt;{{ (object.company_id.email or user.email) }}&gt;</field>
+      <field name="email_to">{{object.employee_id.work_email and '"%s" &lt;%s&gt;' % (object.employee_id.name, object.employee_id.work_email) or ''}}</field>
+      <field name="body_html" type="html">
+        <div style="font-size: 15px;">
+          <t t-set="tz" t-value="object.create_uid.tz or object.create_uid.partner_id.tz or 'Asia/Dhaka'"/>
+          <p>Dear Concern!</p>
+          <p>I am writing to inform you that the <strong t-out="ctx.get('type') or ''"> Official Movement</strong> request for <strong t-out="object.employee_id.name or ''"> Marc Demo</strong> from <strong t-out="format_datetime(object.from_time, tz=tz, dt_format=False) or ''"> 03/27/2023 12:00:00</strong> to <strong t-out="format_datetime(object.to_time, tz=tz, dt_format=False) or ''"> 03/29/2023 20:30:00</strong> : <strong t-out="object.movement_hours or ''">3 days (8:30:00 hours per day)</strong> has been approved.</p>
+
+          <t t-set="record_url" t-value="request.httprequest.host_url + ctx.get('url', 'uurrll') + object._name"/>
+          <p>You can view the details of movement by clicking on the following link:</p>
+          <p><a class="btn btn-info" style="background-color:#2196f3;border-radius:2px;color:#ffffff;display:inline-block;font-size:14px;line-height:36px;padding:0 16px;text-align:center;text-decoration:none;white-space:nowrap;" t-att-href="record_url">View Movement</a></p>
+          <p>Please ensure that all the necessary records and payroll adjustments are made to reflect <t t-out="object.employee_id.name or ''"> Marc Demo</t>'s movement status.</p>
+          <br />
+         Best regards,
+          <t t-if="user.signature"><br /><t t-out="user.signature" /></t>
+          <p>
+            <t t-out="object.company_id.name or ''">YourCompany</t>
+          </p>
+          <p>
+            <t t-out="object.company_id.phone or ''">+1 650-123-4567</t>
+            <t t-if="object.company_id.email"> | <a
+                t-attf-href="'mailto:%s' % {{ object.company_id.email }}"
+                style="text-decoration:none; color: #454748;"
+                t-out="object.company_id.email or ''"
+              >info@yourcompany.com</a>
+            </t>
+            <t t-if="object.company_id.website"> | <a
+                t-attf-href="'%s' % {{ object.company_id.website }}"
+                style="text-decoration:none; color: #454748;"
+                t-out="object.company_id.website or ''"
+              >http://www.example.com</a>
+            </t>
+          </p>
+        </div>
+
+      </field>
+      <field name="lang">{{ object.create_uid.partner_id.lang }}</field>
+      <field name="auto_delete" eval="True" />
+    </record>
+
+    <!-- APPROVAL MAIL TEMPLATE -->
+    <record id="movement_approval_mail" model="mail.template">
+      <field name="name">Movement: Approval Mail</field>
+      <field name="model_id" ref="misl_movement.model_movement_movement" />
+      <field name="subject">Movement Approval Required for {{object.employee_id.name}}</field>
+      <field name="email_from">"{{ object.company_id.name }}" &lt;{{ (object.company_id.email or user.email) }}&gt;</field>
+      <field name="email_to">{{object.employee_id.work_email and '"%s" &lt;%s&gt;' % (object.employee_id.name, object.employee_id.work_email) or ''}}</field>
+      <field name="body_html" type="html">
+        <div style="font-size:16px;">
+          <t t-set="tz" t-value="object.create_uid.tz or object.create_uid.partner_id.tz or 'Asia/Dhaka'"/>
+          <p>Dear Concern!</p>
+
+          <p>I am writing to inform you that, <strong t-out="object.employee_id.name or ''"> Marc Demo</strong> has submitted a <strong t-out="ctx.get('type') or ''"> Official Movement</strong> request from <strong t-out="format_datetime(object.from_time, tz=tz, dt_format=False) or ''"> 03/27/2023 12:00:00</strong> to <strong t-out="format_datetime(object.to_time, tz=tz, dt_format=False) or ''"> 03/29/2023 20:30:00</strong> : <strong t-out="object.movement_hours or ''">3 days ( 8:30:00 hours per day)</strong>. We require your approval before we can proceed with this request (<t t-out="object.name or ''" > MOV-00103 </t>)</p>
+
+          <t t-set="record_url" t-value="request.httprequest.host_url + ctx.get('url') + object._name"/>
+          <p>You can view the details of movement by clicking on the following link:</p>
+          <p><a class="btn btn-info" style="background-color:#2196f3;border-radius:2px;color:#ffffff;display:inline-block;font-size:14px;line-height:36px;padding:0 16px;text-align:center;text-decoration:none;white-space:nowrap;" t-att-href="record_url">View Movement</a></p>
+
+          <p>We kindly request that you review this request and provide your approval or feedback. If you have any concerns or issues that we need to address regarding this request, please let us know and we will be happy to assist you.</p>
+          <p>Thank you for your cooperation in this matter.</p>
+          <br />
+           Best regards,
+          <t t-if="user.signature"><br /><t t-out="user.signature" /></t>
+          <p>
+            <t t-out="object.company_id.name or ''">YourCompany</t>
+          </p>
+          <p>
+            <t t-out="object.company_id.phone or ''">+1 650-123-4567</t>
+            <t t-if="object.company_id.email"> | <a
+                t-attf-href="'mailto:%s' % {{ object.company_id.email }}"
+                style="text-decoration:none; color: #454748;"
+                t-out="object.company_id.email or ''"
+              >info@yourcompany.com</a>
+            </t>
+            <t t-if="object.company_id.website"> | <a
+                t-attf-href="'%s' % {{ object.company_id.website }}"
+                style="text-decoration:none; color: #454748;"
+                t-out="object.company_id.website or ''"
+              >http://www.example.com</a>
+            </t>
+          </p>
+        </div>
+
+      </field>
+      <field name="lang">{{ object.create_uid.partner_id.lang }}</field>
+      <field name="auto_delete" eval="True" />
+    </record>
+
+  </data>
+</odoo>

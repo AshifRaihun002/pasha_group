@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="misl_loan_form" model="ir.ui.view">
+        <field name="name">misl.loan.form</field>
+        <field name="model">misl.loan</field>
+        <field name="arch" type="xml">
+            <form string="Request For Loan" style="text-align: left">
+                <header>
+                    <field invisible="1" name="custom_field"/>
+                    <field invisible="1" name="is_user_approver"/>
+                    <field invisible="1" name="loan_approval_type"/>
+                    <button class="btn-primary" id="button_breakdown" invisible="state not in ['draft']" name="action_breakdown" string="Generate Breakdown" type="object"/>
+                    <button class="oe_highlight" invisible="custom_field == False or state in ['submit', 'disbursed', 'approved', 'cancel']" name="action_submit" string="Submit" type="object"/>
+                    <button class="oe_highlight" invisible="state != 'submit' or is_user_approver == False" name="action_approve" string="Approve" type="object"/>
+                    <button class="oe_highlight" invisible="state != 'approved' or is_user_approver == False" name="action_disburse" string="Disburse" type="object"/>
+                    <button class="oe_highlight" invisible="state in ['draft', 'disbursed', 'cancel'] or is_user_approver == False" name="action_cancel" string="Cancel" type="object"/>
+                    <field name="state" statusbar_visible="draft,submit,approved,disbursed" widget="statusbar"/>
+                    <field domain="[('config_id.approval_type','=','employee_loan')]" name="stage_id" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <div>
+                        <group string="Employee Information">
+                            <group>
+                                <field name="employee_id" readonly="state != 'draft'" required="1"/>
+                                <field force_save="1" name="department_id" readonly="state != 'draft'"/>
+                                <field force_save="1" name="company_id" readonly="state != 'draft'"/>
+                                <field name="designation" readonly="state != 'draft'"/>
+                            </group>
+                            <group>
+                                <field name="emp_id" readonly="1"/>
+                                <field force_save="True" name="operating_unit" readonly="state != 'draft'"/>
+                            </group>
+                        </group>
+                    </div>
+                    <group string="Loan Information">
+                        <group>
+                            <field name="date" readonly="1"/>
+                            <field force_save="1" name="loan_type" readonly="state != 'draft'" required="1"/>
+                            <field force_save="True" name="guarantor" readonly="state != 'draft'" string="Guarantor"/>
+                            <field name="disbursement_date" readonly="state != 'draft'" required="1"/>
+                            <field name="loan_deduct_month" readonly="state != 'draft'" required="1"/>
+                            <field name="loan_deduct_year" readonly="state != 'draft'" required="1"/>
+                            <field force_save="1" name="limit" readonly="1"/>
+                            <field name="allow_over_limit" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field force_save="True" name="loan_amount" readonly="state != 'draft'" required="1"/>
+                            <field name="tenure" readonly="state != 'draft'" required="1"/>
+                            <field name="interest_rate" readonly="state != 'draft'"/>
+                            <field name="interest_amount" readonly="1"/>
+                            <field name="total_payable" readonly="1"/>
+                            <field name="installment_amount" readonly="1"/>
+                            <field name="total_deducted_amount" readonly="1"/>
+                            <field name="total_due_amount" readonly="1"/>
+                        </group>
+                        <separator string="Loan Installment"/>
+                        <sheet string="Loan Installment">
+                            <field name="breakdown_line" readonly="1" string="Breakdown Lines" style="width:200%">
+                                <list delete="false">
+                                    <field invisible="1" name="line_id" readonly="1"/>
+                                    <field name="serial_no" string="SI"/>
+                                    <field name="month" string="Month"/>
+                                    <field name="year" string="Year"/>
+                                    <field name="period_start"/>
+                                    <field name="period_end"/>
+                                    <field name="amount" string="Amount"/>
+                                    <field name="status" string="Status"/>
+                                </list></field>
+                        </sheet>
+                    </group>
+                    <group string="Reason for Loan">
+                        <field name="description" nolabel="1" readonly="state != 'draft'" style="width:50%;height:50%" widget="html"/>
+                    </group>
+                    <div class="o_horizontal_separator" invisible="state in ['draft', 'submit']">
+                        Accounts
+                    </div>
+                    <notebook invisible="state in ['draft', 'submit']">
+                        <page string="Account">
+                            <label for="loan_account" string="Loan Account"/>
+                            <div>
+                                <field name="loan_account" options="{'no_create_edit': True, 'no_open': True, 'no_create':True}" readonly="state not in 'approved'"/>
+                            </div>
+                            <label for="cash_account_id" string="Cash Account"/>
+                            <div>
+                                <field name="cash_account_id" options="{'no_create_edit': True, 'no_open': True, 'no_create':True}" readonly="state not in ['approved']"/>
+                            </div>
+                            <label for="journal_id" string="Journal"/>
+                            <div>
+                                <field name="journal_id" options="{'no_create_edit': True, 'no_open': True, 'no_create':True}" readonly="state not in ['approved']"/>
+                            </div>
+                        </page>
+                        <page string="Journal Information">
+                            <label for="move_id" string="Accounting Entry"/>
+                            <div>
+                                <field name="move_id"/>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter reload_on_follower="True"/>
+            </form></field>
+    </record>
+    <record id="misl_loan_tree" model="ir.ui.view">
+        <field name="name">misl.loan.tree</field>
+        <field name="model">misl.loan</field>
+        <field name="arch" type="xml">
+            <list string="Request For Loan">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="company_id"/>
+                <field name="loan_amount"/>
+                <field name="installment_amount"/>
+                <field name="total_due_amount"/>
+                <field name="state"/>
+                <field name="status"/>
+            </list></field>
+    </record>
+    <record id="action_loan" model="ir.actions.act_window">
+        <field name="name">Employee Loan</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">misl.loan</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your First Loan Request!
+            </p></field>
+    </record>
+    <menuitem id="menu_main" name="Employee Loan" sequence="50" web_icon="misl_loan,static/description/icon.png"/>
+    <menuitem action="misl_loan.action_loan" id="menu_loan" name="Loan Requests" parent="menu_main" sequence="2"/>
+</odoo>

@@ -1,0 +1,512 @@
+<odoo>
+  <data>
+    <!-- Blood Group -->
+    <record id="view_misl_bloodgroup_form" model="ir.ui.view">
+      <field name="name">misl.bloodgroup</field>
+      <field name="model">misl.bloodgroup</field>
+      <field name="arch" type="xml">
+        <form string="Employee Blood Group">
+          <sheet>
+            <group>
+              <field name="name" />
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="view_misl_bloodgroup_list" model="ir.ui.view">
+      <field name="name">misl.bloodgroup</field>
+      <field name="model">misl.bloodgroup</field>
+      <field eval="8" name="priority" />
+      <field name="arch" type="xml">
+        <list string="Employees Tags">
+          <field name="name" />
+        </list>
+      </field>
+    </record>
+
+    <record id="open_blood_group" model="ir.actions.act_window">
+      <field name="name">Blood Group</field>
+      <field name="res_model">misl.bloodgroup</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
+
+    <!-- Education -->
+    <record id="view_misl_education_list" model="ir.ui.view">
+      <field name="name">misl_education_list</field>
+      <field name="model">misl.education</field>
+      <field eval="8" name="priority" />
+      <field name="arch" type="xml">
+        <list string="Education">
+          <field name="employee_id" />
+          <field name="institute" />
+          <field name="degree" />
+          <field name="from_date" />
+          <field name="to_date" />
+        </list>
+      </field>
+    </record>
+
+    <record id="misl_education_view_form" model="ir.ui.view">
+      <field name="name">misl.education.view.form</field>
+      <field name="model">misl.education</field>
+      <field name="arch" type="xml">
+        <form string="">
+          <sheet>
+            <group>
+              <field name="self_emp" invisible="1" />
+              <field
+                name="employee_id"
+                invisible="self_emp==True"
+                style="width:30%%"
+              />
+              <field name="institute" style="width:30%%" />
+              <field name="country_id" style="width:30%%" />
+              <field name="degree" style="width:30%%" />
+            </group>
+            <group>
+              <field name="from_date" style="width:20%%" />
+              <field name="to_date" style="width:20%%" />
+              <field name="result" style="width:10%%" />
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="open_education" model="ir.actions.act_window">
+      <field name="name">Education</field>
+      <field name="res_model">misl.education</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
+
+    <!-- Referennce -->
+    <record id="misl_reference_view_form" model="ir.ui.view">
+      <field name="name">misl.reference.view.form</field>
+      <field name="model">misl.reference</field>
+      <field name="arch" type="xml">
+        <form string="">
+          <header>
+            <!-- <button name="action_submit" type="object" string="Submit" states="draft" class="oe_highlight" /> -->
+            <!-- <field name="state" widget="statusbar" /> -->
+          </header>
+          <sheet>
+            <group string="Employee Information">
+              <field name="self_emp" invisible="1" />
+              <field
+                name="employee_id"
+                invisible="self_emp==True"
+                style="width:30%%"
+              />
+              <field name="company_id" readonly='1' />
+              <field name="department_id" readonly='1' />
+              <field name="is_internal" required='1' />
+              <field name="ref_name" invisible='1' force_save="1" />
+            </group>
+
+            <group
+              invisible="is_internal==False"
+              string="Internal Reference"
+            >
+              <group>
+                <field
+                  name="ref_employee_id"
+                  string="Reference"
+                  required="is_internal!=False"
+                />
+                <field
+                  name="relation"
+                  required="is_internal!=False"
+                />
+              </group>
+              <group>
+                <field name="identification_id" readonly="1" force_save="1" />
+                <field
+                  name="old_empid"
+                  readonly="1"
+                  force_save="1"
+                  invisible="1"
+                />
+              </group>
+            </group>
+
+            <group invisible="is_internal==True" string="External Reference">
+              <group>
+                <field name="ex_name" readonly="0" force_save="1" />
+                <field name="ex_phone" readonly="0" force_save="1" />
+                <field name="ex_relation" readonly="0" force_save="1" />
+                <field name="ex_address" readonly="0" force_save="1" />
+                <!-- <field name="nid" readonly="0" force_save="1" /> -->
+              </group>
+            </group>
+
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="misl_reference_view_tree" model="ir.ui.view">
+      <field name="name">misl.reference.view.list</field>
+      <field name="model">misl.reference</field>
+      <field name="arch" type="xml">
+        <list string="Reference">
+          <field name="employee_id" />
+          <field name="ref_name" string="Reference Name" />
+          <field name="relation" />
+          <field name="ex_phone" />
+        </list>
+      </field>
+    </record>
+
+    <record id="open_reference" model="ir.actions.act_window">
+      <field name="name">Employee Reference</field>
+      <field name="res_model">misl.reference</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
+
+    <!-- Training -->
+    <record id="misl_training_view_tree" model="ir.ui.view">
+      <field name="name">misl.training.view.list</field>
+      <field name="model">misl.training</field>
+      <field name="arch" type="xml">
+        <list string="Training">
+          <field name="title" />
+          <field name="employee_id" />
+          <field name="organization" />
+          <field name="from_date" />
+          <field name="to_date" />
+        </list>
+      </field>
+    </record>
+
+    <record id="misl_training_view_form" model="ir.ui.view">
+      <field name="name">misl.training.view.form</field>
+      <field name="model">misl.training</field>
+      <field name="arch" type="xml">
+        <form string="">
+          <sheet>
+            <group>
+              <field name="title" />
+              <field name="organization" />
+              <field name="self_emp" invisible="1" />
+              <field
+                name="employee_id"
+                invisible="self_emp==True"
+                style="width:30%%"
+              />
+            </group>
+            <group>
+              <field name="from_date" />
+              <field name="to_date" />
+              <field name="duration" />
+              <field name="score" />
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="open_training" model="ir.actions.act_window">
+      <field name="name">Training</field>
+      <field name="res_model">misl.training</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
+
+    <!-- Experience -->
+    <record id="misl_work_experience_view_tree" model="ir.ui.view">
+      <field name="name">misl.work.experience.view.list</field>
+      <field name="model">misl.work.experience</field>
+      <field name="arch" type="xml">
+        <list string="Work Expreince">
+          <field name="employee_id" />
+          <field name="position" />
+          <field name="organization" />
+          <field name="from_date" />
+          <field name="to_date" />
+          <field name="duration" />
+        </list>
+      </field>
+    </record>
+
+    <record id="misl_work_experience_view_form" model="ir.ui.view">
+      <field name="name">misl.work.experience.view.form</field>
+      <field name="model">misl.work.experience</field>
+      <field name="arch" type="xml">
+        <form string="">
+          <sheet>
+            <group>
+              <field name="self_emp" invisible="1" />
+              <field
+                name="employee_id"
+                invisible="self_emp==True"
+                style="width:30%%"
+              />
+              <field name="position" />
+              <field name="department" />
+              <field name="organization" />
+            </group>
+            <group>
+              <field name="from_date" />
+              <field name="to_date" />
+              <field name="duration" />
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="open_experinces" model="ir.actions.act_window">
+      <field name="name">Work Experience</field>
+      <field name="res_model">misl.work.experience</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
+
+    <!-- Punishments -->
+    <record id="misl_punishments_view_tree" model="ir.ui.view">
+      <field name="name">misl.punishments.view.list</field>
+      <field name="model">misl.punishments</field>
+      <field name="arch" type="xml">
+        <list string="">
+          <field name="seq_name" string='Seq' />
+          <field name="employee_id" string="Employee" />
+          <field name="department_id" />
+          <field name="p_date" />
+          <field name="type_of" />
+        </list>
+      </field>
+    </record>
+
+    <record id="misl_punishments_view_form" model="ir.ui.view">
+      <field name="name">misl.punishments.view.form</field>
+      <field name="model">misl.punishments</field>
+      <field name="arch" type="xml">
+        <form string="">
+          <header>
+            <button
+              name="action_submit"
+              type="object"
+              string="Submit"
+              class="oe_highlight"
+            />
+            <field name="state" widget="statusbar" />
+          </header>
+          <sheet>
+            <div class="oe_title">
+              <h1>
+                <field name="seq_name" readonly="1" />
+              </h1>
+            </div>
+            <group string="Employee Information">
+              <group>
+                <field
+                  name="employee_id"
+                  string="Employee"
+                  required="1"
+                  readonly="state!='draft'"
+                />
+                <field name="emp_id" />
+                <field name="job_position" />
+                <field name="company_id" />
+                <field name="department_id" />
+              </group>
+              <group>
+                <field name="requester" force_save="1" />
+                <field name="p_date" readonly="1" />
+              </group>
+            </group>
+            <group>
+              <field
+                name="type_of"
+                readonly="state!='draft'"
+                options="{'horizontal': true}"
+                widget="radio"
+              />
+            </group>
+
+            <group
+              string="Reductions"
+              invisible="type_of!='financial'"
+            >
+              <group>
+                <field name="month" required="type_of=='financial'"/>
+                  <field name="year" required="type_of=='financial'"/>
+
+                  <label for="from_date" string="Period" class="font-weight-bold"/>
+                  <div class="float-left;">
+
+                      <span style="display: inline">
+                        <field name="from_date" readonly="1"/>
+                      </span>
+
+                      <span style="display: inline">   -
+                        <field name="to_date" readonly="1"/>
+                      </span>
+
+
+                  </div> <br/>
+
+                <field
+                  name="amount"
+                  readonly="state!='draft'"
+                />
+                <field
+                  name="note"
+                  string="Note"
+                  readonly="state!='draft'"
+                />
+              </group>
+              <group />
+            </group>
+
+            <group
+              string="Period"
+              invisible="type_of!='suspend'"
+            >
+              <group>
+                <field
+                  name="from_date"
+                  force_save="1"
+                  readonly="state!='draft'"
+                />
+                <field
+                  name="to_date"
+                  force_save="1"
+                  readonly="state!='draft'"
+                />
+                <field
+                  name="note"
+                  string="Note"
+                  readonly="state!='draft'"
+                />
+              </group>
+              <group />
+            </group>
+
+            <group
+              string="Period"
+              invisible="type_of!='showcase'"
+            >
+              <group>
+                <field
+                  name="from_date"
+                  readonly="state!='draft'"
+                />
+                <field
+                  name="to_date"
+                  readonly="state!='draft'"
+                />
+              </group>
+              <group>
+                <field
+                  name="note"
+                  string="Note"
+                  readonly="state!='draft'"
+                />
+              </group>
+            </group>
+
+            <group
+              string="Period"
+              invisible="type_of not in ['show_cause']"
+            >
+              <group>
+                <field
+                  name="from_date"
+                  readonly="state!='draft'"
+                />
+                <field
+                  name="to_date"
+                  readonly="state!='draft'"
+                />
+                <field
+                  name="note"
+                  string="Note"
+                  readonly="state!='draft'"
+                />
+                <field
+                  name="answer"
+                  readonly="state!='draft'"
+                />
+              </group>
+              <group />
+            </group>
+
+            <group
+              string="Note"
+              invisible="type_of not in ['warning']"
+            >
+              <group>
+                <field
+                  name="note"
+                  string="Note"
+                  readonly="state!='draft'"
+                />
+              </group>
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="open_misl_punishments" model="ir.actions.act_window">
+      <field name="name">Disciplinary Actions</field>
+      <field name="res_model">misl.punishments</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
+
+    <!-- Employee Nominee -->
+    <record id="misl_employee_nominees_view_tree" model="ir.ui.view">
+      <field name="name">misl.employee.nominee.view.list</field>
+      <field name="model">misl.employee.nominee</field>
+      <field name="arch" type="xml">
+        <list string="">
+          <field name="name" />
+          <field name="relation" />
+          <field name="percentage" />
+        </list>
+      </field>
+    </record>
+
+    <record id="misl_employee_nominee_view_form" model="ir.ui.view">
+      <field name="name">misl.employee.nominee.view.form</field>
+      <field name="model">misl.employee.nominee</field>
+      <field name="arch" type="xml">
+        <form string="">
+          <sheet>
+            <group>
+              <field name="self_emp" invisible="1" />
+              <field
+                name="employee_id"
+                invisible="self_emp == True"
+                style="width:30%"
+              />
+            </group>
+            <group>
+              <field name="name" />
+              <field name="contact" />
+              <field name="address" />
+              <field name="country_id" />
+              <field name="nid" />
+              <field name="relation" />
+              <field name="percentage" />
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="open_misl_nominee" model="ir.actions.act_window">
+      <field name="name">Employee Nominee</field>
+      <field name="res_model">misl.employee.nominee</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
+  </data>
+</odoo>

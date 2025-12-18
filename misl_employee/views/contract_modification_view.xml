@@ -1,0 +1,167 @@
+<odoo>
+  <data>
+
+    <record id="employee_contract_modifications_view_tree" model="ir.ui.view">
+      <field name="name">misl.hr.contracts.view.list</field>
+      <field name="model">misl.hr.contracts</field>
+      <field name="arch" type="xml">
+        <list string="Final Settlement">
+          <field name="name" />
+          <field name="date_requested" />
+          <field name="employee_id" />
+          <field name="operation_type" />
+          <field name="from_time" string="Effective Date" />
+          <field name="state" />
+        </list>
+      </field>
+    </record>
+
+    <record id="employee_contract_modifications_form" model="ir.ui.view">
+      <field name="name">misl.hr.contracts.view.form</field>
+      <field name="model">misl.hr.contracts</field>
+      <field name="arch" type="xml">
+        <form string="">
+          <header>
+            <button
+              name="action_submit"
+              type="object"
+              string="Confirm"
+              class="oe_highlight"
+            />
+            <field name="state" widget="statusbar" />
+          </header>
+          <sheet>
+            <div class="oe_title">
+              <h1>
+                <field name="name" readonly="1" />
+              </h1>
+            </div>
+            <group string="Employee Information">
+              <group>
+                <field name="date_requested" force_save="1" />
+                <field
+                  name="employee_id"
+                  domain="[('contract_id.state','in', ['open'])]"
+                  readonly="state!='draft'"
+                  force_save="1"
+                />
+                <field name="company_id" readonly="1" force_save="1" />
+                <field name="department_id" readonly="1" />
+              </group>
+              <group>
+                <field name="emp_id" readonly="1" force_save="1" />
+                <field
+                  name="old_empid"
+                  readonly="1"
+                  force_save="1"
+                  invisible="1"
+                />
+                <field name="emp_contract" force_save="1" invisible="1" />
+              </group>
+            </group>
+
+            <group>
+              <field
+                style="width: 20%"
+                name="operation_type"
+                readonly="state!='draft'"
+                force_save="1"
+                options="{'horizontal': true}"
+                widget="radio"
+              />
+              <field
+                name="type_of"
+                style="width: 20%"
+                readonly="state!='draft'"
+                invisible="operation_type!='amount_change'"
+                force_save="1"
+                options="{'horizontal': true}"
+                widget="radio"
+              />
+            </group>
+            <group>
+              <group
+                string="Updated Contract Terms"
+                invisible="operation_type!='amount_change'"
+              >
+                <field
+                  style="width: 45%"
+                  name="from_time"
+                  readonly="state!='draft'"
+                />
+                <field
+                  style="width: 45%"
+                  name="to_time"
+                  readonly="state!='draft'"
+                />
+                <field
+                  style="width: 45%"
+                  name="current_amount"
+                  force_save="1"
+                  readonly="1"
+                />
+                <field
+                  style="width: 45%"
+                  name="change_amount"
+                  readonly="state!='draft'"
+                  invisible="0"
+                />
+                <field style="width: 45%" name="updated_amount" />
+              </group>
+              <group
+                string="Designation"
+                invisible="operation_type!='amount_change'"
+              >
+                <field style="width: 45%" name="job_position" readonly='1' />
+                <field
+                  style="width: 45%"
+                  name="to_job_position"
+                  domain="[('company_id','=',company_id)]"
+                  readonly="state!='draft'"
+                />
+              </group>
+            </group>
+
+            <group
+              string="Operation Details"
+              invisible="operation_type=='amount_change'"
+            >
+              <field name="emp_contract" force_save="1" invisible="1" />
+              <field
+                name="from_time"
+                string="Effective Date"
+                readonly="state!='draft'"
+              />
+            </group>
+            <group>
+              <field
+                name="note"
+                readonly="state!='draft'"
+                force_save="1"
+              />
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record
+      id="employee_contract_modifications_action"
+      model="ir.actions.act_window"
+    >
+      <field name="name">Contract Modification</field>
+      <field name="res_model">misl.hr.contracts</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+      id="menu_employee_contract_modifications_action_menu"
+      name="Contract Modifications"
+      action="employee_contract_modifications_action"
+      parent="hr.menu_hr_employee_payroll"
+      groups="base.group_erp_manager,hr.group_hr_manager"
+      sequence="100"
+    />
+
+  </data>
+</odoo>

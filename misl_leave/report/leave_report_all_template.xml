@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+  <record id="employee_leave_report_format" model="report.paperformat">
+    <field name="name">Paper Format</field>
+    <field name="default" eval="True" />
+    <field name="format">A4</field>
+    <field name="orientation">Portrait</field>
+    <field name="margin_top">20</field>
+    <field name="margin_bottom">10</field>
+    <field name="margin_left">10</field>
+    <field name="margin_right">10</field>
+    <field name="header_line" eval="False" />
+    <field name="header_spacing">30</field>
+    <field name="dpi">90</field>
+  </record>
+
+
+  <record id="employee_leave_report_all_preview" model="ir.actions.report">
+    <field name="name">Preview Leave Report</field>
+    <field name="model">leave.report.all</field>
+    <field name="report_type">qweb-html</field>
+    <field name="report_name">misl_leave.leave_report_all_template</field>
+    <field name="report_file">misl_leave.leave_report_all_template</field>
+    <!--        <field name="paperformat_id" ref="misl_employee.employee_portrait"/>-->
+  </record>
+
+  <record id="employee_leave_report_print" model="ir.actions.report">
+    <field name="name">Print Leave Report</field>
+    <field name="model">leave.report.all</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">misl_leave.leave_report_all_template</field>
+    <field name="report_file">misl_leave.leave_report_all_template</field>
+    <!--        <field name="paperformat_id" ref="misl_employee.employee_portrait"/>-->
+  </record>
+
+  <template id="external_layout_modified">
+
+    <div class="header">
+      <center>
+        <div class="row">
+          <div class="col-12" t-if="o.company_id.logo">
+            <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" class="center" style="height: 50px;width: 70px" alt="Logo"/>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12" name="name" style="font-size: 15px">
+            <b><t t-esc="o.company_id.name" /></b>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12" name="street">
+            <t t-esc="o.company_id.partner_id.contact_address_complete" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12" name="phone">
+            <t t-if="o.company_id.phone">
+              <span>Phone: </span><span t-esc="o.company_id.phone"/>
+            </t>
+            <t t-if="o.company_id.fax">
+              <span style="margin-left: 4px">Fax: </span><span t-esc="o.company_id.fax"/>
+            </t>
+            <t t-if="o.company_id.email">
+              <span style="margin-left: 4px">Email: </span><span t-esc="o.company_id.email"/>
+            </t>
+
+          </div>
+        </div>
+      </center>
+    </div>
+
+
+    <div class="article o_report_layout_standard"  t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id" t-att-data-oe-lang="o and o.env.context.get('lang')">
+      <t t-call="web.address_layout"/>
+      <t t-raw="0"/>
+    </div>
+
+    <div class="footer o_standard_footer">
+      <div class="text-center" style="border-top: 1px solid black;">
+
+        <div style="font-size: 9px;">
+          <div class="row">
+            <div style="font-size: 9px;text-align: left;" class="col-4">
+              <t t-if="o.printed_by">
+                <b>Printed By:</b>
+                <span t-field="o.printed_by"/>
+              </t>
+            </div>
+
+            <div style="font-size: 9px;text-align: left;" class="col-4">
+              <t t-if="o.date_time">
+                <b>Printing Date-Time:</b>
+                <span t-field="o.date_time"/>
+              </t>
+            </div>
+
+            <div t-if="report_type == 'pdf'" class="col-4 text-muted"
+              style="font-size: 9px;text-align: right;">
+              Page:
+            <span class="page"/>
+            of
+            <span class="topage"/>
+          </div>
+        </div>
+
+      </div>
+
+
+    </div>
+  </div>
+</template>
+<template id="leave_report_all_template">
+  <t t-call="web.html_container">
+    <t t-if="not o" t-set="o" t-value="docs" />
+    <t t-call="misl_leave.external_layout_modified">
+      <b><center>Leave Report</center> </b>
+
+      <div >
+        <table style="font-size: 9px;margin: 0;padding:0;" class="table table-bordered">
+          <thead>
+
+            <tr>
+              <th class="text-center" rowspan="2"># SL</th>
+              <th class="text-center" rowspan="2">Employee ID</th>
+              <th class="text-center" rowspan="2">Employee Name</th>
+              <t t-foreach="o.leave_types" t-as="type">
+                <th name="th_lt" class="text-center" colspan="2"><t t-esc="type"/></th>
+              </t>
+
+            </tr>
+            <tr>
+              <t t-foreach="range(len(o.leave_types))" t-as="_">
+                <th class="text-center" >Used</th>
+                <th class="text-center">Remaining
+              </th>
+            </t>
+          </tr>
+        </thead>
+        <tbody>
+          <t t-set="sn" t-value="1"/>
+
+          <t t-foreach="o.rows.values()" t-as="row">
+            <tr>
+              <td><t t-esc="sn"/></td>
+              <td><t t-esc="row['emp_id']"/></td>
+              <td><t t-esc="row['name']"/></td>
+              <t t-set="leave" t-value="row['leave']"/>
+
+              <t t-foreach="sorted(leave)" t-as="l">
+                <th class="text-center"><t t-esc="leave[l]['used']"/></th>
+                <th class="text-center"><t t-esc="leave[l]['remaining']"/></th>
+              </t>
+              <t t-set="sn" t-value="sn+1"/>
+            </tr>
+          </t>
+        </tbody>
+      </table>
+    </div>
+  </t>
+</t>
+</template>
+</odoo>

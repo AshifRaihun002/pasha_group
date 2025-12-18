@@ -1,0 +1,177 @@
+<odoo>
+    <data>
+        <record id="movement_tree" model="ir.ui.view">
+            <field name="name">movement.movement.view.list</field>
+            <field name="model">movement.movement</field>
+            <field name="arch" type="xml">
+                <list string='Movement'>
+                    <field name="name"/>
+                    <field name="employee_id"/>
+                    <field name="department_id"/>
+                    <field name="company_id"/>
+                    <field name="create_date"/>
+                    <field name="from_time" string="From"/>
+                    <field name="to_time" string="To"/>
+                    <field name="movement_hours"/>
+                    <field name="type"/>
+                    <field name="stage_id"/>
+                    <field name="state"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="movement_form" model="ir.ui.view">
+            <field name="name">movement.movement.view.form</field>
+            <field name="model">movement.movement</field>
+            <field name="arch" type="xml">
+                <form string="Movement">
+                    <field name="state" invisible="1"/>
+                    <header>
+                        <field name="user_can_approve" invisible="1"/>
+
+                        <!--            <field name="is_final" invisible="1" />-->
+                        <field name="initial" invisible="1"/>
+                        <field name="state" widget="statusbar"/>
+
+                        <button string="Confirm" name="confirm" type="object"
+                                invisible=" state in ('cancel', 'approved','confirm')"/>
+
+                        <button string="Approve" invisible="state != 'confirm' or user_can_approve == False"
+                                name="approve" type="object" class="oe_highlight"/>
+
+                        <button string="Cancel" invisible="state!='confirm' or user_can_approve==False"
+                                name="action_mov_cancel" type="object" class="oe_highlight"/>
+                        <field name="stage_id" widget="statusbar" domain="[('config_id.approval_type','=','move')]"/>
+
+                        <!-- <button string="Approve" attrs="{'invisible': ['|', ('state', 'in', ['approved','draft','cancel']), ('is_final', '=', False)]}" name="final_approve" type="object" class="oe_highlight"/> -->
+                    </header>
+                    <sheet>
+
+
+                        <div class="pull-left">
+                            <label for="name"/>
+                            <h1>
+                                <field name="name" readonly="1" force_save="1"/>
+                            </h1>
+                        </div>
+
+
+                        <group>
+                            <group>
+                                <field name="admin_check_compute" invisible="1"/>
+                                <field name="employee_id" force_save='True' readonly="state!='draft'"/>
+                                <field name="emp_id" force_save='True' string="Employee Id" readonly="1"/>
+                                <field name="movement_type" invisible="1"/>
+                                <field name="job_id" force_save='True' string="Designation"/>
+                                <field name="parent_id" force_save='True' readonly="1"/>
+                            </group>
+
+
+                            <group>
+                                <field name="create_date" string="Created At" force_save='True' readonly="1"/>
+                                <field name="department_id" force_save='True' readonly="1"/>
+                                <field name="company_id" force_save='True' string="Company"/>
+                            </group>
+
+
+                        </group>
+
+                        <notebook>
+                            <page string="Movement Line">
+                                <sheet>
+                                    <group name="movement_line">
+                                        <group>
+                                            <field name="from_time" readonly="state not in ['draft']"/>
+                                            <field name="to_time" readonly="state not in ['draft']"/>
+                                            <field name="movement_hours"/>
+
+                                        </group>
+                                        <group name="movement_type">
+                                            <field name="type"/>
+                                            <field name="note" readonly="state not in ['draft']"/>
+                                        </group>
+                                    </group>
+
+                                </sheet>
+                            </page>
+                        </notebook>
+                        <chatter reload_on_follower="True"/>
+                    </sheet>
+
+
+                    <!--          <div class="oe_chatter">-->
+                    <!--            <field name="message_follower_ids" widget="mail_followers"/>-->
+                    <!--            <field name="activity_ids" widget="mail_activity"/>-->
+                    <!--            <field name="message_ids" widget="mail_thread"/>-->
+                    <!--          </div>-->
+
+                </form>
+            </field>
+        </record>
+
+        <record id="movement_search" model="ir.ui.view">
+            <field name="name">movement.search</field>
+            <field name="model">movement.movement</field>
+            <field name="arch" type="xml">
+                <search string="Search Movement">
+
+                    <field name="name" string="Movement" filter_domain="[('name','ilike', self)]"/>
+                    <field name="employee_id"/>
+                    <field name="company_id"/>
+                    <field name="emp_id"/>
+                    <separator/>
+                    <filter string="My Movement" name="my_movement" domain="[('employee_id.user_id.id', '=', uid)]"/>
+                    <separator/>
+                    <filter string="Running Movement" name="running"
+                            domain="[('from_time', '&lt;=', context_today().strftime('%Y-%m-%d 23:59:59')), ('to_time', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                    <separator/>
+                    <filter string="To Approve" name="to_approve"
+                            domain="[('to_approve', '=', True),('state', '=', 'confirm')]"/>
+                    <filter string="Approved" name="wfh" domain="[('state', '=', 'approved')]"/>
+                    <separator/>
+                    <filter string="Work From Home" name="wfh" domain="[('type', '=', 'wfh')]"/>
+                    <separator/>
+
+                    <group expand="0" string="Group By">
+                        <filter name="groupby_state" string="Status" domain="[]" context="{'group_by':'state'}"/>
+                        <filter name="groupby_stage" string="Approval State" domain="[]"
+                                context="{'group_by':'stage_id'}"/>
+                        <filter name="groupby_type" string="Movement Type" domain="[]" context="{'group_by':'type'}"/>
+                        <separator/>
+                        <filter name="employee_id" string="Employee" domain="[]" context="{'group_by':'employee_id'}"/>
+                        <filter name="department_id" string="Department" domain="[]"
+                                context="{'group_by':'department_id'}"/>
+                        <filter name="company_id" string="Company" domain="[]" context="{'group_by':'company_id'}"/>
+                    </group>
+
+                </search>
+            </field>
+        </record>
+
+
+        <record id="action_movement_request" model="ir.actions.act_window">
+            <field name="name">Movement</field>
+            <field name="res_model">movement.movement</field>
+            <field name="context">{"search_default_running":1}</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <record model="ir.actions.server" id="action_movement_approval">
+            <field name="name">Movement Approval</field>
+            <field name="model_id" ref="model_movement_movement"/>
+            <field name="binding_model_id" ref="model_movement_movement"/>
+            <field name="state">code</field>
+            <field name="code">
+                if records:
+                  records.approve()
+            </field>
+        </record>
+
+
+        <menuitem name="Movement" parent="hr_attendance.menu_hr_attendance_root" id="menu_movement"
+                  action="action_movement_request" sequence="1"/>
+        <menuitem name="Movement Approval Configuration" id="movement_approval_menu" groups="base.group_erp_manager"
+                  action="action_approval_config" sequence='20' parent="hr_attendance.menu_hr_attendance_settings"/>
+
+    </data>
+</odoo>

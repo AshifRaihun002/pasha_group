@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<odoo>
+    <record id="employee_leave_summary_tree" model="ir.ui.view">
+        <field name="name">employee_leave_summary_tree</field>
+        <field name="model">employee.leave.summary</field>
+        <field name="arch" type="xml">
+            <list string="Employee Leave Summary">
+                <field name="holiday_status_id"/>
+                <field name="allocated"/>
+                <field name="used"/>
+                <field name="remaining"/>
+            </list>
+        </field>
+    </record>
+
+</odoo>

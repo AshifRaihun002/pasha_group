@@ -1,0 +1,184 @@
+<odoo>
+    <data>
+
+        <record id="hr_contract_inherit_employee" model="ir.ui.view">
+            <field name="name">hr_contract_inherit_employee</field>
+            <field name="model">hr.contract</field>
+            <field name="inherit_id" ref="hr_contract.hr_contract_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='department_id']" position="replace"/>
+                <xpath expr="//field[@name='employee_id']" position="before">
+                    <field name="department_id"/>
+                </xpath>
+
+
+                <xpath expr="//field[@name='employee_id']" position="after">
+                    <field name="job_status"/>
+                    <field name="is_bank" force_save="1" readonly='0'/>
+
+                    <field name="probation_period_time" invisible="job_status != 'probation'"/>
+                    <field name="permanent_date_after_time" readonly="job_status == 'probation'" force_save="1"/>
+
+
+                    <!--          <field-->
+                    <!--            name="bank_name"-->
+                    <!--            required="[('is_bank', '=', True)]" invisible="[('is_bank', '!=', True)]" force_save="1"-->
+                    <!--          />-->
+                    <field
+                            name="bank_name"
+                            invisible="1"
+                            force_save="1"
+                    />
+                    <field name="bank" invisible="is_bank != True"/>
+                    <field name="bank_branch" invisible="is_bank != True"/>
+
+                    <field required="is_bank==True" invisible="is_bank!=True" name="account_no" force_save="1"/>
+                    <field name="food_bill_ded" readonly="state == 'cancel'"/>
+
+                    <field name="branch_name" invisible="1"/>
+
+                    <field
+                            name="insurance_id"
+                            invisible="is_bank!=True"
+                    />
+
+                    <field
+                            name="is_permanent"
+                            string="Permanent"
+                            invisible="0"
+                            force_save="1"
+                            readonly='1'
+                    />
+                    <field
+                            name="contract_permanent_date"
+                            invisible="1"
+                            force_save="1"
+                            readonly="1"
+                    />
+                </xpath>
+                <xpath expr="//field[@name='department_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='job_id']" position="attributes">
+                    <attribute name="readonly">1</attribute>
+                    <attribute name="force_save">1</attribute>
+                    <attribute name="string">Job Title</attribute>
+                </xpath>
+                <xpath expr="//field[@name='job_id']" position="after">
+                    <field name="designation" readonly="1" force_save="1"/>
+                </xpath>
+                <xpath expr="//page[@name='information']" position="attributes">
+
+                    <attribute name="groups">misl_employee.contract_wages_admin</attribute>
+                </xpath>
+
+                <xpath
+                        expr="//notebook/page[@name='other']//group[@name='contract_details']"
+                        position="before"
+                >
+                    <group
+                            invisible="job_status!='probation'"
+                            string="Probation Information"
+                            name="main_info"
+                    >
+                        <field
+                                name="probation_period"
+                                required="job_status=='probation'"
+                                string="Probation Months"
+                        />
+                        <field
+                                name="contract_permanent_date"
+                                string="Permanent Date"
+                                force_save="1"
+                                readonly="1"
+                        />
+                        <field
+                                name="auto_permanent"
+                                invisible="is_permanent==True"
+                        />
+
+                        <field
+                                name="leave_allocation"
+                                force_save="1"
+                                readonly="1"
+                                invisible="1"
+                        />
+                    </group>
+                    <group name="duration_group" string="Contract Terms" invisible="1">
+                        <field name="date_start"/>
+                        <label for="date_end"/>
+                        <div class="o_row">
+                            <field name="date_end" nolabel="1"/>
+                            <span class="text-muted">(If fixed-term contract)</span>
+                        </div>
+                        <field name="calendar_mismatch" invisible="1"/>
+                        <label for="resource_calendar_id"/>
+                        <div>
+                            <field
+                                    name="resource_calendar_id"
+                                    domain="[('company_id', '=', company_id)]"
+                                    required="1"
+                                    nolabel="1"
+                            />
+                            <span
+                                    invisible="calendar_mismatch==False or state!='open'"
+                                    class="fa fa-exclamation-triangle text-danger o_calendar_warning pl-3"
+                            />
+                            <span class="o_calendar_warning_tooltip text-danger">
+                                Calendar Mismatch : The employee's calendar does not match this contract's calendar.
+                                This could lead to unexpected behaviors.
+                            </span>
+                        </div>
+                    </group>
+                    <group string="Salary Information" name="salary_and_advantages"
+                           groups="misl_employee.contract_wages_admin">
+                        <label for="wage"/>
+                        <div class="o_row" name="wage">
+                            <field name="wage" nolabel="1"/>
+                            <span>/ month</span>
+                        </div>
+                    </group>
+                    <group string="Food Consume Day Count For Irregular" name="irregular_food_days" invisible="1">
+                        <label for="irregular_food_days"/>
+                        <field name="irregular_food_days" nolabel="1" readonly="food_bill_ded != 'irregular'">
+                            <div>
+                                <span>/Number Of Days</span>
+                            </div>
+                        </field>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+
+        <!-- remove create, edit, delete, duplicate, import action from kanban view -->
+        <!-- <record id="inherit_hr_contract_history_view_kanban" model="ir.ui.view"> -->
+        <!--     <field name="name">hr_contract_history_view_kanban</field> -->
+        <!--     <field name="model">hr.contract.history</field> -->
+        <!--     <field -->
+        <!--     name="inherit_id" -->
+        <!--     ref="hr_contract.hr_contract_history_view_kanban" -->
+        <!--   /> -->
+        <!--     <field name="arch" type="xml"> -->
+        <!--         <xpath expr="//kanban" position="attributes"> -->
+        <!-- <attribute name="create">0</attribute> -->
+        <!-- <attribute name="edit">0</attribute> -->
+        <!-- <attribute name="delete">0</attribute> -->
+        <!-- <attribute name="duplicate">0</attribute> -->
+        <!-- <attribute name="import">0</attribute> -->
+        <!--         </xpath> -->
+        <!--     </field> -->
+        <!-- </record> -->
+        <!---->
+
+        <menuitem
+                id="hr_contract.menu_human_resources_configuration_contract"
+                name="Contracts"
+                action="hr_contract.action_hr_contract"
+                parent="hr.menu_hr_employee_payroll"
+                groups="base.group_erp_manager,hr.group_hr_manager"
+                sequence="4"
+        />
+        <menuitem id="hr_contract.hr_menu_contract_history" active="False"/>
+    </data>
+</odoo>
