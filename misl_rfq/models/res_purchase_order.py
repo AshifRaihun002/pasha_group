@@ -226,3 +226,4 @@ class PurchaseOrderLineExt(models.Model):
     rfq_ref_id = fields.Many2one('request.for.quotation', string='RFQ ID', related='cs_id.rfq_id', store=True)
     requisition_id = fields.Many2one('requisition.master')
     requisition_line_id = fields.Many2one('requisition.product.service')
+    reason = fields.Char(string="Reason")
