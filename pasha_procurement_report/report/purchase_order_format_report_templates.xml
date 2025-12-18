@@ -169,7 +169,7 @@
                                                                     <t t-esc="line.price_subtotal"/>
                                                                 </td>
                                                                 <td>
-                                                                    <!--<t t-esc="line.remarks"/>-->
+                                                                    <t t-esc="line.reason"/>
                                                                 </td>
                                                             </tr>
 
