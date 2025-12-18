@@ -230,13 +230,26 @@ class HrContract(models.Model):
     def write(self, values):
         res = super(HrContract, self).write(values)
         for contract in self:
-            if values.get('bank') and contract.employee_id and contract.bank:
-                contract.employee_id.bank_name = contract.bank.name
-            if values.get('bank_branch_name') and contract.employee_id and contract.bank_branch_name:
-                contract.employee_id.bank_branch_name = contract.bank_branch_name.name
+            # Update bank_name in employee if bank is updated
+            if values.get('bank') and contract.employee_id:
+                if contract.bank:  # Check if bank record exists
+                    contract.employee_id.bank_name = contract.bank.name
+                else:
+                    contract.employee_id.bank_name = False  # Clear if bank is removed
+
+            # Update bank_branch_name in employee if bank_branch is updated
+            if values.get('bank_branch') and contract.employee_id:  # Changed from 'bank_branch_name' to 'bank_branch'
+                if contract.bank_branch:  # Check if bank_branch record exists
+                    contract.employee_id.bank_branch_name = contract.bank_branch.name
+                else:
+                    contract.employee_id.bank_branch_name = False
+
+            # Update job_status in employee
             if values.get('job_status') and contract.employee_id:
                 contract.employee_id.job_status = contract.job_status
-            if values.get('resource_calendar_id') and contract.employee_id and contract.resource_calendar_id:
+
+            # Update resource_calendar_id in employee
+            if values.get('resource_calendar_id') and contract.employee_id:
                 contract.employee_id.resource_calendar_id = contract.resource_calendar_id.id
         return res
 
