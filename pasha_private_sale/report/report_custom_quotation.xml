@@ -37,20 +37,22 @@
                         <t t-set="company" t-value="docs.company_id"/>
 
                         <div class="header" style="border: none; padding-bottom: 20px;">
-                            <div style="display: flex; align-items: center; gap: 15px; padding-top: 20px; margin-bottom: 10px;">
-                                <!-- Company Logo -->
-                                <div style="flex-shrink: 0;">
-                                    <img t-if="company.logo"
-                                         t-att-src="'data:image/png;base64,%s' % (company.logo.decode())"
-                                         style="height: 70px; max-width: 150px; object-fit: contain;"/>
-                                </div>
-                                <!-- Company Name -->
-                                <div style="flex-grow: 1;">
-                                    <span style="font-weight: bold; font-size: 24px; display: block;">
-                                        <t t-esc="company.name"/>
-                                    </span>
-                                </div>
-                            </div>
+                            <table style="width: 100%; border: none; border-collapse: collapse; padding-top: 20px; margin-bottom: 10px;">
+                                <tr style="border: none;">
+                                    <!-- Company Logo -->
+                                    <td style="border: none; width: 200px; vertical-align: middle; padding-right: 15px;">
+                                        <img t-if="company.logo"
+                                             t-att-src="'data:image/png;base64,%s' % (company.logo.decode())"
+                                             style="height: 70px; max-width: 200px; object-fit: contain;"/>
+                                    </td>
+                                    <!-- Company Name -->
+                                    <td style="border: none; vertical-align: middle;">
+                                        <span style="font-weight: bold; font-size: 24px;">
+                                            <t t-esc="company.name"/>
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
                         </div>
 
                         <!-- Reference and Date -->
