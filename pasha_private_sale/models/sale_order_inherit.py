@@ -15,8 +15,10 @@ class SaleOrder(models.Model):
         'sales.stage',
         string='Sales Stage',
         domain="[('is_costing', '=', True), ('is_done_stage', '=', True)] if is_tender_sale else []",
-        default=lambda self: self.env['sales.stage'].search([], order='sequence', limit=1), copy=False
+        default=lambda self: self.env['sales.stage'].search([], order='sequence', limit=1), copy=False,
+        tracking=True
     )
+    stage_history_ids = fields.One2many('sales.stage.history', 'sale_order_id', string='Stage Approval History', readonly=True)
     #
     # sales_stage_id = fields.Many2one(
     #     'sales.stage',
@@ -86,6 +88,51 @@ class SaleOrder(models.Model):
             if not order.order_line:
                 raise UserError(_("No Order Line is added. Hence, You cannot create an empty Sale Order!"))
         return True
+
+    def _create_stage_history(self, previous_stage_id=False, notes=''):
+        """Create a history record for stage change"""
+        self.ensure_one()
+        if self.sales_stage_id:
+            self.env['sales.stage.history'].create({
+                'sale_order_id': self.id,
+                'stage_id': self.sales_stage_id.id,
+                'previous_stage_id': previous_stage_id.id if previous_stage_id else False,
+                'approved_by': self.env.user.id,
+                'approve_date': fields.Datetime.now(),
+                'notes': notes,
+            })
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Override create to log initial stage"""
+        records = super(SaleOrder, self).create(vals_list)
+        for record in records:
+            if record.sales_stage_id:
+                record._create_stage_history(notes='Initial stage on order creation')
+        return records
+
+    def write(self, vals):
+        """Override write to track stage changes"""
+        # Track stage changes before write
+        stage_changes = {}
+        if 'sales_stage_id' in vals and vals.get('sales_stage_id'):
+            for record in self:
+                if record.sales_stage_id and record.sales_stage_id.id != vals['sales_stage_id']:
+                    stage_changes[record.id] = record.sales_stage_id
+
+        # Perform the write
+        res = super(SaleOrder, self).write(vals)
+
+        # Create history records after successful write
+        if 'sales_stage_id' in vals and vals.get('sales_stage_id'):
+            for record in self:
+                if record.id in stage_changes:
+                    record._create_stage_history(
+                        previous_stage_id=stage_changes[record.id],
+                        notes='Stage changed'
+                    )
+
+        return res
 
     def _get_default_intro(self):
         """Default introduction text for offer letter"""

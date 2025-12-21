@@ -36,25 +36,23 @@
                         <!-- Header Logo and Title -->
                         <t t-set="company" t-value="docs.company_id"/>
 
-                        <div class="header" style="border: none;
-                             padding-bottom: 20px;">
-                            <div style="padding-bottom: 5px; margin-bottom: 10px;
-                                 margin: auto;">
-                                <div class="row pt-5 text-start">
+                        <div class="header" style="border: none !important; padding-bottom: 20px;">
+                            <table style="width: 100%; border: none !important; border-collapse: collapse; padding-top: 20px; margin-bottom: 10px;border-color: transparent !important;">
+                                <tr style="border: none !important;">
                                     <!-- Company Logo -->
-                                    <div class="col-4 text-start">
+                                    <td style="border: none !important; width: 200px; vertical-align: middle; padding-right: 25px;">
                                         <img t-if="company.logo"
                                              t-att-src="'data:image/png;base64,%s' % (company.logo.decode())"
-                                             style="height: 70px;"/>
-                                    </div>
-                                    <div class="col-8 text-start ps-2">
-                                        <span style="text-align: center; vertical-align: middle; font-weight: bold;"
-                                              class="h2">
+                                             style="height: 70px; max-width: 200px; object-fit: contain;"/>
+                                    </td>
+                                    <!-- Company Name -->
+                                    <td style="border: none !important; vertical-align: middle;">
+                                        <span style="font-weight: bold; font-size: 24px; border: none !important;">
                                             <t t-esc="company.name"/>
                                         </span>
-                                    </div>
-                                </div>
-                            </div>
+                                    </td>
+                                </tr>
+                            </table>
                         </div>
 
                         <!-- Reference and Date -->
@@ -239,13 +237,15 @@
                         <div>
 
                             <style>
-                                tr, th, td{
+                                .table-bordered tr,
+                                .table-bordered th,
+                                .table-bordered td {
                                 border: 1px solid #000;
                                 border-collapse: collapse;
                                 padding: 5px;
                                 }
 
-                                th {
+                                .table-bordered th {
                                 background-color: #f2f2f2;
                                 }
 
@@ -386,9 +386,9 @@
 
                         <div class="footer"
                              style="margin-top: 20px; font-size: 15px; border-top: 5px solid #ccc; padding-top: 10px;">
-                            <table width="100%" style="border: none;">
-                                <tr style="border: none;">
-                                    <td style="border: none;">
+                            <table width="100%" style="border: none !important;">
+                                <tr style="border: none !important;">
+                                    <td style="border: none !important;">
                                         <strong>Head Office:</strong>
                                         South Avenue Tower
                                         <br/>
@@ -396,7 +396,7 @@
                                         <br/>
                                         Gulshan-1, Dhaka 1212, Bangladesh
                                     </td>
-                                    <td style="border: none;">
+                                    <td style="border: none !important;">
                                         <strong>Factory:</strong>
                                         Plot # 1664-1672,
                                         <br/>
@@ -405,7 +405,7 @@
                                         Sreepur, Gazipur, Bangladesh
 
                                     </td>
-                                    <td style="border: none;">
+                                    <td style="border: none !important;">
                                         <strong>PH:</strong>
                                         +88 02 8835409, Fax: 8835410
                                         <br/>

@@ -598,13 +598,6 @@ class TenderFloating(models.Model):
         for rec in self:
             rec.total_quantity = sum([line.quantity for line in rec.tender_line_ids])
 
-    # @api.depends('tender_line_ids.estimated_total_cost')
-    # def _compute_estimated_total_cost_price(self):
-    #     for rec in self:
-    #         total_price = 0.0
-    #         for line in rec.tender_line_ids:
-    #             total_price += line.estimated_total_cost
-    #         rec.estimated_total_cost_price = total_price
 
     @api.depends('tender_line_ids.actual_est_total_price')
     def _compute_actual_est_total_price(self):
@@ -743,6 +736,7 @@ class TenderFloating(models.Model):
 
         money_requisition = money_requisition_model.create([{
             'tender_ids': self.ids,
+            'bid_package_no': self.bid_package_no,
             'employee_id': self.env.user.employee_id.id if self.env.user.employee_id else False,
             'product_service_money_req_ids': [(0, 0, {
                 'tender_ids': self.ids,
@@ -829,14 +823,6 @@ class TenderFloatingLine(models.Model):
         for rec in self:
             rec.uom_id = rec.product_id.uom_id.id
 
-    # @api.onchange('quantity', 'estimated_unit_cost')
-    # def _onchange_estimated_total_cost(self):
-    #     for rec in self:
-    #         if rec.quantity and rec.estimated_unit_cost:
-    #             rec.estimated_total_cost = rec.quantity * rec.estimated_unit_cost
-    #         else:
-    #             rec.estimated_total_cost = 0.0
-
     @api.onchange('quantity', 'actual_est_unit_price')
     def _onchange_actual_est_total_price(self):
         for rec in self:
@@ -920,6 +906,10 @@ class NOALineWizard(models.Model):
         for rec in self:
             rec.delivered_qty = sum(rec.sale_order_line_ids.mapped('qty_delivered')) if rec.sale_order_line_ids else 0
 
+    @api.onchange('noa_qty', 'noa_price')
+    def _onchange_actual_est_total_price(self):
+        for rec in self:
+            rec.total_amount = rec.noa_qty * rec.noa_price or 0.0
 
 class ProductTemplate(models.Model):
     _inherit = 'product.template'

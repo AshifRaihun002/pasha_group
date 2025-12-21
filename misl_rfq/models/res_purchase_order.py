@@ -115,7 +115,7 @@ class InheritPurchaseOrder(models.Model):
     def total_amount_inwords(self):
         self.ensure_one()
         # Convert the number to words using num2words
-        amount_in_words = num2words(self.amount_untaxed, lang='en_IN')  # Use 'en_IN' for the Indian numbering system
+        amount_in_words = num2words(self.tax_totals.get('total_amount', 0), lang='en_IN')  # Use 'en_IN' for the Indian numbering system
         amount_in_words = amount_in_words.replace(',', '')
 
         # Customize the output based on your requirements
@@ -226,3 +226,4 @@ class PurchaseOrderLineExt(models.Model):
     rfq_ref_id = fields.Many2one('request.for.quotation', string='RFQ ID', related='cs_id.rfq_id', store=True)
     requisition_id = fields.Many2one('requisition.master')
     requisition_line_id = fields.Many2one('requisition.product.service')
+    reason = fields.Char(string="Reason")

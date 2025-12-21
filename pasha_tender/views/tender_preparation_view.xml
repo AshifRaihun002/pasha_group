@@ -20,7 +20,7 @@
                     <sheet>
                         <div class="oe_button_box" name="button_box">
                             <button class="oe_stat_button" name="action_view_tender" type="object"
-                                    icon="fa-file" invisible="tender_id == False"> Tender
+                                    icon="fa-money" invisible="tender_id == False"> Tender
                             </button>
                         </div>
 

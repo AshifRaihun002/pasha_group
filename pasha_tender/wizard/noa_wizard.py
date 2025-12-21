@@ -48,6 +48,7 @@ class NOAWizard(models.TransientModel):
                 'product_id': line.product_id.id,
                 'noa_qty': line.noa_qty,
                 'noa_price': line.noa_price,
+                'total_amount': line.noa_qty * line.noa_price,
             }) for line in rec.noa_line_ids]
             rec.tender_id.state = 'is_won'
             rec.tender_id.pg_amount = rec.pg_amount if rec.pg_amount else 0
