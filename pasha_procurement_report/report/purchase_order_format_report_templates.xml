@@ -174,10 +174,10 @@
                                                                     -
                                                                     <t t-esc="line.product_uom.name"/>
                                                                 </td>
-                                                                <td>
+                                                                <td class="text-end">
                                                                     <t t-esc="line.price_unit" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                                                 </td>
-                                                                <td>
+                                                                <td class="text-end">
                                                                     <t t-esc="line.price_subtotal" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                                                 </td>
                                                                 <td>
@@ -212,7 +212,6 @@
                                                                 <td colspan="3" class="text-end pe-4">
                                                                     =
                                                                     <t t-esc="o.tax_totals.get('tax_amount', 0)" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
-                                                                    <t t-esc="o.currency_id.name"/>
                                                                 </td>
                                                                 <td/>
                                                             </tr>
@@ -223,7 +222,6 @@
                                                                 <td colspan="3" class="text-end pe-4">
                                                                     =
                                                                     <t t-esc="o.tax_totals.get('total_amount', 0)" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
-                                                                    <t t-esc="o.currency_id.name"/>
                                                                 </td>
                                                                 <td/>
                                                             </tr>
