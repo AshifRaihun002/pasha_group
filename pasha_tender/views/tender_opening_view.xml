@@ -70,7 +70,7 @@
                                         <field name="nll" column_invisible="parent.type != 'power'"/>
                                         <field name="fll" column_invisible="parent.type != 'power'"/>
                                         <field name="quoted_price"/>
-                                        <field name="unit_price" column_invisible="parent.type != 'power'"/>
+                                        <field name="unit_price" column_invisible="parent.type not in ('power', 'other')"/>
                                         <field name="nl" column_invisible="parent.type != 'power'"/>
                                         <field name="fl" column_invisible="parent.type != 'power'"/>
                                         <field name="total_loss_price" column_invisible="parent.type != 'power'"/>
@@ -130,7 +130,7 @@
                                 <field name="nll" invisible="type != 'power'"/>
                                 <field name="fll" invisible="type != 'power'"/>
                                 <field name="quoted_price"/>
-                                <field name="unit_price" invisible="type != 'power'"/>
+                                <field name="unit_price" invisible="type not in ('power', 'other')"/>
                                 <field name="nl" invisible="type != 'power'"/>
                                 <field name="fl" invisible="type != 'power'"/>
 
@@ -222,6 +222,7 @@
                     <field name="product_id"/>
                     <field name="avg_elec_sell_price" optional="show"/>
                     <field name="total_qty" optional="show"/>
+                    <field name="unit_price" optional="show"/>
                     <field name="quoted_price" optional="show"/>
                     <field name="nl" optional="hide"/>
                     <field name="fl" optional="hide"/>
