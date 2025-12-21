@@ -22,6 +22,8 @@
         'views/portal_attendance_view.xml',
         'views/payslip_dashboard_icon_view.xml',
         'views/leave_dashboard_views.xml',
+        'views/employee_portal_view_from.xml',
+        'views/employee_profile_portal.xml',
         # 'views/portal_user_menu_hide.xml',
         # 'views/portal_attendance_form.xml',
     ],

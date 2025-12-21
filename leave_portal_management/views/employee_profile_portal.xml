@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="portal_my_home_employee" name="My Employee Profile" customize_show="True"
+              inherit_id="portal.portal_my_home" priority="22">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True"/>
+        </xpath>
+
+        <!-- Employee Profile Portal Entry Box -->
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/leave_portal_management/static/src/img/icons8-employee-100.png'"/>
+                <t t-set="title">Your Employee Profile</t>
+                <t t-set="url" t-value="'/my/profile'"/>
+                <t t-set="text">View and update your personal information</t>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </div>
+
+    </template>
+</odoo>

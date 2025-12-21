@@ -222,6 +222,8 @@ class HrEmployee(models.Model):
     activity_type_icon = fields.Char(groups="", compute_sudo=True)
     activity_type_id = fields.Many2one(groups="", compute_sudo=True)
     birthday = fields.Date(groups="", compute_sudo=True)
+    hourly_cost = fields.Monetary(compute='_calculate_hourly_rate', groups="hr.group_hr_user,misl_employee.contract_wages_admin")
+
 
     def _compute_all_subordinates(self):
         for employee in self:
@@ -272,18 +274,36 @@ class HrEmployee(models.Model):
             else:
                 item.tenure = 0
 
-    age = fields.Integer(string="Age", compute=compute_age, groups="hr.group_hr_user")
+    age = fields.Integer(string="Age", compute='_compute_age', groups="hr.group_hr_user")
     # 2️⃣  Read-friendly text
     tenure_pretty = fields.Char(
         string="Service Period",
         compute="_compute_tenure_pretty",
-        store=True,
+        store=False,
         groups="hr.group_hr_user",
     )
 
-    # ------------------------------------------------------------------
-    # Helpers
-    # ------------------------------------------------------------------
+    @api.depends('birthday')
+    def _compute_age(self):
+        for item in self:
+            if item.birthday:
+                today = date.today()
+                age = today.year - item.birthday.year - (
+                        (today.month, today.day) < (item.birthday.month, item.birthday.day))
+                item.age = age
+            else:
+                item.age = 0
+
+    @api.depends('emp_join_date')
+    def _compute_tenure_float(self):
+        today = fields.Date.context_today(self)
+        for rec in self:
+            if rec.emp_join_date:
+                diff = relativedelta(today, rec.emp_join_date)
+                total_months = diff.years * 12 + diff.months
+                rec.tenure = round(total_months / 12, 2)
+            else:
+                rec.tenure = 0.0
 
     @api.depends('emp_join_date')
     def _compute_tenure_pretty(self):
@@ -301,7 +321,7 @@ class HrEmployee(models.Model):
                     parts.append(_("%s Day%s") % (days, 's' if days != 1 else ''))
                 rec.tenure_pretty = ' '.join(parts)
             else:
-                rec.tenure_pretty = _("0 Day")
+                rec.tenure_pretty = _("1 Day")
 
     def update_designation(self):
         all = self.search([('job_id', '=', False)])
@@ -445,10 +465,20 @@ class HrEmployee(models.Model):
         return super(HrEmployee, self).create(vals_list)
 
 
-def assign_leave_manager(self):
-        for rec in self.search([('active', '=', True)]):
-            if rec.parent_id and rec.parent_id.user_id:
-                rec.write({'leave_manager_id': rec.parent_id.user_id.id})
+    def assign_leave_manager(self):
+            for rec in self.search([('active', '=', True)]):
+                if rec.parent_id and rec.parent_id.user_id:
+                    rec.write({'leave_manager_id': rec.parent_id.user_id.id})
+
+    @api.depends('contract_id.wage', 'contract_id.state', 'employee_type', 'resource_calendar_id.hours_per_day')
+    def _calculate_hourly_rate(self):
+        for rec in self:
+            # Check if contract is open and employee type is either employee or worker
+            if rec.contract_id and rec.contract_id.state == 'open' and rec.employee_type in ['employee', 'worker']:
+                # Calculate hourly cost: (wage/30) ÷ hours_per_day
+                rec.hourly_cost = (rec.contract_id.wage / 30) / rec.resource_calendar_id.hours_per_day if rec.resource_calendar_id.hours_per_day else 0
+            else:
+                rec.hourly_cost = 0
 
 
 class ResCompany(models.Model):
