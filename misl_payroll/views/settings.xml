@@ -4,31 +4,37 @@
         <record id="inherit_res_config_settings_view_form_payroll_custom" model="ir.ui.view">
             <field name="name">inherit.payroll.config</field>
             <field name="model">res.config.settings</field>
-            <field name="inherit_id" ref="misl_operating_unit.res_config_settings_view_form"/>
+            <field name="inherit_id" ref="hr_payroll.res_config_settings_view_form"/>
             <field name="arch" type="xml">
-                <xpath expr="//div[hasclass('app_settings_block')]" position="after">
-                    <app data-string="Payroll Settings" string="Payroll" name="misl_payroll"
-                         logo="/misl_payroll/static/description/icon.png">
+                <xpath expr="//form/app[@name='hr_payroll']" position="inside">
+                    <block>
+                        <group>
+                            <div class="w-100">
+                                <h2>Payroll Date Configuration</h2>
+                            </div>
+                        </group>
+                        <group>
 
-                        <h2>Payroll Date Configuration</h2>
-                        <div class="col-xs-12 col-md-6 o_setting_box" title="Payroll Date Configuration">
-                            <div class="o_setting_left_pane"/>
-                            <div class="o_setting_right_pane">
-                                <div>
-                                    Payroll month starts at
-                                    <field name="start_date" style="width:5%%" required="1"/>
-                                    Of
-                                    <field name="start_month" style="width:20%%" required="1"/>
-                                </div>
-                                <div>
-                                    Payroll month ends at
-                                    <field name="end_date" style="width:5%%" required="1"/>
-                                    Of
-                                    <field name="end_month" style="width:20%%" required="1"/>
+                            <div class="col-xs-12 col-md-6 o_setting_box w-100" title="Payroll Date Configuration">
+                                <div class="o_setting_left_pane"/>
+                                <div class="o_setting_right_pane">
+                                    <div>
+                                        Payroll month starts at
+                                        <field name="start_date" style="width:50%" required="1"/>
+                                        Of
+                                        <field name="start_month" style="width:50%%" required="1"/>
+                                    </div>
+                                    <div>
+                                        Payroll month ends at
+                                        <field name="end_date" style="width:50%%" required="1"/>
+                                        Of
+                                        <field name="end_month" style="width:50%%" required="1"/>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </app>
+                        </group>
+                    </block>
+
                 </xpath>
             </field>
         </record>
