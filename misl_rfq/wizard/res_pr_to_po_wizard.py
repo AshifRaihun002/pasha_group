@@ -106,8 +106,8 @@ class RFQWizardLine(models.TransientModel):
     product_uom = fields.Many2one(
         comodel_name="uom.uom", string="Unit of Measure", store=True
     )
-    price_unit = fields.Float(string="Unit Price", default=1.0)
-    price_subtotal = fields.Float(string="Subtotal")
+    price_unit = fields.Float(string="Unit Price", default=1.0, digits=(16, 4))
+    price_subtotal = fields.Float(string="Subtotal", digits=(16, 4))
     payment_type = fields.Selection(
         [
             ('cash_purchase', 'Cash Purchase'),

@@ -309,6 +309,7 @@ class LetterOfCredit(models.Model):
             lc.amount_total = sum(line.price_subtotal for line in lc.lc_lines)
 
     amount_total = fields.Float(string="Total Amount",
+                                digits=(16, 4),
                                 compute="_compute_amount_total",
                                 store=True,
                                 )
@@ -1460,8 +1461,8 @@ class LetterCreditLine(models.Model):
     )
     price_unit = fields.Float(
         string='Unit Price', required=True, digits='Product Price', readonly=False, default=0.0)
-    foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0)
-    foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0, compute='compute_foreign_currency',
+    foreign_currency = fields.Float(string='Unit Rate(Local)', digits=(16, 4), default=0.0)
+    foreign_price_subtotal = fields.Float(string='Subtotal(Local)', digits=(16, 4), default=0.0, compute='compute_foreign_currency',
                                           compute_sudo=True)
     company_currency_id = fields.Many2one(
         'res.currency',
@@ -1469,12 +1470,19 @@ class LetterCreditLine(models.Model):
         string='Currency',
         store=True
     )
+    currency_id = fields.Many2one(
+        'res.currency',
+        related='lc_id.currency_id',
+        store=True,
+        readonly=False
+    )
 
     price_subtotal = fields.Monetary(
-        compute='_compute_amount',
         string='Subtotal',
-        store=True,
-        currency_field='company_currency_id'
+        digits=(16, 4),
+        readonly=False,
+        currency_field='currency_id',
+        compute = '_compute_amount',
     )
 
     remaining_qty = fields.Float(
