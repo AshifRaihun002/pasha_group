@@ -143,6 +143,7 @@ class LCShipment(models.Model):
     )
     amount_total = fields.Float(string="Total Amount",
                                 compute="_compute_amount_total",
+                                digits=(16, 4),
                                 store=True,
                                 )
     amount_total_bdt = fields.Float(string="Total Amount BDT",
