@@ -1,0 +1,76 @@
+<odoo>
+  <data>
+
+    <menuitem
+      id="menu_misl_hr_skills_menu_2"
+      name="Informations"
+      parent="hr.menu_hr_root"
+      sequence="55"
+    />
+    <menuitem
+      id="menu_view_employee_resource"
+      parent="hr.menu_hr_employee_payroll"
+      name="Working Times"
+      action="resource.action_resource_calendar_form"
+      groups="base.group_erp_manager,hr.group_hr_manager"
+      sequence="3"
+    />
+
+    <menuitem
+      id="menu_view_employee_bloodGroup"
+      parent="misl_employee.menu_misl_hr_skills_menu_2"
+      name="Blood Group"
+      action="open_blood_group"
+      groups="base.group_erp_manager,hr.group_hr_manager"
+      sequence="3"
+    />
+    <menuitem
+      id="menu_view_employee_education"
+      name="Education"
+      action="open_education"
+      parent="misl_employee.menu_misl_hr_skills_menu_2"
+      groups="base.group_erp_manager,hr.group_hr_manager"
+      sequence="3"
+    />
+    <menuitem
+      id="menu_view_employee_reference"
+      name="Employee Reference"
+      sequence="10"
+      action="open_reference"
+      parent="misl_employee.menu_misl_hr_skills_menu_2"
+      groups="base.group_erp_manager,hr.group_hr_manager"
+    />
+    <menuitem
+      id="menu_view_employee_work_experience"
+      name="Work Experience"
+      action="open_experinces"
+      parent="misl_employee.menu_misl_hr_skills_menu_2"
+      groups="base.group_erp_manager,hr.group_hr_manager"
+      sequence="3"
+    />
+    <menuitem
+      id="menu_view_employee_training"
+      name="Trainings"
+      sequence="2"
+      action="open_training"
+      parent="misl_employee.menu_misl_hr_skills_menu_2"
+      groups="base.group_erp_manager,hr.group_hr_manager"
+    />
+    <menuitem
+      id="menu_view_employee_Nominee"
+      name="Nominee"
+      action="open_misl_nominee"
+      groups="base.group_erp_manager,hr.group_hr_manager"
+      parent="misl_employee.menu_misl_hr_skills_menu_2"
+      sequence="1"
+    />
+    <menuitem
+      id="menu_view_employee_punishments"
+      name="Disciplinary Actions"
+      action="open_misl_punishments"
+      groups="base.group_erp_manager,hr.group_hr_manager"
+      parent="hr.menu_hr_employee_payroll"
+      sequence="98"
+    />
+  </data>
+</odoo>

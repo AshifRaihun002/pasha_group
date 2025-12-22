@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="portal_my_home_menu_leave" name="Portal layout : leave menu entries"
+              inherit_id="portal.portal_breadcrumbs" priority="20">
+
+        <xpath expr="//li[hasclass('breadcrumb-item', 'ms-1')]" position="replace">
+            <t t-if="request.httprequest.path == '/leave/apply'">
+                <!--   custom breadcrumbs for next-venture: portal(leave apply page)-->
+                <nav class="navbar navbar-expand-lg flex-wrap mb-4 p-0 o_portal_navbar">
+                    <ol class="o_portal_submenu breadcrumb mb-0 flex-grow-1 px-0">
+                        <li class="breadcrumb-item ms-1 o_portal_navbar">
+                            <a href="/my/home" aria-label="Home" title="Home">
+                                <i class="fa fa-home"></i>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item ms-1 o_portal_navbar">
+                            <a href="/my/leaves" aria-label="Leave-Summary" title="Leave Summary">
+                                <i class="fas fa-house-leave">Leave Summary</i>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active">
+                            Leave Application
+                        </li>
+                    </ol>
+                </nav>
+            </t>
+            <t t-if="request.httprequest.path == '/my/leaves'">
+                <!--   custom breadcrumbs for next-venture: portal(leave summary page)-->
+                <nav class="navbar navbar-expand-lg flex-wrap mb-4 p-0 o_portal_navbar">
+                    <ol class="o_portal_submenu breadcrumb mb-0 flex-grow-1 px-0">
+                        <li class="breadcrumb-item ms-1 o_portal_navbar">
+                            <a href="/my/home" aria-label="Home" title="Home">
+                                <i class="fa fa-home"></i>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item ms-1 o_portal_navbar active">
+                            <i class="fas fa-house-leave">Leave Summary</i>
+                        </li>
+                    </ol>
+                </nav>
+            </t>
+
+            <t t-if="request.httprequest.path == '/my/attendance'">
+                <!--   custom breadcrumbs for next-venture: portal(leave summary page)-->
+                <nav class="navbar navbar-expand-lg flex-wrap mb-4 p-0 o_portal_navbar">
+                    <ol class="o_portal_submenu breadcrumb mb-0 flex-grow-1 px-0">
+                        <li class="breadcrumb-item ms-1 o_portal_navbar">
+                            <a href="/my/home" aria-label="Home" title="Home">
+                                <i class="fa fa-home"></i>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item ms-1 o_portal_navbar active">
+                            <i class="fas fa-house-leave">Attendance Summary</i>
+                        </li>
+                    </ol>
+                </nav>
+            </t>
+
+            <t t-if="request.httprequest.path == '/my/movements'">
+                <!--   custom breadcrumbs for next-venture: portal(existed movement page)-->
+                <nav class="navbar navbar-expand-lg flex-wrap mb-4 p-0 o_portal_navbar">
+                    <ol class="o_portal_submenu breadcrumb mb-0 flex-grow-1 px-0">
+                        <li class="breadcrumb-item ms-1 o_portal_navbar">
+                            <a href="/my/home" aria-label="Home" title="Home">
+                                <i class="fa fa-home"></i>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item ms-1 o_portal_navbar active">
+                            Applied Movements
+                        </li>
+                    </ol>
+                </nav>
+            </t>
+            <t t-if="request.httprequest.path == '/movements/apply'">
+                <!--   custom breadcrumbs for next-venture: portal(existed movement page)-->
+                <nav class="navbar navbar-expand-lg flex-wrap mb-4 p-0 o_portal_navbar">
+                    <ol class="o_portal_submenu breadcrumb mb-0 flex-grow-1 px-0">
+                        <li class="breadcrumb-item ms-1 o_portal_navbar">
+                            <a href="/my/home" aria-label="Home" title="Home">
+                                <i class="fa fa-home"></i>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item ms-1 o_portal_navbar">
+                            <a href="/my/movements" aria-label="My Movements" title="Movements">
+                                Applied Movements
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item ms-1 o_portal_navbar active">
+                            Request for Movements
+                        </li>
+                    </ol>
+                </nav>
+            </t>
+        </xpath>
+
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li id="portal_breadcrumbs_leave" t-if="page_name == 'leave'"
+                t-attf-class="breadcrumb-item #{'active ' if not leave_request else ''}">
+                <a t-if="leave_request" t-attf-href="/my/leaves?{{ keep_query() }}">My Leaves</a>
+                <t t-else="">My Leaves</t>
+            </li>
+            <li t-if="leave_request" class="breadcrumb-item active">
+                <span t-field="leave_request.holiday_status_id.name"/>
+                <t t-out="leave_request.name"/>
+            </li>
+        </xpath>
+    </template>
+    <template id="portal_layout" name="Portal layout: payslip menu entry" inherit_id="portal.portal_breadcrumbs"
+              priority="50">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'payslip' or payslip" class="col-lg-2"
+                t-attf-class="breadcrumb-item #{'active ' if not v else ''}">
+                <a t-if="payslip" t-attf-href="/my/payslip">Payslip</a>
+                <t t-else="">MY Leave</t>
+            </li>
+            <!--            <li t-elif="payslip" t-attf-class="breadcrumb-item #{'active ' if not payslip else ''} text-truncate col-8 col-lg-10">-->
+            <!--                <t t-esc="payslip.name"/>-->
+            <!--            </li>-->
+            <li t-if="page_name == 'my_payslip_detail'" class="breadcrumb-item active">
+                <t t-esc="payslip.name"/>
+            </li>
+        </xpath>
+    </template>
+    <template id="portal_my_home" name="Show Dashboard" customize_show="True" inherit_id="portal.portal_my_home"
+              priority="110">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-set="portal_service_category_enable" t-value="True"/>
+        </xpath>
+        <div id="portal_common_category" position="inside">
+            <div>
+                    <t t-call="portal.portal_docs_entry">
+                    <t t-set="icon" t-value="'/leave_portal_management/static/src/img/leave (2).png'"/>
+                    <t t-set="title">Leave Dashboard</t>
+                    <t t-set="url" t-value="'/my/leave'"/>
+                    <t t-set="text">Gain insights, track Payment, and manage operations seamlessly.</t>
+                    <t t-set="config_card" t-value="True"/>
+                </t>
+            </div>
+        </div>
+    </template>
+
+    <template id="portal_my_home_leave" name="My Leave Requests" customize_show="True"
+              inherit_id="portal.portal_my_home" priority="20">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True"/>
+            <t t-set="portal_alert_category_enable" t-value="True"/>
+        </xpath>
+
+        <!-- Leave Requests Alert Box -->
+        <div id="portal_alert_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="bg_color" t-value="'alert alert-info align-items-center'"/>
+                <t t-set="placeholder_count" t-value="'leave_request_count'"/>
+                <t t-set="title">Pending Leave Requests</t>
+                <t t-set="url" t-value="'/my/leaves'"/>
+                <t t-set="show_count" t-value="True"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </div>
+
+        <!-- Leave Portal Entry Box -->
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/leave_portal_management/static/src/img/house-leave (1).png'"/>
+                <t t-set="title">Your Leave Requests</t>
+                <t t-set="url" t-value="'/my/leaves'"/>
+                <t t-set="text">View, track, or apply for leave</t>
+                <t t-set="placeholder_count" t-value="'leave_request_count'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </div>
+    </template>
+
+    <!--    <template id="portal_apply_leave" name="Apply Leave">-->
+    <!--        <t t-call="portal.portal_layout">-->
+    <!--            <div class="container">-->
+    <!--                <h2>Apply for Leave</h2>-->
+    <!--                <form action="/leave/submit" method="post">-->
+    <!--                    <div class="form-group">-->
+    <!--                        <label for="leave_type">Leave Type</label>-->
+    <!--                        <select name="leave_type" required_class="form-control">-->
+    <!--                            <t t-foreach="request.env['hr.leave.type'].sudo().search([])" t-as="leave_type">-->
+    <!--                                <option t-att-value="leave_type.id" t-esc="leave_type.name"/>-->
+    <!--                            </t>-->
+    <!--                        </select>-->
+    <!--                    </div>-->
+    <!--                    <div class="form-group">-->
+    <!--                        <label for="date_from">Start Date</label>-->
+    <!--                        <input type="date" name="date_from" required_class="form-control"/>-->
+    <!--                    </div>-->
+    <!--                    <div class="form-group">-->
+    <!--                        <label for="date_to">End Date</label>-->
+    <!--                        <input type="date" name="date_to" required_class="form-control"/>-->
+    <!--                    </div>-->
+    <!--                    <button type="submit" class="btn btn-success">Submit</button>-->
+    <!--                </form>-->
+    <!--            </div>-->
+    <!--        </t>-->
+    <!--    </template>-->
+
+
+    <template id="portal_apply_leave" name="Apply Leave">
+        <t t-call="portal.portal_layout">
+            <div class="container py-5">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h2 class="mb-0">Apply for Leave</h2>
+                    </div>
+                    <div class="card-body">
+                        <form action="/leave/submit" method="post" enctype="multipart/form-data">
+                            <!-- Leave Type Selection -->
+                            <div class="form-group mb-3">
+                                <label for="leave_type" class="form-label">Leave Type</label>
+                                <select name="leave_type" class="form-control" required="1">
+                                    <option value="" disabled_selected="">Select Leave Type</option>
+                                    <t t-foreach="request.env['hr.leave.type'].sudo().search([])" t-as="leave_type">
+                                        <option t-att-value="leave_type.id" t-esc="leave_type.name"/>
+                                    </t>
+                                </select>
+                            </div>
+
+                            <!-- Start Date -->
+                            <div class="form-group mb-3">
+                                <label for="date_from" class="form-label">Start Date</label>
+                                <input type="date" name="date_from" id="date_from" class="form-control" required="0"/>
+                            </div>
+
+                            <!-- End Date -->
+                            <div class="form-group mb-3">
+                                <label for="date_to" class="form-label">End Date</label>
+                                <input type="date" name="date_to" id="date_to" class="form-control" required="0"/>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="form-group mb-3">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea name="description" id="description" class="form-control" rows="4" required="0"
+                                          placeholder="Enter Movement reason..."></textarea>
+                            </div>
+
+                            <!-- File Attachment -->
+                            <div class="form-group mb-3">
+                                <label for="attachment" class="form-label">Attachment (Optional)</label>
+                                <input type="file" name="attachment" id="attachment" class="form-control"/>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn btn-success w-100">Submit Leave Request</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!--    movements-apply-->
+    <template id="portal_apply_movements" name="Apply Movements">
+        <t t-call="portal.portal_layout">
+            <div class="container py-5">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">Apply for Movements</h4>
+                    </div>
+                    <div class="card-body">
+                        <form action="/movements/submit" method="post" enctype="multipart/form-data">
+                            <div class="form-group mb-3">
+                                <label for="movement_type" class="form-label">Movement Type</label>
+                                <select name="movement_type" id="movement_type" class="form-control" required="1">
+                                    <option value="" disabled_selected="">Select Movement Type</option>
+                                    <option value="official_movement">Official Movement</option>
+                                    <option value="personal_movement">Personal Movement</option>
+                                    <option value="wfh">Work From Home</option>
+                                </select>
+                            </div>
+
+                            <!-- Start Date -->
+                            <div class="form-group mb-3">
+                                <label for="from_time" class="form-label">Start Date</label>
+                                <!--                            <input type="date" name="from_time" id="from_time" class="form-control" required="1"/>-->
+                                <input type="datetime-local" name="from_time" id="from_time" class="form-control"
+                                       required="1"/>
+                            </div>
+
+                            <!-- End Date -->
+                            <div class="form-group mb-3">
+                                <label for="to_time" class="form-label">End Date</label>
+                                <!--                            <input type="date" name="to_time" id="to_time" class="form-control" required="1"/>-->
+                                <input type="datetime-local" name="to_time" id="to_time" class="form-control"
+                                       required="1"/>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="form-group mb-3">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea name="description" id="description" class="form-control" rows="4" required="1"
+                                          placeholder="Enter movement details..."></textarea>
+                            </div>
+
+                            <!-- File Attachment -->
+                            <!--                        <div class="form-group mb-3">-->
+                            <!--                            <label for="attachment" class="form-label">Attachment (Optional)</label>-->
+                            <!--                            <input type="file" name="attachment" id="attachment" class="form-control"/>-->
+                            <!--                        </div>-->
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn btn-success w-100">Submit Movement Request</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+</odoo>

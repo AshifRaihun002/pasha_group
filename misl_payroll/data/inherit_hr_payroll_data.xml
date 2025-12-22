@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <data noupdate="1">
+
+        <record id="hr_payroll.default_basic_salary_rule" model="hr.salary.rule">
+            <field name="amount_python_compute">result = contract.wage * 0.5</field>
+        </record>
+
+        <record id="hr_payroll.default_gross_salary_rule" model="hr.salary.rule">
+            <field name="amount_python_compute">result = contract.wage</field>
+        </record>
+
+
+        <record id="hr_payroll.default_net_salary" model="hr.salary.rule">
+            <field name="amount_python_compute">result = worked_days['PRESENT'].number_of_days and categories['BASIC'] + categories['ALW'] + categories['DED'] + categories['Other']</field>
+        </record>
+
+
+<!--        <record id="hr_payroll.hr_rule_meal" model="hr.salary.rule">-->
+<!--            <field name="amount_python_compute">result = categories.BASIC * 0.5</field>-->
+<!--        </record>-->
+        <record id="hr_rule_meal" model="hr.salary.rule">
+            <field name="name">Meal Allowance</field>
+            <field name="sequence" eval="9"/>
+            <field name="code">Meal</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = categories.BASIC * 0.5</field>
+            <field name="struct_id" ref="hr_payroll.default_structure"/>
+        </record>
+
+        <record id="hr_rule_medical" model="hr.salary.rule">
+            <field name="name">Medical Allowance</field>
+            <field name="sequence" eval="11"/>
+            <field name="code">Medical</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = worked_days.PRESENT.number_of_days and contract.wage * 0.10</field>
+            <field name="struct_id" ref="hr_payroll.default_structure"/>
+        </record>
+
+
+<!--        <record id="hr_payroll.hr_rule_medical" model="hr.salary.rule">-->
+<!--            <field name="amount_python_compute">result = worked_days.PRESENT.number_of_days and contract.wage * 0.10</field>-->
+<!--        </record>-->
+
+    </data>
+</odoo>

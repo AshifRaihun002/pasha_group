@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_res_bank_branch_tree" model="ir.ui.view">
+        <field name="name">res.bank.branch.tree</field>
+        <field name="model">res.bank.branch</field>
+        <field name="arch" type="xml">
+            <list string="Bank Branches" default_order="name">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="bank_id"/>
+                <field name="city"/>
+                <field name="state_id"/>
+                <field name="country_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+
+    <record id="view_res_bank_branch_form" model="ir.ui.view">
+        <field name="name">res.bank.branch.form</field>
+        <field name="model">res.bank.branch</field>
+        <field name="arch" type="xml">
+            <form string="Bank Branch">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="bank_id"/>
+                    </group>
+
+                    <group string="Address">
+                        <field name="street"/>
+                        <field name="street2"/>
+                        <field name="zip"/>
+                        <field name="city"/>
+                        <field name="state_id"/>
+                        <field name="country_id"/>
+                    </group>
+
+                    <group string="Contact">
+                        <field name="phone"/>
+                        <field name="email"/>
+                        <field name="active"/>
+                    </group>
+
+                    <group string="Extra">
+                        <field name="bic" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <record id="view_res_bank_branch_search" model="ir.ui.view">
+        <field name="name">res.bank.branch.search</field>
+        <field name="model">res.bank.branch</field>
+        <field name="arch" type="xml">
+            <search string="Bank Branch">
+                <field name="name" string="Branch"/>
+                <field name="code"/>
+                <field name="bank_id"/>
+                <field name="city"/>
+                <field name="state_id"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Inactive" name="inactive" domain="[('active','=',False)]"/>
+            </search>
+        </field>
+    </record>
+
+
+    <record id="action_res_bank_branch" model="ir.actions.act_window">
+        <field name="name">Bank Branches</field>
+        <field name="res_model">res.bank.branch</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create the first bank branch
+            </p>
+        </field>
+    </record>
+
+
+    <menuitem id="menu_res_bank_branch_root"
+          name="Bank Branches"
+          parent="contacts.menu_action_res_partner_bank_form"
+          action="action_res_bank_branch"
+          sequence="11"/>
+</odoo>

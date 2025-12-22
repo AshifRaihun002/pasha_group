@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="input_loan_pay" model="hr.payslip.input.type">
+        <field name="name">Loan Rule</field>
+        <field name="code">LOAN</field>
+        <field name="country_id" ref="base.bd"/>
+        <field name="struct_ids" eval="[(4, ref('misl_payroll.hr_payroll_structure_custom_employee_salary'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,49 @@
+<odoo>
+    <data>
+        <!-- <record id="group_hradmin_manager" model="res.groups"> -->
+        <!--   <field name="name">HR-Admin</field> -->
+        <!--   <field -->
+        <!--     name="category_id" -->
+        <!--     ref="base.module_category_human_resources_employees" -->
+        <!--   /> -->
+        <!-- </record> -->
+
+        <!-- <record id="group_hraccounts" model="res.groups"> -->
+        <!--   <field name="name">HR-Accounts</field> -->
+        <!--   <field -->
+        <!--     name="category_id" -->
+        <!--     ref="base.module_category_human_resources_employees" -->
+        <!--   /> -->
+        <!-- </record> -->
+        <!---->
+        <!-- <record id="misl_employee_group_manager" model="res.groups"> -->
+        <!--   <field name="name">HR-Manager</field> -->
+        <!--   <field -->
+        <!--     name="category_id" -->
+        <!--     ref="base.module_category_human_resources_employees" -->
+        <!--   /> -->
+        <!-- </record> -->
+        <!---->
+        <!-- <record id="group_IT" model="res.groups"> -->
+        <!--   <field name="name">HR-IT Dept</field> -->
+        <!--   <field -->
+        <!--     name="category_id" -->
+        <!--     ref="base.module_category_human_resources_employees" -->
+        <!--   /> -->
+        <!-- </record> -->
+
+        <record id="contract_wages_admin" model="res.groups">
+            <field name="name">Contract Wages Admin</field>
+            <field name="category_id" ref="base.module_category_human_resources_employees"/>
+            <field name="comment">The Admin Contract Wages</field>
+        </record>
+        <record id="group_hr_employee" model="res.groups">
+            <field name="name">Employee</field>
+            <field name="category_id" ref="base.module_category_human_resources_employees"/>
+            <field name="comment">Regular Employee</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+
+    </data>
+</odoo>

@@ -1,0 +1,112 @@
+from odoo import http
+from odoo.http import request
+from datetime import datetime
+import base64
+
+
+class PortalLeave(http.Controller):
+
+    @http.route(['/my/leaves', '/my/leave'], type='http', auth='user', website=True)
+    def my_leaves(self, **kwargs):
+        user = request.env.user
+        leaves = request.env['hr.leave'].sudo().search([
+            ('employee_id.user_id', '=', user.id)
+        ])
+
+        employee = request.env['hr.employee'].sudo().search([('user_id', '=', user.id)], limit=1)
+        if not employee:
+            return request.render('leave_portal_management.portal_my_leaves', {
+                'leaves': [],
+                'leave_summary': [],
+            })
+
+        # Date range: entire year
+        current_year = datetime.today().year
+        allocation_date_from = f"{current_year}-01-01"
+        allocation_date_to = f"{current_year}-12-31"
+
+        leave_summary_data = request.env['employee.leave.summary'].sudo().get_leave_summary(
+            employee=employee,
+            allocation_date_from=allocation_date_from,
+            allocation_date_to=allocation_date_to
+        )
+
+        return request.render('leave_portal_management.portal_my_leaves', {
+            'leaves': leaves,
+            'leave_summary': list(leave_summary_data['leave'].values()),  # ✅ Always up to date
+        })
+
+    @http.route(['/leave/apply'], type='http', auth='user', website=True, csrf=False)
+    def apply_leave(self, **kwargs):
+        """Render the leave application form"""
+        return request.render('leave_portal_management.portal_apply_leave')
+
+    @http.route(['/leave/submit'], type='http', auth='user', methods=['POST'], website=True, csrf=False)
+    def submit_leave(self, **post):
+        """Handle leave application submission"""
+        employee = request.env['hr.employee'].sudo().search([('user_id', '=', request.env.user.id)], limit=1)
+        if not employee:
+            return request.redirect('/my/leaves')
+
+        # Convert string dates to actual datetime
+        try:
+            date_from = datetime.strptime(post.get('date_from'), '%Y-%m-%d')
+            date_to = datetime.strptime(post.get('date_to'), '%Y-%m-%d')
+            print('sss', date_from, date_to)
+            if date_to < date_from:
+                return request.render("leave_portal_management.portal_apply_leave", {
+                    'error': "End date cannot be before start date!"
+                })
+        except ValueError:
+            return request.render("leave_portal_management.portal_apply_leave", {
+                'error': "Invalid date format!"
+            })
+
+        # Get description field
+        description = post.get('description', '')
+
+        # Leave request values
+        leave_values = {
+            'employee_id': employee.id,
+            'holiday_status_id': int(post.get('leave_type')),
+            'request_date_from': date_from,
+            'request_date_to': date_to,
+            'state': 'confirm',
+            'name': description,
+        }
+
+        leave_request = request.env['hr.leave'].sudo().create(leave_values)
+
+        # Handle file attachment (if provided)
+        file = request.httprequest.files.get('attachment')  # ✅ Corrected this line
+        if file:
+            attachment_values = {
+                'name': file.filename,
+                'res_model': 'hr.leave',
+                'res_id': leave_request.id,
+                'type': 'binary',
+                'datas': base64.b64encode(file.read()).decode('utf-8'),
+                'mimetype': file.content_type,
+            }
+            request.env['ir.attachment'].sudo().create(attachment_values)
+
+        # Send email notification if the leave was created
+        if leave_request:
+            try:
+                approval_template = request.env.ref("misl_leave.leave_approval_email_template").sudo()
+                if approval_template:
+                    approval_template.send_mail(leave_request.id, force_send=True)
+            except Exception as e:
+                # Log or silently handle the failure if template not found or other issue
+                request.env['ir.logging'].sudo().create({
+                    'name': 'Leave Submission',
+                    'type': 'server',
+                    'level': 'warning',
+                    'message': f'Failed to send email: {str(e)}',
+                    'path': 'leave_portal',
+                    'func': 'submit_leave',
+                    'line': 0,
+                })
+
+            # Redirect back to leave list after submission
+        return request.redirect('/my/leaves')

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="employee_wise_leave_report_wizard_view" model="ir.ui.view">
+        <field name="name">employee.wise.leave.report.wizard</field>
+        <field name="model">employee.wise.leave.report</field>
+        <field name="arch" type="xml">
+            <form string="Employee Wise Leave Balance Status Report">
+                <group>
+                    <group name="left">
+                        <field name="company_id"/>
+                        <field name="department_id"/>
+                        <field name="section_id"/>
+                    </group>
+                    <group name="right">
+                        <field name="employee_id"/>
+                        <field name="start_date" string="From Date"/>
+                        <field name="end_date" string="To Date"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="preview_pdf" string="Generate Report" type="object" class="oe_highlight"/>
+                    <button string="Cancel" class="oe_link" special="cancel"/>
+                </footer>
+
+            </form>
+        </field>
+    </record>
+
+    <record id="employee_wise_leave_report_wizard_action" model="ir.actions.act_window">
+        <field name="name">Employee Wise Leave Report</field>
+        <field name="res_model">employee.wise.leave.report</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="employee_wise_leave_report_wizard_view"/>
+        <field name="target">new</field>
+    </record>
+<!--    <menuitem id="menu_leave_report_all_parent" name="Report" parent="hr.menu_hr_root"-->
+<!--              sequence="70" />-->
+    <menuitem id="menu_employee_wise_leave_report" name="Employee Wise Leave Summary"
+              action="employee_wise_leave_report_wizard_action" parent="hr_holidays.menu_hr_holidays_report"
+              sequence="80"/>
+
+</odoo>

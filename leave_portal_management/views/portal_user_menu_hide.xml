@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Remove the sale module's portal_client_category -->
+    <template id="portal_my_home_sale_hide"
+              name="Portal Home without Orders"
+              inherit_id="sale.portal_my_home_sale"
+              priority="30">
+
+        <!-- Simply remove the div with id portal_client_category -->
+        <!-- Note: Do not include [@position='inside'] in the XPath -->
+        <xpath expr="//div[@id='portal_client_category']" position="replace">
+            <!-- Empty content to remove it -->
+        </xpath>
+
+    </template>
+
+</odoo>

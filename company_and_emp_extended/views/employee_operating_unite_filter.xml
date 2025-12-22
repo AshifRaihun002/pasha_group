@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="operating_unit_search_panel" model="ir.ui.view">
+        <field name="name">hr.employee.operating.search.panel.view</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+
+
+            <xpath expr="//searchpanel/field[@name='department_id']" position="before">
+                <field name="operating_unit_id" string="Operating Units" icon="fa-star" enable_counters="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

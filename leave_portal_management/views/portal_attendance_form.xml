@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="portal_my_home_attendance" name="My Attendance Punch" customize_show="True"
+              inherit_id="portal.portal_my_home" priority="21">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True"/>
+            <t t-set="portal_alert_category_enable" t-value="True"/>
+        </xpath>
+
+        <!-- Attendance Punch's Alert Box -->
+        <!--        <div id="portal_alert_category" position="inside">-->
+        <!--            <t t-call="portal.portal_docs_entry">-->
+        <!--                <t t-set="bg_color" t-value="'alert alert-info align-items-center'"/>-->
+        <!--                <t t-set="placeholder_count" t-value="'attendance_entry_count'"/>-->
+        <!--                <t t-set="title">Pending Attendance Requests</t>-->
+        <!--                <t t-set="url" t-value="'/my/attendance'"/>-->
+        <!--                <t t-set="show_count" t-value="True"/>-->
+        <!--                <t t-set="config_card" t-value="True"/>-->
+        <!--            </t>-->
+        <!--        </div>-->
+
+        <!-- Attendance Portal Entry Box -->
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/leave_portal_management/static/src/img/attendance.png'"/>
+                <t t-set="title">Your Attendance Records</t>
+                <t t-set="url" t-value="'/my/attendance'"/>
+<!--                <t t-set="url" t-value="'/my/fetched_attendance'"/>-->
+                <t t-set="text">View, track, or provide attendance</t>
+                <t t-set="placeholder_count" t-value="'attendance_entry_count'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </div>
+
+        <!-- Movements Portal Entry Box -->
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/leave_portal_management/static/src/img/mobility (1).png'"/>
+                <t t-set="title">Your Movements Records</t>
+                <t t-set="url" t-value="'/my/movements'"/>
+                <t t-set="text">View, track, and justify Movements</t>
+                <t t-set="placeholder_count" t-value="'movement_entry_count'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </div>
+
+    </template>
+
+    <template id="portal_fetch_attendance" name="Fetch Attendance">
+        <t t-call="portal.portal_layout">
+            <div class="container py-5">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Fetch Attendance</h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="/my/fetched_attendance" method="post" enctype="multipart/form-data">
+                            <!-- Start Date -->
+                            <div class="form-group mb-3">
+                                <label for="date_from" class="form-label">Start Date</label>
+                                <input type="date" name="date_from" id="date_from" class="form-control" required="0"/>
+                            </div>
+
+                            <!-- End Date -->
+                            <div class="form-group mb-3">
+                                <label for="date_to" class="form-label">End Date</label>
+                                <input type="date" name="date_to" id="date_to" class="form-control" required="0"/>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn btn-success w-100">View Attendance</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

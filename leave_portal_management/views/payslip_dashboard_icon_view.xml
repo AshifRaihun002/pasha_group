@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="payslip_portal_my_home" name="My Payslip Dashboard" customize_show="True"
+              inherit_id="portal.portal_my_home" priority="22">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True"/>
+            <t t-set="portal_alert_category_enable" t-value="True"/>
+        </xpath>
+
+        <!-- Payslip of Portal User View Box-->
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/leave_portal_management/static/src/img/payslip_ico.svg'"/>
+                <t t-set="title">Your Payslip Records</t>
+                <t t-set="text">View, Track or See detailed payslip</t>
+                <t t-set="url" t-value="'/my/payslip'"/>
+<!--                <t t-set="placeholder_count" t-value="'payslip_generation_count'"/>-->
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </div>
+    </template>
+</odoo>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="portal_my_leaves" name="Portal My Leaves">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'my_leaves'"/>
+            <div class="container">
+                <h2>My Leave Requests</h2>
+                <t t-if="leaves">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Leave Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="leaves" t-as="leave">
+                                <tr>
+                                    <td t-esc="leave.holiday_status_id.name"/>
+                                    <td t-esc="leave.date_from"/>
+                                    <td t-esc="leave.date_to"/>
+                                    <td t-esc="leave.state"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <t t-if="leave_summary">
+
+                        <t t-if="leave_summary">
+                            <h3>Leave Summary</h3>
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Leave Type</th>
+                                        <th>Allocated</th>
+                                        <th>Taken</th>
+                                        <th>Remaining</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="leave_summary" t-as="summary">
+                                        <tr>
+                                            <td>
+                                                <t t-esc="summary['name']"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="summary['allocate']"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="summary['used']"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="summary['remaining']"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+
+                    </t>
+                </t>
+                <t t-else="">
+                    <p>No leave requests found.</p>
+                </t>
+                <a href="/leave/apply" class="btn btn-primary">Apply for Leave</a>
+
+                <!--                <h3 class="text-center text-success">Leave Summary (Pie Chart)</h3>-->
+                <!--                <div class="leave-chart-container bg-danger">-->
+                <!--                    <canvas id="leavePieChart" class=" bg-warning"></canvas>-->
+                <!--                </div>-->
+
+                <!-- Include Chart.js from CDN -->
+                <!--                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
+                <!--                <script type="text/javascript" src="/leave_portal_management/static/src/js/leave_pie_chart.js"></script>-->
+            </div>
+        </t>
+    </template>
+
+    <!--    <template id="LeavePieChart" name="Leave Pie Chart">-->
+    <!--        <t t-component="LeavePieChart"/>-->
+    <!--    </template>-->
+</odoo>

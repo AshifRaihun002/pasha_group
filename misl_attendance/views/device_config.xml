@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="device_config_view_form" model="ir.ui.view">
+    <field name="name">device.config.form</field>
+    <field name="model">device.config</field>
+    <field name="arch" type="xml">
+      <form string="Biometric Device">
+        <field name="device_status" invisible="1" />
+        <sheet>
+          <div name="button_box" class="oe_button_box">
+            <button id="device_status_button" class="oe_stat_button" disabled="1" invisible="[('device_ip', '=', '')]" >
+              <div role="img" class="fa fa-fw fa-circle text-success o_button_icon" invisible="[('device_status','!=','online')]" aria-label="Online" title="Online" />
+              <div role="img" class="fa fa-fw fa-circle text-danger o_button_icon" invisible="[('device_status','!=','offline')]" aria-label="Offline" title="Offline" />
+            </button>
+          </div>
+
+          <div class="oe_title">
+            <label for="device_ip" />
+            <h1>
+              <field name="device_ip" placeholder="Device IP" class="mr-4"/>
+              <field name="location" />
+            </h1>
+          </div>
+          <group>
+            <group>
+              <field name="device_port" />
+              <field name="cron_id" />
+              <button name="pull_from_device" type="object" class="oe_highlight" string="Sync Data" />
+            </group>
+            <group>
+              <field name="prev_day"/>
+            </group>
+          </group>
+
+          <group>
+            <group>
+              <field name="tz" />
+            </group>
+            <group>
+              <field name="password" password="True" />
+            </group>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="device_config_view_tree" model="ir.ui.view">
+    <field name="name">device.config.list</field>
+    <field name="model">device.config</field>
+    <field name="arch" type="xml">
+      <list string="Biometric Machine">
+        <field name="device_ip" />
+        <field name="device_port" />
+        <field name="location" />
+        <field name="company_id" groups="base.group_multi_company" />
+        <field name="password" password="True" />
+        <field name="cron_id" />
+        <field name="tz" />
+        <field name="last_online" />
+        <field name="device_status" />
+        <button name="pull_from_device" type="object" class="oe_highlight" string="Sync Data" />
+      </list>
+    </field>
+  </record>
+
+  <record id="device_config_view_kanban" model="ir.ui.view">
+    <field name="name">device.config.kanban</field>
+    <field name="model">device.config</field>
+    <field name="priority">10</field>
+    <field name="arch" type="xml">
+      <kanban class="o_device_config_kanban">
+        <field name="id" />
+        <field name="device_status" />
+        <field name="location" />
+
+        <card>
+            <div class="oe_kanban_global_click o_kanban_record_has_image_fill o_hr_kanban_record" >
+              <!-- <field name="hr_employee.image_128" widget="image" class="o_kanban_image_fill_left o_hr_rounded_circle" options="{'zoom': true, 'background': true, 'preventClicks': false}"/> -->
+
+              <div class="oe_kanban_details">
+                <div class="o_kanban_record_top">
+                  <div class="o_kanban_record_headings">
+                    <strong class="o_kanban_record_title">
+                      <div class="float-right" t-if="record.device_status.raw_value == 'online'" >
+                        <span class="fa fa-circle text-success" role="img" aria-label="Online" title="Device Online" name="presence_present" />
+                      </div>
+                      <div class="float-right" t-if="record.device_status.raw_value == 'offline'" >
+                        <span class="fa fa-circle text-danger" role="img" aria-label="Offline" title="Device Offline" name="presence_absent" />
+                      </div>
+
+                      <h2>
+                        <field name="device_ip" placeholder="Device IP" />
+                      </h2>
+                    </strong>
+                    <span t-if="record.device_port" class="o_kanban_record_subtitle">
+                      <field name="device_port" />
+                    </span>
+                    <span t-if="record.location" class="o_kanban_record_subtitle">
+                      <field name="location" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+        </card>
+      </kanban>
+    </field>
+  </record>
+
+  <record id="device_config_action_window" model="ir.actions.act_window">
+    <field name="name">Device Configuration</field>
+    <field name="res_model">device.config</field>
+    <field name="view_mode">list,form,kanban</field>
+  </record>
+
+  <menuitem
+    id="device_config_menu"
+    parent="hr_attendance.menu_hr_attendance_settings"
+    name="Device Configuration"
+    action="device_config_action_window"
+    sequence="20"
+    groups="hr.group_hr_user"
+    />
+</odoo>
