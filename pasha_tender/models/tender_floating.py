@@ -5,6 +5,49 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
 
 
+class HrExpense(models.Model):
+    _inherit = 'hr.expense'
+
+    tender_floating_id = fields.Many2one('tender.floating', string='Tender Floating')
+    money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition')
+
+    def action_submit_expenses(self):
+        money_requisition_ids = {exp.id: exp.money_requisition_id.id for exp in self if exp.money_requisition_id}
+
+        # Call parent method to submit expenses and create sheet
+        res = super(HrExpense, self).action_submit_expenses()
+
+        if money_requisition_ids and isinstance(res, dict) and res.get('res_id'):
+            sheet = self.env['hr.expense.sheet'].browse(res['res_id'])
+            if sheet.exists():
+                sheet.write({
+                    'money_requisition_id': money_requisition_ids.get(self[0].id, False)
+                })
+
+        return res
+
+class PaymentRegisterInherit(models.TransientModel):
+    _inherit = 'account.payment.register'
+
+    has_tender_record = fields.Boolean(string='Has Tender Record', default=False)
+
+
+
+class HrExpenseSheet(models.Model):
+    _inherit = 'hr.expense.sheet'
+    tender_floating_id = fields.Many2one('tender.floating', string='Tender Floating')
+    money_requisition_id = fields.Many2one('money.requisition', string='Money Requisition')
+
+    def action_register_payment(self):
+        res = super(HrExpenseSheet, self).action_register_payment()
+        if self.money_requisition_id:
+            res['context'].update({
+                'default_all_money_requisitions_ids': [(6, 0, [self.money_requisition_id.id])],
+                'default_has_tender_record': True,
+                'default_adjust_with_IOU': True if self.money_requisition_id else False
+            })
+        return res
+
 class TenderFloating(models.Model):
     _name = 'tender.floating'
     _description = 'Tender Floating Information'
@@ -32,6 +75,40 @@ class TenderFloating(models.Model):
     source_of_fund = fields.Char(string='Source of Fund', tracking=True)
     submission_datetime = fields.Datetime(string='Submission Date & Time', tracking=True)
     tender_name = fields.Char(string='Tender Name', tracking=True)
+    expense_count = fields.Integer(compute='_compute_expense_count', string='Expenses')
+
+    def _compute_expense_count(self):
+        for record in self:
+            record.expense_count = self.env['hr.expense.sheet'].search_count([
+                ('expense_line_ids.tender_floating_id', '=', record.id)
+            ])
+
+    def action_view_expenses(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('hr_expense.action_hr_expense_sheet_all')
+        action['domain'] = [('expense_line_ids.tender_floating_id', '=', self.id)]
+
+        action['context'] = {
+            'default_tender_floating_id': self.id,
+            'default_employee_id': self.env.user.employee_id.id,
+            'default_company_id': self.company_id.id,
+            'search_default_group_by_sheet': 1,
+            'search_default_my_expenses': 1,
+        }
+
+        if self.expense_count > 0:
+            expense_sheet = self.env['hr.expense.sheet'].search(
+                [('expense_line_ids.tender_floating_id', '=', self.id)],
+                limit=1
+            )
+            if expense_sheet:
+                # Use the form view from the action if available, otherwise use the default
+                form_view = self.env.ref('hr_expense.hr_expense_sheet_view_form', raise_if_not_found=False)
+                if form_view:
+                    action['views'] = [(form_view.id, 'form')]
+                action['res_id'] = expense_sheet.id
+
+        return action
     state = fields.Selection([
         ('draft', 'Draft'),
         ('confirmed', 'Confirmed'),
@@ -768,6 +845,30 @@ class TenderFloating(models.Model):
             'view_id': self.env.ref('misl_money_requisition.money_requisition_master_form').id,
             'domain': [('id', '=', money_requisition.id)],
             'target': 'main',
+        }
+
+    def create_expense(self):
+        self.ensure_one()
+        # if not self.employee_id:
+        #     raise UserError(_("Please set an employee for this tender."))
+
+        expense = self.env['hr.expense'].create({
+            'name': f'Expense for {self.name}',
+            'employee_id': self.env.user.employee_id.id if self.env.user.employee_id else False,
+            'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+            'quantity': 1,
+            'total_amount_currency': sum([rec.actual_est_total_price for rec in self.tender_line_ids if rec.actual_est_total_price > 0 ]) if self.tender_line_ids else 0,
+            'tender_floating_id': self.id,
+        })
+
+        # Return action to open the created expense
+        return {
+            'name': _('Expense'),
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'hr.expense',
+            'res_id': expense.id,
+            'target': 'current',
         }
 
     @api.model_create_multi

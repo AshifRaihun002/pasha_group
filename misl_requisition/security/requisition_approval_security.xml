@@ -27,14 +27,14 @@
 
         <!--  SR Requisition Viewer/Editor -->
         <record id="misl_requisition_viewer_editor" model="res.groups">
-            <field name="name">All SR Requisition Viewer/Editor</field>
+            <field name="name">All SR Requisition Viewer,Editor</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
             <field name="implied_ids" eval="[(4, ref('misl_requisition_reader'))]"/>
         </record>
 
         <!--  PR Requisition Viewer/Editor -->
         <record id="misl_requisition_pr_viewer_editor" model="res.groups">
-            <field name="name">All PR Requisition Viewer/Editor</field>
+            <field name="name">All PR Requisition Viewer,Editor</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
             <field name="implied_ids" eval="[(4, ref('misl_requisition_pr_reader'))]"/>
         </record>

@@ -22,6 +22,7 @@
             <field name="category_id" ref="misl_requisition.module_category_requisition_master"/>
         </record>
 
+
         <record id="misl_requisition.misl_requisition_all" model="res.groups">
             <field name="implied_ids" eval="[(4, ref('misl_money_requisition.misl_money_requisitions'))]"/>
         </record>
@@ -58,5 +59,22 @@
         </record>
         <!-- money requisition security (ends) -->
 
+
+        <record id="misl_money_requisition.group_capability_read" model="res.groups">
+            <field name="name">Own Access - Money Requisition</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
+        </record>
+
+        <record id="manager_group_access_capability" model="res.groups">
+            <field name="name">Own + Subordinate Access - Money Requisition</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
+            <field name="implied_ids" eval="[(4, ref('misl_money_requisition.group_capability_read'))]"/>
+        </record>
+
+        <record id="misl_money_requisition.group_capability_admin" model="res.groups">
+            <field name="name">Admin Access - Money Requisition</field>
+            <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
+            <field name="implied_ids" eval="[(4, ref('misl_money_requisition.manager_group_access_capability'))]"/>
+        </record>
     </data>
 </odoo>

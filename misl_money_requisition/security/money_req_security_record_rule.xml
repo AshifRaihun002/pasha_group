@@ -2,26 +2,77 @@
 <odoo>
     <data>
         <!--   MR  Requisition Viewer(Reader Only) -->
-        <record id="requisition_money_read_use_only" model="ir.rule">
-            <field name="name">Requisition Money Read-Only</field>
+        <!--        <record id="requisition_money_read_use_only" model="ir.rule">-->
+        <!--            <field name="name">Requisition Money Read-Only</field>-->
+        <!--            <field name="model_id" ref="misl_money_requisition.model_money_requisition"/>-->
+        <!--            <field name="groups" eval="[(4, ref('misl_money_requisition.group_capability_read'))]"/>-->
+        <!--            <field name="domain_force">[(1, '=', 1)]</field>-->
+        <!--            <field name="perm_read" eval="1"/>-->
+        <!--            <field name="perm_write" eval="0"/>-->
+        <!--            <field name="perm_create" eval="0"/>-->
+        <!--            <field name="perm_unlink" eval="0"/>-->
+        <!--        </record>-->
+
+        <!--        <record id="requisition_money_write_use_only" model="ir.rule">-->
+        <!--            <field name="name">Requisition Money Read,Write</field>-->
+        <!--            <field name="model_id" ref="misl_money_requisition.model_money_requisition"/>-->
+        <!--            <field name="groups" eval="[(4, ref('misl_money_requisition.group_capability_write'))]"/>-->
+        <!--            <field name="domain_force">[(1, '=', 1)]</field>-->
+        <!--            <field name="perm_read" eval="1"/>-->
+        <!--            <field name="perm_write" eval="1"/>-->
+        <!--            <field name="perm_create" eval="0"/>-->
+        <!--            <field name="perm_unlink" eval="0"/>-->
+        <!--        </record>-->
+
+        <!--        <record id="money_requisition_operating_unit_rule" model="ir.rule">-->
+        <!--            <field name="name">Money Requisition Operating Unit Rule</field>-->
+        <!--            <field name="model_id" ref="misl_money_requisition.model_money_requisition"/>-->
+        <!--            <field name="domain_force">['&amp;', ('indentor_name', '=', user.id), ('employee_id.user_id', '=',-->
+        <!--                user.id)]-->
+        <!--            </field>-->
+        <!--            <field name="groups" eval="[(4, ref('misl_money_requisition.group_capability_read'))]"/>-->
+        <!--        </record>-->
+
+        <!--        <record id="money_requisition_supervisor_operating_unit_rule" model="ir.rule">-->
+        <!--            <field name="name">Money Requisition Supervisor Operating Unit Rule</field>-->
+        <!--            <field name="model_id" ref="misl_money_requisition.model_money_requisition"/>-->
+        <!--            <field name="domain_force">[(1, '=', 1)]</field>-->
+        <!--            <field name="groups" eval="[(4, ref('misl_money_requisition.group_capability_admin'))]"/>-->
+        <!--        </record>-->
+
+
+        <record id="rule_money_requisition_employee_own" model="ir.rule">
+            <field name="name">Money Requisition: Employee Own Records</field>
             <field name="model_id" ref="misl_money_requisition.model_money_requisition"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
             <field name="groups" eval="[(4, ref('misl_money_requisition.group_capability_read'))]"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
-            <field name="perm_read" eval="1"/>
-            <field name="perm_write" eval="0"/>
-            <field name="perm_create" eval="0"/>
-            <field name="perm_unlink" eval="0"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
         </record>
 
-        <record id="requisition_money_write_use_only" model="ir.rule">
-            <field name="name">Requisition Money Read,Write</field>
+        <record id="rule_money_requisition_manager_child_of" model="ir.rule">
+            <field name="name">Money Requisition: Manager Child Of Records</field>
             <field name="model_id" ref="misl_money_requisition.model_money_requisition"/>
-            <field name="groups" eval="[(4, ref('misl_money_requisition.group_capability_write'))]"/>
+<!--            <field name="domain_force">[('employee_id', 'child_of', user.employee_id.id)]</field>-->
+            <field name="domain_force">[('employee_id.parent_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('misl_money_requisition.manager_group_access_capability'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_money_requisition_admin_all" model="ir.rule">
+            <field name="name">Money Requisition: Admin All Records</field>
+            <field name="model_id" ref="misl_money_requisition.model_money_requisition"/>
             <field name="domain_force">[(1, '=', 1)]</field>
-            <field name="perm_read" eval="1"/>
-            <field name="perm_write" eval="1"/>
-            <field name="perm_create" eval="0"/>
-            <field name="perm_unlink" eval="0"/>
+            <field name="groups" eval="[(4, ref('misl_money_requisition.group_capability_admin'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
         </record>
 
     </data>
