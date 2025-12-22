@@ -182,7 +182,7 @@
                         </group>
                         <notebook>
                             <page string="Product Details">
-                                <field name="tender_line_ids" readonly="state != 'draft'">
+                                <field name="tender_line_ids">
                                     <list editable="bottom">
                                         <field name="tender_id" column_invisible="1"/>
                                         <field name="product_id" readonly="parent.state in ('purchased','cancel')"
@@ -206,8 +206,8 @@
                             </page>
 
                             <page string="Awarded Lines" invisible="state != 'is_won'">
-                                <field name="noa_line_ids" readonly="state == 'is_won'" force_save="1">
-                                    <list editable="bottom" create="false" edit="false">
+                                <field name="noa_line_ids" force_save="1">
+                                    <list editable="bottom">
                                         <field name="tender_id" column_invisible="1"/>
                                         <field name="product_id"/>
                                         <field name="noa_qty"/>

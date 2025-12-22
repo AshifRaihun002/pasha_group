@@ -107,8 +107,8 @@ class TenderFloating(models.Model):
         ('opened', 'Opened'),
         ('not_opened', 'Not Opened'),
     ], string='Tender Opening Status', default='not_opened', compute='_compute_opening_status', store=True)
-    final_qty = fields.Float(string='Awarded Quantity', tracking=True)
-    final_price = fields.Float(string='Awarded Price', tracking=True)
+    final_qty = fields.Float(string='Awarded Quantity', compute='_compute_final_qty_price', store=True, default=0.0)
+    final_price = fields.Float(string='Awarded Price', compute='_compute_final_qty_price', store=True, default=0.0)
     noa_line_ids = fields.One2many('noa.line', 'tender_id', string='Noa Lines')
     bg_amount = fields.Float(string='Bank Guarantee Amount', tracking=True)
     pg_amount = fields.Float(string='Performance Guarantee Amount', tracking=True)
@@ -148,6 +148,16 @@ class TenderFloating(models.Model):
     price_schedule_file = fields.Binary(string='Price Schedule File')
 
     product_id = fields.Many2one('product.product', string='Product', tracking=True)
+
+    @api.depends('noa_line_ids.noa_qty', 'noa_line_ids.noa_price')
+    def _compute_final_qty_price(self):
+        for tender in self:
+            if tender.noa_line_ids:
+                tender.final_qty = sum(tender.noa_line_ids.mapped('noa_qty')) or 0
+                tender.final_price = sum(tender.noa_line_ids.mapped('noa_price')) or 0
+            else:
+                tender.final_qty = 0
+                tender.final_price = 0
 
     @api.depends('sale_order_ids.amount_total', 'sale_order_ids.state')
     def _compute_total_sale_price(self):
