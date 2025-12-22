@@ -20,11 +20,15 @@
                                 invisible="state in ('draft','confirmed','cancel','is_won', 'submitted') or tender_preparation_ids"/>
 
                         <button name="button_create_bank_guarantee" string="Request Bank Guarantee" type="object"
-                                class="btn-outline-info" invisible="preparation_status != 'prepared' or bank_guarantee_count &gt; 0"/>
+                                class="btn-outline-info"
+                                invisible="preparation_status != 'prepared' or bank_guarantee_count &gt; 0"/>
 
                         <button name="generate_money_requisition" string="Create Money Requisition" type="object"
                                 class="btn-info"
                                 invisible="state in ('draft','purchased','cancel','is_won', 'submitted') or money_requisition_id"/>
+
+                        <button name="create_expense" string="Create Expense" type="object" class="btn-primary"
+                                groups="hr_expense.group_hr_expense_user"/>
 
                         <button name="action_tender_submit" string="Submit Tender" type="object" class="btn-primary"
                                 invisible="state in ('draft', 'confirmed', 'cancel', 'is_won', 'completed', 'submitted') or not tender_preparation_ids or selection_state != 'selected'"/>
@@ -34,11 +38,13 @@
 
                         <button name="action_selected" string="Participate" type="object" class="btn-success"
                                 invisible="state not in ('purchased', 'submitted') or selection_state in ('selected','not_selected')"
-                                icon="fa-check" confirm="Are you sure you want to participate in this tender?" groups="pasha_tender.group_tender_selection"/>
+                                icon="fa-check" confirm="Are you sure you want to participate in this tender?"
+                                groups="pasha_tender.group_tender_selection"/>
 
                         <button name="action_not_selected" string="Do not Participate" type="object" class="btn-warning"
                                 icon="fa-close" confirm="Are you sure you want to not participate in this tender?"
-                                invisible="state not in ('purchased', 'submitted') or selection_state in ('selected','not_selected')" groups="pasha_tender.group_tender_selection"/>
+                                invisible="state not in ('purchased', 'submitted') or selection_state in ('selected','not_selected')"
+                                groups="pasha_tender.group_tender_selection"/>
 
                         <button name="button_receive_noa" string="Receive NOA" type="object" class="btn-success"
                                 icon="fa-check"
@@ -89,6 +95,12 @@
                                 <field string="Bank Guarantees" name="bank_guarantee_count" widget="statinfo"/>
                             </button>
 
+                            <button class="oe_stat_button" name="action_view_expenses"
+                                    type="object" icon="fa-credit-card" invisible="expense_count == 0"
+                                    groups="hr_expense.group_hr_expense_user">
+                                <field string="Expenses" name="expense_count" widget="statinfo"/>
+                            </button>
+
                             <button class="oe_stat_button" name="action_view_performance_guarantee"
                                     type="object" icon="fa-gift" invisible="performance_guarantee_count == 0">
                                 <field string="Performance Guarantees" name="performance_guarantee_count"
@@ -126,16 +138,22 @@
                             <group>
                                 <field name="purchase_order_count" invisible="1"/>
                                 <field name="tender_opening_ids" invisible="1"/>
-                                <field name="tender_name" required="1" readonly="state not in ('draft','confirmed')" force_save="1"/>
-                                <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1" invisible="1"/>
-                                <field name="pe_id" readonly="state in ('purchased','cancel')" force_save="1" required="1"  options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
-                                <field name="product_id" options="{'no_create_edit': True, 'no_create': True, 'no_open': True}"/>
+                                <field name="tender_name" required="1" readonly="state not in ('draft','confirmed')"
+                                       force_save="1"/>
+                                <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1"
+                                       invisible="1"/>
+                                <field name="pe_id" readonly="state in ('purchased','cancel')" force_save="1"
+                                       required="1"
+                                       options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
+                                <field name="product_id"
+                                       options="{'no_create_edit': True, 'no_create': True, 'no_open': True}"/>
                                 <field name="bg_amount"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
                                 <field name="requested_by" readonly="1" force_save="1"/>
                                 <field name="procurement_type" readonly="state in ('purchased','cancel')"
                                        force_save="1"/>
-                                <field name="tender_type" readonly="state in ('purchased','cancel')" force_save="1" invisible="1"/>
+                                <field name="tender_type" readonly="state in ('purchased','cancel')" force_save="1"
+                                       invisible="1"/>
                                 <field name="tender_submission_type" readonly="state in ('purchased','cancel')"
                                        force_save="1"/>
                                 <field name="bid_package_no" readonly="state in ('purchased','cancel')" force_save="1"/>
@@ -146,7 +164,8 @@
                                        force_save="1"/>
                             </group>
                             <group>
-                                <field name="client_id" required="1" readonly="state in ('purchased','cancel')" force_save="1"
+                                <field name="client_id" required="1" readonly="state in ('purchased','cancel')"
+                                       force_save="1"
                                        options="{'no_create_edit': True, 'no_create': True}"/>
                                 <field name="source_of_fund" readonly="state in ('purchased','cancel')"
                                        force_save="1"/>
@@ -162,7 +181,7 @@
                                        options="{'no_create_edit': True, 'no_open': True}"/>
                                 <field name="money_requisition_id" invisible="1"
                                        options="{'no_create_edit': True, 'no_open': True}"/>
-<!--                                <field name="estimated_total_cost_price" force_save="1"/>-->
+                                <!--                                <field name="estimated_total_cost_price" force_save="1"/>-->
                                 <field name="actual_est_total_price" force_save="1"/>
                                 <field name="total_quantity" force_save="1"/>
                                 <field name="upcoming_tender_id" readonly="1" force_save="1"/>
@@ -201,7 +220,7 @@
                                         <field name="currency_id" readonly="parent.state in ('purchased','cancel')"
                                                force_save="1" optional="hide"/>
                                         <field name="estimated_unit_cost" column_invisible="1"/>
-<!--                                        <field name="estimated_total_cost" column_invisible="1"/>-->
+                                        <!--                                        <field name="estimated_total_cost" column_invisible="1"/>-->
                                         <field name="actual_est_unit_price"
                                                readonly="parent.state in ('purchased','cancel')" force_save="1"
                                                optional="show"/>
@@ -292,6 +311,63 @@
             </field>
         </record>
 
+        <!--   Record Inherit: hr.expense     -->
+
+        <record id="view_expense_form_inherit_tender_floating" model="ir.ui.view">
+            <field name="name">hr.expense.form.inherit.tender.floating</field>
+            <field name="model">hr.expense</field>
+            <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+            <field name="arch" type="xml">
+                <!-- Add the field in the main form, after the employee field -->
+                <xpath expr="//field[@name='employee_id']" position="after">
+                    <field name="tender_floating_id"
+                           options="{'no_create_edit': True, 'no_create': True, 'no_open': True}"
+                           context="{'default_employee_id': employee_id}" readonly="1" force_save="1"/>
+                    <field name="money_requisition_id"
+                           options="{'no_create_edit': True, 'no_create': True, 'no_open': True}"
+                           domain="[('company_id', '=', company_id),('employee_id', '=', employee_id),
+                           ('state', '=', 'disbursed'),('adjusted_amount', '=', 0)]"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!--        view_hr_expense_sheet_form-->
+        <record id="view_hr_expense_sheet_form_inherit_tender_floating" model="ir.ui.view">
+            <field name="name">hr.expense.sheet.form.inherit.tender.floating</field>
+            <field name="model">hr.expense.sheet</field>
+            <field name="inherit_id" ref="hr_expense.view_hr_expense_sheet_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='user_id']" position="after">
+                    <field name="tender_floating_id"
+                           options="{'no_create_edit': True, 'no_create': True, 'no_open': True}"
+                           context="{'default_employee_id': employee_id}" readonly="1" force_save="1"/>
+                    <field name="money_requisition_id"
+                           options="{'no_create_edit': True, 'no_create': True, 'no_open': True}"
+                           domain="[('company_id', '=', company_id),('employee_id', '=', employee_id),
+                           ('state', '=', 'disbursed'),('adjusted_amount', '=', 0)]" readonly="1" force_save="1"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_account_payment_register_inherit_tender_floating" model="ir.ui.view">
+            <field name="name">account.payment.register.inherit.tender.floating</field>
+            <field name="model">account.payment.register</field>
+            <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="has_tender_record" invisible="1"/>
+                </xpath>
+
+                <xpath expr="//field[@name='all_money_requisitions_ids']" position="attributes">
+                    <attribute name="invisible">not has_tender_record</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='adjust_with_IOU']" position="attributes">
+                    <attribute name="invisible">not has_tender_record</attribute>
+                </xpath>
+            </field>
+        </record>
+
         <record id="tender_floating_list" model="ir.ui.view">
             <field name="name">tender.floating.list</field>
             <field name="model">tender.floating</field>
@@ -309,8 +385,9 @@
                     <field name="name"/>
                     <field name="bid_package_no"/>
                     <field name="company_id"/>
-<!--                    <field name="pe_name"/>-->
-                    <field name="pe_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
+                    <!--                    <field name="pe_name"/>-->
+                    <field name="pe_id"
+                           options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
                     <field name="tender_price"/>
                     <field name="client_id"/>
                     <field name="submission_datetime"/>
@@ -343,8 +420,9 @@
             <field name="arch" type="xml">
                 <search>
                     <field name="name" filter_domain="[('name', 'ilike', self)]"/>
-<!--                    <field name="pe_name"/>-->
-                    <field name="pe_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
+                    <!--                    <field name="pe_name"/>-->
+                    <field name="pe_id"
+                           options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
                     <field name="client_id"/>
                     <field name="tender_price"/>
                     <field name="selection_state"/>
