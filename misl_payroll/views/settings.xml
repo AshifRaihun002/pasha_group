@@ -6,7 +6,6 @@
             <field name="model">res.config.settings</field>
             <field name="inherit_id" ref="misl_operating_unit.res_config_settings_view_form"/>
             <field name="arch" type="xml">
-<!--                <xpath expr="//div[@id='hr_payroll_account']" position="after">-->
                 <xpath expr="//div[hasclass('app_settings_block')]" position="after">
                     <app data-string="Payroll Settings" string="Payroll" name="misl_payroll"
                          logo="/misl_payroll/static/description/icon.png">
