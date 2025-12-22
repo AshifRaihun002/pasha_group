@@ -9,7 +9,7 @@
     "author": "Mir Info Systems Ltd.",
     "website": "https://ergo-ventures.com",
     "category": "Human Resources",
-    "version": "18.0.1.0.6",
+    "version": "18.0.1.0.7",
     # any module necessary for this one to work correctly
     "depends": [
         "hr",
@@ -30,6 +30,7 @@
         "data/work_entry_type.xml",
         "data/misl_struct_data_ent.xml",
         "data/other_input_type_data.xml",
+        "views/settings.xml",
         "wizard/inherit_hr_payslip_employee.xml",
         "security/group_access_rule.xml",
         "security/ir.model.access.csv",
@@ -39,7 +40,6 @@
         "views/inherit_hr_employee.xml",
         "views/mobile_bill_view.xml",
         "views/hr_employee_grade_view.xml",
-        "views/settings.xml",
         "views/inherit_payslip.xml",
         "views/pf_view.xml",
         "views/pf_config_view.xml",
