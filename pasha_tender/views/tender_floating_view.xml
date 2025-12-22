@@ -48,7 +48,7 @@
 
                         <button name="button_receive_noa" string="Receive NOA" type="object" class="btn-success"
                                 icon="fa-check"
-                                invisible="selection_state != 'selected' or state != 'submitted'"/>
+                                invisible="selection_state != 'selected' or state != 'submitted' or tender_opening_count == 0"/>
 
                         <button name="create_sale_order" string="Create Sale Order" type="object" class="btn-success"
                                 icon="fa-rocket"
@@ -138,52 +138,39 @@
                             <group>
                                 <field name="purchase_order_count" invisible="1"/>
                                 <field name="tender_opening_ids" invisible="1"/>
-                                <field name="tender_name" required="1" readonly="state not in ('draft','confirmed')"
-                                       force_save="1"/>
-                                <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1"
-                                       invisible="1"/>
-                                <field name="pe_id" readonly="state in ('purchased','cancel')" force_save="1"
-                                       required="1"
-                                       options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
-                                <field name="product_id"
+                                <field name="tender_name" required="1" readonly="state not in ('draft','confirmed', 'purchased')" force_save="1"/>
+                                <field name="pe_name" readonly="state in ('purchased','cancel')" force_save="1" invisible="1"/>
+                                <field name="pe_id" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')"
+                                       force_save="1" required="1"  options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
+                                <field name="product_id" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"
                                        options="{'no_create_edit': True, 'no_create': True, 'no_open': True}"/>
-                                <field name="bg_amount"/>
+                                <field name="bg_amount" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
                                 <field name="requested_by" readonly="1" force_save="1"/>
-                                <field name="procurement_type" readonly="state in ('purchased','cancel')"
-                                       force_save="1"/>
-                                <field name="tender_type" readonly="state in ('purchased','cancel')" force_save="1"
-                                       invisible="1"/>
-                                <field name="tender_submission_type" readonly="state in ('purchased','cancel')"
-                                       force_save="1"/>
-                                <field name="bid_package_no" readonly="state in ('purchased','cancel')" force_save="1"/>
-                                <field name="lot_no" readonly="state in ('purchased','cancel')" force_save="1"/>
-                                <field name="sub_package_no" readonly="state in ('purchased','cancel')" force_save="1"/>
-                                <field name="e_gp_id" readonly="state in ('purchased','cancel')" force_save="1"/>
-                                <field name="tender_publication_date" readonly="state in ('purchased','cancel')"
-                                       force_save="1"/>
+                                <field name="procurement_type" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
+                                <field name="tender_type" force_save="1" invisible="1"/>
+                                <field name="tender_submission_type" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
+                                <field name="bid_package_no" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
+                                <field name="lot_no" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
+                                <field name="sub_package_no" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
+                                <field name="e_gp_id" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
+                                <field name="tender_publication_date" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
                             </group>
                             <group>
-                                <field name="client_id" required="1" readonly="state in ('purchased','cancel')"
-                                       force_save="1"
+                                <field name="client_id" required="1" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"
                                        options="{'no_create_edit': True, 'no_create': True}"/>
-                                <field name="source_of_fund" readonly="state in ('purchased','cancel')"
-                                       force_save="1"/>
-                                <field name="submission_datetime" readonly="state in ('purchased','cancel')"
-                                       force_save="1"/>
-                                <field name="tender_price" readonly="state in ('purchased','cancel')"
-                                       force_save="1"/>
+                                <field name="source_of_fund" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
+                                <field name="submission_datetime" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
+                                <field name="tender_price" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
                                 <field name="selection_state" readonly="1" force_save="1"/>
-                                <field name="opening_status"/>
-                                <field name="preparation_status"/>
+                                <field name="opening_status" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
+                                <field name="preparation_status" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
                                 <field name="all_tenders_id" readonly="1" force_save="1"/>
-                                <field name="purchase_order_id" invisible="1"
-                                       options="{'no_create_edit': True, 'no_open': True}"/>
-                                <field name="money_requisition_id" invisible="1"
-                                       options="{'no_create_edit': True, 'no_open': True}"/>
-                                <!--                                <field name="estimated_total_cost_price" force_save="1"/>-->
-                                <field name="actual_est_total_price" force_save="1"/>
-                                <field name="total_quantity" force_save="1"/>
+                                <field name="purchase_order_id" invisible="1" options="{'no_create_edit': True, 'no_open': True}"/>
+                                <field name="money_requisition_id" invisible="1" options="{'no_create_edit': True, 'no_open': True}"/>
+<!--                                <field name="estimated_total_cost_price" force_save="1"/>-->
+                                <field name="actual_est_total_price" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
+                                <field name="total_quantity" readonly="state in ('submitted', 'is_won', 'completed', 'cancel')" force_save="1"/>
                                 <field name="upcoming_tender_id" readonly="1" force_save="1"/>
                             </group>
                         </group>
@@ -207,7 +194,7 @@
                         </group>
                         <notebook>
                             <page string="Product Details">
-                                <field name="tender_line_ids" readonly="state != 'draft'">
+                                <field name="tender_line_ids">
                                     <list editable="bottom">
                                         <field name="tender_id" column_invisible="1"/>
                                         <field name="product_id" readonly="parent.state in ('purchased','cancel')"
@@ -220,7 +207,7 @@
                                         <field name="currency_id" readonly="parent.state in ('purchased','cancel')"
                                                force_save="1" optional="hide"/>
                                         <field name="estimated_unit_cost" column_invisible="1"/>
-                                        <!--                                        <field name="estimated_total_cost" column_invisible="1"/>-->
+<!--                                        <field name="estimated_total_cost" column_invisible="1"/>-->
                                         <field name="actual_est_unit_price"
                                                readonly="parent.state in ('purchased','cancel')" force_save="1"
                                                optional="show"/>
@@ -231,8 +218,8 @@
                             </page>
 
                             <page string="Awarded Lines" invisible="state != 'is_won'">
-                                <field name="noa_line_ids" readonly="state == 'is_won'" force_save="1">
-                                    <list editable="bottom" create="false" edit="false">
+                                <field name="noa_line_ids" force_save="1">
+                                    <list editable="bottom">
                                         <field name="tender_id" column_invisible="1"/>
                                         <field name="product_id"/>
                                         <field name="noa_qty"/>
@@ -385,9 +372,8 @@
                     <field name="name"/>
                     <field name="bid_package_no"/>
                     <field name="company_id"/>
-                    <!--                    <field name="pe_name"/>-->
-                    <field name="pe_id"
-                           options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
+<!--                    <field name="pe_name"/>-->
+                    <field name="pe_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
                     <field name="tender_price"/>
                     <field name="client_id"/>
                     <field name="submission_datetime"/>
@@ -420,9 +406,8 @@
             <field name="arch" type="xml">
                 <search>
                     <field name="name" filter_domain="[('name', 'ilike', self)]"/>
-                    <!--                    <field name="pe_name"/>-->
-                    <field name="pe_id"
-                           options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
+<!--                    <field name="pe_name"/>-->
+                    <field name="pe_id" options="{'no_create_edit': True, 'no_create':True, 'no_edit':True, 'no_open':True}"/>
                     <field name="client_id"/>
                     <field name="tender_price"/>
                     <field name="selection_state"/>

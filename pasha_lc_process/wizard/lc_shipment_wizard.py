@@ -178,6 +178,7 @@ class LCShipmentWizardLine(models.TransientModel):
 
     price_subtotal = fields.Monetary(
         string='Subtotal',
+        digits=(16, 4),
         related="lc_line_id.price_subtotal",
         readonly=True,
         currency_field='company_currency_id'

@@ -290,7 +290,7 @@
                                     <field name="foreign_currency" readonly="1" force_save="1"/>
                                     <field name="foreign_price_subtotal" readonly="1" force_save="1"/>
                                     <field name="product_uom" string="UoM" groups="uom.group_uom"/>
-                                    <field name="price_subtotal" readonly="1" force_save="1"/>
+                                    <field name="price_subtotal" readonly="1" force_save="1" options="{'precision':4}"/>
                                 </list>
                             </field>
                             <group>
@@ -299,7 +299,7 @@
                                            placeholder="Define your terms and conditions ..."/>
                                 </group>
                                 <group class="oe_subtotal_footer oe_right">
-                                    <field name="amount_total" readonly="1"/>
+                                    <field name="amount_total" readonly="1" options="{'precision': 4}"/>
                                 </group>
                             </group>
                         </page>

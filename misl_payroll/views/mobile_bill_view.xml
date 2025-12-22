@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="mobile_bill_form" model="ir.ui.view">
+        <field name="name">mobile.bill.form</field>
+        <field name="model">mobile.bill</field>
+        <field name="arch" type="xml">
+            <form string="Employee Mobile Bill">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="company_id"/>
+                            <field name="department_id"/>
+                            <field name="operating_unit_id"/>
+                            <field name="job_position"/>
+                            <field name="emp_id"/>
+                        </group>
+                        <group>
+                            <field name="month"/>
+                            <field name="year"/>
+
+                            <label for="date_start" string="Period" class="font-weight-bold"/>
+                            <table class="float-left;">
+                                <tr>
+                                    <span>
+                                        <field name="date_start"/>
+                                    </span>                        
+                                    <span>   -
+                                        <field name="date_end"/>
+                                    </span>
+                                </tr>
+                            </table>
+                            <field name="amount"/>
+                            <field name="status"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+
+        </field>
+    </record>
+
+
+    <record id="mobile_bill_tree" model="ir.ui.view">
+        <field name="name">mobile.bill.tree</field>
+        <field name="model">mobile.bill</field>
+        <field name="arch" type="xml">
+
+            <list string="Employee Mobile Bill">
+                <field name="employee_id"/>
+                <field name="company_id"/>
+                <field name="job_position"/>
+                <field name="month"/>
+                <field name="year"/>
+                <field name="amount"/>
+                <field name="status"/>
+            </list>
+
+        </field>
+    </record>
+
+
+    <record id="mobile_bill_menu_action" model="ir.actions.act_window">
+      <field name="name">Employee Mobile Bill </field>
+      <field name="res_model">mobile.bill</field>
+      <field name='view_mode'>list,form</field>
+    </record>
+
+
+    <menuitem id="mobile_bill_menu" name="Mobile Bill" parent="hr_work_entry_contract_enterprise.menu_hr_payroll_root" action="mobile_bill_menu_action"/>
+
+
+</odoo>

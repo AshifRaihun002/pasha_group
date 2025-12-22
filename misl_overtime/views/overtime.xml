@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_misl_overtime_form" model="ir.ui.view">
+        <field name="name">misl.overtime.form</field>
+        <field name="model">misl.overtime</field>
+        <field name="arch" type="xml">
+            <form string="Overtime Request">
+                <header>
+                    <button name="action_fetch_attendance" type="object" string="Fetch Attendance" class="btn-primary"/>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
+                            confirm="Are you sure you want to confirm this overtime request?"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-success" invisible="1"
+                            confirm="Are you sure you want to approve this overtime request?"/>
+                    <button name="action_reject" type="object" string="Reject" class="btn-danger"
+                            invisible="state in ('confirmed','draft')"
+                            confirm="Are you sure you want to reject this overtime request?"/>
+                    <button name="action_set_to_draft" type="object" string="Set to Draft" class="btn-secondary" invisible="state in ('confirmed','approved','rejected')"/>
+                    <button name="approve_ot" type="object" string="Approve" class="btn-success" invisible="state != 'confirmed'"/>
+                    <button name="action_generate_summary" type="object" string="Generate Summary" class="btn-secondary"
+                            invisible="state in ('confirmed','approved','rejected')"/>
+
+                    <button name="action_view_overtime_summary" type="object" string="View Summary"
+                            class="btn-secondary" invisible="state in ('confirmed','approved','rejected')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,rejected,paid"/>
+                    <field name="stage_id" widget="statusbar" domain="[('config_id.approval_type','=','overtime')]"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_fetch_attendance" type="object" class="oe_stat_button" icon="fa-search"
+                                string="Fetch Attendance">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Fetch Data</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Overtime Request"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" widget="res_company" options='{"no_open": true}'/>
+                            <field name="employee_type" required="1"/>
+                            <!--                            <field name="auto_selected_employees" readonly="0" force_save="1"/>-->
+                            <field name="employee_ids" required="0" widget="many2many_tags"/>
+                            <field name="employee_count" readonly="1" force_save="1"/>
+                            <field name="is_user_approver" invisible="0"/>
+                            <!--                            <field name="department_id" readonly="1"/>-->
+                            <!--                            <field name="emp_id" readonly="1"/>-->
+                        </group>
+                        <group>
+                            <field name="date_requested" readonly="1"/>
+                            <field name="date_from" required="1"/>
+                            <field name="date_to" required="1"/>
+                            <field name="state" widget="selection_badge" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Totals -->
+                    <group>
+                        <group>
+                            <field name="total_overtime_hours" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="total_overtime_amount" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Overtime Lines -->
+                    <notebook>
+                        <page string="Overtime Details">
+                            <field name="overtime_line_ids">
+                                <list string="Overtime Lines" editable="bottom">
+                                    <field name="date"/>
+                                    <field name="employee_id" invisible="0"/>
+                                    <field name="emp_id" force_save="1"/>
+                                    <field name="department_id" force_save="1"/>
+                                    <field name="overtime_hours" string="OT Hours" widget="float_time"/>
+                                    <field name="hourly_rate" string="Hourly Rate"/>
+                                    <field name="overtime_amount" string="OT Amount"/>
+                                    <field name="worked_hours" string="Worked Hours" widget="float_time"/>
+                                    <field name="expected_worked_hours" string="Expected Hours"/>
+                                    <field name="day_type"/>
+                                    <field name="state" widget="selection_badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Employee Summary">
+                            <div class="alert alert-info" role="alert">
+                                <strong>Summary:</strong>
+                                One row per employee showing total overtime calculations
+                            </div>
+                            <field name="summary_ids">
+                                <list string="Employee Overtime Summary" editable="bottom" create="1" delete="0">
+                                    <field name="employee_id" widget="many2one_avatar_employee"/>
+                                    <field name="department_id"/>
+                                    <field name="employee_type"/>
+                                    <field name="total_days" string="Days"/>
+                                    <field name="total_overtime_hours" string="Total Hours" widget="float_time"/>
+                                    <field name="hourly_rate" string="Hourly Rate" widget="monetary"
+                                           options="{'currency_field': 'currency_id'}"/>
+                                    <field name="total_overtime_amount" string="Total Amount" widget="monetary"
+                                           options="{'currency_field': 'currency_id'}"/>
+                                    <field name="average_hours_per_day" string="Avg Hours/Day" widget="float_time"/>
+                                    <field name="average_amount_per_hour" string="Avg Amount/Hour" widget="monetary"
+                                           options="{'currency_field': 'currency_id'}"/>
+                                    <button name="action_view_detailed_lines" type="object" string="View Details"
+                                            class="btn-sm btn-link"/>
+                                </list>
+                            </field>
+
+                            <!-- Summary Statistics -->
+                            <group string="Summary Statistics" class="mt-4">
+                                <group>
+<!--                                    <label for="summary" string="Overall Statistics"/>-->
+                                    <div class="row">
+                                        <div class="col-3">
+                                            <div class="card">
+                                                <div class="card-body text-center">
+                                                    <h5 class="card-title">Total Employees</h5>
+                                                    <p class="card-text display-6">
+                                                        <field name="employee_count" readonly="1"/>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+<!--                                        <div class="col-3">-->
+<!--                                            <div class="card">-->
+<!--                                                <div class="card-body text-center">-->
+<!--                                                    <h5 class="card-title">Total Days</h5>-->
+<!--                                                    <p class="card-text display-6">-->
+<!--                                                        <field name="summary_ids" widget="many2many_tags" readonly="1"-->
+<!--                                                               invisible="1"/>-->
+<!--&lt;!&ndash;                                                        <span t-esc="len(record.summary_ids.mapped('total_days'))"/>&ndash;&gt;-->
+<!--                                                    </p>-->
+<!--                                                </div>-->
+<!--                                            </div>-->
+<!--                                        </div>-->
+
+                                    </div>
+                                </group>
+                            </group>
+
+                            <!-- Department-wise Summary -->
+                            <group string="Department Summary" class="mt-4">
+<!--                                <label for="department_id" string="Overtime by Department"/>-->
+                                <field name="summary_ids">
+                                    <list string="Department Summary" default_order="department_id" create="0"
+                                          delete="0">
+                                        <field name="department_id" invisible="1"/>
+
+                                        <field name="department_id"/>
+
+                                        <field name="employee_id" widget="many2one_avatar_employee"/>
+                                        <field name="total_overtime_hours" sum="Total Hours" string="Hours"/>
+                                        <field name="total_overtime_amount" sum="Total Amount" string="Amount"
+                                               widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                        <page string="Additional Information">
+
+                            <field name="note"
+                                   placeholder="Enter any additional remarks or notes..."
+                                   nolabel="1"/>
+
+                        </page>
+
+                        <page string="Approval History" invisible="0">
+                                <!-- Add fields or elements for the second extra tab here -->
+                                <field name="ot_approval_history_ids" readonly="True">
+                                    <list create="false">
+                                        <field name="stage_id"/>
+                                        <field name="action_type"/>
+                                        <field name="user_id"/>
+                                        <field name="date"/>
+                                        <field name="note"/>
+                                    </list>
+                                </field>
+                        </page>
+
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_misl_overtime_tree" model="ir.ui.view">
+        <field name="name">misl.overtime.tree</field>
+        <field name="model">misl.overtime</field>
+        <field name="arch" type="xml">
+            <list string="Overtime Requests">
+                <field name="name"/>
+                <field name="date_requested"/>
+                <!--                <field name="employee_id"/>-->
+                <!--                <field name="employee_type"/>-->
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="total_overtime_hours"/>
+                <field name="total_overtime_amount"/>
+                <field name="state" widget="selection_badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="misl_overtime_action_main" model="ir.actions.act_window">
+        <field name="name">Overtime Requests</field>
+        <field name="res_model">misl.overtime</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_overtime_main" parent="hr_attendance.menu_hr_attendance_root" name="Overtime"/>
+
+    <menuitem id="overime_lines_master" name="Overtime Requests" parent="menu_overtime_main" sequence="10"
+              action="misl_overtime_action_main"/>
+
+    <!-- Action and Menu Items -->
+    <!--    <record id="action_misl_overtime" model="ir.actions.act_window">-->
+    <!--        <field name="name">Overtime Requests</field>-->
+    <!--        <field name="res_model">misl.overtime</field>-->
+    <!--        <field name="view_mode">tree,form</field>-->
+    <!--        <field name="help" type="html">-->
+    <!--            <p class="o_view_nocontent_smiling_face">-->
+    <!--                Create your first overtime request-->
+    <!--            </p>-->
+    <!--            <p>-->
+    <!--                Track and manage employee overtime requests. Select employee type, -->
+    <!--                fetch attendance data with overtime, and calculate overtime payments.-->
+    <!--            </p>-->
+    <!--        </field>-->
+    <!--    </record>-->
+
+    <!--    <menuitem id="menu_misl_overtime" name="Overtime" parent="hr.menu_hr_root" sequence="30"/>-->
+    <!--    <menuitem id="menu_misl_overtime_requests" name="Overtime Requests" parent="menu_misl_overtime" action="action_misl_overtime" sequence="10"/>-->
+</odoo>

@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+    <!-- No Employee Found Template -->
+    <template id="portal_no_employee" name="No Employee Found">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'no_employee'"/>
+            <div class="container py-5">
+                <div class="alert alert-danger">
+                    <h4 class="alert-heading">No Employee Record Found</h4>
+                    <p t-esc="error"/>
+                    <hr/>
+                    <p class="mb-0">
+                        Please contact your HR department to link your user account to an employee record.
+                    </p>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Employee Profile View Template -->
+    <template id="portal_my_employee" name="Portal My Employee Profile">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'my_employee'"/>
+            <div class="container py-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Employee Profile</h2>
+                    <a href="/my/profile/edit" class="btn btn-primary">
+                        <i class="fa fa-edit"></i> Edit Profile
+                    </a>
+                </div>
+
+                <!-- Success/Error Messages -->
+                <t t-if="error">
+                    <div class="alert alert-danger">
+                        <t t-esc="error"/>
+                    </div>
+                </t>
+
+                <t t-if="success">
+                    <div class="alert alert-success">
+                        <t t-esc="success"/>
+                    </div>
+                </t>
+
+                <!-- Main Card -->
+                <div class="card shadow-sm">
+                    <!-- Personal Information -->
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Personal Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th style="width: 40%;">Employee ID:</th>
+                                        <td>
+                                            <t t-esc="employee.emp_id or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Name:</th>
+                                        <td>
+                                            <t t-esc="employee.name"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Date of Birth:</th>
+                                        <td>
+                                            <t t-esc="employee.birthday or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Age:</th>
+                                        <td>
+                                            <t t-esc="employee.age or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Gender:</th>
+                                        <td>
+                                            <t t-esc="employee.gender or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Religion:</th>
+                                        <td>
+                                            <t t-esc="employee.religion or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Blood Group:</th>
+                                        <td>
+                                            <t t-esc="employee.group.name or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th style="width: 40%;">Father's Name:</th>
+                                        <td>
+                                            <t t-esc="employee.father_name or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Mother's Name:</th>
+                                        <td>
+                                            <t t-esc="employee.mother_name or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Height:</th>
+                                        <td>
+                                            <t t-esc="employee.height or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Identify Symbol:</th>
+                                        <td>
+                                            <t t-esc="employee.identify_symbol or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>NID/Birth ID:</th>
+                                        <td>
+                                            <t t-esc="employee.identification_id or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>TIN:</th>
+                                        <td>
+                                            <t t-esc="employee.tin or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Contact Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th style="width: 40%;">Work Email:</th>
+                                        <td>
+                                            <t t-esc="employee.work_email or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Personal Email:</th>
+                                        <td>
+                                            <t t-esc="employee.private_email or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Work Phone:</th>
+                                        <td>
+                                            <t t-esc="employee.work_phone or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Mobile Phone:</th>
+                                        <td>
+                                            <t t-esc="employee.mobile_phone or employee.personal_mobile or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th style="width: 40%;">Emergency Contact:</th>
+                                        <td>
+                                            <t t-esc="employee.emergency_contact or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Emergency Relationship:</th>
+                                        <td>
+                                            <t t-esc="employee.emergency_realtionship or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Emergency Address:</th>
+                                        <td>
+                                            <t t-esc="employee.emergency_address or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Permanent Address:</th>
+                                        <td>
+                                            <t t-esc="employee.permanent_address or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>District:</th>
+                                        <td>
+                                            <t t-esc="employee.state_id.name or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employment Information -->
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Employment Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th style="width: 40%;">Joining Date:</th>
+                                        <td>
+                                            <t t-esc="employee.emp_join_date or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Service Period:</th>
+                                        <td>
+                                            <t t-esc="employee.tenure_pretty or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Designation:</th>
+                                        <td>
+                                            <t t-esc="employee.job_id.name or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Job Status:</th>
+                                        <td>
+                                            <t t-esc="employee.job_status or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Department:</th>
+                                        <td>
+                                            <t t-esc="employee.department_id.name or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Section:</th>
+                                        <td>
+                                            <t t-esc="employee.section_id.name or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th style="width: 40%;">Working Shift:</th>
+                                        <td>
+                                            <t t-esc="employee.resource_calendar_id.name or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Hours per Day:</th>
+                                        <td>
+                                            <t t-esc="employee.resource_calendar_id.hours_per_day or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Supervisor:</th>
+                                        <td>
+                                            <t t-if="supervisor">
+                                                <a t-attf-href="/mail/view?model=hr.employee&amp;res_id={{supervisor.id}}">
+                                                    <t t-esc="supervisor.name"/>
+                                                </a>
+                                            </t>
+                                            <t t-else="">N/A</t>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Hourly Rate:</th>
+                                        <td>
+                                            <t t-if="employee.hourly_cost">
+                                                $<t t-esc="'{:,.2f}'.format(employee.hourly_cost)"/>
+                                            </t>
+                                            <t t-else="">N/A</t>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Monthly Wage:</th>
+                                        <td>
+                                            <t t-if="contract and contract.wage">
+                                                $<t t-esc="'{:,.2f}'.format(contract.wage)"/>
+                                            </t>
+                                            <t t-else="">N/A</t>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Bank Account:</th>
+                                        <td>
+                                            <t t-esc="employee.account_no or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Education Section -->
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header bg-warning">
+                        <h5 class="mb-0">Education</h5>
+                    </div>
+                    <div class="card-body">
+                        <t t-if="employee.education">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Degree</th>
+                                        <th>Institution</th>
+                                        <th>Year</th>
+                                        <th>Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="employee.education" t-as="edu">
+                                        <tr>
+                                            <td>
+                                                <t t-esc="edu.degree"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="edu.institution"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="edu.year"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="edu.result"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else="">
+                            <p class="text-muted">No education records found.</p>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Work Experience Section -->
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">Work Experience</h5>
+                    </div>
+                    <div class="card-body">
+                        <t t-if="employee.work_experience">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Position</th>
+                                        <th>Duration</th>
+                                        <th>Responsibilities</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="employee.work_experience" t-as="exp">
+                                        <tr>
+                                            <td>
+                                                <t t-esc="exp.company"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="exp.position"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="exp.duration"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="exp.responsibilities"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else="">
+                            <p class="text-muted">No work experience records found.</p>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Nominees Section -->
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">Nominees</h5>
+                    </div>
+                    <div class="card-body">
+                        <t t-if="employee.nominee">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Relationship</th>
+                                        <th>Contact</th>
+                                        <th>Percentage</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="employee.nominee" t-as="nominee">
+                                        <tr>
+                                            <td>
+                                                <t t-esc="nominee.name"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="nominee.relation"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="nominee.contact"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="nominee.percentage"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else="">
+                            <p class="text-muted">No nominee records found.</p>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

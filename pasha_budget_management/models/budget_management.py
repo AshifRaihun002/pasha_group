@@ -1993,7 +1993,7 @@ class BudgetRawMaterialLine(models.Model):
         help='Indicates whether this product is Local or Foreign', tracking=True
     )
     specification = fields.Text(string='Specification')
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True)
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True, digits=(16, 4))
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', tracking=True)
     sale_price = fields.Float(string='Sales Price')

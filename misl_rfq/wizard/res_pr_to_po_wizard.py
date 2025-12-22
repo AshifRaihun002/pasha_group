@@ -31,6 +31,8 @@ class PRToPOWizard(models.TransientModel):
         created_po_ids = []
 
         for line in self.po_wizard_line_ids:
+            if not line.qo_partner_id:
+                raise ValidationError(f"Please select a vendor for {line.product_id.name}")
             if line.product_qty > line.requisition_line_id.remaining_qty:
                 raise ValidationError(f"{line.product_id.name} Quantity not more then PR Quantity.")
             payment_type = line.payment_type
@@ -56,6 +58,7 @@ class PRToPOWizard(models.TransientModel):
                 'product_uom': line.product_uom.id,
                 'price_unit': line.price_unit,
                 'price_subtotal': line.price_subtotal,
+                'reason': line.reason,
             })
         for po_data in po_datas.values():
             currency_id = self.currency_id.id if po_data[
@@ -103,8 +106,8 @@ class RFQWizardLine(models.TransientModel):
     product_uom = fields.Many2one(
         comodel_name="uom.uom", string="Unit of Measure", store=True
     )
-    price_unit = fields.Float(string="Unit Price", default=1.0)
-    price_subtotal = fields.Float(string="Subtotal")
+    price_unit = fields.Float(string="Unit Price", default=1.0, digits=(16, 4))
+    price_subtotal = fields.Float(string="Subtotal", digits=(16, 4))
     payment_type = fields.Selection(
         [
             ('cash_purchase', 'Cash Purchase'),
@@ -119,6 +122,7 @@ class RFQWizardLine(models.TransientModel):
             ('foreign_purchase', 'Foreign Purchase')
         ], string="Purchase Currency Types", default="local_purchase"
     )
+    reason = fields.Char(string="Reason")
 
     @api.onchange('product_qty', 'price_unit')
     def _onchange_price_subtotal(self):

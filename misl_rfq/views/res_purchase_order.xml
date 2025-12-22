@@ -133,6 +133,10 @@
                     <field name="requisition_line_id" column_invisible="1"/>
                 </xpath>
 
+                <xpath expr="//notebook/page[@name='products']/field[@name='order_line']/list/field[@name='price_subtotal']" position="after">
+                    <field name="reason" readonly="parent.state in ('purchase','done','cancel') or requisition_id" force_save="1"/>
+                </xpath>
+
                 <xpath expr="//field[@name='order_line']/list/field[@name='cs_id']" position="after">
                     <field name="rfq_ref_id" readonly="1" force_save="1"/>
                 </xpath>

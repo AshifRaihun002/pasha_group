@@ -1,0 +1,18 @@
+<odoo>
+  <data>
+    <record id="movement_action_window_employee" model="ir.actions.act_window">
+      <field name="name">Movement</field>
+      <field name="res_model">movement.movement</field>
+      <field name="context">{"search_default_my_movement":1}</field>
+      <field name="view_mode">list,form</field>
+    </record>
+    <!-- Menu -->
+    <menuitem
+      name="Movements"
+      id="ergo_user_application.movement_applications"
+      parent="ergo_user_application.menu_root"
+      action="ergo_user_application.movement_action_window_employee"
+      sequence="40"
+    />
+  </data>
+</odoo>

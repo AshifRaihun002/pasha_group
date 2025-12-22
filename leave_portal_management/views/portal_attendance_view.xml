@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="portal_my_attendances" name="Portal My Attendances">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'my_attendances'"/>
+            <div class="container">
+                <h2 class="text-center text-primary">My Attendance Records</h2>
+                <t t-if="attendances">
+                    <table class="table table-bordered mt-4">
+                        <thead>
+                            <tr>
+                                <th>Working Schedule Type</th>
+                                <th>Attendance Date</th>
+                                <th>Check in time</th>
+                                <th>Check out time</th>
+                                <th>Attendance Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="attendances" t-as="attend">
+                                <tr>
+                                    <td t-esc="attend.day_type"/>
+                                    <td t-esc="attend.date"/>
+                                    <td t-esc="attend.check_in"/>
+                                    <td t-esc="attend.check_out"/>
+                                    <td t-esc="attend.state"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <!--                    <h3>Attendance Summary</h3>-->
+                    <!--                    <table class="table table-striped">-->
+                    <!--                        <thead>-->
+                    <!--                            <tr>-->
+                    <!--                                <th>Attendance Type</th>-->
+                    <!--                                <th>Allocated</th>-->
+                    <!--                                <th>Present days</th>-->
+                    <!--                                <th>Absent days</th>-->
+                    <!--                            </tr>-->
+                    <!--                        </thead>-->
+                    <!--                        <tbody>-->
+                    <!--                            <t t-foreach="attendance_summary.get('leave', {}).items()" t-as="summary">-->
+                    <!--                                <tr>-->
+                    <!--                                    <td>-->
+                    <!--                                        <t t-esc="summary[1]['name']"/>-->
+                    <!--                                    </td>-->
+                    <!--                                    <td>-->
+                    <!--                                        <t t-esc="summary[1]['allocate']"/>-->
+                    <!--                                    </td>-->
+                    <!--                                    <td>-->
+                    <!--                                        <t t-esc="summary[1]['present']"/>-->
+                    <!--                                    </td>-->
+                    <!--                                    <td>-->
+                    <!--                                        <t t-esc="summary[1]['used']"/>-->
+                    <!--                                    </td>-->
+                    <!--                                </tr>-->
+                    <!--                            </t>-->
+                    <!--                        </tbody>-->
+                    <!--                    </table>-->
+                </t>
+                <t t-else="">
+                    <p>No Attendance Record is found.</p>
+                </t>
+                <div class="row mt-4 d-flex" style="justify-content: space-between; width: 100%; align-items: center;">
+                    <div class="col-6 text-left">
+                        <span class="text-center">
+                            <a href="/filter_attendance/apply" class="btn btn-primary">Filter attendance with date</a>
+                        </span>
+                    </div>
+                    <div class="col-6" style="text-align: right;">
+                        <span class="text-center">
+                            <a href="/my/movements" class="btn btn-success text-wrap">Click to See Movements</a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!--    portal_my_movements-->
+    <template id="portal_my_movements" name="Portal My Movements">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'my_movements'"/>
+            <div class="container">
+                <h2 class="text-center text-primary">My Movements Records</h2>
+                <t t-if="movements">
+                    <table class="table table-bordered mt-4">
+                        <thead>
+                            <tr>
+                                <th>Movement Name</th>
+                                <th>Employee Name</th>
+                                <th>Employee Email</th>
+                                <th>Movement Type</th>
+                                <th>Movement Date</th>
+                                <th>Movement Duration</th>
+                                <th>Movement Reason</th>
+                                <th>Movement Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="movements" t-as="emp_move">
+                                <tr>
+                                    <td t-esc="emp_move.name"/>
+                                    <td t-esc="emp_move.employee_id.display_name"/>
+                                    <td t-esc="emp_move.employee_id.work_email"/>
+                                    <td t-esc="emp_move.type"/>
+                                    <td t-esc="emp_move.from_time"/>
+                                    <td t-esc="emp_move.movement_hours"/>
+                                    <td t-esc="emp_move.note"/>
+                                    <td t-esc="emp_move.state"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </t>
+                <t t-else="">
+                    <p>No Movement Record is found.</p>
+                </t>
+                <a href="/movements/apply" class="btn btn-outline-success">Apply for Movements</a>
+            </div>
+        </t>
+    </template>
+
+    <!--    portal user's: payslip view:-->
+    <template id="portal_my_payslips" name="Portal My Payslips">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'my_payslip'"/>
+            <div class="container show_printer">
+                <h2 class="text-center text-primary">My Payslip Records</h2>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+                <button class="btn btn-secondary mb-4 hide_printer" onclick="window.print()">Print Payslips Summary
+                </button>
+                <style>
+                    <!--  see external css   -->
+                    <!--   'odoo_18_next_ventures/leave_portal_management/static/src/payslip_records_printer.css'-->
+                </style>
+                <t t-if="payslip_all">
+                    <table class="table table-bordered mt-4">
+                        <thead>
+                            <tr>
+                                <th>Payslip Name</th>
+                                <th>Payslip Reference</th>
+                                <th>Payslip Date From</th>
+                                <th>Payslip Date To</th>
+                                <th>Total Payable</th>
+                                <th>Payslip Company</th>
+                                <th>Payslip Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="payslip_all" t-as="pay_rec">
+                                <tr>
+                                    <!-- Link each payslip to its details page -->
+                                    <td>
+                                        <a t-att-href="'/my/payslip/' + str(pay_rec.id)">
+                                            <t t-esc="pay_rec.name"/>
+                                        </a>
+                                    </td>
+                                    <td t-esc="pay_rec.number"/>
+                                    <td t-esc="pay_rec.date_from"/>
+                                    <td t-esc="pay_rec.date_to"/>
+                                    <td t-esc="pay_rec.total_payable"/>
+                                    <td t-esc="pay_rec.company_id.name"/>
+                                    <td t-esc="pay_rec.state"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </t>
+                <t t-else="">
+                    <p>No Payslip Record is found.</p>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!--    portal user's: payslip detailed view:-->
+    <template id="portal_payslip_detail" name="Payslip Detail">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'my_payslip_detail'"/>
+            <div class="container show_printer">
+                <!--                <t t-call="web.external_layout">-->
+                <t t-call="leave_portal_management.external_layout_custom">
+                    <h3 class="text-center text-primary">
+                        <u>Payslip Details</u>
+                    </h3>
+                    <div class="row">
+                        <div class="text-start col-6 mt-4 hide_payslip_printer">
+                            <button class="btn btn-primary mb-4" onclick="window.print()">Print Payslip Details
+                            </button>
+                        </div>
+                        <!--                        <div class="text-end col-6 hide_payslip_printer">-->
+                        <!--                            <button class="btn btn-success mt-4" id="download-payslip" onclick="downloadPayslip()">-->
+                        <!--                                Download Payslip-->
+                        <!--                            </button>-->
+                        <!--                        </div>-->
+                    </div>
+
+                    <t t-if="payslip">
+                        <h3 class="text-success mt-3" style="font-size: 13px;">Payslip Name:
+                            <t t-esc="payslip.name"/>
+                        </h3>
+                        <h6 style="font-size: 13px;">Reference:
+                            <t t-esc="payslip.number"/>
+                        </h6>
+                        <h6 style="font-size: 13px;">Date From:
+                            <t t-esc="payslip.date_from"/>
+                        </h6>
+                        <h6 style="font-size: 13px;">Date To:
+                            <t t-esc="payslip.date_to"/>
+                        </h6>
+                        <h6 class="text-primary fw-bold" style="font-size: 13px;">Total Payable:
+                            <t t-esc="payslip.total_payable"/>
+                        </h6>
+                        <h6 style="font-size: 13px;">Status:
+                            <t t-esc="payslip.state"/>
+                        </h6>
+                        <h6 style="font-size: 13px;">Company:
+                            <t t-esc="payslip.company_id.name"/>
+                        </h6>
+                        <h6 class="text-success" style="font-size: 13px;">Employee:
+                            <t t-esc="payslip.employee_id.name"/>
+                        </h6>
+                        <!-- Add more fields if necessary -->
+
+                        <!-- Display salary computation lines -->
+                        <h4>Computed Salary</h4>
+                        <table class="table table-bordered" style="font-size: 13px;" id="salary-computation-table">
+                            <thead>
+                                <tr class="text-wrap">
+                                    <th>Name</th>
+                                    <!--                                <th>Code</th>-->
+                                    <th>Category</th>
+                                    <th>Quantity</th>
+                                    <!--                                <th>Rate</th>-->
+                                    <th>Amount</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="payslip.line_ids" t-as="line">
+                                    <tr class="text-wrap">
+                                        <td t-esc="line.name"/>
+                                        <!--                                    <td t-esc="line.code"/>-->
+                                        <td t-esc="line.category_id.name"/>
+                                        <td t-esc="line.quantity"/>
+                                        <!--                                    <td t-esc="line.rate"/>-->
+                                        <td t-esc="'%.2f' % line.amount"/>
+                                        <td class="fw-bold" t-esc="'%.2f' % line.total"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+                    <t t-else="">
+                        <p>Payslip not found or you don't have permission to view it.</p>
+                    </t>
+                </t>
+            </div>
+
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+            <!--            <script>-->
+            <!--                function downloadPayslip() {-->
+            <!--                const { jsPDF } = window.jspdf;-->
+
+            <!--                const doc = new jsPDF();-->
+
+            <!--                doc.setFontSize(12);-->
+            <!--                doc.setTextColor(0,0,255);-->
+            <!--                doc.text('Payslip Details', 88, 9);-->
+            <!--                doc.setTextColor(0, 0, 0);-->
+
+
+            <!--                let content = `-->
+            <!--                &lt;!&ndash;                Payslip Name: ${document.querySelector('h3').innerText}&ndash;&gt;-->
+            <!--                ${document.querySelector('h6').innerText}-->
+            <!--                ${document.querySelectorAll('h6')[1].innerText}-->
+            <!--                ${document.querySelectorAll('h6')[2].innerText}-->
+            <!--                ${document.querySelectorAll('h6')[3].innerText}-->
+            <!--                ${document.querySelectorAll('h6')[4].innerText}-->
+            <!--                ${document.querySelectorAll('h6')[5].innerText}-->
+            <!--                ${document.querySelectorAll('h6')[6].innerText}-->
+            <!--                `;-->
+
+            <!--                doc.text(content, 2, 6);-->
+
+
+            <!--                const tableColumns = ["Name", "Category", "Quantity", "Amount", "Total"];-->
+            <!--                const tableData = [];-->
+            <!--                let rows = document.querySelectorAll('#salary-computation-table tbody tr');-->
+
+            <!--                rows.forEach(row => {-->
+            <!--                const rowData = [];-->
+            <!--                row.querySelectorAll('td').forEach(cell => {-->
+            <!--                rowData.push(cell.innerText);-->
+            <!--                });-->
+            <!--                tableData.push(rowData);-->
+            <!--                });-->
+
+            <!--                let yOffset = 50;-->
+
+            <!--                doc.setFontSize(12);-->
+            <!--                const headerHeight = 9;-->
+            <!--                const cellPadding = 3;-->
+            <!--                const columnWidths = [72, 34, 20, 25, 25];-->
+            <!--                const tableStartX = 18;-->
+
+            <!--                tableColumns.forEach((column, index) => {-->
+            <!--                doc.rect(tableStartX + columnWidths.slice(0, index).reduce((a, b) => a + b, 0), yOffset,-->
+            <!--                columnWidths[index], headerHeight);-->
+            <!--                doc.text(column, tableStartX + columnWidths.slice(0, index).reduce((a, b) => a + b, 0) + cellPadding,-->
+            <!--                yOffset + cellPadding);-->
+            <!--                });-->
+
+            <!--                yOffset += headerHeight;-->
+
+            <!--                tableData.forEach(row => {-->
+            <!--                row.forEach((cell, index) => {-->
+            <!--                doc.rect(tableStartX + columnWidths.slice(0, index).reduce((a, b) => a + b, 0), yOffset,-->
+            <!--                columnWidths[index], headerHeight);-->
+            <!--                doc.text(cell, tableStartX + columnWidths.slice(0, index).reduce((a, b) => a + b, 0) + cellPadding,-->
+            <!--                yOffset + cellPadding);-->
+            <!--                });-->
+            <!--                yOffset += headerHeight;-->
+            <!--                });-->
+
+            <!--                doc.save('payslip_details.pdf');-->
+            <!--                }-->
+
+            <!--            </script>-->
+        </t>
+    </template>
+
+    <!--    layout for printing payslip records -->
+    <template id="external_layout_standard_custom">
+        <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+            <div class="row">
+                <div class="col-6" name="company_address">
+                    <ul class="list-unstyled" name="company_address_list">
+                        <li t-if="company.is_company_details_empty">
+                            <span t-field="company.partner_id"
+                                  t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
+                                <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                    <strong>Company address block</strong>
+                                    <div>Contains the company address.</div>
+                                </div>
+                            </span>
+                        </li>
+                        <li t-else="">
+                            <span t-field="company.company_details">
+                                <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                    <strong>Company details block</strong>
+                                    <div>Contains the company details.</div>
+                                </div>
+                            </span>
+                        </li>
+                        <li t-if="not forced_vat"/>
+                        <li t-else="">
+                            <t t-esc="company.country_id.vat_label or 'Tax ID'">Tax ID</t>:
+                            <span t-esc="forced_vat">US12345671</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-3 mb4">
+                    <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 45px;"
+                         alt="Logo"/>
+                </div>
+                <div class="col-9 text-end" style="margin-top:22px;" t-if="company.report_header"
+                     t-field="company.report_header" name="moto">Company tagline
+                </div>
+            </div>
+            <div t-if="company.logo or company.report_header" class="row zero_min_height">
+                <div class="col-12">
+                    <div style="border-bottom: 1px solid black;"/>
+                </div>
+            </div>
+
+        </div>
+
+        <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+             t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+             t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <div class="pt-5">
+                <!-- This div ensures that the address is not cropped by the header. -->
+                <t t-call="web.address_layout"/>
+            </div>
+            <t t-out="0"/>
+        </div>
+
+        <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+            <div class="text-center" style="border-top: 1px solid black;">
+                <ul class="list-inline mb4">
+                    <div t-field="company.report_footer"/>
+                </ul>
+
+                <div t-if="report_type == 'pdf'" class="text-muted">
+                    Page:
+                    <span class="page"/>
+                    /
+                    <span class="topage"/>
+                </div>
+                <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
+                    <span t-out="o.name">(document name)</span>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="external_layout_custom">
+        <t t-if="not o" t-set="o" t-value="doc"/>
+        <t t-if="not company">
+            <!-- Multicompany -->
+            <t t-if="company_id">
+                <t t-set="company" t-value="company_id"/>
+            </t>
+            <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                <t t-set="company" t-value="o.company_id.sudo()"/>
+            </t>
+            <t t-else="else">
+                <t t-set="company" t-value="res_company"/>
+            </t>
+        </t>
+        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
+            <t t-out="0"/>
+        </t>
+
+        <t t-else="else" t-call="leave_portal_management.external_layout_standard_custom">
+            <t t-out="0"/>
+        </t>
+    </template>
+
+
+</odoo>

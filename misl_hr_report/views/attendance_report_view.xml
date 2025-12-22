@@ -1,0 +1,221 @@
+<odoo>
+  <data>
+
+    <!-- List View :: Attendance Report -->
+    <record id="misl_attendance_report_view_tree" model="ir.ui.view">
+      <field name="name">misl.attendance.report.view.tree</field>
+      <field name="model">misl.hr.report</field>
+      <field name="arch" type="xml">
+        <list
+          create="0"
+          delete="0"
+          duplicate="0"
+          edit="0"
+          default_order="date desc"
+          decoration-danger="state == 'Absent'"
+          decoration-warning="state == 'Leave'"
+          decoration-primary="state == 'Movement'"
+          decoration-info="state == 'Holiday'"
+        >
+          <field name="date" />
+          <field name="day" />
+          <field
+            name="employee_id"
+            optional="show"
+            widget="many2one_avatar_employee"
+            options="{'no_create': True}"
+          />
+          <field name="emp_id" />
+          <field name="department_id" options="{'no_create': True}" />
+          <field name="shift_id" />
+          <field name="check_in" />
+          <field name="check_out" />
+          <!-- <field name="expected_check_in" /> -->
+          <!-- <field name="expected_check_out" /> -->
+          <!-- <field name="is_holiday" /> -->
+          <field name="single_punch" />
+          <field name="is_late" />
+          <field name="is_early" />
+          <field name="late_by" widget="float_time" />
+          <field name="early_by" widget="float_time" />
+          <field name="work_hours" widget="float_time" />
+          <field name="work_hour_diff" widget="float_time" />
+          <field
+            name="state"
+            decoration-success="state == 'Present'"
+            decoration-danger="state == 'Absent'"
+            decoration-warning="state == 'Leave'"
+            decoration-primary="state == 'Movement'"
+            decoration-info="state == 'Holiday'"
+            widget="badge"
+            optional="show"
+          />
+          <!-- <field name="leave_type" /> -->
+        </list>
+      </field>
+    </record>
+
+    <!-- Form View :: Attendance Report -->
+    <record id="misl_attendance_report_view_form" model="ir.ui.view">
+      <field name="name">misl.attendance.report.view.form</field>
+      <field name="model">misl.hr.report</field>
+      <field name="arch" type="xml">
+        <form create="0" delete="0" duplicate="0" edit="0">
+          <header>
+            <button
+              name="sync_data"
+              string=" Sync Data"
+              type="object"
+              icon="fa-level-up"
+              class="btn btn-info"
+            />
+            <!-- <button -->
+            <!--   name="q_test" -->
+            <!--   string=" Q Test" -->
+            <!--   type="object" -->
+            <!--   icon="fa-level-up" -->
+            <!--   class="btn btn-warning" -->
+            <!-- /> -->
+          </header>
+          <sheet string="Attendance" name="attendances">
+            <widget name="web_ribbon" text="Present" bg_color="bg-success" invisible="state != 'Present'"/>
+            <widget name="web_ribbon" text="Absent" bg_color="bg-danger" invisible="state != 'Absent'"/>
+            <widget name="web_ribbon" text="Holiday" bg_color="bg-info" invisible="state != 'Holiday'"/>
+            <widget name="web_ribbon" text="Leave" bg_color="bg-warning" invisible="state != 'Leave'"/>
+            <widget name="web_ribbon" text="Movement" bg_color="bg-primary" invisible="state != 'Movement'"/>
+
+            <group name="main_group">
+              <group name="general_info">
+                <field name="date" />
+                <field name="employee_id" options="{'no_create': True}" />
+                <field name="emp_id" />
+                <field name="department_id" options="{'no_create': True}" />
+                <field
+                  name="company_id"
+                  groups="base.group_multi_company"
+                  options="{'no_create': True}"
+                />
+                <field name="shift_id" options="{'no_create': True}" />
+              </group>
+              <group name="summary">
+                <field name="state" />
+                <field name="late_by" widget="float_time" />
+                <field name="early_by" widget="float_time" />
+                <field name="work_hours" widget="float_time" />
+                <field name="work_hour_diff" widget="float_time" />
+              </group>
+            </group>
+            <group name="body_group">
+              <group name="attendance" string="Attendance">
+                <field name="day_type" />
+                <field name="check_in" />
+                <field name="check_out" />
+                <field name="single_punch" />
+                <field name="is_late" />
+                <field name="is_early" />
+              </group>
+              <group name="other" string="Approved Action">
+                <field name="leave_id" options="{'no_create': True}" />
+                <field name="leave_type" />
+                <field name="movement_id" options="{'no_create': True}" />
+                <field name="punishment_id" options="{'no_create': True}" />
+              </group>
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <!-- Search View :: Attendance Report -->
+    <record id="misl_attendance_report_search_view" model="ir.ui.view">
+      <field name="name">misl.attendance.report.view.search</field>
+      <field name="model">misl.hr.report</field>
+      <field name="arch" type="xml">
+        <search string="Search Attendance Report">
+          <field name="employee_id" />
+          <field name="emp_id" />
+          <field name="department_id" operator="child_of" />
+          <field name="date" />
+          <field name="shift_id" />
+          <filter
+            string="My Attendances"
+            name="myattendances"
+            domain="[('employee_id.user_id.id', '=', uid)]"
+          />
+          <separator />
+          <filter
+            string="Date"
+            name="date_filter"
+            date="date"
+            default_period="last_month"
+          />
+          <filter
+            string="Single Punch"
+            name="single_punch"
+            domain="[('single_punch', '=', True)]"
+          />
+          <filter
+            string="Less Worked Time"
+            name="work_hour_diff"
+            domain="[('work_hour_diff', '&lt;', 0)]"
+          />
+          <filter
+            string="Over Worked Time"
+            name="work_hour_diff"
+            domain="[('work_hour_diff', '&lt;', 0)]"
+          />
+          <separator />
+          <group expand="1" string="Group By">
+            <filter
+              string="Date"
+              name="group_by_date"
+              domain="[]"
+              context="{'group_by': 'date'}"
+            />
+            <filter
+              string="Employee"
+              name="group_by_employee_id"
+              domain="[]"
+              context="{'group_by': 'employee_id'}"
+            />
+            <filter
+              string="Department"
+              name="group_by_department_id"
+              domain="[]"
+              context="{'group_by': 'department_id'}"
+            />
+            <filter
+              string="Working Shift"
+              name="group_by_shift_id"
+              domain="[]"
+              context="{'group_by': 'shift_id'}"
+            />
+            <filter
+              string="Status"
+              name="group_by_state"
+              domain="[]"
+              context="{'group_by': 'state'}"
+            />
+          </group>
+        </search>
+      </field>
+    </record>
+
+    <record id="action_misl_attendance_report" model="ir.actions.act_window">
+      <field name="name">Attendance Report</field>
+      <field name="res_model">misl.hr.report</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- menu categories -->
+    <menuitem
+      name="Attendance Report"
+      id="menu_misl_attendance_report"
+      parent="misl_attendance.attendance_main_menu"
+      action="action_misl_attendance_report"
+      sequence="5"
+    />
+
+
+  </data>
+</odoo>

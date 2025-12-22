@@ -184,8 +184,8 @@ class TenderFloating(models.Model):
         ('opened', 'Opened'),
         ('not_opened', 'Not Opened'),
     ], string='Tender Opening Status', default='not_opened', compute='_compute_opening_status', store=True)
-    final_qty = fields.Float(string='Awarded Quantity', tracking=True)
-    final_price = fields.Float(string='Awarded Price', tracking=True)
+    final_qty = fields.Float(string='Awarded Quantity', compute='_compute_final_qty_price', store=True, default=0.0)
+    final_price = fields.Float(string='Awarded Price', compute='_compute_final_qty_price', store=True, default=0.0)
     noa_line_ids = fields.One2many('noa.line', 'tender_id', string='Noa Lines')
     bg_amount = fields.Float(string='Bank Guarantee Amount', tracking=True)
     pg_amount = fields.Float(string='Performance Guarantee Amount', tracking=True)
@@ -225,6 +225,16 @@ class TenderFloating(models.Model):
     price_schedule_file = fields.Binary(string='Price Schedule File')
 
     product_id = fields.Many2one('product.product', string='Product', tracking=True)
+
+    @api.depends('noa_line_ids.noa_qty', 'noa_line_ids.noa_price')
+    def _compute_final_qty_price(self):
+        for tender in self:
+            if tender.noa_line_ids:
+                tender.final_qty = sum(tender.noa_line_ids.mapped('noa_qty')) or 0
+                tender.final_price = sum(tender.noa_line_ids.mapped('noa_price')) or 0
+            else:
+                tender.final_qty = 0
+                tender.final_price = 0
 
     @api.depends('sale_order_ids.amount_total', 'sale_order_ids.state')
     def _compute_total_sale_price(self):
@@ -675,13 +685,6 @@ class TenderFloating(models.Model):
         for rec in self:
             rec.total_quantity = sum([line.quantity for line in rec.tender_line_ids])
 
-    # @api.depends('tender_line_ids.estimated_total_cost')
-    # def _compute_estimated_total_cost_price(self):
-    #     for rec in self:
-    #         total_price = 0.0
-    #         for line in rec.tender_line_ids:
-    #             total_price += line.estimated_total_cost
-    #         rec.estimated_total_cost_price = total_price
 
     @api.depends('tender_line_ids.actual_est_total_price')
     def _compute_actual_est_total_price(self):
@@ -820,6 +823,7 @@ class TenderFloating(models.Model):
 
         money_requisition = money_requisition_model.create([{
             'tender_ids': self.ids,
+            'bid_package_no': self.bid_package_no,
             'employee_id': self.env.user.employee_id.id if self.env.user.employee_id else False,
             'product_service_money_req_ids': [(0, 0, {
                 'tender_ids': self.ids,
@@ -930,14 +934,6 @@ class TenderFloatingLine(models.Model):
         for rec in self:
             rec.uom_id = rec.product_id.uom_id.id
 
-    # @api.onchange('quantity', 'estimated_unit_cost')
-    # def _onchange_estimated_total_cost(self):
-    #     for rec in self:
-    #         if rec.quantity and rec.estimated_unit_cost:
-    #             rec.estimated_total_cost = rec.quantity * rec.estimated_unit_cost
-    #         else:
-    #             rec.estimated_total_cost = 0.0
-
     @api.onchange('quantity', 'actual_est_unit_price')
     def _onchange_actual_est_total_price(self):
         for rec in self:
@@ -1021,6 +1017,10 @@ class NOALineWizard(models.Model):
         for rec in self:
             rec.delivered_qty = sum(rec.sale_order_line_ids.mapped('qty_delivered')) if rec.sale_order_line_ids else 0
 
+    @api.onchange('noa_qty', 'noa_price')
+    def _onchange_actual_est_total_price(self):
+        for rec in self:
+            rec.total_amount = rec.noa_qty * rec.noa_price or 0.0
 
 class ProductTemplate(models.Model):
     _inherit = 'product.template'

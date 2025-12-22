@@ -1,0 +1,12 @@
+<odoo>
+    <data noupdate="0">
+        <record id="food_bill_deduction" model="ir.sequence">
+            <field name="name">Food Bill Deduction</field>
+            <field name="code">food.bill</field>
+            <field name="prefix">Food-Bill-%(year)s-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

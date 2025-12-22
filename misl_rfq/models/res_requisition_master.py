@@ -200,6 +200,7 @@ class RequisitionMasterExt(models.Model):
                 'qo_partner_id': line.qo_partner_id.id,
                 'cs_ref_id': line.cs_ref_id.id if line.cs_ref_id else False,
                 'purchase_currency_type': line.purchase_currency_type,
+                'reason': line.reason,
             }) for line in req.product_service_req_id if line.remaining_qty > 0])
         # purchase_payment_type = self.mapped('purchase_requisition_type')
         return {

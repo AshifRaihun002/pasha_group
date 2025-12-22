@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<odoo>
+
+    <record id="structure_type_employee_custom_bd" model="hr.payroll.structure.type">
+        <field name="name">Bangladeshi Corporate Employee</field>
+        <field name="wage_type">monthly</field>
+        <field name="default_schedule_pay">monthly</field>
+        <field name="country_id" ref="base.bd"/>
+        <field name="default_resource_calendar_id" ref="resource.resource_calendar_std"/>
+    </record>
+
+
+    <record id="hr_payroll_structure_custom_employee_salary" model="hr.payroll.structure">
+        <field name="name">Bangladesh: Employee pay</field>
+        <field name="country_id" ref="base.bd"/>
+        <field name="type_id" ref="misl_payroll.structure_type_employee_custom_bd"/>
+    </record>
+    <record id="misl_payroll.structure_type_employee_custom_bd" model="hr.payroll.structure.type">
+        <field name="default_struct_id" ref="hr_payroll_structure_custom_employee_salary"/>
+    </record>
+
+
+</odoo>

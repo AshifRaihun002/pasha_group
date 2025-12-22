@@ -1,0 +1,22 @@
+@media print{
+            div.hide_payslip_printer{
+            display: none;
+            }
+            button.hide_printer, body * {
+                visibility: hidden;
+            }
+
+            .show_printer * {
+                visibility: visible;
+            }
+
+            /*
+            .show_printer {
+                /* position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+
+            */
+}

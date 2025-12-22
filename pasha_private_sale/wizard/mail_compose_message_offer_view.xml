@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Inherit mail compose message view to add custom button for offer wizard -->
+        <record id="email_compose_message_wizard_form_offer" model="ir.ui.view">
+            <field name="name">mail.compose.message.form.offer</field>
+            <field name="model">mail.compose.message</field>
+            <field name="inherit_id" ref="mail.email_compose_message_wizard_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//footer" position="inside">
+                    <!-- Add button only when in offer wizard context -->
+                    <button string="Skip Sending Email"
+                            name="action_skip_and_update_stage"
+                            type="object"
+                            class="btn-primary"
+                            data-hotkey="s"
+                            invisible="context.get('is_offer_wizard') != True"
+                            help="Update the sales stage without sending the email. You can send the offer manually later."/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
+

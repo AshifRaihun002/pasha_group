@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_open_payslip_form" model="ir.actions.act_window">
+        <field name="name">Payslip</field>
+        <field name="res_model">hr.payslip</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="hr_payroll.view_hr_payslip_form"/>
+        <field name="target">current</field>
+        <field name="context">{'default_payslip_id': active_id}</field>
+    </record>
+    <record id="inherit_payroll_batch_view" model="ir.ui.view">
+        <field name="name">inherit.payslip</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="hr_payroll.hr_payslip_run_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="header/field[@name='state']" position="after">
+                <field invisible="1" name="payslip_batch_type"/>
+                <field invisible="1" name="user_can_approve"/>
+                <field domain="[('config_id.approval_type','=','hr_payslip_batch')]" name="stage_id"
+                       widget="statusbar"/>
+            </xpath>
+            <xpath expr="//label[@for='name']" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button class="oe_stat_button" icon="fa-pencil-square-o" invisible="je_count == 0"
+                            name="action_view_journal_entry" type="object">
+                        <field name="je_count" string="Journal Entry" widget="statinfo"/>
+                    </button>
+                </div>
+            </xpath>
+            <xpath expr="header/button[@name='action_validate']" position="before">
+                <field invisible="1" name="show_pay"/>
+                <button class="oe_highlight" invisible="'state' != 'draft'" name="action_confirm" string="Confirm"
+                        type="object"/>
+                <button class="oe_highlight" name="action_approve" string="Approve" type="object"/>
+                <button class="oe_highlight" groups="account.group_account_user" name="action_pay" string="Pay"
+                        type="object"/>
+            </xpath>
+            <xpath expr="header/button[@name='action_validate']" position="after">
+                <button class="oe_highlight" invisible="state != 'approve'" name="done_payslip_run"
+                        string="Mark As Done" type="object"/>
+            </xpath>
+            <!--            <xpath expr="header/button[@name='close_payslip_run']" position="replace">-->
+            <!--                <button class="btn btn-danger" icon="fa-times" invisible="state not in ('draft', 'confirm')"-->
+            <!--                        name="close_payslip_run" string="Close" type="object"/>-->
+            <!--            </xpath>-->
+            <xpath expr="//group[1]" position="replace">
+                <group>
+                    <group>
+                        <field name="company_id" readonly="state not in ('draft', 'confirm')" required="1"/>
+                        <field name="department_id" readonly="state not in ('draft', 'confirm')"/>
+                        <field name="month" readonly="state not in ('draft', 'confirm')"/>
+                        <field name="year" readonly="state not in ('draft', 'confirm')"/>
+                        <label for="date_start" string="Period"/>
+                        <div>
+                            <field force_save="1" name="date_start" readonly="state not in ('draft', 'confirm')"/>
+                            -
+                            <field force_save="1" name="date_end" readonly="state not in ('draft', 'confirm')"/>
+                        </div>
+                        <field invisible="1" name="credit_note" readonly="state not in ('draft', 'confirm')"/>
+                    </group>
+                </group>
+            </xpath>
+            <xpath expr="//form/sheet" position="inside">
+                <notebook>
+                    <page string="Payslip">
+                        <field name="slip_ids">
+                            <list create="false" decoration-success="state == 'done'" delete="false" editable="bottom">
+                                <field name="bool_select" readonly="state != 'verify'"/>
+                                <field name="number" readonly="1"/>
+                                <field name="employee_id" readonly="1"/>
+                                <field name="name" readonly="1"/>
+                                <field name="date_from" readonly="1"/>
+                                <field name="date_to" readonly="1"/>
+                                <field name="total_payable" readonly="1"/>
+                                <field name="state" readonly="1"/>
+                                <field name="id"/>
+                                <button name="%(action_open_payslip_form)d" type="action" string="View" icon="fa-search"
+                                        invisible="1"/>
+                                <button name="open_selected_payslip" type="object" string="View Payslip"
+                                        icon="fa-search"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+            <xpath expr="//sheet/group[1]" position="after">
+                <group>
+                    <field invisible="1" name="select_all_bool"/>
+                    <field invisible="1" name="deselect_all_bool"/>
+                    <button class="oe_highlight" invisible="state != 'approve' or select_all_bool == False"
+                            name="select_all" string="Select All" type="object"/>
+                    <button class="oe_highlight" invisible="state != 'approve' or deselect_all_bool == False"
+                            name="deselect_all" string="Deselect All" type="object"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <menuitem id="payslip_main_menu" name="Payslips" parent="hr_work_entry_contract_enterprise.menu_hr_payroll_root"
+              sequence="1"/>
+    <menuitem id="hr_payroll.menu_department_tree" name="Employee Payslip" parent="payslip_main_menu" sequence="1"/>
+    <menuitem active="False" id="hr_payroll.menu_hr_payslip_run"/>
+    <!-- <delete model="ir.ui.menu" id="hr_payroll.menu_hr_payslip_run" /> -->
+    <menuitem action="hr_payroll.action_hr_payslip_run_tree" groups="base.group_erp_manager" id="payslip_batch_menu"
+              name="Employee Payslip Batch" parent="payslip_main_menu" sequence="3"/>
+    <menuitem action="misl_payroll.action_payslip_batch_approval_config" groups="base.group_erp_manager"
+              id="payslip_batch_approval_menu" name="Payslip Batch Approval Configuration" parent="payslip_main_menu"
+              sequence="4"/>
+    <record id="inherit_view_hr_payslip_form" model="ir.ui.view">
+        <field name="name">inherit.hr.payslip.form</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="create">
+                    0
+                </attribute>
+                <attribute name="edit">
+                    0
+                </attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_payslip_done']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_payslip_cancel']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='compute_sheet']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='refund_sheet']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_payslip_draft']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+<!--            <xpath expr="//header/button[@name='action_send_email']" position="attributes">-->
+<!--                <attribute name="invisible">1</attribute>-->
+<!--            </xpath>-->
+            <xpath expr="//sheet/group/div/field[@name='date_from']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//sheet/group/div/field[@name='date_to']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//sheet/group/label[@for='date_from']" position="before">
+                <field name="month"/>
+                <field name="year"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="inherit_hr_payslip_tree" model="ir.ui.view">
+        <field name="name">inherit.hr.payslip.tree</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="create">
+                    0
+                </attribute>
+            </xpath>
+            <xpath expr="//field[@name='number']" position="before">
+                <field name="bool_select" readonly="state != 'verify'"/>
+            </xpath>
+            <xpath expr="//field[@name='date_to']" position="after">
+                <field name="total_payable"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_hr_salary_rule_tree_inherit_company" model="ir.ui.view">
+        <field name="name">hr.salary.rule.tree.inherit.company</field>
+        <field name="model">hr.salary.rule</field>
+        <field name="inherit_id" ref="hr_payroll.hr_salary_rule_list"/> <!-- Use correct ID -->
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="company_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_hr_payslip_run_tree_inherit" model="ir.ui.view">
+        <field name="name">hr.payslip.run.tree.inherit</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="hr_payroll.hr_payslip_run_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='state']" position="after">
+                <field name="company_id"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="inherit_hr_salary_rule_tree_add_field" model="ir.ui.view">
+        <field name="name">inherit.hr.salary.rule.tree.add.field</field>
+        <field name="model">hr.salary.rule</field>
+        <field name="inherit_id" ref="hr_payroll.hr_salary_rule_list"/>
+        <field name="arch" type="xml">
+
+            <!-- Insert your field after "code" for example -->
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="company_id"/>
+            </xpath>
+
+        </field>
+    </record>
+    <record id="inherit_hr_salary_rule_form" model="ir.ui.view">
+        <field name="name">inherit.hr.salary.rule.form</field>
+        <field name="model">hr.salary.rule</field>
+        <field name="inherit_id" ref="hr_payroll.hr_salary_rule_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='appears_on_payslip']" position="after">
+                <field name="company_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

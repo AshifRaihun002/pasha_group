@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mail_activity_type_portal,mail.activity.type,mail.model_mail_activity_type,,1,1,1,0
+access_calender_type_portal,access_calender_type_portal,calendar.model_calendar_event,,1,1,1,0
+access_calender_type_attendance,access_calender_attendance_portal,mail.model_mail_activity,,1,1,1,0
