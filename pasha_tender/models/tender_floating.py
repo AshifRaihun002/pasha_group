@@ -226,12 +226,12 @@ class TenderFloating(models.Model):
 
     product_id = fields.Many2one('product.product', string='Product', tracking=True)
 
-    @api.depends('noa_line_ids.noa_qty', 'noa_line_ids.noa_price')
+    @api.depends('noa_line_ids.noa_qty', 'noa_line_ids.total_amount')
     def _compute_final_qty_price(self):
         for tender in self:
             if tender.noa_line_ids:
                 tender.final_qty = sum(tender.noa_line_ids.mapped('noa_qty')) or 0
-                tender.final_price = sum(tender.noa_line_ids.mapped('noa_price')) or 0
+                tender.final_price = sum(tender.noa_line_ids.mapped('total_amount')) or 0
             else:
                 tender.final_qty = 0
                 tender.final_price = 0

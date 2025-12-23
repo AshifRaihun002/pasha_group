@@ -55,7 +55,7 @@ class NOAWizard(models.TransientModel):
             rec.tender_id.apg_amount = rec.apg_amount if rec.apg_amount else 0
             rec.tender_id.noa_receive_date = rec.noa_date
             rec.tender_id.final_qty = sum([line.noa_qty for line in rec.noa_line_ids])
-            rec.tender_id.final_price = sum([line.noa_price for line in rec.noa_line_ids])
+            rec.tender_id.final_price = sum([line.total_amount for line in rec.noa_line_ids])
             rec.tender_id.contract_price = rec.total_price
             rec.tender_id.message_post(body=_("Tender has been won!"))
 
