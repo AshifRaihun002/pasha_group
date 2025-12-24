@@ -453,6 +453,7 @@ class TenderFloating(models.Model):
             'order_line': [(0, 0, {
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.noa_qty,
+                'price_unit': line.noa_price,
                 'noa_line_id': line.id
             }) for line in self.noa_line_ids],
             'sale_delivery_schedule_line_ids': [(0, 0, {
@@ -1009,7 +1010,7 @@ class NOALineWizard(models.Model):
     noa_price = fields.Float(string='Price')
     sold_qty = fields.Float(string='Sold Quantity')
     delivered_qty = fields.Float(string='Delivered Quantity', compute='_compute_delivered_qty', store=True)
-    total_amount = fields.Float(string='Total Amount (Sale)')
+    total_amount = fields.Float(string='Total Amount')
     sale_order_line_ids = fields.One2many('sale.order.line', 'noa_line_id', string='Sale Order Lines')
 
     @api.depends('sale_order_line_ids', 'sale_order_line_ids.qty_delivered')
