@@ -16,7 +16,7 @@ class InheritProductTemplate(models.Model):
     def write(self, values):
         if self.env.user.has_group(
                 'sales_delivery_report.grp_cap_product_read') and not self.env.user.has_group(
-            'sales_delivery_report.grp_cap_product_manage'):
+            'sales_delivery_report.grp_cap_product_write'):
             raise AccessError(_("You do not have permission to Edit/Modify Product Template !"))
         return super(InheritProductTemplate, self).write(values)
 
@@ -50,7 +50,7 @@ class InheritProductVariant(models.Model):
     def write(self, values):
         if self.env.user.has_group(
                 'sales_delivery_report.grp_cap_product_read') and not self.env.user.has_group(
-            'sales_delivery_report.grp_cap_product_manage'):
+            'sales_delivery_report.grp_cap_product_write'):
             raise AccessError(_("You do not have permission to Edit/modify Product's Variant !"))
         return super(InheritProductVariant, self).write(values)
 
