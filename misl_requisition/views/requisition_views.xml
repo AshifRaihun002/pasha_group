@@ -223,10 +223,15 @@
                                 <!--                                <field name="operating_unit_id" options="{'no_create_edit': True, 'no_open': True, 'no_create':True}"/>-->
                                 <field name="department_id"/>
                                 <field name="approved_project_ids" invisible="1"/>
+<!--                                <field name="project_id" readonly="state !=  'draft'"-->
+<!--                                       domain="[('id', 'in', approved_project_ids)]"-->
+<!--                                       options="{'no_create_edit': True, 'no_create':True}"-->
+<!--                                       required="not selected_general_sr or not is_general_requisition" invisible="is_general_requisition or selected_general_sr"/>-->
+<!--                                -->
                                 <field name="project_id" readonly="state !=  'draft'"
                                        domain="[('id', 'in', approved_project_ids)]"
                                        options="{'no_create_edit': True, 'no_create':True}"
-                                       required="not selected_general_sr or not is_general_requisition" invisible="is_general_requisition or selected_general_sr"/>
+                                       required="not selected_general_sr or not is_general_requisition" invisible="0"/>
 
                                 <field name="is_general_requisition" invisible="1"/>
                                 <field name="is_from_sr_requisition" invisible="1"/>
