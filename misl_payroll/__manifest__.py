@@ -9,7 +9,7 @@
     "author": "Mir Info Systems Ltd.",
     "website": "https://ergo-ventures.com",
     "category": "Human Resources",
-    "version": "18.0.1.0.8",
+    "version": "18.0.1.0.9",
     # any module necessary for this one to work correctly
     "depends": [
         "hr",

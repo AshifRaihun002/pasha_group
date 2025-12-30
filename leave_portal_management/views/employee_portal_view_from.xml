@@ -172,7 +172,7 @@
                                     <tr>
                                         <th>Mobile Phone:</th>
                                         <td>
-                                            <t t-esc="employee.mobile_phone or employee.personal_mobile or 'N/A'"/>
+                                            <t t-esc="employee.mobile_phone or employee.private_phone or 'N/A'"/>
                                         </td>
                                     </tr>
                                 </table>
