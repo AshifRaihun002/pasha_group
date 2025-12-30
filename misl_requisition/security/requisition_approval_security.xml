@@ -9,7 +9,7 @@
         </record>
 
         <record id="misl_requisition_user" model="res.groups">
-            <field name="name">Own Requisition</field>
+            <field name="name">Own Requisition(SR,PR,INV)</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
         </record>
 
@@ -40,13 +40,13 @@
         </record>
 
         <record id="misl_requisition_supervisor" model="res.groups">
-            <field name="name">Supervisor</field>
+            <field name="name">Supervisor(SR,PR,INV)</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
             <field name="implied_ids" eval="[(4, ref('misl_requisition_user'))]"/>
         </record>
 
         <record id="misl_requisition_manager" model="res.groups">
-            <field name="name">Manager</field>
+            <field name="name">Manager(SR,PR,INV)</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
             <field name="implied_ids" eval="[(4, ref('misl_requisition_supervisor'))]"/>
         </record>
@@ -114,7 +114,7 @@
         </record>
 
         <record id="misl_requisition_admin" model="res.groups">
-            <field name="name">Requisition Admin</field>
+            <field name="name">Requisition Admin(SR,PR,INV)</field>
             <field name="category_id" ref="misl_requisition.module_category_requisition_master_main"/>
             <field name="implied_ids" eval="[(4, ref('misl_requisition_all')),
                                              (4, ref('misl_requisition_manager')),
