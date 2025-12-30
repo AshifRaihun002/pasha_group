@@ -70,7 +70,7 @@ class PortalEmployee(http.Controller):
         try:
             # Prepare update values
             update_values = {
-                'personal_mobile': post.get('personal_mobile'),
+                'personal_mobile': post.get('private_phone'),
                 'private_email': post.get('private_email'),
                 'emergency_contact': post.get('emergency_contact'),
                 'emergency_realtionship': post.get('emergency_relationship'),

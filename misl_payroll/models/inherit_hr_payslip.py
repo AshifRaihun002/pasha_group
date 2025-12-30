@@ -54,7 +54,7 @@ class HrPayslip(models.Model):
     state = fields.Selection([
         ('draft', 'Draft'),
         ('verify', 'Waiting For Payment'),
-        ('done', 'Paid'),
+        ('done', 'Approved'),
         ('cancel', 'Rejected'),
     ])
 
@@ -479,6 +479,8 @@ class HrPayslip(models.Model):
         deduction_input_type = self.env.ref('misl_payroll.input_deduction_pay').id
         mobile_bill_type = self.env.ref('misl_payroll.input_mobile_bill').id
         employee_bonus_type = self.env.ref('misl_payroll.input_bonus_employee').id
+        overtime_input_type = self.env.ref('misl_payroll.input_overtime_pay').id
+
         for payslip in self:
 
             # Extract relevant data
@@ -516,6 +518,14 @@ class HrPayslip(models.Model):
                     ("status", "=", "not_counted"),
                 ]
             )
+            overtime_summary = self.env['misl.overtime.summary'].search([
+                ('employee_id', '=', employee.id),
+                ('overtime_id.date_from', '<=', payslip.date_to),
+                ('overtime_id.date_to', '>=', payslip.date_from),
+                ('overtime_id.state', '=', 'approved'),
+                ('is_used_pay', '=', False),
+            ], limit=1)
+
             employee_bonus_record = self.env["misl.bonus"].search(
                 [
                     ('month', '=', month),
@@ -555,6 +565,14 @@ class HrPayslip(models.Model):
 
             if employee_bonus_record:
                 self._create_input_line(payslip, employee_bonus_type, 'Employee Bonus', bonus_amount)
+
+            if overtime_summary and overtime_summary.total_overtime_amount > 0:
+                self._create_input_line(
+                    payslip,
+                    overtime_input_type,
+                    'Overtime Pay',
+                    overtime_summary.total_overtime_amount
+                )
 
             # except Exception as e:
             #     # Handle any error
