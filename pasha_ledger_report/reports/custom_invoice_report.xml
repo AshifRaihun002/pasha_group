@@ -215,12 +215,6 @@
                                             <br/>
                                             <small t-field="last_approval.date"/>
                                         </t>
-                                        <t t-elif="last_approval">
-                                            <!-- If only one approval exists, show it as approved -->
-                                            <span t-field="last_approval.user_id.name"/>
-                                            <br/>
-                                            <small t-field="last_approval.date"/>
-                                        </t>
                                     </td>
                                 </tr>
                             </table>
