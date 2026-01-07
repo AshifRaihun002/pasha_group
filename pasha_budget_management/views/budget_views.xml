@@ -33,7 +33,7 @@
                             class="btn-primary" invisible="budget_type == 'product' or state != 'draft'"/>
 
                     <button name="action_approve" string="Approve" type="object" class="btn-primary"
-                            invisible="state != 'confirmed' or budget_type == 'product'"/>
+                            invisible="state != 'confirmed'"/>
                     <button name="action_close" string="Close" type="object"
                             invisible="state != 'approved'"/>
                     <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
@@ -50,7 +50,7 @@
                                 />
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
 
-                    <field name="approval_stage_id" widget="statusbar" invisible="budget_type == 'product'"/>
+                    <field name="approval_stage_id" widget="statusbar" />
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -136,7 +136,7 @@
                                     <field name="specification" />
                                     <field name="quantity" force_save="1"  widget="float" options="{'precision': 4}"/>
                                     <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}" readonly="1" force_save="1"/>
-                                    <field name="unit_price"  force_save="1" widget="float" options="{'precision': 4}"/>
+                                    <field name="unit_price"  force_save="1" widget="float" options="{'precision': 4}" readonly="not has_edit_access"/>
 <!--                                    <field name="sale_price" invisible="is_section"/>-->
                                     <field name="subtotal" force_save="1"/>
                                     <button invisible="parent.budget_type == 'product' or parent.state != 'draft'" name="action_open_plan_consumption_wizard" string="Budget Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
