@@ -296,12 +296,12 @@
                                                 <div style="width:200px;"
                                                      class="fw-bold border-bottom border-2 border-dark text-center"/>
                                                 <span class="fw-bold">
-                                                    <t t-esc="o.ven_contact_person_id.name"/>
+                                                    <t t-esc="o.o.partner_id.name.name"/>
                                                 </span>
                                                 <br/>
-                                                <span class="fw-bold">
-                                                    <t t-esc="o.ven_contact_person_id.parent_id.name"/>
-                                                </span>
+<!--                                                <span class="fw-bold">-->
+<!--                                                    <t t-esc="o.ven_contact_person_id.parent_id.name"/>-->
+<!--                                                </span>-->
                                             </div>
                                         </div>
                                     </div>
