@@ -296,7 +296,7 @@
                                                 <div style="width:200px;"
                                                      class="fw-bold border-bottom border-2 border-dark text-center"/>
                                                 <span class="fw-bold">
-                                                    <t t-esc="o.o.partner_id.name"/>
+                                                    <t t-esc="o.partner_id.name"/>
                                                 </span>
                                                 <br/>
 <!--                                                <span class="fw-bold">-->
