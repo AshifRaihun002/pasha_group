@@ -911,6 +911,21 @@ class TenderFloating(models.Model):
             tender.message_post(body=_("Tender has been canceled."))
 
 
+    def action_open_duplicate_wizard(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Duplicate Tender'),
+            'res_model': 'tender.floating.duplicate.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_tender_id': self.id,
+                'default_company_id': self.company_id.id,
+            }
+        }
+
+
 class TenderFloatingLine(models.Model):
     _name = 'tender.floating.line'
     _description = 'Tender Floating Line'
@@ -1032,3 +1047,40 @@ class ProductProduct(models.Model):
     _inherit = 'product.product'
 
     report_color = fields.Integer(string='Color', default=0)
+
+
+class TenderFloatingDuplicateWizard(models.TransientModel):
+    _name = 'tender.floating.duplicate.wizard'
+    _description = 'Duplicate Tender Floating Wizard'
+
+    tender_id = fields.Many2one(
+        'tender.floating',
+        string='Tender',
+        required=True,
+        readonly=True
+    )
+    company_id = fields.Many2one(
+        'res.company',
+        string='Target Company',
+        required=True
+    )
+
+    def action_duplicate_tender(self):
+        self.ensure_one()
+
+        if not self.tender_id:
+            raise UserError(_("No Tender selected."))
+
+        new_tender = self.tender_id.sudo().copy({
+            'company_id': self.company_id.id,
+            'name': _('New'),
+        })
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Duplicated Tender'),
+            'res_model': 'tender.floating',
+            'view_mode': 'form',
+            'res_id': new_tender.id,
+            'target': 'current',
+        }
