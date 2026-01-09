@@ -7,7 +7,7 @@
             <form string="Overtime Request">
                 <header>
                     <button name="action_fetch_attendance" type="object" string="Fetch Attendance" class="btn-primary"/>
-                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state in ('approved','rejected')"
                             confirm="Are you sure you want to confirm this overtime request?"/>
                     <button name="action_approve" type="object" string="Approve" class="btn-success" invisible="1"
                             confirm="Are you sure you want to approve this overtime request?"/>
@@ -17,7 +17,7 @@
                     <button name="action_set_to_draft" type="object" string="Set to Draft" class="btn-secondary" invisible="state in ('confirmed','approved','rejected')"/>
                     <button name="approve_ot" type="object" string="Approve" class="btn-success" invisible="state != 'confirmed'"/>
                     <button name="action_generate_summary" type="object" string="Generate Summary" class="btn-secondary"
-                            invisible="state in ('confirmed','approved','rejected')"/>
+                            invisible="state in ('approved','rejected')"/>
 
                     <button name="action_view_overtime_summary" type="object" string="View Summary"
                             class="btn-secondary" invisible="state in ('confirmed','approved','rejected')"/>
@@ -109,6 +109,7 @@
                                            options="{'currency_field': 'currency_id'}"/>
                                     <button name="action_view_detailed_lines" type="object" string="View Details"
                                             class="btn-sm btn-link"/>
+                                    <field name="is_used_pay" readonly="1" force_save="1"/>
                                 </list>
                             </field>
 

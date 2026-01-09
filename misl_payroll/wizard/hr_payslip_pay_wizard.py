@@ -59,8 +59,18 @@ class PayslipPay(models.Model):
         for line in self.slip_ids:
             line.write(
                 {
-                    'state': 'done'
+                    'state': 'paid'
                 }
             )
+        for payslip in self.slip_ids:
+            self.env['misl.overtime.summary'].sudo().search([
+                ('employee_id', '=', payslip.employee_id.id),
+                ('is_used_pay', '=', False),
+                ('overtime_id.state', '=', 'approved'),
+                ('overtime_id.date_from', '<=', payslip.date_from),
+                ('overtime_id.date_to', '>=', payslip.date_to),
+            ]).write({
+                'is_used_pay': True
+            })
 
         return True

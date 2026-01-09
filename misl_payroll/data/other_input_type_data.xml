@@ -29,5 +29,12 @@
         <field name="struct_ids" eval="[(4, ref('misl_payroll.hr_payroll_structure_custom_employee_salary'))]"/>
     </record>
 
+    <record id ="input_overtime_pay" model="hr.payslip.input.type">
+        <field name="name">Employee Overtime</field>
+        <field name="code">OVERTIME</field>
+        <field name="country_id" ref="base.bd"/>
+        <field name="struct_ids" eval="[(4, ref('misl_payroll.hr_payroll_structure_custom_employee_salary'))]"/>
+    </record>
+
 
 </odoo>

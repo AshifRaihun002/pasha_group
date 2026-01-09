@@ -124,9 +124,8 @@ class EvlOvertime(models.Model):
             if not record.overtime_line_ids:
                 raise ValidationError(_("No OT line found for approve the record need records to approve the OT Sheet"))
 
-            # Check if user is authorized to approve
-            # if not record.is_user_approver:
-            #     raise ValidationError(_("You are not authorized to approve this request."))
+            if not record.summary_ids:
+                raise ValidationError(_("No OT SUmmary line found for approve the record need records to approve the OT Sheet"))
 
             approval_config = record.approval_config_id
             if not approval_config:
@@ -182,20 +181,8 @@ class EvlOvertime(models.Model):
                             note=f'Overtime request {record.name} requires your approval at stage: {next_stage.name}.',
                         )
 
-                # Show success message
-                return {
-                    'type': 'ir.actions.client',
-                    'tag': 'display_notification',
-                    'params': {
-                        'title': _('Approved'),
-                        'message': _('Overtime request approved and moved to next stage: %s') % next_stage.name,
-                        'type': 'success',
-                        'sticky': False,
-                    }
-                }
             else:
-                # This is the final stage
-                # Check if current stage is marked as final
+
                 final_stages = approval_config.approval_line_ids.filtered(lambda line: line.is_final)
 
                 if not final_stages:
@@ -206,16 +193,6 @@ class EvlOvertime(models.Model):
                         record.write({'state': 'approved'})
                         self.env['overtime.approve.history'].create(history_data)
 
-                        return {
-                            'type': 'ir.actions.client',
-                            'tag': 'display_notification',
-                            'params': {
-                                'title': _('Final Approval'),
-                                'message': _('Overtime request has been fully approved.'),
-                                'type': 'success',
-                                'sticky': False,
-                            }
-                        }
                     else:
                         raise ValidationError(_("No next stage found. Please check the approval configuration."))
                 else:
@@ -223,17 +200,6 @@ class EvlOvertime(models.Model):
                     if record.stage_id in final_stages:
                         record.write({'state': 'approved'})
                         self.env['overtime.approve.history'].create(history_data)
-
-                        return {
-                            'type': 'ir.actions.client',
-                            'tag': 'display_notification',
-                            'params': {
-                                'title': _('Final Approval'),
-                                'message': _('Overtime request has been fully approved.'),
-                                'type': 'success',
-                                'sticky': False,
-                            }
-                        }
                     else:
                         raise ValidationError(
                             _("No next stage found, but this is not marked as the final stage. Please check the approval configuration."))
@@ -532,6 +498,11 @@ class MislOvertimeSummary(models.Model):
     # Company and currency
     company_id = fields.Many2one('res.company', string='Company', related='overtime_id.company_id', store=True)
     currency_id = fields.Many2one('res.currency', related='company_id.currency_id', string='Currency')
+    is_used_pay = fields.Boolean(
+        string='Used in Payroll',
+        default=False,
+        readonly=True
+    )
 
     @api.depends('total_days', 'total_overtime_hours', 'total_overtime_amount')
     def _compute_averages(self):

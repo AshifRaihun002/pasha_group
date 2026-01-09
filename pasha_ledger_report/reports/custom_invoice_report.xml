@@ -179,36 +179,43 @@
                             <!-- Narration -->
                             <div class="narration-section" style="margin-top: 20px;">
                                 <strong>Narration :</strong>
-<!--                                <span t-field="o.narration"/>-->
                                 <span t-field="o.custom_narration"/>
                             </div>
 
-                            <!-- Dynamic Approval Stages Table with Administrator Fallback -->
-                            <!-- Dynamic Approval Stages Table with Actual Approvers -->
-                            <t t-set="approval_config"
-                               t-value="request.env['approval.config'].search([('approval_type', '=', 'journal_entry'), ('company_id', '=', o.company_id.id)], limit=1)"/>
-                            <t t-set="approval_stages"
-                               t-value="request.env['approval.line'].search([('config_id', '=', approval_config.id)], order='sequence')"/>
+                            <!-- Simplified Signature Section: Prepared By and Approved By Only -->
+                            <t t-set="first_approval" t-value="o.approval_history_line_ids[0] if o.approval_history_line_ids else False"/>
+                            <t t-set="last_approval" t-value="o.approval_history_line_ids[-1] if o.approval_history_line_ids else False"/>
 
                             <table style="width: 100%; margin-top: 50px; border-collapse: collapse;">
                                 <tr>
-                                    <t t-foreach="approval_stages" t-as="stage">
-                                        <t t-set="stage_history"
-                                           t-value="o.approval_history_line_ids.filtered(lambda h: h.to_stage_id == stage)"/>
-                                        <t t-set="last_approval"
-                                           t-value="stage_history[-1] if stage_history else False"/>
-
-                                        <td style="width: 25%; padding: 20px; text-align: center;">
-                                            <hr style="border: 0; height: 2px; background-color: black;"/>
-                                            <b t-esc="stage.name"/>
+                                    <!-- Prepared By -->
+                                    <td style="width: 50%; padding: 20px; text-align: center;">
+                                        <hr style="border: 0; height: 2px; background-color: black;"/>
+                                        <b>Prepared By</b>
+                                        <br/>
+                                        <t t-if="first_approval">
+                                            <span t-field="first_approval.user_id.name"/>
                                             <br/>
-                                            <t t-if="last_approval">
-                                                <span t-field="last_approval.user_id.name"/>
-                                                <br/>
-                                                <small t-field="last_approval.date"/>
-                                            </t>
-                                        </td>
-                                    </t>
+                                            <small t-field="first_approval.date"/>
+                                        </t>
+                                        <t t-else="">
+                                            <span t-field="o.create_uid.name"/>
+                                            <br/>
+                                            <small t-field="o.create_date"/>
+                                        </t>
+                                    </td>
+
+                                    <!-- Approved By -->
+                                    <td style="width: 50%; padding: 20px; text-align: center;">
+                                        <hr style="border: 0; height: 2px; background-color: black;"/>
+                                        <b>Approved By</b>
+                                        <br/>
+                                        <t t-if="last_approval and last_approval != first_approval">
+                                            <span t-field="last_approval.user_id.name"/>
+                                            <br/>
+                                            <small t-field="last_approval.date"/>
+                                        </t>
+                                    </td>
                                 </tr>
                             </table>
 

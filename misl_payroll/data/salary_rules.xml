@@ -25,9 +25,9 @@
             >if payslip.contract_id.food_bill_ded == 'reguler':
 
                 result = -((employee.grade_id.food_bill) * worked_days.PRESENT.number_of_days)
-            elif payslip.contract_id.food_bill_ded == 'irregular':
+                elif payslip.contract_id.food_bill_ded == 'irregular':
                 result = -((employee.grade_id.food_bill or 0.0) * (contract.irregular_food_days or 0.0))
-            else:
+                else:
                 result = 0.0
             </field>
             <field name="amount_select">code</field>
@@ -83,6 +83,24 @@
             >result =worked_days['PRESENT'].number_of_days and contract.wage * 0.10
             </field>
             <field name="amount_select">code</field>
+            <field name="struct_id" ref="hr_payroll.default_structure"/>
+        </record>
+
+        <record id="overtime_rule" model="hr.salary.rule">
+            <field name="name">Overtime</field>
+            <field name="category_id" ref="misl_payroll.Other"/>
+            <field name="sequence">16</field>
+            <field name="code">OVERTIME</field>
+
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+                inp = inputs.get('OVERTIME')
+                if inp:
+                    result = inp.amount
+                else:
+                    result = 0.0
+            </field>
+
             <field name="struct_id" ref="hr_payroll.default_structure"/>
         </record>
 
@@ -220,7 +238,7 @@
 
         <record id="deduction_rule" model="hr.salary.rule">
             <field name="name">MAH Deduction Rule</field>
-            <field name="category_id" ref="hr_payroll.DED" />
+            <field name="category_id" ref="hr_payroll.DED"/>
             <field name="sequence">17</field>
             <field name="code">DED</field>
             <field name="amount_python_compute">result = (inputs.DEDINP.amount)</field>
@@ -229,7 +247,7 @@
         </record>
 
         <!-- Employee Deduction Input -->
-         <record id="deduction_input" model="hr.rule.input">
+        <record id="deduction_input" model="hr.rule.input">
             <field name="code">DEDINP</field>
             <field name="name">Deduction Rule</field>
             <field name="input_id" ref="deduction_rule"/>
@@ -262,7 +280,7 @@
 
         <record id="addition_rule" model="hr.salary.rule">
             <field name="name">Addition Rule</field>
-            <field name="category_id" ref="misl_payroll.Other" />
+            <field name="category_id" ref="misl_payroll.Other"/>
             <field name="sequence">10</field>
             <field name="code">ADD</field>
             <field name="amount_python_compute">result = inputs.ADD.amount</field>
@@ -335,7 +353,8 @@
             <field name="code">ABS</field>
             <field
                     name="amount_python_compute"
-            >result = result = -(contract.wage / worked_days['TOTAL'].number_of_days) * worked_days['ABSENT'].number_of_days
+            >result = result = -(contract.wage / worked_days['TOTAL'].number_of_days) *
+                worked_days['ABSENT'].number_of_days
             </field>
             <field name="amount_select">code</field>
             <field name="struct_id" ref="hr_payroll.default_structure"/>

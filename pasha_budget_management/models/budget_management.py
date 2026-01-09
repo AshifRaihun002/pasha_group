@@ -1992,6 +1992,16 @@ class BudgetRawMaterialLine(models.Model):
         default='local',
         help='Indicates whether this product is Local or Foreign', tracking=True
     )
+
+    has_edit_access = fields.Boolean(compute='_compute_has_edit_access')
+
+    @api.depends_context('uid')
+    def _compute_has_edit_access(self):
+        for record in self:
+            record.has_edit_access = self.env.user.has_group(
+                "pasha_budget_management.group_account_editing_manager"
+            )
+
     specification = fields.Text(string='Specification')
     quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True, digits=(16, 4))
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')

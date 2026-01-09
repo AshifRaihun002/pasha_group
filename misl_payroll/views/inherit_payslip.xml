@@ -32,7 +32,7 @@
                 <field invisible="1" name="show_pay"/>
                 <button class="oe_highlight" invisible="'state' != 'draft'" name="action_confirm" string="Confirm"
                         type="object"/>
-                <button class="oe_highlight" name="action_approve" string="Approve" type="object"/>
+                <button class="oe_highlight" name="action_approve" string="Approve" type="object" invisible="state in ('draft','approve','close')"/>
                 <button class="oe_highlight" groups="account.group_account_user" name="action_pay" string="Pay"
                         type="object"/>
             </xpath>
