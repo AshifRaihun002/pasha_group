@@ -63,7 +63,8 @@ class StockPicking(models.Model):
         for record in self:
             # Ensure a user is present (e.g., the user performing the action)
             user = self.env.user
-            self.env['approval_history_ids'].create({
+            # approval.history
+            self.env['approval.history'].create({
                 'date': fields.Datetime.now(),
                 'from_stage': False,
                 'to_stage': False,
