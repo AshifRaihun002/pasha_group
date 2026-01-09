@@ -349,11 +349,11 @@
                 </xpath>
 
                 <xpath expr="//field[@name='all_money_requisitions_ids']" position="attributes">
-                    <attribute name="invisible">not has_tender_record</attribute>
+                    <attribute name="invisible">not has_tender_record and move_type != 'in_invoice'</attribute>
                 </xpath>
 
                 <xpath expr="//field[@name='adjust_with_IOU']" position="attributes">
-                    <attribute name="invisible">not has_tender_record</attribute>
+                    <attribute name="invisible">not has_tender_record and move_type != 'in_invoice'</attribute>
                 </xpath>
             </field>
         </record>
