@@ -16,7 +16,7 @@
                         type="object"
                         class="btn-primary"
                         invisible="sale_order_id == 'False' or   budget_type == 'product' or state != 'approved'"
-                        confirm="This will replace all products in the sales order. Continue?"/>
+                        confirm="This will update the sales order for the next state. Continue?"/>
 
                      <button
                         name="action_create_budget"
