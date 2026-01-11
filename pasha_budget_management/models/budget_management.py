@@ -757,7 +757,7 @@ class BudgetManagement(models.Model):
         for record in self:
             if record.budget_type == 'project':
                 unconfirmed_budgets = record.merged_budget_ids.filtered(
-                    lambda x: x.state != 'confirmed'
+                    lambda x: x.state != 'approved'
                 )
 
                 if unconfirmed_budgets:
@@ -1072,52 +1072,52 @@ class BudgetManagement(models.Model):
             order_lines = []
 
             # Add manufacturing products
-            for line in self.finish_product_line_ids:
-                if not line.product_id:
-                    continue
-                order_lines.append((0, 0, {
-                    'product_id': line.product_id.id,
-                    'product_uom_qty': line.quantity,
-                    'price_unit': line.sale_price,
-                    'product_uom': line.uom_id.id,
-                }))
-
-            # Add other products
-            for line in self.other_product_line_ids:
-                if not line.product_id:
-                    continue
-                order_lines.append((0, 0, {
-                    'product_id': line.product_id.id,
-                    'product_uom_qty': line.quantity,
-                    'price_unit': line.sale_price,
-                    'product_uom': line.uom_id.id,
-                }))
-
-            # Prepare the update commands
-            update_commands = []
-            existing_product_ids = set()
-
-            # First, find existing lines to update
-            for line in self.sale_order_id.order_line:
-                matching_line = next((l for l in order_lines if l[2]['product_id'] == line.product_id.id), None)
-                if matching_line:
-                    update_commands.append((1, line.id, {
-                        'price_unit': matching_line[2]['price_unit'],
-                        # 'product_uom_qty': matching_line[2]['product_uom_qty']
-                    }))
-                    existing_product_ids.add(line.product_id.id)
-                else:
-                    # Keep lines that don't match any new products
-                    update_commands.append((4, line.id, 0))
-
-            # Then add new lines for products that didn't exist before
-            for line in order_lines:
-                if line[2]['product_id'] not in existing_product_ids:
-                    update_commands.append((0, 0, line[2]))
-
-            # Update the order lines
-            self.sale_order_id.write({'order_line': update_commands})
-            
+            # for line in self.finish_product_line_ids:
+            #     if not line.product_id:
+            #         continue
+            #     order_lines.append((0, 0, {
+            #         'product_id': line.product_id.id,
+            #         'product_uom_qty': line.quantity,
+            #         'price_unit': line.sale_price,
+            #         'product_uom': line.uom_id.id,
+            #     }))
+            #
+            # # Add other products
+            # for line in self.other_product_line_ids:
+            #     if not line.product_id:
+            #         continue
+            #     order_lines.append((0, 0, {
+            #         'product_id': line.product_id.id,
+            #         'product_uom_qty': line.quantity,
+            #         'price_unit': line.sale_price,
+            #         'product_uom': line.uom_id.id,
+            #     }))
+            #
+            # # Prepare the update commands
+            # update_commands = []
+            # existing_product_ids = set()
+            #
+            # # First, find existing lines to update
+            # for line in self.sale_order_id.order_line:
+            #     matching_line = next((l for l in order_lines if l[2]['product_id'] == line.product_id.id), None)
+            #     if matching_line:
+            #         update_commands.append((1, line.id, {
+            #             'price_unit': matching_line[2]['price_unit'],
+            #             # 'product_uom_qty': matching_line[2]['product_uom_qty']
+            #         }))
+            #         existing_product_ids.add(line.product_id.id)
+            #     else:
+            #         # Keep lines that don't match any new products
+            #         update_commands.append((4, line.id, 0))
+            #
+            # # Then add new lines for products that didn't exist before
+            # for line in order_lines:
+            #     if line[2]['product_id'] not in existing_product_ids:
+            #         update_commands.append((0, 0, line[2]))
+            #
+            # # Update the order lines
+            # self.sale_order_id.write({'order_line': update_commands})
+            #
             if self.sale_order_id.is_tender_sale:
                 self.sale_order_id.write({'tender_to_confirm': True})
             else:
@@ -1131,7 +1131,7 @@ class BudgetManagement(models.Model):
                 self.sale_order_id.is_approval_toggle = False
 
             # Show success notification
-            message = _("Sales Order updated successfully with %d products") % len(order_lines)
+            message = _("Sales Order updated successfully")
             return {
                 'type': 'ir.actions.client',
                 'tag': 'display_notification',
