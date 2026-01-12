@@ -8,23 +8,24 @@
 
                     <button name="action_confirm" string="Confirm" type="object" class="btn-success"
                             invisible="state != 'draft'"/>
-                    <button name="action_update_prices" string="Update Price from BOM" type="object" class="btn-secondary"
+                    <button name="action_update_prices" string="Update Price from BOM" type="object"
+                            class="btn-secondary"
                             invisible="state not in ['draft'] or budget_type == 'project'"/>
 
                     <button name="action_update_sales_order"
-                        string="Update Sales Order"
-                        type="object"
-                        class="btn-primary"
-                        invisible="sale_order_id == 'False' or   budget_type == 'product' or state != 'approved'"
-                        confirm="This will update the sales order for the next state. Continue?"/>
+                            string="Update Sales Order"
+                            type="object"
+                            class="btn-primary"
+                            invisible="sale_order_id == 'False' or   budget_type == 'product' or state != 'approved'"
+                            confirm="This will update the sales order for the next state. Continue?"/>
 
-                     <button
-                        name="action_create_budget"
-                        string="Create Product Wise Costing"
-                        type="object"
-                        invisible="budget_type == 'product' or merged_budget_count >= finish_product_line_count or state != 'draft'"
-                        class="btn-primary"
-                     />
+                    <button
+                            name="action_create_budget"
+                            string="Create Product Wise Costing"
+                            type="object"
+                            invisible="budget_type == 'product' or merged_budget_count >= finish_product_line_count or state != 'draft'"
+                            class="btn-primary"
+                    />
 
                     <!-- Add this button to your budget.management form view -->
                     <button name="%(action_budget_consumption_plan_wizard)d"
@@ -36,25 +37,28 @@
                             invisible="state != 'confirmed'"/>
                     <button name="action_close" string="Close" type="object"
                             invisible="state != 'approved'"/>
+                    <button name="action_send_back" type="object" string="Send Back" class="btn-info"
+                                invisible="is_approved == True or state in ('draft','cancel')"/>
                     <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
                             invisible="state not in ['confirmed', 'approved', 'closed']"/>
-                    <button name="reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary"
+                    <button name="action_draft" string="Reset to Draft" type="object" class="btn-secondary"
                             invisible="state not in ['cancel','closed']"/>
                     <button
-                                    name="action_revise"
-                                    string="Revise"
-                                    type="object"
-                                    class="btn-primary"
-                                    groups="base.group_user"
-                                    invisible="state in ['draft', 'cancel'] or budget_type == 'product'"
-                                />
+                            name="action_revise"
+                            string="Revise"
+                            type="object"
+                            class="btn-primary"
+                            groups="base.group_user"
+                            invisible="state in ['draft', 'cancel'] or budget_type == 'product'"
+                    />
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
 
-                    <field name="approval_stage_id" widget="statusbar" domain="[('config_id.approval_type', '=', budget_type ),('company_id', '=', company_id)]"/>
+                    <field name="approval_stage_id" widget="statusbar"
+                           domain="[('config_id.approval_type', '=', budget_type ),('company_id', '=', company_id)]"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                         <!-- Costing Report Sheet -->
+                        <!-- Costing Report Sheet -->
                         <button name="print_costing_excel_report"
                                 string="Costing Sheet"
                                 type="object"
@@ -83,24 +87,24 @@
 
                         <!-- Budgetary Costing Report Sheet-->
                         <button name="print_budget_report"
-                            string="Budgetary Costing Report"
-                            type="object"
-                            class="btn-primary"
-                            icon="fa-print" invisible="budget_type == 'product'"/>
+                                string="Budgetary Costing Report"
+                                type="object"
+                                class="btn-primary"
+                                icon="fa-print" invisible="budget_type == 'product'"/>
                         <button name="action_show_merged_budgets"
                                 type="object"
                                 class="oe_stat_button"
                                 icon="fa-cogs"
-                                invisible ="merged_budget_count == 0">
+                                invisible="merged_budget_count == 0">
                             <field name="merged_budget_count" widget="statinfo" string="Products Costing"/>
                         </button>
                         <button
-                            name="action_view_revisions"
-                            string="Revisions"
-                            type="object"
-                            class="oe_stat_button"
-                            icon="fa-history"
-                            invisible="revision_count == 0"
+                                name="action_view_revisions"
+                                string="Revisions"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-history"
+                                invisible="revision_count == 0"
                         >
                             <field name="revision_count" widget="statinfo"/>
                         </button>
@@ -113,9 +117,14 @@
                     <group>
                         <group>
                             <field name="budget_type" readonly="1" invisible="1"/>
-                            <field name="project_id" options="{'no_create_edit': True, 'no_create':True}" readonly="merged_from_budget_id or state != 'draft'"/>
-                            <field name="sale_order_id" required="budget_type == 'project'" readonly="merged_from_budget_id or state != 'draft'" options="{'no_create_edit': True, 'no_create':True}"/>
-                            <field name="product_id" required="budget_type == 'product'" invisible="budget_type == 'project'" readonly="merged_from_budget_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   readonly="merged_from_budget_id or state != 'draft'"/>
+                            <field name="sale_order_id" required="budget_type == 'project'"
+                                   readonly="merged_from_budget_id or state != 'draft'"
+                                   options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="product_id" required="budget_type == 'product'"
+                                   invisible="budget_type == 'project'" readonly="merged_from_budget_id"
+                                   options="{'no_create_edit': True, 'no_create':True}"/>
                         </group>
                         <group>
                             <field name="date_from" readonly="project_id" force_save="1"/>
@@ -126,20 +135,29 @@
                     </group>
 
                     <notebook>
-                         <page string="Raw Materials">
-                            <field name="raw_material_line_ids" readonly="state != 'draft'" >
+                        <page string="Raw Materials">
+                            <field name="raw_material_line_ids" readonly="state != 'draft'">
                                 <list editable="bottom" create="0">
-<!--                                    <field name="is_section" column_invisible="1"/>-->
-<!--                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>-->
-                                    <field name="product_id" options="{'no_create_edit': True, 'no_create':True}" readonly="1" force_save="1"/>
-                                    <field name="item_origin" />
-                                    <field name="specification" />
-                                    <field name="quantity" force_save="1"  widget="float" options="{'precision': 4}"/>
-                                    <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}" readonly="1" force_save="1"/>
-                                    <field name="unit_price"  force_save="1" widget="float" options="{'precision': 4}" readonly="not has_edit_access"/>
-<!--                                    <field name="sale_price" invisible="is_section"/>-->
+                                    <!--                                    <field name="is_section" column_invisible="1"/>-->
+                                    <!--                                    <field name="finished_product_id" invisible="not is_section" decoration-bold="is_section"/>-->
+                                    <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"
+                                           readonly="1" force_save="1"/>
+                                    <field name="item_origin"/>
+                                    <field name="specification"/>
+                                    <field name="quantity" force_save="1" widget="float" options="{'precision': 4}"/>
+                                    <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}"
+                                           readonly="1" force_save="1"/>
+                                    <!--                                    <field name="unit_price"  force_save="1" widget="float" options="{'precision': 4}" readonly="not has_edit_access"/>-->
+                                    <field name="unit_price"
+                                           force_save="1"
+                                           widget="float"
+                                           options="{'precision': 4}"
+                                           readonly="not has_edit_access or parent.budget_type != 'product'"/>
+                                    <!--                                    <field name="sale_price" invisible="is_section"/>-->
                                     <field name="subtotal" force_save="1"/>
-                                    <button invisible="parent.budget_type == 'product' or parent.state != 'draft'" name="action_open_plan_consumption_wizard" string="Budget Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
+                                    <button invisible="parent.budget_type == 'product' or parent.state != 'draft'"
+                                            name="action_open_plan_consumption_wizard" string="Budget Plan"
+                                            type="object" icon="fa-calendar-check-o" class="btn-primary"/>
 
                                 </list>
                             </field>
@@ -152,17 +170,18 @@
                             <field name="material_consumption_line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
                                     <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"/>
-                                    <field name="item_origin" />
+                                    <field name="item_origin"/>
                                     <field name="from_date"/>
                                     <field name="to_date"/>
-                                    <field name="quantity" readonly="False"/>
+                                    <field name="quantity" readonly="False" options="{'precision': 4}"/>
                                     <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}"/>
-                                    <field name="unit_price" />
-                                    <field name="subtotal" />
+                                    <field name="unit_price"/>
+                                    <field name="subtotal"/>
                                 </list>
                             </field>
                             <group class="oe_subtotal_footer oe_right fw-bold">
-                                <field name="total_material_consumption" string="Raw Material Budget Total" readonly="1"/>
+                                <field name="total_material_consumption" string="Raw Material Budget Total"
+                                       readonly="1"/>
                             </group>
                         </page>
                         <page string="Other Costs">
@@ -171,13 +190,17 @@
                                     <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"/>
                                     <field name="cost_type" options="{'no_create_edit': True, 'no_create':True}"/>
 
-                                    <field name="account_id" readonly="not has_edit_access" options="{'no_create_edit': True, 'no_create':True}" force_save="1"/>
-<!--                                    <field name="quantity" readonly="False"/>-->
-<!--                                    <field name="uom_id"/>-->
-                                    <field name="unit_price" force_save="1"/>
+                                    <field name="account_id" readonly="not has_edit_access"
+                                           options="{'no_create_edit': True, 'no_create':True}" force_save="1"/>
+                                    <!--                                    <field name="quantity" readonly="False"/>-->
+                                    <!--                                    <field name="uom_id"/>-->
+                                    <field name="unit_price" force_save="1" readonly="not has_edit_access or parent.budget_type != 'product'"/>
 
-                                    <field name="subtotal" readonly="1" column_invisible="parent.budget_type == 'product'"/>
-                                    <button invisible="parent.budget_type == 'product' or parent.state != 'draft'" name="action_open_plan_wizard" string="Budget Plan" type="object" icon="fa-calendar-check-o" class="btn-primary"/>
+                                    <field name="subtotal" readonly="1"
+                                           column_invisible="parent.budget_type == 'product'"/>
+                                    <button invisible="parent.budget_type == 'product' or parent.state != 'draft'"
+                                            name="action_open_plan_wizard" string="Budget Plan" type="object"
+                                            icon="fa-calendar-check-o" class="btn-primary"/>
 
                                 </list>
                             </field>
@@ -185,7 +208,8 @@
                                 <field name="total_other_cost" readonly="1" force_save="1"/>
                             </group>
                         </page>
-                         <page string="Costs Budget Plan" invisible="budget_type == 'product'" name="other_cost_budgeted_line_ids" id="other_cost_budgeted_line_ids">
+                        <page string="Costs Budget Plan" invisible="budget_type == 'product'"
+                              name="other_cost_budgeted_line_ids" id="other_cost_budgeted_line_ids">
                             <field name="other_cost_budgeted_line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
                                     <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"/>
@@ -194,8 +218,8 @@
                                     <field name="account_id" options="{'no_create_edit': True, 'no_create':True}"/>
                                     <field name="date_from" widget="date"/>
                                     <field name="date_to" widget="date"/>
-<!--                                    <field name="quantity" readonly="False"/>-->
-<!--                                    <field name="uom_id"/>-->
+                                    <!--                                    <field name="quantity" readonly="False"/>-->
+                                    <!--                                    <field name="uom_id"/>-->
                                     <field name="unit_price"/>
 
                                     <field name="subtotal" readonly="1"/>
@@ -203,18 +227,23 @@
                                 </list>
                             </field>
                             <group class="oe_subtotal_footer oe_right">
-                                <field name="total_other_cost_consumption" string="Other Cost Budget Total" readonly="1" force_save="1"/>
+                                <field name="total_other_cost_consumption" string="Other Cost Budget Total" readonly="1"
+                                       force_save="1"/>
                             </group>
                         </page>
                         <page string="Manufacturing Products">
-                            <field name="finish_product_line_ids" readonly="budget_type == 'product' or state != 'draft'" force_save="1">
+                            <field name="finish_product_line_ids"
+                                   readonly="budget_type == 'product' or state != 'draft'" force_save="1">
                                 <list editable="bottom">
-                                    <field name="product_id" options="{'no_create_edit': True, 'no_create':True}" force_save="1"/>
-                                    <field name="quantity" force_save="1"/>
-                                    <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}" force_save="1"/>
+                                    <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"
+                                           force_save="1"/>
+                                    <field name="quantity" force_save="1" readonly="1"/>
+                                    <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}"
+                                           force_save="1"/>
                                     <field name="unit_price" force_save="1"/>
-                                     <!-- Calculated Fields -->
-                                    <field name="sale_price" readonly="1" column_invisible="parent.budget_type == 'product'"/>
+                                    <!-- Calculated Fields -->
+                                    <field name="sale_price" readonly="1"
+                                           column_invisible="parent.budget_type == 'product'"/>
 
                                     <!-- Margin Input Fields -->
                                     <field name="margin_price"
@@ -229,28 +258,29 @@
 
                                 </list>
                             </field>
-                           <group class="oe_subtotal_footer oe_right">
+                            <group class="oe_subtotal_footer oe_right">
                                 <field name="total_finish_product_cost" readonly="1"/>
                             </group>
                         </page>
-                        <page string="Other Products" invisible="budget_type == 'product'" >
+                        <page string="Other Products" invisible="budget_type == 'product'">
                             <field name="other_product_line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
                                     <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"/>
                                     <field name="quantity" readonly="False"/>
                                     <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}"/>
                                     <field name="unit_price"/>
-                                     <!-- Calculated Fields -->
-                                    <field name="sale_price" readonly="1" column_invisible="parent.budget_type == 'product'"/>
+                                    <!-- Calculated Fields -->
+                                    <field name="sale_price" readonly="1"
+                                           column_invisible="parent.budget_type == 'product'"/>
 
                                     <!-- Margin Input Fields -->
                                     <field name="margin_price"
-                                          column_invisible="parent.budget_type == 'product'"
+                                           column_invisible="parent.budget_type == 'product'"
                                            options="{'always_reload': True}"/>
                                     <field name="margin_percent"
                                            column_invisible="parent.budget_type == 'product'"
                                            options="{'always_reload': True}"/>
-                                     <field name="subtotal" readonly="1" string="Cost Subtotal"/>
+                                    <field name="subtotal" readonly="1" string="Cost Subtotal"/>
                                     <field name="sales_price_subtotal" readonly="1" string="Sales Subtotal"/>
                                 </list>
                             </field>
@@ -264,20 +294,24 @@
                                 <group>
                                     <field name="total_raw_material_cost" string="Raw Material Cost" readonly="1"/>
                                     <field name="total_other_cost" readonly="1" string="Other Cost"/>
-                                    <field name="total_other_product_cost" readonly="1" invisible="budget_type == 'product'" string="Other Product Cost"/>
+                                    <field name="total_other_product_cost" readonly="1"
+                                           invisible="budget_type == 'product'" string="Other Product Cost"/>
 
                                     <hr/>
-                                    <field name="total_product_unit_cost" readonly="1" invisible="budget_type == 'project'" string="Unit Production Cost"/>
-                                    <field name="total_budget" readonly="1" class="oe_subtotal_footer oe_right" invisible="budget_type == 'product'" />
+                                    <field name="total_product_unit_cost" readonly="1"
+                                           invisible="budget_type == 'project'" string="Unit Production Cost"/>
+                                    <field name="total_budget" readonly="1" class="oe_subtotal_footer oe_right"
+                                           invisible="budget_type == 'product'"/>
                                 </group>
-                                 <group>
-                                     <field name="total_finish_product_cost" readonly="1" string="Total Production Cost" invisible="budget_type == 'project'"/>
+                                <group>
+                                    <field name="total_finish_product_cost" readonly="1" string="Total Production Cost"
+                                           invisible="budget_type == 'project'"/>
 
                                 </group>
                             </group>
                         </page>
                         <page string="Notes">
-                            <field name="notes" placeholder="Describe your important notes." />
+                            <field name="notes" placeholder="Describe your important notes."/>
                         </page>
                     </notebook>
                 </sheet>
@@ -291,17 +325,17 @@
         <field name="model">budget.management</field>
         <field name="arch" type="xml">
             <list default_order="create_date desc">
-<!--                <header>-->
-<!--                    <button name="action_merge_budgets"-->
-<!--                            string="Merge Costings"-->
-<!--                            type="object"-->
-<!--                            class="btn-primary"-->
-<!--                            icon="fa-object-group"-->
-<!--                            confirm="Are you sure you want to merge selected budgets?"-->
-<!--                            groups="project.group_project_manager"/>-->
-<!--                </header>-->
+                <!--                <header>-->
+                <!--                    <button name="action_merge_budgets"-->
+                <!--                            string="Merge Costings"-->
+                <!--                            type="object"-->
+                <!--                            class="btn-primary"-->
+                <!--                            icon="fa-object-group"-->
+                <!--                            confirm="Are you sure you want to merge selected budgets?"-->
+                <!--                            groups="project.group_project_manager"/>-->
+                <!--                </header>-->
                 <field name="name"/>
-<!--                <field name="budget_type"/>-->
+                <!--                <field name="budget_type"/>-->
                 <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"/>
                 <field name="sale_order_id"/>
                 <field name="total_budget"/>
@@ -331,7 +365,7 @@
                             groups="project.group_project_manager"/>
                 </header>
                 <field name="name"/>
-<!--                <field name="budget_type"/>-->
+                <!--                <field name="budget_type"/>-->
                 <field name="project_id" options="{'no_create_edit': True, 'no_create':True}"/>
                 <field name="sale_order_id"/>
                 <field name="product_id"/>
@@ -347,7 +381,7 @@
         </field>
     </record>
 
-     <!-- Example of corrected syntax -->
+    <!-- Example of corrected syntax -->
     <record id="view_budget_management_search" model="ir.ui.view">
         <field name="name">budget.management.search</field>
         <field name="model">budget.management</field>
@@ -361,7 +395,8 @@
                 <filter string="Confirmed" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
                 <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
                 <separator/>
-                <filter string="Current Year" name="current_year" domain="[('date_from', '&gt;=', context_today().replace(month=1, day=1)), ('date_to', '&lt;=', context_today().replace(month=12, day=31))]"/>
+                <filter string="Current Year" name="current_year"
+                        domain="[('date_from', '&gt;=', context_today().replace(month=1, day=1)), ('date_to', '&lt;=', context_today().replace(month=12, day=31))]"/>
             </search>
         </field>
     </record>
