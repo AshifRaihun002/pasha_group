@@ -9,6 +9,8 @@
                 <field name="purchase_process" widget="selection" required="True"
                        readonly="state in('purchase','cancel','done')"
                        force_save="1"/>
+                <field name="is_lc_purchase" force_save="1" readonly="1"
+                       invisible="purchase_process !='foreign_purchase'"/>
                 <field string="Conversion Rate" name="local_currency" invisible="purchase_process == 'local_purchase'"
                        readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'"
                        force_save="1"/>
@@ -75,6 +77,29 @@
                 <attribute name="readonly">payment_type == 'outbound'</attribute>
                 <attribute name="force_save">1</attribute>
             </xpath>
+        </field>
+    </record>
+    <record id="purchase_order_view_search_inherit_lc" model="ir.ui.view">
+        <field name="name">purchase.order.search.inherit.lc</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_search"/>
+        <field name="arch" type="xml">
+
+            <!-- Add filter after invoice status filters -->
+            <xpath expr="//filter[@name='invoiced']" position="after">
+                <separator/>
+                <filter
+                        name="filter_foreign_purchase"
+                        string="Foreign Purchase"
+                        domain="[('is_lc_purchase', '=', True)]"
+                />
+                <filter
+                        name="filter_local_purchase"
+                        string="Local Purchase"
+                        domain="[('is_lc_purchase', '=', False)]"
+                />
+            </xpath>
+
         </field>
     </record>
 

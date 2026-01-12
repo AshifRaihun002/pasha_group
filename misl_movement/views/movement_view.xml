@@ -170,8 +170,8 @@
 
         <menuitem name="Movement" parent="hr_attendance.menu_hr_attendance_root" id="menu_movement"
                   action="action_movement_request" sequence="1"/>
-        <menuitem name="Movement Approval Configuration" id="movement_approval_menu" groups="base.group_erp_manager"
-                  action="action_approval_config" sequence='20' parent="hr_attendance.menu_hr_attendance_settings"/>
+<!--        <menuitem name="Movement Approval Configuration" id="movement_approval_menu" groups="base.group_erp_manager"-->
+<!--                  action="action_approval_config" sequence='20' parent="hr_attendance.menu_hr_attendance_settings"/>-->
 
     </data>
 </odoo>
