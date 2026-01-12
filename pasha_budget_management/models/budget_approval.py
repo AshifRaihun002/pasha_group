@@ -5,6 +5,6 @@ class InheritedApprovalConfig(models.Model):
     _inherit = 'approval.config'
 
     approval_type = fields.Selection(
-        selection_add=[('budget', 'Costing & Budget')],
-        ondelete={'budget': 'set default'}
+        selection_add=[('project', 'Budget'), ('product', 'Costing')],
+        ondelete={'project': 'set default', 'product': 'set default'},
     )

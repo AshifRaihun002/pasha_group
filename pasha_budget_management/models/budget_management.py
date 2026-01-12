@@ -74,14 +74,36 @@ class BudgetManagement(models.Model):
         ('cancel', 'Cancelled')
     ], string='Status', default='draft', tracking=True)
 
+    # approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
+    #                                     domain="[('config_id.approval_type', '=', 'budget'), ('company_id', '=', company_id)]",
+    #                                     readonly=True, help="Current approval stage.",
+    #                                     default=lambda self: self.env["approval.line"].search(
+    #                                         [('config_id.approval_type', '=', 'budget'),
+    #                                          ('company_id', '=', self.env.company.id)],
+    #                                         order="sequence asc", limit=1)
+    #                                     )
+    #
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-                                        domain="[('config_id.approval_type', '=', 'budget'), ('company_id', '=', company_id)]",
-                                        readonly=True, help="Current approval stage.",
-                                        default=lambda self: self.env["approval.line"].search(
-                                            [('config_id.approval_type', '=', 'budget'),
-                                             ('company_id', '=', self.env.company.id)],
-                                            order="sequence asc", limit=1)
-                                        )
+                                        compute="_compute_approval_stage_id",
+                                        store=True, readonly=True,
+                                        help="Current approval stage.")
+
+    @api.depends('budget_type', 'company_id')
+    def _compute_approval_stage_id(self):
+        for record in self:
+            if record.budget_type:
+
+                if record.budget_type:
+                    approval = self.env['approval.line'].search(
+                        [
+                            ('config_id.approval_type', '=', record.budget_type),
+                            ('company_id', '=', record.company_id.id)
+                        ],
+                        order="sequence asc",
+                        limit=1,
+                    )
+                    record.approval_stage_id = approval
+
 
     is_approved = fields.Boolean(
         string="Is Approved",
@@ -780,7 +802,7 @@ class BudgetManagement(models.Model):
             rec.ensure_one()
             current_stage = rec.approval_stage_id
             next_stage = rec.env['approval.line'].search([
-                ('config_id.approval_type', '=', 'budget'),
+                ('config_id.approval_type', '=', self.budget_type),
                 ('company_id', '=', rec.company_id.id),
                 ('sequence', '>', current_stage.sequence),
             ], order='sequence', limit=1)
@@ -828,7 +850,7 @@ class BudgetManagement(models.Model):
         self.ensure_one()
         current_stage = self.approval_stage_id
         previous_stage = self.env['approval.line'].search([
-            ('config_id.approval_type', '=', 'budget'),
+            ('config_id.approval_type', '=', self.budget_type),
             ('sequence', '<', current_stage.sequence)
         ], order='sequence DESC', limit=1)
         if not previous_stage:
@@ -863,7 +885,7 @@ class BudgetManagement(models.Model):
                 }
 
                 new_stage_id = record.env["approval.line"].search(
-                    [("config_id.approval_type", "=", 'budget'), ("company_id", "=", record.company_id.id)],
+                    [("config_id.approval_type", "=", self.budget_type), ("company_id", "=", record.company_id.id)],
                     order="sequence asc",
                     limit=1,
                 )
