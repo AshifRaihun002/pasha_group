@@ -1797,7 +1797,7 @@ class BudgetRawMaterialLine(models.Model):
             )
 
     specification = fields.Text(string='Specification')
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True, digits=(16, 4))
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True, digits=(16, 6))
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', tracking=True)
     sale_price = fields.Float(string='Sales Price')
@@ -2914,16 +2914,15 @@ class BudgetMaterialConsumptionLine(models.Model):
     from_date = fields.Date(string='From Date', required=True, tracking=True)
     to_date = fields.Date(string='To Date', required=True, tracking=True)
 
-    quantity = fields.Float(string='Quantity', default=1.0, tracking=True, digits=(16, 4))
+    quantity = fields.Float(string='Quantity', default=1.0, tracking=True, digits=(16, 6))
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
-    unit_price = fields.Float(string='Cost Price', digits='Product Price', tracking=True)
+    unit_price = fields.Float(string='Cost Price', digits=(16, 6), tracking=True)
 
 
     subtotal = fields.Float(
         string='Subtotal',
         compute='_compute_subtotal',
         store=True,
-        digits='Product Price'
     )
 
     original_budget_raw_material_line_id = fields.Many2one(
@@ -2973,14 +2972,13 @@ class OtherCostBudgetedLine(models.Model):
 
     quantity = fields.Float(string='Quantity', default=1.0, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
-    unit_price = fields.Float(string='Cost Price', digits='Product Price', tracking=True)
+    unit_price = fields.Float(string='Cost Price', tracking=True)
 
 
     subtotal = fields.Float(
         string='Subtotal',
         compute='_compute_subtotal',
         store=True,
-        digits='Product Price'
     )
 
     original_budget_other_cost_line_id = fields.Many2one(

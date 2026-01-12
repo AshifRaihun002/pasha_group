@@ -144,14 +144,14 @@
                                            readonly="1" force_save="1"/>
                                     <field name="item_origin"/>
                                     <field name="specification"/>
-                                    <field name="quantity" force_save="1" widget="float" options="{'precision': 4}"/>
+                                    <field name="quantity" force_save="1" widget="float" options="{'precision': 6}"/>
                                     <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}"
                                            readonly="1" force_save="1"/>
                                     <!--                                    <field name="unit_price"  force_save="1" widget="float" options="{'precision': 4}" readonly="not has_edit_access"/>-->
                                     <field name="unit_price"
                                            force_save="1"
                                            widget="float"
-                                           options="{'precision': 4}"
+                                           options="{'precision': 6}"
                                            readonly="not has_edit_access or parent.budget_type != 'product'"/>
                                     <!--                                    <field name="sale_price" invisible="is_section"/>-->
                                     <field name="subtotal" force_save="1"/>
@@ -173,9 +173,10 @@
                                     <field name="item_origin"/>
                                     <field name="from_date"/>
                                     <field name="to_date"/>
-                                    <field name="quantity" readonly="False" options="{'precision': 4}"/>
+                                    <field name="quantity" readonly="False" widget="float" options="{'precision': 6}"/>
                                     <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}"/>
-                                    <field name="unit_price"/>
+                                    <field name="unit_price" widget="float"
+                                           options="{'precision': 6}"/>
                                     <field name="subtotal"/>
                                 </list>
                             </field>
