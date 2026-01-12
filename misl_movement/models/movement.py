@@ -160,7 +160,7 @@ class MovementMain(models.Model):
 
             Employee = self.env.user.employee_id
             if Employee:
-                supervisor_can_approve = rec.stage_id.supervisor_can_approve and rec.parent_id.id == Employee.id
+                    supervisor_can_approve = rec.stage_id.supervisor_can_approve and rec.parent_id.id == Employee.id
 
                 Department = rec.employee_id.department_id
                 dept_head_can_approve = rec.stage_id.department_head_can_approve and Department and Department.manager_id and Department.manager_id.id == Employee.id
@@ -255,9 +255,6 @@ class MovementMain(models.Model):
                 if valid_emails:  # Send only if emails exist
                     records.sudo()._send_mail(emails=valid_emails, responsible=False,
                                               template="movement_confirmation_mail")
-
-                # create attendance_data on movement approved
-                _logger.info("Creating attendance data")
 
                 from_date = records.from_time
                 delta = timedelta(days=1)

@@ -27,6 +27,15 @@ class PurchaseOrder(models.Model):
         required=True
     )
     local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
+    is_lc_purchase = fields.Boolean(string="Foreign Purchase", default=False)
+
+    @api.onchange('purchase_process')
+    def _onchange_purchase_process(self):
+        for record in self:
+            if record.purchase_process == 'foreign_purchase':
+                record.is_lc_purchase = True
+            else:
+                record.is_lc_purchase = False
 
     @api.constrains('currency_id')
     def currency_id_need_to_change_for_foreign_currency(self):
