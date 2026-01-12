@@ -2668,7 +2668,7 @@ class BudgetOtherCostLine(models.Model):
     )
     quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
-    unit_price = fields.Float(string='Cost Price', digits='Product Price', tracking=True)
+    unit_price = fields.Float(string='Cost Price', tracking=True)
 
 
     subtotal = fields.Float(
