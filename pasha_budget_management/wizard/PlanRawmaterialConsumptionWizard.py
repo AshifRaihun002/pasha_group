@@ -14,8 +14,8 @@ class PlanRawMaterialConsumptionWizard(models.TransientModel):
 
     product_id = fields.Many2one('product.product', string='Material Item', readonly=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', readonly=True)
-    unit_price = fields.Float(string='Cost Price', digits='Product Price')
-    quantity = fields.Float(string='Planned Quantity', required=True, default=1.0, digits=(16, 4))
+    unit_price = fields.Float(string='Cost Price', digits=(16, 6))
+    quantity = fields.Float(string='Planned Quantity', required=True, default=1.0, digits=(16, 6))
     item_origin = fields.Selection(
         [('local', 'Local'), ('foreign', 'Foreign')],
         string='Item Origin',
