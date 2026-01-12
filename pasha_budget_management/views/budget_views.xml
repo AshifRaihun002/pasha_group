@@ -50,7 +50,7 @@
                                 />
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
 
-                    <field name="approval_stage_id" widget="statusbar" />
+                    <field name="approval_stage_id" widget="statusbar" domain="[('config_id.approval_type', '=', budget_type ),('company_id', '=', company_id)]"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
