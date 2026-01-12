@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="sent_back_money_wizard_form" model="ir.ui.view">
+    <record id="sent_back_budget_wizard_form" model="ir.ui.view">
         <field name="name">Send Back</field>
         <field name="model">approval.budget.sent.back.wizard</field>
         <field name="arch" type="xml">
