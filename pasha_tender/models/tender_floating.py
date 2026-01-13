@@ -76,12 +76,48 @@ class TenderFloating(models.Model):
     submission_datetime = fields.Datetime(string='Submission Date & Time', tracking=True)
     tender_name = fields.Char(string='Tender Name', tracking=True)
     expense_count = fields.Integer(compute='_compute_expense_count', string='Expenses')
+    hr_expense_count = fields.Integer(compute='_compute_expense_count', string='Hr Expenses')
 
     def _compute_expense_count(self):
         for record in self:
             record.expense_count = self.env['hr.expense.sheet'].search_count([
                 ('expense_line_ids.tender_floating_id', '=', record.id)
             ])
+            record.hr_expense_count = self.env['hr.expense'].search_count([
+                ('tender_floating_id', '=', record.id)
+            ])
+
+    def action_view_hr_expenses(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('hr_expense.hr_expense_actions_all')
+        action['domain'] = [('tender_floating_id', '=', self.id)]
+
+        # Get the default product ID safely
+        default_product = self.env.ref('hr_expense.product_product_fixed_cost', raise_if_not_found=False)
+
+        action['context'] = {
+            'default_tender_floating_id': self.id,
+            'default_employee_id': self.env.user.employee_id.id,
+            'default_company_id': self.company_id.id,
+            'search_default_my_expenses': 1,
+        }
+
+        # Only add default_product_id if the product exists
+        if default_product:
+            action['context']['default_product_id'] = default_product.id
+
+        if self.hr_expense_count > 0:
+            expense = self.env['hr.expense'].search(
+                [('tender_floating_id', '=', self.id)],
+                limit=1
+            )
+            if expense:
+                form_view = self.env.ref('hr_expense.hr_expense_view_form', raise_if_not_found=False)
+                if form_view:
+                    action['views'] = [(form_view.id, 'form')]
+                action['res_id'] = expense.id
+
+        return action
 
     def action_view_expenses(self):
         self.ensure_one()
@@ -853,6 +889,10 @@ class TenderFloating(models.Model):
         # if not self.employee_id:
         #     raise UserError(_("Please set an employee for this tender."))
 
+        for tender_rec in self:
+            if tender_rec.tender_price <= 0:
+                raise ValidationError(_("Tender Purchase Price cannot be Zero or Negative!"))
+
         expense = self.env['hr.expense'].create({
             'name': f'Expense for {self.name}',
             'employee_id': self.env.user.employee_id.id if self.env.user.employee_id else False,
@@ -861,7 +901,11 @@ class TenderFloating(models.Model):
             'total_amount_currency': sum([rec.actual_est_total_price for rec in self.tender_line_ids if rec.actual_est_total_price > 0 ]) if self.tender_line_ids else 0,
             'tender_floating_id': self.id,
         })
-
+        for exp_record in self:
+            if expense:
+                exp_record.state = 'purchased'
+            else:
+                exp_record.state = exp_record.state
         # Return action to open the created expense
         return {
             'name': _('Expense'),
