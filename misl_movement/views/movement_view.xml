@@ -41,6 +41,7 @@
 
                         <button string="Cancel" invisible="state!='confirm' or user_can_approve==False"
                                 name="action_mov_cancel" type="object" class="oe_highlight"/>
+
                         <field name="stage_id" widget="statusbar" domain="[('config_id.approval_type','=','move')]"/>
 
                         <!-- <button string="Approve" attrs="{'invisible': ['|', ('state', 'in', ['approved','draft','cancel']), ('is_final', '=', False)]}" name="final_approve" type="object" class="oe_highlight"/> -->
@@ -64,6 +65,9 @@
                                 <field name="movement_type" invisible="1"/>
                                 <field name="job_id" force_save='True' string="Designation"/>
                                 <field name="parent_id" force_save='True' readonly="1"/>
+                                <field name="approval_config_id" readonly="state != 'draft'"
+                                   options="{'no_quick_create': True, 'no_create_edit': True}" force_save="1"
+                                   required="1"/>
                             </group>
 
 
