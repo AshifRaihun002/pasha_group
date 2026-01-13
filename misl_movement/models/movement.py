@@ -72,11 +72,18 @@ class MovementMain(models.Model):
     )
 
     approval_config_id = fields.Many2one(
-        'approval.config', string='Approval Type', domain="[('approval_type', '=', 'move')]"
+        'approval.config', string='Approval Type', domain="[('approval_type', '=', 'move')]",
+        compute='_compute_approval_config_id', store=True
     )
 
+    def _get_default_approval_stage(self):
+        return self.env['approval.line'].search(
+            [('config_id.approval_type', '=', 'move'), ('company_id', '=', self.env.company.id)],
+            order="sequence asc", limit=1
+        ).id
+
     stage_id = fields.Many2one(
-        "approval.line", "Approval Stage", copy=False, tracking=True,
+        "approval.line", "Approval Stage", copy=False, tracking=True, default=_get_default_approval_stage,
         domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]"
     )
 
@@ -124,13 +131,13 @@ class MovementMain(models.Model):
                 rec.movement_hours = None
 
 
-    @api.onchange("movement_type")
-    def onchange_type_id(self):
-        for rec in self:
-            domain_approval_conf = [("approval_type", "=", rec.movement_type)]
-            rec.stage_id = (
-                self.env["approval.config"].search(domain_approval_conf, limit=1).id
+    @api.depends('company_id')
+    def _compute_approval_config_id(self):
+        for record in self:
+            approval = self.env['approval.config'].search(
+                [('approval_type', '=', 'move'), ('company_id', '=', record.company_id.id)], limit=1,
             )
+            record.approval_config_id = approval.id if approval else False
 
     def mail_sender(self, message, receipant_ids):
         self.message_post(body=(str(message)), partner_ids=receipant_ids)
@@ -219,78 +226,88 @@ class MovementMain(models.Model):
         for records in self:
             if self.env.user == records.employee_id.user_id:
                 raise UserError(_('You cannot approve your own movement request.'))
-            approval_config = self.env["approval.config"].search([("approval_type", "=", 'move')], limit=1)
+
+            approval_config = self.env["approval.config"].search(
+                [("approval_type", "=", 'move')], limit=1
+            )
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+
             current_stage_sequence = records.stage_id.sequence
-            # Find the next stage based on the current stage's sequence
-            next_stages = self.env['approval.line'].sudo().search(
+
+            next_stage = self.env['approval.line'].sudo().search(
                 [
                     ('config_id', '=', approval_config.id),
                     ('sequence', '>', current_stage_sequence),
                 ],
                 order='sequence asc',
+                limit=1  # Get only the next immediate stage
             )
-            next_stage = next_stages[0] if next_stages else next_stages
-            has_next_stage = True if len(next_stages) == 1 else False
-            records.sudo().write({
-                "state": "approved" if not has_next_stage else "confirm",
-                "stage_id": next_stage.id,
-            })
-            if not has_next_stage:
-                records.sudo()._send_mail(emails=[], responsible=True, template='movement_approval_mail')
-            else:
-                # send final approval notification mail
-                records.sudo()._send_mail(emails=[], responsible=True, template="movement_final_approved_notification_mail")
 
-                # send confirmation mail to employee
+            is_final_approval = False if next_stage else True
 
+            # Update record based on whether it's final approval or not
+            update_vals = {}
+
+            if is_final_approval:
+                # This is the final approval - don't change stage_id, just update state
+                update_vals = {
+                    "state": "approved",
+                    # Don't change stage_id for final approval
+                }
+                records.sudo()._send_mail(emails=[], responsible=True,
+                                          template="movement_final_approved_notification_mail")
+
+                # Send confirmation mail to employee
                 emails = [
                     records.employee_id.work_email or
                     (records.employee_id.user_id and records.employee_id.user_id.login)
                 ]
                 valid_emails = [email for email in emails if email]
 
-                if valid_emails:  # Send only if emails exist
-                    records.sudo()._send_mail(emails=valid_emails, responsible=False,
-                                              template="movement_confirmation_mail")
+                if valid_emails:
+                    records.sudo()._send_mail(
+                        emails=valid_emails,
+                        responsible=False,
+                        template="movement_confirmation_mail"
+                    )
 
+                # Create attendance data
                 from_date = records.from_time
                 delta = timedelta(days=1)
-
                 create_vals = []
 
                 if records.to_time:
                     while from_date <= records.to_time:
-                        create_vals.append(
-                            {
-                                'source': records.type,
-                                'employee_id': records.employee_id.id,
-                                'check_in': from_date,
-
-                            }
-                        )
-                        check_in = datetime.combine(from_date.date(), records.to_time.time())
-                        create_vals.append(
-                            {
-                                'source': records.type,
-                                'employee_id': records.employee_id.id,
-                                'check_in': check_in,
-
-                            }
-                        )
-                        from_date += delta
-                else:
-                    create_vals.append(
-                        {
+                        create_vals.append({
                             'source': records.type,
                             'employee_id': records.employee_id.id,
                             'check_in': from_date,
-                        }
-                    )
+                        })
+                        check_in = datetime.combine(from_date.date(), records.to_time.time())
+                        create_vals.append({
+                            'source': records.type,
+                            'employee_id': records.employee_id.id,
+                            'check_in': check_in,
+                        })
+                        from_date += delta
+                else:
+                    create_vals.append({
+                        'source': records.type,
+                        'employee_id': records.employee_id.id,
+                        'check_in': from_date,
+                    })
 
                 self.env["attendance.data"].sudo().create(create_vals)
-                _logger.info("Attendance data created")
+            else:
+                # This is not the final approval - move to next stage
+                update_vals = {
+                    "state": "confirm",
+                    "stage_id": next_stage.id,
+                }
+                records.sudo()._send_mail(emails=[], responsible=True, template='movement_approval_mail')
+
+            records.sudo().write(update_vals)
 
     def action_mov_cancel(self):
         for records in self:
@@ -313,7 +330,7 @@ class MovementMain(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             vals['name'] = self.env['ir.sequence'].next_by_code('movement.movement') or '/'
-            if not vals.get('stage_id', 0):
-                vals['stage_id'] = self.env["approval.config"].search([("approval_type", "=", 'move')], limit=1).id
+            # if not vals.get('stage_id', 0):
+            #     vals['stage_id'] = self.env["approval.config"].search([("approval_type", "=", 'move')], limit=1).id
         res = super(MovementMain, self).create(vals_list)
         return res
