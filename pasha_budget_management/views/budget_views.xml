@@ -195,7 +195,7 @@
                                            options="{'no_create_edit': True, 'no_create':True}" force_save="1"/>
                                     <!--                                    <field name="quantity" readonly="False"/>-->
                                     <!--                                    <field name="uom_id"/>-->
-                                    <field name="unit_price" force_save="1" readonly="not has_edit_access or parent.budget_type != 'product'"/>
+                                    <field name="unit_price" force_save="1" readonly="not has_edit_access"/>
 
                                     <field name="subtotal" readonly="1"
                                            column_invisible="parent.budget_type == 'product'"/>
