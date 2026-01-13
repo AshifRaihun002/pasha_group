@@ -28,7 +28,7 @@
                                 invisible="state in ('draft','purchased','cancel','is_won', 'submitted') or money_requisition_id"/>
 
                         <button name="create_expense" string="Create Expense" type="object" class="btn-primary"
-                                groups="hr_expense.group_hr_expense_user"/>
+                                groups="hr_expense.group_hr_expense_user" invisible="state not in ('draft', 'confirmed')"/>
 
                         <button name="action_tender_submit" string="Submit Tender" type="object" class="btn-primary"
                                 invisible="state in ('draft', 'confirmed', 'cancel', 'is_won', 'completed', 'submitted') or not tender_preparation_ids or selection_state != 'selected'"/>
@@ -101,7 +101,13 @@
                             <button class="oe_stat_button" name="action_view_expenses"
                                     type="object" icon="fa-credit-card" invisible="expense_count == 0"
                                     groups="hr_expense.group_hr_expense_user">
-                                <field string="Expenses" name="expense_count" widget="statinfo"/>
+                                <field string="Expense Sheets" name="expense_count" widget="statinfo"/>
+                            </button>
+                            
+                            <button class="oe_stat_button" name="action_view_hr_expenses"
+                                    type="object" icon="fa-money"
+                                    groups="hr_expense.group_hr_expense_user">
+                                <field string="Expenses" name="hr_expense_count" widget="statinfo"/>
                             </button>
 
                             <button class="oe_stat_button" name="action_view_performance_guarantee"

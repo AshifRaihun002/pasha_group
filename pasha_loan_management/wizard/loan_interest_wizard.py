@@ -34,7 +34,7 @@ class LoanInterestWizard(models.TransientModel):
         if self.interest_date < loan.loan_received_date:
             raise UserError("Interest date must be after the loan received date.")
 
-        start_date = loan.last_interest_date or loan.loan_received_date
+        start_date = loan.loan_received_date
         end_date = self.interest_date
 
         # if end_date <= start_date:
