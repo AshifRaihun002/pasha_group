@@ -43,6 +43,16 @@
             widget="badge"
             optional="show"
           />
+          <field
+            name="state"
+            string="Status"
+            decoration-success="state in ('present', 'movement', 'wfh')"
+            decoration-info="state in ('holiday','weekend')"
+            decoration-warning="state in ('leave', 'unpaid_leave')"
+            decoration-danger="state in ('suspend', 'absent')"
+            widget="badge"
+            optional="show"
+          />
         </list>
       </field>
     </record>

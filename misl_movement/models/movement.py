@@ -160,7 +160,7 @@ class MovementMain(models.Model):
 
             Employee = self.env.user.employee_id
             if Employee:
-                    supervisor_can_approve = rec.stage_id.supervisor_can_approve and rec.parent_id.id == Employee.id
+                supervisor_can_approve = rec.stage_id.supervisor_can_approve and rec.parent_id.id == Employee.id
 
                 Department = rec.employee_id.department_id
                 dept_head_can_approve = rec.stage_id.department_head_can_approve and Department and Department.manager_id and Department.manager_id.id == Employee.id
@@ -237,7 +237,6 @@ class MovementMain(models.Model):
                 "state": "approved" if not has_next_stage else "confirm",
                 "stage_id": next_stage.id,
             })
-            # import pudb; pudb.set_trace()
             if not has_next_stage:
                 records.sudo()._send_mail(emails=[], responsible=True, template='movement_approval_mail')
             else:
