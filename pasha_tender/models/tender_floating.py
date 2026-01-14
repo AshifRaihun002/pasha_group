@@ -898,7 +898,7 @@ class TenderFloating(models.Model):
             'employee_id': self.env.user.employee_id.id if self.env.user.employee_id else False,
             'product_uom_id': self.env.ref('uom.product_uom_unit').id,
             'quantity': 1,
-            'total_amount_currency': sum([rec.actual_est_total_price for rec in self.tender_line_ids if rec.actual_est_total_price > 0 ]) if self.tender_line_ids else 0,
+            'total_amount_currency': self.tender_price or 0.0,
             'tender_floating_id': self.id,
         })
         for exp_record in self:

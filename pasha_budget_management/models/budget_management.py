@@ -2238,13 +2238,13 @@ class BudgetFinishProductLine(models.Model):
         for line in self:
             sale_price = 0.0
             if line.budget_id and line.budget_id.sale_order_id and line.product_id:
-                # Find the sales order line for this product
-                sale_line = line.budget_id.sale_order_id.order_line.filtered(
+                # Find the sales order line(s) for this product
+                sale_lines = line.budget_id.sale_order_id.order_line.filtered(
                     lambda l: l.product_id == line.product_id
                 )
-                if sale_line:
-                    # Get the price unit from sales order line
-                    sale_price = sale_line.price_unit
+                if sale_lines:
+                    # Use the first matching sales order line's price
+                    sale_price = sale_lines[0].price_unit
             line.sale_order_price = sale_price
 
     @api.depends('sale_order_price', 'unit_price')
@@ -2668,7 +2668,7 @@ class BudgetOtherCostLine(models.Model):
     )
     quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
-    unit_price = fields.Float(string='Cost Price', digits='Product Price', tracking=True)
+    unit_price = fields.Float(string='Cost Price', tracking=True)
 
 
     subtotal = fields.Float(
