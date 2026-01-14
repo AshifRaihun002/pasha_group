@@ -21,8 +21,18 @@
                                 <tr>
                                     <td t-esc="attend.day_type"/>
                                     <td t-esc="attend.date"/>
-                                    <td t-esc="attend.check_in"/>
-                                    <td t-esc="attend.check_out"/>
+                                    <td>
+                                        <t t-if="attend.check_in">
+                                            <span t-esc="'%02d:%02d' % (int(attend.check_in), int((attend.check_in - int(attend.check_in)) * 60))"/>
+                                        </t>
+                                        <t t-else="">-</t>
+                                    </td>
+                                    <td>
+                                        <t t-if="attend.check_out">
+                                            <span t-esc="'%02d:%02d' % (int(attend.check_out), int((attend.check_out - int(attend.check_out)) * 60))"/>
+                                        </t>
+                                        <t t-else="">-</t>
+                                    </td>
                                     <td t-esc="attend.state"/>
                                 </tr>
                             </t>
@@ -96,6 +106,7 @@
                                 <th>Movement Duration</th>
                                 <th>Movement Reason</th>
                                 <th>Movement Status</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -109,6 +120,20 @@
                                     <td t-esc="emp_move.movement_hours"/>
                                     <td t-esc="emp_move.note"/>
                                     <td t-esc="emp_move.state"/>
+
+                                    <td>
+                                    <!-- Show Confirm button only for draft movements -->
+                                    <t t-if="emp_move.state == 'draft'">
+                                        <a t-att-href="'/movements/confirm/' + str(emp_move.id)"
+                                           class="btn btn-sm btn-success"
+                                           onclick="return confirm('Are you sure you want to confirm this movement?');">
+                                            Confirm Movement
+                                        </a>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="text-muted">No action required</span>
+                                    </t>
+                                </td>
                                 </tr>
                             </t>
                         </tbody>

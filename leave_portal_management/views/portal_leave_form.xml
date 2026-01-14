@@ -128,7 +128,7 @@
         </xpath>
         <div id="portal_common_category" position="inside">
             <div>
-                    <t t-call="portal.portal_docs_entry">
+                <t t-call="portal.portal_docs_entry">
                     <t t-set="icon" t-value="'/leave_portal_management/static/src/img/leave (2).png'"/>
                     <t t-set="title">Leave Dashboard</t>
                     <t t-set="url" t-value="'/my/leave'"/>
@@ -211,27 +211,62 @@
                             <!-- Leave Type Selection -->
                             <div class="form-group mb-3">
                                 <label for="leave_type" class="form-label">Leave Type</label>
-                                <select name="leave_type" class="form-control" required="1">
-                                    <option value="" disabled_selected="">Select Leave Type</option>
-                                    <t t-foreach="request.env['hr.leave.type'].sudo().search([])" t-as="leave_type">
-                                        <option t-att-value="leave_type.id" t-esc="leave_type.name"/>
-                                    </t>
-                                </select>
+                                <t t-if="allocated_leave_types and len(allocated_leave_types) > 0">
+                                    <!-- Store the leave types as JSON -->
+                                    <input type="hidden" id="allocated_leave_types_data"
+                                           t-att-value="[[leave_type.id for leave_type in allocated_leave_types]]"/>
+
+                                    <select name="leave_type" id="leave_type" class="form-control" required="1">
+                                        <option value="">Select Leave Type</option>
+                                        <t t-foreach="allocated_leave_types" t-as="leave_type">
+                                            <option t-att-value="leave_type.id"
+                                                    t-att-selected="holiday_status_id == leave_type.id"
+                                                    t-esc="leave_type.name"/>
+                                        </t>
+                                    </select>
+                                    <small class="form-text text-muted">
+                                        Showing only leave types you have available allocation for.
+                                    </small>
+                                </t>
+
                             </div>
+
 
                             <!-- Start Date -->
                             <div class="form-group mb-3">
                                 <label for="date_from" class="form-label">Start Date</label>
-                                <input type="date" name="date_from" id="date_from" class="form-control" required="0"/>
+                                <input type="date" name="date_from" t-att-value="date_from" id="date_from"
+                                       class="form-control" required="0"/>
                             </div>
 
                             <!-- End Date -->
                             <div class="form-group mb-3">
                                 <label for="date_to" class="form-label">End Date</label>
-                                <input type="date" name="date_to" id="date_to" class="form-control" required="0"/>
+                                <input type="date" name="date_to" t-att-value="date_to" id="date_to"
+                                       class="form-control" required="0"/>
                             </div>
+<!--                            <div class="form-group mb-3">-->
+<!--                                <button type="button" class="btn btn-secondary" onclick="calculateDays()">-->
+<!--                                    Calculate Total Days-->
+<!--                                </button>-->
+<!--                            </div>-->
 
-                            <!-- Description -->
+<!--                            <div class="form-group mb-3">-->
+<!--                                <label class="form-label">Total Days</label>-->
+<!--                                <div class="input-group">-->
+<!--                                    <input type="number" name="total_days_display" class="form-control"-->
+<!--                                           t-att-value="total_days"/>-->
+<!--                                    <span class="input-group-text">day(s)</span>-->
+<!--                                </div>-->
+<!--                                <input type="hidden" name="total_days" t-att-value="total_days"/>-->
+<!--                                <div t-if="total_days > 0" class="text-success mt-1">-->
+<!--                                    <i class="fa fa-check-circle"></i>-->
+<!--                                    Calculated:-->
+<!--                                    <t t-esc="total_days"/>-->
+<!--                                    day(s)-->
+<!--                                </div>-->
+<!--                            </div>-->
+
                             <div class="form-group mb-3">
                                 <label for="description" class="form-label">Description</label>
                                 <textarea name="description" id="description" class="form-control" rows="4" required="0"
@@ -250,6 +285,22 @@
                     </div>
                 </div>
             </div>
+            <script>
+                function calculateDays() {
+                var dateFrom = document.getElementById('date_from').value;
+                var dateTo = document.getElementById('date_to').value;
+
+                if (!dateFrom || !dateTo) {
+                alert('Please select both start and end dates first.');
+                return;
+                }
+
+                // Redirect to same page with dates as parameters
+                var url = '/leave/apply?date_from=' + encodeURIComponent(dateFrom) +
+                '&amp;date_to=' + encodeURIComponent(dateTo);
+                window.location.href = url;
+                }
+            </script>
         </t>
     </template>
 

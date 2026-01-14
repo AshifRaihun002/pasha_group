@@ -1,45 +1,185 @@
 from odoo import http
 from odoo.http import request
-from datetime import datetime
+from datetime import datetime, date
 import base64
 
 
 class PortalLeave(http.Controller):
+    class PortalLeave(http.Controller):
 
-    @http.route(['/my/leaves', '/my/leave'], type='http', auth='user', website=True)
-    def my_leaves(self, **kwargs):
-        user = request.env.user
-        leaves = request.env['hr.leave'].sudo().search([
-            ('employee_id.user_id', '=', user.id)
-        ])
+        @http.route(['/my/leaves', '/my/leave'], type='http', auth='user', website=True)
+        def my_leaves(self, **kwargs):
+            user = request.env.user
 
-        employee = request.env['hr.employee'].sudo().search([('user_id', '=', user.id)], limit=1)
-        if not employee:
+            # Get employee
+            employee = request.env['hr.employee'].sudo().search([('user_id', '=', user.id)], limit=1)
+            if not employee:
+                return request.render('leave_portal_management.portal_my_leaves', {
+                    'leaves': [],
+                    'processed_leaves': [],
+                    'leave_summary': [],
+                })
+
+            # Get allocated leave types from hr.leave.allocation
+            allocated_leaves = request.env['hr.leave.allocation'].sudo().search([
+                ('employee_id', '=', employee.id),
+                ('state', '=', 'validate'),  # Only approved allocations
+                ('holiday_status_id.active', '=', True),  # Only active leave types
+            ])
+
+            # Get distinct allocated leave type IDs
+            allocated_leave_type_ids = allocated_leaves.mapped('holiday_status_id.id')
+
+            # Filter leaves based on allocated leave types
+            leaves = request.env['hr.leave'].sudo().search([
+                ('employee_id.user_id', '=', user.id),
+                ('holiday_status_id', 'in', allocated_leave_type_ids)  # Filter by allocated types
+            ])
+
+            # Process leaves to format dates and status labels
+            processed_leaves = []
+            for leave in leaves:
+                # Format start date
+                start_date = ''
+                if leave.request_date_from:
+                    if isinstance(leave.request_date_from, (datetime, date)):
+                        start_date = leave.request_date_from.strftime('%Y-%m-%d')
+                    else:
+                        start_date = str(leave.request_date_from)
+                elif leave.date_from:
+                    if isinstance(leave.date_from, (datetime, date)):
+                        start_date = leave.date_from.strftime('%Y-%m-%d')
+                    else:
+                        start_date = str(leave.date_from)
+
+                # Format end date
+                end_date = ''
+                if leave.request_date_to:
+                    if isinstance(leave.request_date_to, (datetime, date)):
+                        end_date = leave.request_date_to.strftime('%Y-%m-%d')
+                    else:
+                        end_date = str(leave.request_date_to)
+                elif leave.date_to:
+                    if isinstance(leave.date_to, (datetime, date)):
+                        end_date = leave.date_to.strftime('%Y-%m-%d')
+                    else:
+                        end_date = str(leave.date_to)
+
+                # Get total days from the model field
+                total_days = leave.number_of_days or 0
+                leave_type = leave.holiday_status_id.name or ""
+
+                # Status labels
+                status_labels = {
+                    'draft': 'Draft',
+                    'confirm': 'Submitted',
+                    'validate1': 'Supervisor Approved',
+                    'validate2': 'Head Approved',
+                    'validate': 'HR Approved',
+                    'refuse': 'Rejected',
+                    'cancel': 'Cancelled',
+                    'approved': 'Approved'
+                }
+
+                status_display = status_labels.get(leave.state, leave.state)
+
+                processed_leaves.append({
+                    'id': leave.id,
+                    'leave_type': leave_type,
+                    'start_date': start_date,
+                    'end_date': end_date,
+                    'total_days': total_days,
+                    'status': leave.state,
+                    'status_display': status_display,
+                    'badge_class': {
+                        'draft': 'badge bg-secondary',
+                        'confirm': 'badge bg-warning',
+                        'validate1': 'badge bg-info',
+                        'validate2': 'badge bg-primary',
+                        'validate': 'badge bg-success',
+                        'refuse': 'badge bg-danger',
+                        'cancel': 'badge bg-dark',
+                    }.get(leave.state, 'badge bg-secondary')
+                })
+
+            # Get allocated leave types for display (if needed for UI)
+            allocated_leave_types = []
+            for allocation in allocated_leaves:
+                leave_type = allocation.holiday_status_id
+                allocated_leave_types.append({
+                    'id': leave_type.id,
+                    'name': leave_type.name,
+                    'allocation_id': allocation.id,
+                    'number_of_days': allocation.number_of_days,
+                    'remaining_days': allocation.number_of_days_display,
+                })
+
+            # Date range: entire year
+            current_year = datetime.today().year
+            allocation_date_from = f"{current_year}-01-01"
+            allocation_date_to = f"{current_year}-12-31"
+
+            leave_summary_data = request.env['employee.leave.summary'].sudo().get_leave_summary(
+                employee=employee,
+                allocation_date_from=allocation_date_from,
+                allocation_date_to=allocation_date_to
+            )
+
             return request.render('leave_portal_management.portal_my_leaves', {
-                'leaves': [],
-                'leave_summary': [],
+                'leaves': leaves,
+                'processed_leaves': processed_leaves,
+                'allocated_leave_types': allocated_leave_types,  # Pass allocated leave types to template
+                'leave_summary': list(
+                    leave_summary_data[
+                        'leave'].values()) if leave_summary_data and 'leave' in leave_summary_data else [],
             })
 
-        # Date range: entire year
-        current_year = datetime.today().year
-        allocation_date_from = f"{current_year}-01-01"
-        allocation_date_to = f"{current_year}-12-31"
+    @http.route(['/leave/apply', '/leave/apply/<int:leave_id>'], type='http', auth='user', website=True)
+    def apply_leave(self, leave_id=None, **kwargs):
+        user = request.env.user
+        employee = request.env['hr.employee'].sudo().search([('user_id', '=', user.id)], limit=1)
 
-        leave_summary_data = request.env['employee.leave.summary'].sudo().get_leave_summary(
-            employee=employee,
-            allocation_date_from=allocation_date_from,
-            allocation_date_to=allocation_date_to
-        )
+        if not employee:
+            return request.redirect('/my/leaves')
 
-        return request.render('leave_portal_management.portal_my_leaves', {
-            'leaves': leaves,
-            'leave_summary': list(leave_summary_data['leave'].values()),  # ✅ Always up to date
-        })
+        # Get allocated leave types from hr.leave.allocation
+        allocated_leaves = request.env['hr.leave.allocation'].sudo().search([
+            ('employee_id', '=', employee.id),
+            ('state', '=', 'validate'),  # Only approved allocations
+            ('holiday_status_id.active', '=', True),  # Only active leave types
+        ])
 
-    @http.route(['/leave/apply'], type='http', auth='user', website=True, csrf=False)
-    def apply_leave(self, **kwargs):
-        """Render the leave application form"""
-        return request.render('leave_portal_management.portal_apply_leave')
+        # Get distinct allocated leave types
+        allocated_leave_types = []
+        seen_types = set()
+
+        for allocation in allocated_leaves:
+            leave_type = allocation.holiday_status_id
+            if leave_type.id not in seen_types:
+                # Check if there are remaining days (optional)
+                remaining_days = allocation.number_of_days - allocation.leaves_taken
+                if remaining_days > 0:  # Only show if there are days left
+                    allocated_leave_types.append(leave_type)
+                    seen_types.add(leave_type.id)
+
+        # If editing existing leave
+        leave = None
+        if leave_id:
+            leave = request.env['hr.leave'].sudo().browse(leave_id)
+            if leave.employee_id.user_id != user:
+                return request.redirect('/my/leaves')
+
+        # Prepare default values
+        values = {
+            'allocated_leave_types': allocated_leave_types,
+            'holiday_status_id': leave.holiday_status_id.id if leave else '',
+            'date_from': leave.request_date_from or leave.date_from if leave else '',
+            'date_to': leave.request_date_to or leave.date_to if leave else '',
+            'total_days': leave.number_of_days if leave else 0,
+            'description': leave.description if leave else '',
+        }
+
+        return request.render('leave_portal_management.portal_apply_leave', values)
 
     @http.route(['/leave/submit'], type='http', auth='user', methods=['POST'], website=True, csrf=False)
     def submit_leave(self, **post):
@@ -52,10 +192,17 @@ class PortalLeave(http.Controller):
         try:
             date_from = datetime.strptime(post.get('date_from'), '%Y-%m-%d')
             date_to = datetime.strptime(post.get('date_to'), '%Y-%m-%d')
-            print('sss', date_from, date_to)
+            total_days = (date_to - date_from).days + 1
+            print('Dates:', date_from, date_to, 'Total days:', total_days)
             if date_to < date_from:
                 return request.render("leave_portal_management.portal_apply_leave", {
                     'error': "End date cannot be before start date!"
+                })
+
+                # Optional: Check if total days is at least 1
+            if total_days <= 0:
+                return request.render("leave_portal_management.portal_apply_leave", {
+                    'error': "Invalid date range!"
                 })
         except ValueError:
             return request.render("leave_portal_management.portal_apply_leave", {

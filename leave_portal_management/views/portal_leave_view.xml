@@ -12,6 +12,7 @@
                                 <th>Leave Type</th>
                                 <th>Start Date</th>
                                 <th>End Date</th>
+                                <th>Total Days</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -19,9 +20,36 @@
                             <t t-foreach="leaves" t-as="leave">
                                 <tr>
                                     <td t-esc="leave.holiday_status_id.name"/>
-                                    <td t-esc="leave.date_from"/>
-                                    <td t-esc="leave.date_to"/>
-                                    <td t-esc="leave.state"/>
+                                    <td t-esc="leave.date_from" t-options="{'widget': 'date'}"/>
+                                    <td t-esc="leave.date_to" t-options="{'widget': 'date'}"/>
+                                    <td>
+                                    <span t-esc="leave.number_of_days or 0"/>
+                                </td>
+                                 <td>
+                                    <t t-set="status_labels" t-value="{
+                                        'draft': 'Draft',
+                                        'confirm': 'Submitted',
+                                        'validate1': 'Supervisor Approved',
+                                        'validate2': 'Head Approved',
+                                        'validate': 'HR Approved',
+                                        'refuse': 'Rejected',
+                                        'cancel': 'Cancelled',
+                                        'approved': 'Approved'
+                                    }"/>
+
+                                    <span t-att-class="{
+                                        'draft': 'badge bg-secondary',
+                                        'confirm': 'badge bg-warning',
+                                        'validate1': 'badge bg-info',
+                                        'validate2': 'badge bg-primary',
+                                        'validate': 'badge bg-success',
+                                        'refuse': 'badge bg-danger',
+                                        'cancel': 'badge bg-dark',
+                                        'approved': 'badge bg-success'
+                                    }[leave.state]">
+                                        <t t-esc="status_labels.get(leave.state, leave.state)"/>
+                                    </span>
+                                </td>
                                 </tr>
                             </t>
                         </tbody>

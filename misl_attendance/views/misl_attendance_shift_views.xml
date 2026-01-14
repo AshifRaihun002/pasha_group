@@ -30,8 +30,11 @@
           <field name="expected_check_out" widget="float_time" decoration-muted="expected_check_out == 0"/>
 
           <field name="is_grace_allowed" widget="boolean_toggle"/>
-          <field name="grace_minute_late" widget="float_time"/>
-          <field name="grace_minute_early" widget="float_time"/>
+          <field name="grace_minute_late" widget="float_time" optional="hide"/>
+          <field name="grace_minute_early" widget="float_time" optional="hide"/>
+          <field name="check_in"/>
+          <field name="check_out"/>
+          <field name="worked_hours"/>
           <field name="expected_worked_hours" widget="float_time" decoration-muted="expected_worked_hours == 0"/>
           <field
             name="day_type"

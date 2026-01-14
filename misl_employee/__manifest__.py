@@ -9,7 +9,7 @@
     "author": "Mir Info Systems Ltd.",
     "website": "https://www.ergo-ventures.com/",
     "category": "Employees",
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.1.2",
     # any module necessary for this one to work correctly
     "depends": ["hr", "hr_contract", "nm_approval", "misl_partner","hr_work_entry","base"],
     # always loaded
