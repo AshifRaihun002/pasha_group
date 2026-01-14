@@ -1,8 +1,8 @@
 from odoo import http
 from odoo.http import request
-from datetime import datetime
+from datetime import datetime, timedelta
 import base64
-
+from odoo.exceptions import UserError, ValidationError
 from odoo import fields, models
 
 
@@ -16,6 +16,43 @@ class PortalMovements(http.Controller):
             'movements_all': movements_all
         })
 
+    @http.route(['/movements/confirm/<int:movement_id>'], type='http', auth='user', website=True, csrf=False)
+    def confirm_movement(self, movement_id, **kwargs):
+        """Handle movement confirmation from portal"""
+        user = request.env.user
+        employee = request.env['hr.employee'].sudo().search([('user_id', '=', user.id)], limit=1)
+
+        if not employee:
+            return request.redirect('/my/movements?error=employee_not_found')
+
+        # Get the movement record
+        movement = request.env['movement.movement'].sudo().browse(movement_id)
+
+        # Security check: ensure the movement belongs to the current user
+        if not movement or movement.employee_id.user_id != user:
+            return request.redirect('/my/movements?error=unauthorized')
+
+        # Check if movement is in draft state
+        if movement.state != 'draft':
+            return request.redirect('/my/movements?error=not_draft')
+
+        # Validate that movement has required fields
+        if not movement.to_time:
+            return request.redirect('/my/movements?error=missing_to_time')
+
+        try:
+            # Call the confirm method from the model
+            movement.confirm()
+
+            # Optional: Add success message (you'll need to handle this in template)
+            return request.redirect('/my/movements?success=1')
+
+        except ValidationError as e:
+            # Handle validation errors
+            return request.redirect(f'/my/movements?error={str(e)}')
+        except Exception as e:
+            # Handle other errors
+            return request.redirect(f'/my/movements?error=unknown&message={str(e)}')
     @http.route(['/movements/submit'], type='http', auth='user', website=True, csrf=False)
     def submit_movement(self, **kwargs):
         user = request.env.user
@@ -49,9 +86,9 @@ class PortalMovements(http.Controller):
                 return datetime_obj
 
             if from_time:
-                from_time = convert_to_odoo_datetime(from_time)
+                from_time = convert_to_odoo_datetime(from_time) - timedelta(hours=6)
             if to_time:
-                to_time = convert_to_odoo_datetime(to_time)
+                to_time = convert_to_odoo_datetime(to_time) - timedelta(hours=6)
                 print('........converted to_time:', to_time)
 
         except Exception as e:
@@ -103,7 +140,8 @@ class PortalMovements(http.Controller):
         ], order="create_date desc")
 
         return request.render('leave_portal_management.portal_my_movements', {
-            'movements': movements
+            'movements': movements,
+            'employee': employee
         })
 
     # hr_payslip: employee wise:

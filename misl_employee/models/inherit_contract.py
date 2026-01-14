@@ -35,7 +35,7 @@ class HrContract(models.Model):
         string="Job Status",
     )
     food_bill_ded = fields.Selection([
-        ('reguler', 'Reguler'),
+        ('reguler', 'Regular'),
         ('irregular', 'Irregular'),
         ('not_applicable', 'Not Applicable')
     ], string="Food Bill Policy", tracking=True)

@@ -291,7 +291,7 @@
                                         <th>Hourly Rate:</th>
                                         <td>
                                             <t t-if="employee.hourly_cost">
-                                                $<t t-esc="'{:,.2f}'.format(employee.hourly_cost)"/>
+                                                BDT<t t-esc="'{:,.2f}'.format(employee.hourly_cost)"/>
                                             </t>
                                             <t t-else="">N/A</t>
                                         </td>
@@ -300,7 +300,7 @@
                                         <th>Monthly Wage:</th>
                                         <td>
                                             <t t-if="contract and contract.wage">
-                                                $<t t-esc="'{:,.2f}'.format(contract.wage)"/>
+                                                BDT<t t-esc="'{:,.2f}'.format(contract.wage)"/>
                                             </t>
                                             <t t-else="">N/A</t>
                                         </td>

@@ -46,8 +46,8 @@ class HrPayslip(models.Model):
 
     year = fields.Selection(get_years(), string="Year")
 
-    date_from = fields.Date(string="Date From", readonly=True, required=True)
-    date_to = fields.Date(string="Date To", readonly=True, required=True)
+    date_from = fields.Date(string="Date From", readonly=False, required=False)
+    date_to = fields.Date(string="Date To", readonly=False, required=False)
 
     total_payable = fields.Float(string='Total Payable', compute='compute_amount', store=True)
 
@@ -55,6 +55,7 @@ class HrPayslip(models.Model):
         ('draft', 'Draft'),
         ('verify', 'Waiting For Payment'),
         ('done', 'Approved'),
+        ('paid', 'Paid'),
         ('cancel', 'Rejected'),
     ])
 

@@ -482,7 +482,7 @@ class PayslipRunInherit(models.Model):
     def action_confirm(self):
         for rec in self:
             if len(rec.slip_ids) >= 1:
-                rec.state = "confirm"
+                rec.state = 'verify'
             else:
                 raise UserError(
                     _("Please add employees to generate and confirm payslips!")
