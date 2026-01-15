@@ -8,7 +8,7 @@
     "author": "Mir Info Systems Ltd.",
     "website": "https://www.mirinfosys.com",
     "category": "Human Resources",
-    "version": "18.0.1.0.3",
+    "version": "18.0.1.0.4",
 
     'depends': ['web', 'hr_holidays', 'portal', 'misl_attendance', 'misl_movement', 'hr_payroll'],
     'data': [

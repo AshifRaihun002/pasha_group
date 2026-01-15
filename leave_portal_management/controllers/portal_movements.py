@@ -53,6 +53,44 @@ class PortalMovements(http.Controller):
         except Exception as e:
             # Handle other errors
             return request.redirect(f'/my/movements?error=unknown&message={str(e)}')
+
+    @http.route(['/movements/cancel/<int:movement_id>'], type='http', auth='user', website=True, csrf=False)
+    def cancel_movement(self, movement_id, **kwargs):
+        """Handle movement cancellation from portal"""
+        user = request.env.user
+        employee = request.env['hr.employee'].sudo().search([('user_id', '=', user.id)], limit=1)
+
+        if not employee:
+            return request.redirect('/my/movements?error=employee_not_found')
+
+        # Get the movement record
+        movement = request.env['movement.movement'].sudo().browse(movement_id)
+
+        # Security check: ensure the movement belongs to the current user
+        if not movement or movement.employee_id.user_id != user:
+            return request.redirect('/my/movements?error=unauthorized')
+
+        # Check if movement can be cancelled (not in 'approved' state)
+        if movement.state == 'approved':
+            return request.redirect('/my/movements?error=cannot_cancel_approved')
+
+        try:
+            # Call the cancel method from the model
+            # This will trigger action_mov_cancel() method
+            movement.action_mov_cancel()
+
+            # Alternative if you want direct state change:
+            # movement.write({'state': 'cancel'})
+
+            return request.redirect('/my/movements?success=cancelled')
+
+        except ValidationError as e:
+            # Handle validation errors from the model
+            error_msg = str(e).replace(' ', '_').lower()
+            return request.redirect(f'/my/movements?error={error_msg}')
+        except Exception as e:
+            # Handle other errors
+            return request.redirect(f'/my/movements?error=cancel_failed&message={str(e)}')
     @http.route(['/movements/submit'], type='http', auth='user', website=True, csrf=False)
     def submit_movement(self, **kwargs):
         user = request.env.user
@@ -139,8 +177,67 @@ class PortalMovements(http.Controller):
             ('employee_id', 'in', employee_ids)
         ], order="create_date desc")
 
+        # Process movements to format data
+        processed_movements = []
+        for move in movements:
+            # Format date with +6 hours adjustment
+            movement_date = ""
+            if move.from_time:
+                try:
+                    # Add 6 hours to from_time
+                    adjusted_time = move.from_time + timedelta(hours=6)
+                    movement_date = adjusted_time.strftime('%Y-%m-%d %H:%M:%S')
+                except Exception as e:
+                    movement_date = str(move.from_time)
+
+            # Calculate movement duration if both times exist
+            movement_duration = ""
+            if move.from_time and move.to_time:
+                try:
+                    # Calculate duration in hours
+                    duration = (move.to_time - move.from_time).total_seconds() / 3600
+                    movement_duration = f"{duration:.1f} hours"
+                except:
+                    movement_duration = move.movement_hours or ""
+            else:
+                movement_duration = move.movement_hours or ""
+
+            # Get status display name
+            status_display = {
+                'draft': 'Draft',
+                'confirm': 'Submitted',
+                'validate': 'Approved',
+                'refuse': 'Rejected',
+                'cancel': 'Cancelled'
+            }.get(move.state, move.state)
+
+            # Status badge class
+            status_class = {
+                'draft': 'badge bg-secondary',
+                'confirm': 'badge bg-warning',
+                'validate': 'badge bg-success',
+                'refuse': 'badge bg-danger',
+                'cancel': 'badge bg-dark'
+            }.get(move.state, 'badge bg-secondary')
+
+            processed_movements.append({
+                'id': move.id,
+                'name': move.name or f"MOV/{move.id}",
+                'employee_name': move.employee_id.display_name or "",
+                'employee_email': move.employee_id.work_email or "",
+                'type': move.type or "",
+                'movement_date': movement_date,  # Already has +6 hours
+                'movement_duration': movement_duration,
+                'note': move.note or "",
+                'state': move.state,
+                'status_display': status_display,
+                'status_class': status_class,
+                'from_time_raw': move.from_time,  # Keep original for calculations if needed
+                'to_time_raw': move.to_time,
+            })
+
         return request.render('leave_portal_management.portal_my_movements', {
-            'movements': movements,
+            'movements': processed_movements,  # Use processed data instead of raw
             'employee': employee
         })
 
