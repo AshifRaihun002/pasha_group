@@ -98,42 +98,101 @@
                     <table class="table table-bordered mt-4">
                         <thead>
                             <tr>
-                                <th>Movement Name</th>
+                                <th>Movement ID</th>
                                 <th>Employee Name</th>
                                 <th>Employee Email</th>
                                 <th>Movement Type</th>
                                 <th>Movement Date</th>
                                 <th>Movement Duration</th>
-                                <th>Movement Reason</th>
-                                <th>Movement Status</th>
+                                <th>Reason</th>
+                                <th>Status</th>
                                 <th>Actions</th>
+                                <th>Cancel Action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <t t-foreach="movements" t-as="emp_move">
+                            <t t-foreach="movements" t-as="move">
                                 <tr>
-                                    <td t-esc="emp_move.name"/>
-                                    <td t-esc="emp_move.employee_id.display_name"/>
-                                    <td t-esc="emp_move.employee_id.work_email"/>
-                                    <td t-esc="emp_move.type"/>
-                                    <td t-esc="emp_move.from_time"/>
-                                    <td t-esc="emp_move.movement_hours"/>
-                                    <td t-esc="emp_move.note"/>
-                                    <td t-esc="emp_move.state"/>
-
+                                    <!-- Movement ID -->
                                     <td>
-                                    <!-- Show Confirm button only for draft movements -->
-                                    <t t-if="emp_move.state == 'draft'">
-                                        <a t-att-href="'/movements/confirm/' + str(emp_move.id)"
-                                           class="btn btn-sm btn-success"
-                                           onclick="return confirm('Are you sure you want to confirm this movement?');">
-                                            Confirm Movement
-                                        </a>
-                                    </t>
-                                    <t t-else="">
-                                        <span class="text-muted">No action required</span>
-                                    </t>
-                                </td>
+                                        <t t-esc="move['name']"/>
+                                    </td>
+
+                                    <!-- Employee Details -->
+                                    <td>
+                                        <t t-esc="move['employee_name']"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="move['employee_email']"/>
+                                    </td>
+
+                                    <!-- Movement Type -->
+                                    <td>
+                                        <t t-esc="move['type']"/>
+                                    </td>
+
+                                    <!-- Movement Date (already adjusted +6 hours) -->
+                                    <td>
+                                        <t t-esc="move['movement_date']"/>
+                                        <t t-if="move['from_time_raw'] and move['to_time_raw']">
+                                            <br/>
+                                            <!--                                            <small class="text-muted">-->
+                                            <!--                                                Original:-->
+                                            <!--                                                <t t-esc="move['from_time_raw'].strftime('%H:%M:%S')"/>-->
+                                            <!--                                                to-->
+                                            <!--                                                <t t-esc="move['to_time_raw'].strftime('%H:%M:%S')"/>-->
+                                            <!--                                            </small>-->
+                                        </t>
+                                    </td>
+
+                                    <!-- Movement Duration -->
+                                    <td>
+                                        <t t-esc="move['movement_duration']"/>
+                                    </td>
+
+                                    <!-- Reason -->
+                                    <td>
+                                        <t t-if="move['note']">
+                                            <t t-esc="move['note']"/>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="text-muted">No reason provided</span>
+                                        </t>
+                                    </td>
+
+                                    <!-- Status with badge -->
+                                    <td>
+                                        <span t-att-class="move['status_class']">
+                                            <t t-esc="move['status_display']"/>
+                                        </span>
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td>
+                                        <t t-if="move['state'] == 'draft'">
+                                            <a t-att-href="'/movements/confirm/' + str(move['id'])"
+                                               class="btn btn-sm btn-success"
+                                               onclick="return confirm('Are you sure you want to confirm this movement?');">
+                                                Confirm
+                                            </a>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="text-muted">No action required</span>
+                                        </t>
+                                    </td>
+                                    <td>
+                                        <t t-if="move['state'] in ['draft', 'confirm']">
+                                            <a t-att-href="'/movements/cancel/' + str(move['id'])"
+                                               class="btn btn-sm btn-danger ms-1"
+                                               onclick="return confirm('Are you sure you want to cancel this movement?');">
+                                                Cancel
+                                            </a>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="text-muted">No action required</span>
+                                        </t>
+                                    </td>
+
                                 </tr>
                             </t>
                         </tbody>

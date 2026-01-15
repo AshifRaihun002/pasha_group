@@ -27,6 +27,14 @@ class PortalLeave(http.Controller):
                 ('holiday_status_id.active', '=', True),  # Only active leave types
             ])
 
+            allocated_leave_types = []
+            for allocation in allocated_leaves:
+                leave_type = allocation.holiday_status_id
+                if leave_type.id not in [lt['id'] for lt in allocated_leave_types]:
+                    allocated_leave_types.append({
+                        'id': leave_type.id,
+                        'name': leave_type.name,
+                    })
             # Get distinct allocated leave type IDs
             allocated_leave_type_ids = allocated_leaves.mapped('holiday_status_id.id')
 
@@ -125,13 +133,43 @@ class PortalLeave(http.Controller):
                 allocation_date_to=allocation_date_to
             )
 
+            filtered_leave_summary = []
+
+            for allocation in allocated_leaves:
+                leave_type = allocation.holiday_status_id
+
+                # Calculate used days for this leave type in current year
+                used_leaves = request.env['hr.leave'].sudo().search([
+                    ('employee_id', '=', employee.id),
+                    ('holiday_status_id', '=', leave_type.id),
+                    ('state', 'in', ['confirm', 'validate1', 'validate2', 'validate']),
+                    ('request_date_from', '>=', allocation_date_from),
+                    ('request_date_to', '<=', allocation_date_to)
+                ])
+
+                total_used = sum(leave.number_of_days for leave in used_leaves)
+                allocated_days = allocation.number_of_days
+                remaining_days = allocated_days - total_used
+
+                filtered_leave_summary.append({
+                    'name': leave_type.name,
+                    'allocate': allocated_days,
+                    'used': total_used,
+                    'remaining': max(remaining_days, 0)  # Ensure non-negative
+                })
+
+            # # If get_leave_summary doesn't return leave_type_id, filter by name
+            # if not filtered_leave_summary and leave_summary_data:
+            #     allocated_leave_type_names = [lt['name'] for lt in allocated_leave_types]
+            #     for summary in leave_summary_data:
+            #         if summary.get('name') in allocated_leave_type_names:
+            #             filtered_leave_summary.append(summary)
+
             return request.render('leave_portal_management.portal_my_leaves', {
                 'leaves': leaves,
                 'processed_leaves': processed_leaves,
                 'allocated_leave_types': allocated_leave_types,  # Pass allocated leave types to template
-                'leave_summary': list(
-                    leave_summary_data[
-                        'leave'].values()) if leave_summary_data and 'leave' in leave_summary_data else [],
+                 'leave_summary': filtered_leave_summary,
             })
 
     @http.route(['/leave/apply', '/leave/apply/<int:leave_id>'], type='http', auth='user', website=True)
