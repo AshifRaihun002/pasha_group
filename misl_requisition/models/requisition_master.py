@@ -545,7 +545,7 @@ class RequisitionMain(models.Model):
 
     is_approved = fields.Boolean(
         string="Is Approved",
-        default=False
+        default=False, copy=False
     )
     source_type = fields.Selection(
         [("none", "None"),

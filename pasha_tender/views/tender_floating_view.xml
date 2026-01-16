@@ -106,7 +106,7 @@
                             
                             <button class="oe_stat_button" name="action_view_hr_expenses"
                                     type="object" icon="fa-money"
-                                    groups="hr_expense.group_hr_expense_user">
+                                    groups="hr_expense.group_hr_expense_user" invisible="hr_expense_count == 0">
                                 <field string="Expenses" name="hr_expense_count" widget="statinfo"/>
                             </button>
 
