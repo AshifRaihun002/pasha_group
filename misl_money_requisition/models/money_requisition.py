@@ -258,7 +258,7 @@ class MislMoneyRequisition(models.Model):
     )
     is_approved = fields.Boolean(
         string="Is Approved",
-        default=False
+        default=False, copy=False
     )
     money_requisition_approval_history_ids = fields.One2many('money.requisition.approval.history',
                                                              'money_requisition_id', string='Approval History',

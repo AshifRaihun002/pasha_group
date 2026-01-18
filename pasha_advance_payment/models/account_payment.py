@@ -33,7 +33,7 @@ class AccountPayment(models.Model):
                                         default=lambda self: self.env["approval.line"].sudo().search(
                                             [('config_id.approval_type', '=', 'vendor_payment'), ('company_id', '=',self.env.company.id)],
                                             order="sequence asc", limit=1))
-    is_approved = fields.Boolean(default=False, string="Is Approved", readonly=True)
+    is_approved = fields.Boolean(default=False, string="Is Approved", readonly=True, copy=False)
     approval_history_line_ids = fields.One2many('vendor.payment.approval.history', 'payment_id',
                                                 string="Approval History")
     bill_reconcile_move_line_ids = fields.Many2many('account.move.line', readonly=True, copy=False)
