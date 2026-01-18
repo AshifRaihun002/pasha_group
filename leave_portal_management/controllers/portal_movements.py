@@ -244,24 +244,48 @@ class PortalMovements(http.Controller):
     # hr_payslip: employee wise:
     @http.route(['/my/payslip'], type='http', auth='user', website=True, csrf=False)
     def get_payslip(self, **kwargs):
-        # Get all payslips for the logged-in user
-        payslip_all = request.env['hr.payslip'].sudo().search(['|',('employee_id.user_id', '=', request.env.user.id),('state', '=', 'verify')])
+        # Get only payslips for the logged-in user
+        user = request.env.user
+
+        # Search for employee linked to this user
+        employee = request.env['hr.employee'].sudo().search([
+            ('user_id', '=', user.id)
+        ], limit=1)
+
+        if not employee:
+            # No employee linked to this user
+            return request.render('leave_portal_management.portal_my_payslips', {
+                'payslip_all': [],
+                'payslip_count': 0,
+                'action_id': False,
+                'error': 'no_employee'
+            })
+
+        # Get payslips only for this employee
+        payslip_all = request.env['hr.payslip'].sudo().search([
+            ('employee_id', '=', employee.id)
+        ])
+
         action_id = request.env.ref('hr_payroll.act_hr_employee_payslip_list').id
         payslip_count = len(payslip_all)
 
         return request.render('leave_portal_management.portal_my_payslips', {
             'payslip_all': payslip_all,
             'payslip_count': payslip_count,
-            'action_id': action_id
+            'action_id': action_id,
+            'employee': employee
         })
 
     @http.route(['/my/payslip/<int:payslip_id>'], type='http', auth='user', website=True, csrf=False)
     def get_payslip_details(self, payslip_id, **kwargs):
         payslip = request.env['hr.payslip'].sudo().browse(payslip_id)
+        user = request.env.user
 
-        if payslip and payslip.employee_id.user_id == request.env.user:
+        # Check if payslip exists and belongs to the logged-in user
+        if payslip and payslip.employee_id.user_id == user:
             return request.render('leave_portal_management.portal_payslip_detail', {
                 'payslip': payslip
             })
         else:
-            return request.redirect('/my/payslip')
+            # Redirect with error message
+            return request.redirect('/my/payslip?error=not_authorized')

@@ -32,9 +32,9 @@
                 <field invisible="1" name="show_pay"/>
                 <button class="oe_highlight" invisible="'state' != 'draft'" name="action_confirm" string="Confirm"
                         type="object"/>
-                <button class="oe_highlight" name="action_approve" string="Approve" type="object" invisible="state in ('draft','approve','close')"/>
+                <button class="oe_highlight" name="action_approve" string="Approve" type="object" invisible="state in ('draft','approve','close','done','paid')"/>
                 <button class="oe_highlight" groups="account.group_account_user" name="action_pay" string="Pay"
-                        type="object"/>
+                        type="object" invisible="state in ('paid','close')"/>
             </xpath>
             <xpath expr="header/button[@name='action_validate']" position="after">
                 <button class="oe_highlight" invisible="state != 'approve'" name="done_payslip_run"
@@ -48,6 +48,7 @@
                 <group>
                     <group>
                         <field name="company_id" readonly="state not in ('draft', 'confirm')" required="1"/>
+                        <field name="all_slips_paid" force_save="1" invisible="1" readonly="1"/>
                         <field name="department_id" readonly="state not in ('draft', 'confirm')"/>
                         <field name="month" readonly="state not in ('draft', 'confirm')"/>
                         <field name="year" readonly="state not in ('draft', 'confirm')"/>
