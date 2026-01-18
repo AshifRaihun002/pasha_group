@@ -5,6 +5,26 @@
             <t t-set="page_name" t-value="'my_leaves'"/>
             <div class="container">
                 <h2>My Leave Requests</h2>
+                <t t-if="request.params.get('success') == 'cancelled'">
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        Leave has been cancelled successfully.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </t>
+
+                <t t-if="request.params.get('error') == 'cannot_cancel'">
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        Cannot cancel a leave that is already approved or cancelled.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </t>
+
+                <t t-if="request.params.get('error') == 'not_found'">
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        Leave not found or you don't have permission to cancel it.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </t>
                 <t t-if="leaves">
                     <table class="table table-bordered">
                         <thead>
@@ -14,6 +34,7 @@
                                 <th>End Date</th>
                                 <th>Total Days</th>
                                 <th>Status</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -23,10 +44,10 @@
                                     <td t-esc="leave.date_from" t-options="{'widget': 'date'}"/>
                                     <td t-esc="leave.date_to" t-options="{'widget': 'date'}"/>
                                     <td>
-                                    <span t-esc="leave.number_of_days or 0"/>
-                                </td>
-                                 <td>
-                                    <t t-set="status_labels" t-value="{
+                                        <span t-esc="leave.number_of_days or 0"/>
+                                    </td>
+                                    <td>
+                                        <t t-set="status_labels" t-value="{
                                         'draft': 'Draft',
                                         'confirm': 'Submitted',
                                         'validate1': 'Supervisor Approved',
@@ -37,7 +58,7 @@
                                         'approved': 'Approved'
                                     }"/>
 
-                                    <span t-att-class="{
+                                        <span t-att-class="{
                                         'draft': 'badge bg-secondary',
                                         'confirm': 'badge bg-warning',
                                         'validate1': 'badge bg-info',
@@ -47,9 +68,31 @@
                                         'cancel': 'badge bg-dark',
                                         'approved': 'badge bg-success'
                                     }[leave.state]">
-                                        <t t-esc="status_labels.get(leave.state, leave.state)"/>
-                                    </span>
-                                </td>
+                                            <t t-esc="status_labels.get(leave.state, leave.state)"/>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <!-- Add Cancel button similar to movements -->
+                                        <t t-if="leave.state in ['draft', 'confirm', 'validate1', 'validate2']">
+                                            <a t-att-href="'/leave/cancel/' + str(leave.id)"
+                                               class="btn btn-sm btn-danger ms-1"
+                                               onclick="return confirm('Are you sure you want to cancel this leave request?');">
+                                                Cancel
+                                            </a>
+                                        </t>
+                                        <t t-elif="leave.state == 'cancel'">
+                                            <span class="text-muted">Cancelled</span>
+                                        </t>
+                                        <t t-elif="leave.state == 'validate'">
+                                            <span class="text-muted">Already Approved</span>
+                                        </t>
+                                        <t t-elif="leave.state == 'refuse'">
+                                            <span class="text-muted">Rejected</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="text-muted">No action required</span>
+                                        </t>
+                                    </td>
                                 </tr>
                             </t>
                         </tbody>

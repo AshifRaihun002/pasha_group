@@ -144,74 +144,74 @@ class InheritHolidaysRequest(models.Model):
         self.write({"state": "confirm"})
         return True
 
-    @api.constrains('date_from', 'date_to', 'employee_id', 'bridge')
-    def _check_non_working_days(self):
-        """Validate that leave requests don't fall on weekends or public holidays"""
-        for record in self:
-            # Skip validation for draft/cancelled/refused leaves
-            if record.state in ['draft', 'cancel', 'refuse']:
-                continue
-
-            # Skip validation for unpaid leave if needed (optional)
-            if record.is_unpaid_leave:
-                continue
-
-            # Skip validation for bridge holidays (they handle it differently)
-            if record.bridge:
-                continue
-
-            if not record.employee_id or not record.date_from or not record.date_to:
-                continue
-
-            # Get the employee's calendar
-            calendar = record.employee_id.resource_calendar_id
-            if not calendar:
-                continue
-
-            # Convert dates to date objects
-            from_date = record.date_from.date()
-            to_date = record.date_to.date()
-
-            invalid_dates = []
-            current_date = from_date
-
-            while current_date <= to_date:
-                # Check if it's a weekend (standard weekly schedule)
-                weekday_int = current_date.weekday()  # Monday=0, Sunday=6
-
-                # Check if this weekday is configured as a working day
-                is_standard_workday = any(
-                    att.dayofweek == str(weekday_int) for att in calendar.attendance_ids
-                )
-
-                # Convert date to datetime for leave comparison
-                day_start_dt = fields.Datetime.to_datetime(current_date)
-                day_end_dt = day_start_dt + timedelta(days=1)
-
-                # Check for public holidays
-                is_public_holiday = self.env['resource.calendar.leaves'].sudo().search_count([
-                    ('calendar_id', '=', calendar.id),
-                    ('date_from', '<', day_end_dt),
-                    ('date_to', '>', day_start_dt),
-                    ('resource_id', '=', False)  # Global leaves
-                ]) > 0
-
-                if not is_standard_workday:
-                    day_name = current_date.strftime('%A')
-                    invalid_dates.append(f"{current_date.strftime('%Y-%m-%d')} ({day_name})")
-                elif is_public_holiday:
-                    invalid_dates.append(f"{current_date.strftime('%Y-%m-%d')} (Public Holiday)")
-
-                current_date = current_date + timedelta(days=1)
-
-            # Raise validation error if invalid dates found
-            if invalid_dates:
-                error_msg = _("Cannot apply leave on non-working days:\n")
-                error_msg += "\n".join(invalid_dates[:5])  # Show first 5 dates
-                if len(invalid_dates) > 5:
-                    error_msg += f"\n... and {len(invalid_dates) - 5} more day(s)"
-
-                raise ValidationError(error_msg)
+    # @api.constrains('date_from', 'date_to', 'employee_id', 'bridge')
+    # def _check_non_working_days(self):
+    #     """Validate that leave requests don't fall on weekends or public holidays"""
+    #     for record in self:
+    #         # Skip validation for draft/cancelled/refused leaves
+    #         if record.state in ['draft', 'cancel', 'refuse']:
+    #             continue
+    #
+    #         # Skip validation for unpaid leave if needed (optional)
+    #         if record.is_unpaid_leave:
+    #             continue
+    #
+    #         # Skip validation for bridge holidays (they handle it differently)
+    #         if record.bridge:
+    #             continue
+    #
+    #         if not record.employee_id or not record.date_from or not record.date_to:
+    #             continue
+    #
+    #         # Get the employee's calendar
+    #         calendar = record.employee_id.resource_calendar_id
+    #         if not calendar:
+    #             continue
+    #
+    #         # Convert dates to date objects
+    #         from_date = record.date_from.date()
+    #         to_date = record.date_to.date()
+    #
+    #         invalid_dates = []
+    #         current_date = from_date
+    #
+    #         while current_date <= to_date:
+    #             # Check if it's a weekend (standard weekly schedule)
+    #             weekday_int = current_date.weekday()  # Monday=0, Sunday=6
+    #
+    #             # Check if this weekday is configured as a working day
+    #             is_standard_workday = any(
+    #                 att.dayofweek == str(weekday_int) for att in calendar.attendance_ids
+    #             )
+    #
+    #             # Convert date to datetime for leave comparison
+    #             day_start_dt = fields.Datetime.to_datetime(current_date)
+    #             day_end_dt = day_start_dt + timedelta(days=1)
+    #
+    #             # Check for public holidays
+    #             is_public_holiday = self.env['resource.calendar.leaves'].sudo().search_count([
+    #                 ('calendar_id', '=', calendar.id),
+    #                 ('date_from', '<', day_end_dt),
+    #                 ('date_to', '>', day_start_dt),
+    #                 ('resource_id', '=', False)  # Global leaves
+    #             ]) > 0
+    #
+    #             if not is_standard_workday:
+    #                 day_name = current_date.strftime('%A')
+    #                 invalid_dates.append(f"{current_date.strftime('%Y-%m-%d')} ({day_name})")
+    #             elif is_public_holiday:
+    #                 invalid_dates.append(f"{current_date.strftime('%Y-%m-%d')} (Public Holiday)")
+    #
+    #             current_date = current_date + timedelta(days=1)
+    #
+    #         # Raise validation error if invalid dates found
+    #         if invalid_dates:
+    #             error_msg = _("Cannot apply leave on non-working days:\n")
+    #             error_msg += "\n".join(invalid_dates[:5])  # Show first 5 dates
+    #             if len(invalid_dates) > 5:
+    #                 error_msg += f"\n... and {len(invalid_dates) - 5} more day(s)"
+    #
+    #             raise ValidationError(error_msg)
 
     def action_cancel(self):
         for rec in self:

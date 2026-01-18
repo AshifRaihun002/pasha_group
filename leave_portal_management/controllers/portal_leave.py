@@ -172,6 +172,31 @@ class PortalLeave(http.Controller):
                  'leave_summary': filtered_leave_summary,
             })
 
+    @http.route(['/leave/cancel/<int:leave_id>'], type='http', auth='user', website=True, csrf=False)
+    def cancel_leave(self, leave_id, **kwargs):
+        """Handle leave cancellation from portal"""
+        user = request.env.user
+
+        # Get the leave record
+        leave = request.env['hr.leave'].sudo().browse(leave_id)
+
+        # Check if leave exists and belongs to the current user
+        if not leave.exists() or leave.employee_id.user_id != user:
+            return request.redirect('/my/leaves?error=not_found')
+
+        # Check if leave can be cancelled
+        if leave.state in ['cancel', 'validate']:
+            return request.redirect('/my/leaves?error=cannot_cancel')
+
+        try:
+            # Cancel the leave
+            leave.action_cancel()
+            # Redirect with success message
+            return request.redirect('/my/leaves?success=cancelled')
+        except Exception as e:
+            # Redirect with error message
+            return request.redirect(f'/my/leaves?error={str(e)}')
+
     @http.route(['/leave/apply', '/leave/apply/<int:leave_id>'], type='http', auth='user', website=True)
     def apply_leave(self, leave_id=None, **kwargs):
         user = request.env.user
