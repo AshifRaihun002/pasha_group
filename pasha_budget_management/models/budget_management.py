@@ -1972,201 +1972,6 @@ class BudgetRawMaterialLine(models.Model):
         return True
 
 
-# class BudgetFinishProductLine(models.Model):
-#     _name = 'budget.finish.product.line'
-#     _description = 'Budget Finish Product Line'
-#     _inherit = ['mail.thread']
-#
-#
-#     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
-#     product_id = fields.Many2one('product.product', string='Product', tracking=True)
-#     quantity = fields.Float(string='Quantity', default=1.0, tracking=True)
-#     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
-#     unit_price = fields.Float(string='Cost Price', digits='Product Price', compute='_compute_cost_price', store=True, tracking=True)
-#
-#     # Fields for user input
-#     margin_price = fields.Float(
-#         string='Margin (Amount)',
-#         digits='Product Price',
-#         help="Enter margin as fixed amount",
-#     )
-#     margin_percent = fields.Float(
-#         string='Margin (%)',
-#         digits='Discount',
-#         help="Enter margin as percentage",
-#         tracking = True
-#     )
-#     # Computed fields
-#     sale_price = fields.Float(
-#         string='Sales Price',
-#         digits='Product Price',
-#         compute='_compute_prices',
-#         store=True
-#     )
-#     subtotal = fields.Float(
-#         string='Subtotal',
-#         compute='_compute_prices',
-#         store=True,
-#         digits='Product Price'
-#     )
-#     sales_price_subtotal = fields.Float(
-#         string='Sales Price Subtotal',
-#         compute='_compute_prices',
-#         store=True,
-#         digits='Sales Price'
-#     )
-#
-#
-#     @api.depends(
-#         'budget_id.raw_material_line_ids.subtotal',
-#         'budget_id.other_product_line_ids.subtotal',
-#         'budget_id.other_cost_line_ids.subtotal'
-#     )
-#     def _compute_cost_price(self):
-#         for line in self:
-#             # Skip computation for product-type budgets to prevent overwriting onchange data
-#             if line.budget_id.budget_type == 'product':
-#                 # Don't recompute unit_price for product budgets - let onchange handle it
-#                 continue
-#             else:
-#                 if line.budget_id.merged_budget_ids:
-#                     cost_item = line.budget_id.merged_budget_ids.filtered(
-#                         lambda b: b.product_id == line.product_id
-#                     )
-#
-#                     total_cost = sum(cost_item.raw_material_line_ids.mapped('subtotal')) + \
-#                                  sum(cost_item.other_product_line_ids.mapped('subtotal')) + \
-#                                  sum(cost_item.other_cost_line_ids.mapped('subtotal'))
-#
-#                     line.unit_price = total_cost
-#                 else:
-#                     finish_product_cost = 0
-#
-#                     if line.product_id.bom_ids:
-#                         # Get the BOM
-#                         bom = self.env['mrp.bom'].search([
-#                             ('product_tmpl_id', '=', line.product_id.product_tmpl_id.id),
-#                             ('type', '=', 'normal')
-#                         ], limit=1)
-#
-#                         if bom:
-#                             for bom_line in bom.bom_line_ids:
-#                                 component_cost = bom_line.product_qty * bom_line.product_id.standard_price
-#                                 finish_product_cost += component_cost
-#                     line.unit_price = finish_product_cost
-#
-#     @api.depends('unit_price', 'margin_price', 'margin_percent', 'quantity')
-#     def _compute_prices(self):
-#         """Simplified price calculation in single method"""
-#         for line in self:
-#             # Calculate sale price based on which margin field was changed last
-#             if line.margin_price:
-#                 line.sale_price = line.unit_price + line.margin_price
-#                 line.margin_percent = (line.margin_price / line.unit_price * 100) if line.unit_price else 0
-#             elif line.margin_percent:
-#                 margin_amount = (line.unit_price * line.margin_percent) / 100
-#                 line.sale_price = line.unit_price + margin_amount
-#                 line.margin_price = margin_amount
-#             else:
-#                 line.sale_price = line.unit_price
-#                 line.margin_price = 0
-#                 line.margin_percent = 0
-#
-#             # Calculate subtotal
-#             line.subtotal = line.quantity * line.unit_price
-#             line.sales_price_subtotal = line.quantity * line.sale_price
-#
-#     @api.onchange('margin_price')
-#     def _onchange_margin_price(self):
-#         """Clear percent when value is entered"""
-#         if self.margin_price:
-#             self.margin_percent = 0
-#
-#     @api.onchange('margin_percent')
-#     def _onchange_margin_percent(self):
-#         """Clear value when percent is entered"""
-#         if self.margin_percent:
-#             self.margin_price = 0
-#
-#     @api.constrains('margin_percent')
-#     def _check_margin_percent(self):
-#         for line in self:
-#             if line.margin_percent < -100:
-#                 raise ValidationError(_("Margin percentage cannot be less than -100%"))
-#
-#     @api.constrains('margin_price')
-#     def _check_margin_price(self):
-#         for line in self:
-#             if line.margin_price < -line.unit_price:
-#                 raise ValidationError(_("Margin amount cannot make sales price negative"))
-#
-#         # --------------------------
-#         # Tracking: Create
-#         # --------------------------
-#
-#     @api.model_create_multi
-#     def create(self, vals):
-#         rec = super().create(vals)
-#         for r in rec:
-#             if r.budget_id:
-#                 msg = Markup(
-#                     f"<p><b>New Finished Product Line added:</b></p>"
-#                     f"<ul><li>{r.product_id.display_name or 'Unnamed'} "
-#                     f"(Qty {r.quantity}, Cost Price {r.unit_price}, "
-#                     f"Sale Price {r.sale_price})</li></ul>"
-#                 )
-#                 rec.budget_id.message_post(body=msg)
-#         return rec
-#
-#     # --------------------------
-#     # Tracking: Write
-#     # --------------------------
-#     def write(self, vals):
-#         for rec in self:
-#             old_values = rec.read(list(vals.keys()))[0]  # snapshot before change
-#             res = super(BudgetFinishProductLine, rec).write(vals)
-#
-#             changes = []
-#             for field, new_val in vals.items():
-#                 field_def = rec._fields[field]
-#                 field_desc = field_def.string
-#                 old_val = old_values.get(field)
-#
-#                 # Resolve Many2one names
-#                 if field_def.type == 'many2one':
-#                     if old_val:
-#                         old_val = self.env[field_def.comodel_name].browse(old_val).display_name
-#                     if new_val:
-#                         new_val = self.env[field_def.comodel_name].browse(new_val).display_name
-#
-#                 if old_val != new_val:
-#                     changes.append(f"{field_desc}: {old_val} → {new_val}")
-#
-#             if changes and rec.budget_id:
-#                 msg = Markup(
-#                     f"<p><b>Finished Product Line ({rec.product_id.display_name}) updated:</b></p>"
-#                     f"<ul>{''.join([f'<li>{c}</li>' for c in changes])}</ul>"
-#                 )
-#                 rec.budget_id.message_post(body=msg)
-#
-#         return res
-#
-#     # --------------------------
-#     # Tracking: Delete
-#     # --------------------------
-#     def unlink(self):
-#         for rec in self:
-#             if rec.budget_id:
-#                 msg = Markup(
-#                     f"<p><b>Finished Product Line removed:</b></p>"
-#                     f"<ul><li>{rec.product_id.display_name or 'Unnamed'} "
-#                     f"(Qty {rec.quantity}, Cost Price {rec.unit_price}, "
-#                     f"Sale Price {rec.sale_price})</li></ul>"
-#                 )
-#                 rec.budget_id.message_post(body=msg)
-#         return super().unlink()
-
-
 class BudgetFinishProductLine(models.Model):
     _name = 'budget.finish.product.line'
     _description = 'Budget Finish Product Line'
@@ -2284,7 +2089,11 @@ class BudgetFinishProductLine(models.Model):
             # Skip computation for product-type budgets to prevent overwriting onchange data
             if line.budget_id.budget_type == 'product':
                 # Don't recompute unit_price for product budgets - let onchange handle it
-                continue
+
+                total_cost = sum(line.budget_id.raw_material_line_ids.mapped('subtotal')) + \
+                                 sum(line.budget_id.other_cost_line_ids.mapped('subtotal'))
+
+                line.unit_price = total_cost
             else:
                 if line.budget_id.merged_budget_ids:
                     cost_item = line.budget_id.merged_budget_ids.filtered(
@@ -2292,7 +2101,6 @@ class BudgetFinishProductLine(models.Model):
                     )
 
                     total_cost = sum(cost_item.raw_material_line_ids.mapped('subtotal')) + \
-                                 sum(cost_item.other_product_line_ids.mapped('subtotal')) + \
                                  sum(cost_item.other_cost_line_ids.mapped('subtotal'))
 
                     line.unit_price = total_cost
@@ -2320,18 +2128,6 @@ class BudgetFinishProductLine(models.Model):
             line.subtotal = line.quantity * line.unit_price
             line.sales_price_subtotal = line.quantity * line.sale_price
 
-    # Remove onchange methods since margin is auto-calculated
-    # @api.onchange('margin_price')
-    # def _onchange_margin_price(self):
-    #     """Clear percent when value is entered"""
-    #     if self.margin_price:
-    #         self.margin_percent = 0
-
-    # @api.onchange('margin_percent')
-    # def _onchange_margin_percent(self):
-    #     """Clear value when percent is entered"""
-    #     if self.margin_percent:
-    #         self.margin_price = 0
 
     @api.constrains('unit_price', 'sale_price')
     def _check_prices(self):
