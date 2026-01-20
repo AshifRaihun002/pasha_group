@@ -31,36 +31,41 @@ class BudgetManagement(models.Model):
         # ('sale_order', 'Sales Order Wise')
     ], string='Budget Type', required=True, default='project')
 
-    project_id = fields.Many2one('project.project', string='Project' , tracking=True)
+    project_id = fields.Many2one('project.project', string='Project', tracking=True)
     sale_order_id = fields.Many2one(
         'sale.order',
         string='Sales Order',
         domain="[('state', 'in', ['draft', 'sent','sale', 'done']), '|', ('project_id', '=', project_id), ('project_id', '=', False)]",
         tracking=True
     )
-    product_id = fields.Many2one('product.product', string='Product',     domain="[('id', 'in', allowed_product_ids)]")
+    product_id = fields.Many2one('product.product', string='Product', domain="[('id', 'in', allowed_product_ids)]")
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
     date_from = fields.Date(string='Start Date', required=False, store=True)
     date_to = fields.Date(string='End Date', required=False, store=True)
 
     raw_material_line_ids = fields.One2many('budget.raw.material.line', 'budget_id', string='Raw Material Lines')
-    finish_product_line_ids = fields.One2many('budget.finish.product.line', 'budget_id', string='Manufacturing Product Lines')
+    finish_product_line_ids = fields.One2many('budget.finish.product.line', 'budget_id',
+                                              string='Manufacturing Product Lines')
     other_product_line_ids = fields.One2many('budget.other.product.line', 'budget_id', string='Other Product Lines')
     other_cost_line_ids = fields.One2many('budget.other.cost.line', 'budget_id', string='Other Cost Lines')
-    material_consumption_line_ids = fields.One2many('budget.material.consumption.line', 'budget_id', string='Material consumption Lines')
-    other_cost_budgeted_line_ids = fields.One2many('other.cost.budgeted.line', 'budget_id', string='Other Cost Budgeted Lines')
-
+    material_consumption_line_ids = fields.One2many('budget.material.consumption.line', 'budget_id',
+                                                    string='Material consumption Lines')
+    other_cost_budgeted_line_ids = fields.One2many('other.cost.budgeted.line', 'budget_id',
+                                                   string='Other Cost Budgeted Lines')
 
     total_raw_material_cost = fields.Float(string='Total Raw Material Cost', compute='_compute_totals', store=True)
-    total_finish_product_cost = fields.Float(string='Total Manufacturing Products Cost', compute='_compute_totals', store=True)
+    total_finish_product_cost = fields.Float(string='Total Manufacturing Products Cost', compute='_compute_totals',
+                                             store=True)
     total_other_product_cost = fields.Float(string='Total Other Products Cost', compute='_compute_totals', store=True)
-    total_other_cost = fields.Float(string='Total Others Cost',compute='_compute_totals', store=True)
-    total_material_consumption = fields.Float(string='Total Material Consumption',compute='_compute_totals', store=True)
+    total_other_cost = fields.Float(string='Total Others Cost', compute='_compute_totals', store=True)
+    total_material_consumption = fields.Float(string='Total Material Consumption', compute='_compute_totals',
+                                              store=True)
 
-    total_other_cost_consumption = fields.Float(string='Total Other Cost Consumption',compute='_compute_totals', store=True)
+    total_other_cost_consumption = fields.Float(string='Total Other Cost Consumption', compute='_compute_totals',
+                                                store=True)
 
-    total_product_unit_cost = fields.Float(string='Total Product Unit Cost',compute='_compute_totals', store=True)
+    total_product_unit_cost = fields.Float(string='Total Product Unit Cost', compute='_compute_totals', store=True)
 
     total_budget = fields.Float(string='Total Budget', compute='_compute_totals', store=True)
 
@@ -94,7 +99,6 @@ class BudgetManagement(models.Model):
                         limit=1,
                     )
                     record.approval_stage_id = approval
-
 
     is_approved = fields.Boolean(
         string="Is Approved",
@@ -230,7 +234,6 @@ class BudgetManagement(models.Model):
         # Fallback: count existing revisions
         return len(existing_revisions) + 1
 
-
     def _copy_budget_lines(self, source_budget, dest_budget):
         """Copy all line items from source to destination budget"""
         line_fields = [
@@ -291,7 +294,6 @@ class BudgetManagement(models.Model):
         for record in self:
             record.merged_budget_count = len(record.merged_budget_ids)
 
-
     allowed_product_ids = fields.Many2many(
         'product.product',
         string='Allowed Products',
@@ -312,21 +314,24 @@ class BudgetManagement(models.Model):
             else:
                 record.allowed_product_ids = self.env['product.product'].search([('sale_ok', '=', True)])
 
-
-    @api.depends('raw_material_line_ids.subtotal','finish_product_line_ids.subtotal', 'other_product_line_ids.subtotal', 'other_cost_line_ids.subtotal', 'material_consumption_line_ids.subtotal', 'material_consumption_line_ids.subtotal', 'other_cost_budgeted_line_ids.subtotal')
+    @api.depends('raw_material_line_ids.subtotal', 'finish_product_line_ids.subtotal',
+                 'other_product_line_ids.subtotal', 'other_cost_line_ids.subtotal',
+                 'material_consumption_line_ids.subtotal', 'material_consumption_line_ids.subtotal',
+                 'other_cost_budgeted_line_ids.subtotal')
     def _compute_totals(self):
         for budget in self:
             budget.total_raw_material_cost = sum(line.subtotal for line in budget.raw_material_line_ids)
-            budget.total_finish_product_cost = sum(line.unit_price * line.quantity for line in budget.finish_product_line_ids)
-            budget.total_other_product_cost = sum(line.unit_price * line.quantity for line in budget.other_product_line_ids)
+            budget.total_finish_product_cost = sum(
+                line.unit_price * line.quantity for line in budget.finish_product_line_ids)
+            budget.total_other_product_cost = sum(
+                line.unit_price * line.quantity for line in budget.other_product_line_ids)
             budget.total_other_cost = sum(line.subtotal for line in budget.other_cost_line_ids)
             budget.total_other_cost_consumption = sum(line.subtotal for line in budget.other_cost_budgeted_line_ids)
             budget.total_material_consumption = sum(line.subtotal for line in budget.material_consumption_line_ids)
 
             budget.total_product_unit_cost = budget.total_other_product_cost + budget.total_other_cost + budget.total_raw_material_cost
 
-            budget.total_budget =  budget.total_other_product_cost + budget.total_other_cost + budget.total_raw_material_cost
-
+            budget.total_budget = budget.total_other_product_cost + budget.total_other_cost + budget.total_raw_material_cost
 
     @api.onchange('project_id')
     def _onchange_project_analytic_account(self):
@@ -335,7 +340,6 @@ class BudgetManagement(models.Model):
             self.analytic_account_id = self.project_id.account_id
             self.date_from = self.project_id.date_start
             self.date_to = self.project_id.date
-
 
     @api.onchange('sale_order_id')
     def _onchange_sale_order(self):
@@ -468,7 +472,6 @@ class BudgetManagement(models.Model):
             self.raw_material_line_ids = raw_lines
             self.finish_product_line_ids = finish_lines
             self.other_product_line_ids = other_product_lines
-
 
     @api.onchange('product_id')
     def _onchange_product_id(self):
@@ -696,7 +699,6 @@ class BudgetManagement(models.Model):
     def action_cancel(self):
         self.write({'state': 'cancel', 'is_approved': False})
 
-
     def action_draft(self):
         for record in self:
             if record.state == "cancel":
@@ -798,7 +800,7 @@ class BudgetManagement(models.Model):
                     finish_products[key]['sale_price'] = line.sale_price
                     finish_products[key]['margin_price'] = line.margin_price
                     finish_products[key]['margin_percent'] = line.margin_percent
-                    finish_products[key]['subtotal']= line.subtotal
+                    finish_products[key]['subtotal'] = line.subtotal
                 else:
                     finish_products[key] = {
                         'product_id': line.product_id.id,
@@ -1126,7 +1128,7 @@ class BudgetManagement(models.Model):
 
             unit_price_var = line.unit_price - actual_unit_price
             qty_var = line.quantity - total_finished_qty
-            cost_var = line.subtotal - (actual_cost/total_finished_qty)
+            cost_var = line.subtotal - (actual_cost / total_finished_qty)
 
             data['other_costs'].append({
                 'item_name': line.product_id.name if line.product_id else (line.cost_type.name or '-'),
@@ -1175,7 +1177,6 @@ class BudgetManagement(models.Model):
             sheet.merge_range('E4:L4', cost_state.capitalize(), subtitle_format)
             sheet.merge_range('A5:L5', product_name, subtitle_format)
             sheet.merge_range('A6:F6', '', title_format)
-
 
         return 6  # Return the row number after header
 
@@ -1772,14 +1773,13 @@ class BudgetManagement(models.Model):
         return wizard.action_generate_budget_actual_report()
 
 
-
 class BudgetRawMaterialLine(models.Model):
     _name = 'budget.raw.material.line'
     _description = 'Budget Raw Material Line'
     _inherit = ['mail.thread']
 
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
-    product_id = fields.Many2one('product.product', string='Product' , tracking=True)
+    product_id = fields.Many2one('product.product', string='Product', tracking=True)
     item_origin = fields.Selection(
         [('local', 'Local'), ('foreign', 'Foreign')],
         string='Item Origin',
@@ -1797,12 +1797,12 @@ class BudgetRawMaterialLine(models.Model):
             )
 
     specification = fields.Text(string='Specification')
-    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True, digits=(16, 6))
+    quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True,
+                            digits=(16, 6))
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', tracking=True)
     sale_price = fields.Float(string='Sales Price')
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
-
 
     sale_order_line_id = fields.Many2one('sale.order.line', string='Sale Order Line')
 
@@ -1812,7 +1812,9 @@ class BudgetRawMaterialLine(models.Model):
         string='Created Planned Lines'
     )
 
-    @api.depends('budget_id.merged_budget_ids.raw_material_line_ids.product_id','budget_id.merged_budget_ids.raw_material_line_ids.quantity', 'budget_id.merged_budget_ids.raw_material_line_ids.unit_price')
+    @api.depends('budget_id.merged_budget_ids.raw_material_line_ids.product_id',
+                 'budget_id.merged_budget_ids.raw_material_line_ids.quantity',
+                 'budget_id.merged_budget_ids.raw_material_line_ids.unit_price')
     def _compute_quantity(self):
         for line in self:
             if not isinstance(line.budget_id.id, models.NewId):
@@ -1828,21 +1830,20 @@ class BudgetRawMaterialLine(models.Model):
                         total_cost_finished_qty = sum(child_budget.finish_product_line_ids.mapped('quantity'))
 
                         if child_line:
-                            sum_qty += (child_line.quantity*total_cost_finished_qty)
+                            sum_qty += (child_line.quantity * total_cost_finished_qty)
                             line_price += child_line.unit_price
                             count += 1
                     line.quantity = sum_qty
                     if count != 0:
-                        line.unit_price = line_price/count
+                        line.unit_price = line_price / count
 
     def unlink(self):
         for line in self:
-            product_info ={
+            product_info = {
                 'id': line.product_id,
                 'qty': line.quantity
             }
-            parent=line.budget_id.merged_from_budget_id
-
+            parent = line.budget_id.merged_from_budget_id
 
             for raw_line in parent.raw_material_line_ids:
                 if raw_line.product_id == product_info['id']:
@@ -1888,12 +1889,12 @@ class BudgetRawMaterialLine(models.Model):
 
         for record in records:
             if record.budget_id:
-               msg = Markup(
-                   f"<p><b>New Raw Material Line added:</b></p>"
-                   f"<ul><li>{record.product_id.display_name or 'Unnamed'} "
-                   f"(Qty {record.quantity}, Unit Price {record.unit_price})</li></ul>"
-               )
-               record.budget_id.message_post(body=msg)
+                msg = Markup(
+                    f"<p><b>New Raw Material Line added:</b></p>"
+                    f"<ul><li>{record.product_id.display_name or 'Unnamed'} "
+                    f"(Qty {record.quantity}, Unit Price {record.unit_price})</li></ul>"
+                )
+                record.budget_id.message_post(body=msg)
         return records
 
     @api.depends('quantity', 'unit_price', 'unit_price')
@@ -1907,7 +1908,6 @@ class BudgetRawMaterialLine(models.Model):
             self.item_origin = self.product_id.item_origin
             self.uom_id = self.product_id.uom_id.id
             self.specification = self.product_id.default_code
-
 
     def action_open_plan_consumption_wizard(self):
         self.ensure_one()
@@ -1970,6 +1970,7 @@ class BudgetRawMaterialLine(models.Model):
                 )
 
         return True
+
 
 # class BudgetFinishProductLine(models.Model):
 #     _name = 'budget.finish.product.line'
@@ -2177,29 +2178,31 @@ class BudgetFinishProductLine(models.Model):
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(
         string='Cost Price',
-        digits='Product Price',
         compute='_compute_cost_price',
         store=True,
-        tracking=True
+        tracking=True,
+        digits=(16, 2)
     )
 
     # Get sale price from sales order line
     sale_order_price = fields.Float(
         string='Sales Order Price',
-        digits='Product Price',
         compute='_compute_sale_order_price',
         store=True,
-        help="Price from sales order line"
+        help="Price from sales order line",
+        digits=(16, 2)
+
     )
 
     # Fields for user input (now readonly since they're auto-computed)
     margin_price = fields.Float(
         string='Margin (Amount)',
-        digits='Product Price',
         compute='_compute_margin_from_sale_price',
         store=True,
         readonly=True,
-        help="Auto-calculated margin amount"
+        help="Auto-calculated margin amount",
+        digits=(16, 2)
+
     )
     margin_percent = fields.Float(
         string='Margin (%)',
@@ -2214,22 +2217,23 @@ class BudgetFinishProductLine(models.Model):
     # Computed fields
     sale_price = fields.Float(
         string='Sales Price',
-        digits='Product Price',
         compute='_compute_sale_price',
         store=True,
+        digits=(16, 2),
         help="Auto-calculated from sales order"
     )
     subtotal = fields.Float(
         string='Cost Subtotal',
         compute='_compute_prices',
         store=True,
-        digits='Product Price'
+        digits=(16, 2)
     )
     sales_price_subtotal = fields.Float(
         string='Sales Price Subtotal',
         compute='_compute_prices',
         store=True,
-        digits='Sales Price'
+        digits=(16, 2)
+
     )
 
     @api.depends('budget_id.sale_order_id.order_line')
@@ -2429,7 +2433,6 @@ class BudgetOtherProductLine(models.Model):
     _description = 'Budget Other Product Line'
     _inherit = ['mail.thread']
 
-
     budget_id = fields.Many2one('budget.management', string='Budget', ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product')
     quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True)
@@ -2446,7 +2449,7 @@ class BudgetOtherProductLine(models.Model):
         string='Margin (%)',
         digits='Discount',
         help="Enter margin as percentage",
-        tracking = True
+        tracking=True
     )
     # Computed fields
     sale_price = fields.Float(
@@ -2647,7 +2650,6 @@ class BudgetOtherCostLine(models.Model):
     _description = 'Budget Cost Line (Services & Expenses)'
     _inherit = ['mail.thread']
 
-
     budget_id = fields.Many2one('budget.management', string='Budget Reference', ondelete='cascade')
     product_id = fields.Many2one(
         'product.product',
@@ -2669,7 +2671,6 @@ class BudgetOtherCostLine(models.Model):
     quantity = fields.Float(string='Quantity', default=1.0, compute='_compute_quantity', store=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', tracking=True)
-
 
     subtotal = fields.Float(
         string='Subtotal',
@@ -2824,7 +2825,6 @@ class BudgetOtherCostLine(models.Model):
                 if not line.unit_price:
                     line.unit_price = 0
 
-
     @api.depends('quantity', 'unit_price')
     def _compute_subtotal(self):
         for line in self:
@@ -2894,11 +2894,11 @@ class BudgetOtherCostLine(models.Model):
 
         return res
 
+
 class BudgetMaterialConsumptionLine(models.Model):
     _name = 'budget.material.consumption.line'
     _description = 'Budget Material Consumption Line'
     _inherit = ['mail.thread', 'mail.activity.mixin']
-
 
     budget_id = fields.Many2one('budget.management', string='Budget Reference', ondelete='cascade')
     product_id = fields.Many2one(
@@ -2917,7 +2917,6 @@ class BudgetMaterialConsumptionLine(models.Model):
     quantity = fields.Float(string='Quantity', default=1.0, tracking=True, digits=(16, 6))
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', digits=(16, 6), tracking=True)
-
 
     subtotal = fields.Float(
         string='Subtotal',
@@ -2947,7 +2946,6 @@ class OtherCostBudgetedLine(models.Model):
     _description = 'Budgeted Cost Line (Services & Expenses)'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-
     budget_id = fields.Many2one('budget.management', string='Budget Reference', ondelete='cascade')
     cost_type = fields.Many2one(
         'budget.costing.type',
@@ -2973,7 +2971,6 @@ class OtherCostBudgetedLine(models.Model):
     quantity = fields.Float(string='Quantity', default=1.0, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure')
     unit_price = fields.Float(string='Cost Price', tracking=True)
-
 
     subtotal = fields.Float(
         string='Subtotal',
