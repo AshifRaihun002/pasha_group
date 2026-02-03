@@ -78,16 +78,24 @@ class RequisitionMain(models.Model):
                 ('date_to', '>=', today),
                 ('state', '=', 'approved'),
             ])
+
+            # Secondly approved_budgets_for_pr was for on PR now open for all as using it below
             approved_budgets_for_pr = self.env['project.project'].sudo().search([
                 ('company_id', '=', self.company_id.id),
 
             ])
             # ('date_start', '<=', today),('date', '>=', today),
 
-            if rec.requisition_type == 'purchase':
-                rec.approved_project_ids = approved_budgets_for_pr.ids
-            else:
-                rec.approved_project_ids = approved_budgets.mapped('project_id')
+            # if rec.requisition_type == 'purchase' or rec.requisition_type == 'inventory':
+            #     rec.approved_project_ids = approved_budgets_for_pr.ids
+            # else:
+            #     rec.approved_project_ids = approved_budgets.mapped('project_id')
+
+            '''
+                 Now projects can be selected from any dated creation
+                 without today date consideration: as new requirements:
+             '''
+            rec.approved_project_ids = approved_budgets_for_pr.ids
 
     is_from_sr_wizard = fields.Boolean(string='Is From SR Wizard', default=False)
     selected_general_sr = fields.Boolean(string="Selected General SR", default=False)
