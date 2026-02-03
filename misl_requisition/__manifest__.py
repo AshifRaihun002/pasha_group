@@ -9,7 +9,7 @@
     "author": "MISL",
     "website": "https://mirinfosys.com/",
     "category": "Purchase",
-    "version": "18.0.1.3.9",
+    "version": "18.0.1.4.1",
     "application": True,
     # any module necessary for this one to work correctly
     "depends": [

@@ -24,10 +24,10 @@
                 <xpath expr="//header" position="inside">
                     <button string="Generate PO" name="action_for_generate_po" type="object"
                             class="oe_highlight"
-                            invisible="state in ('draft', 'confirmed', 'cancel', 'closed') or requisition_type!='purchase'"
+                            invisible="state in ('draft', 'confirmed', 'cancel', 'closed') or requisition_type != 'purchase'"
                     />
                     <button name="generate_rfq_with_multiple_requisition" string="Generate RFQ" type="object"
-                            invisible="state in ('draft', 'confirmed', 'cancel', 'closed') or requisition_type!='purchase'"
+                            invisible="state in ('draft', 'confirmed', 'cancel', 'closed') or requisition_type !=' purchase'"
                             class="oe_highlight"/>
                 </xpath>
 
