@@ -40,6 +40,7 @@ class PayslipRunInherit(models.Model):
             ("verify", "Confirmed"),
             ("approve", "Approved"),
             ("done", "Done"),
+            ('paid', 'Paid'),
             ("close", "Cancelled"),
         ],
         string="Status",
@@ -77,6 +78,36 @@ class PayslipRunInherit(models.Model):
     move_ids = fields.One2many('account.move', 'payslip_batch_id', string='Journal Entries')
     je_count = fields.Integer(compute='compute_journal_entry_count')
     show_pay = fields.Boolean(compute='compute_show_pay')
+
+    @api.depends('slip_ids.state')
+    def _compute_all_paid(self):
+        for record in self:
+            if not record.slip_ids:
+                record.all_slips_paid = False
+                continue
+
+            # Filter out cancelled slips
+            active_slips = record.slip_ids.filtered(lambda s: s.state != 'close')
+
+            if not active_slips:
+                record.all_slips_paid = False
+            else:
+                # Check if ALL active slips are paid
+                all_paid = all(slip.state == 'paid' for slip in active_slips)
+                record.all_slips_paid = all_paid
+
+                # Auto-update state to 'paid' if all are paid
+                if all_paid and record.state != 'paid':
+                    record.state = 'paid'
+                # If not all are paid and state is 'paid', revert to 'done'
+                elif not all_paid and record.state == 'paid':
+                    record.state = 'done'
+
+    all_slips_paid = fields.Boolean(
+        string="All Slips Paid",
+        compute="_compute_all_paid",
+        store=True
+    )
 
     def open_selected_payslip(self):
         """
@@ -273,8 +304,22 @@ class PayslipRunInherit(models.Model):
                     )
                 rec.name = payslip_name
     # this function for community version
+
+    # def done_payslip_run(self):
+    #     for line in self.slip_ids:
+    #         line.action_payslip_done()
+    #     return self.write({'state': 'done'})
+
     def done_payslip_run(self):
-        res = super(PayslipRunInherit, self).done_payslip_run()
+        res = super(PayslipRunInherit, self)
+        for slip in self.slip_ids:
+            slip.action_payslip_done()  # This should mark individual payslip as done
+
+            # Mark the payslip run (batch) as done
+        self.write({'state': 'done'})
+
+        # Then execute your custom logic
+        payslip_list = self.env["hr.payslip"].search([("payslip_run_id", "=", self.id)])
 
         payslip_list = self.env["hr.payslip"].search([("payslip_run_id", "=", self.id)])
 
@@ -531,6 +576,23 @@ class PayslipRunInherit(models.Model):
                     )
 
     def action_pay(self):
+        # Check if all payslips are already paid
+        all_paid = all(slip.state == 'paid' for slip in self.slip_ids)
+
+        if all_paid and self.state != 'paid':
+            # Update the payslip run status to paid
+            self.write({'state': 'paid'})
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'title': _('Already Paid'),
+                    'message': _('All payslips are already marked as paid.'),
+                    'type': 'info',
+                    'sticky': False,
+                }
+            }
+
         return {
             'name': _('Salary Payment'),
             'res_model': 'payslip.pay',
