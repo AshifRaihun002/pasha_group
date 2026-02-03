@@ -6,9 +6,9 @@
     "description": """PASHA Accounting""",
     "author": "MISL",
     "website": "https://www.mirinfosys.com",
-    "version": "18.0.1.3",
+    "version": "18.0.1.4",
     # any module necessary for this one to work correctly
-    "depends": ["base", "account","stock"],
+    "depends": ["base", "account","stock", "pasha_accounting"],
     'external_dependencies': {
         'python': ['xlsxwriter'],
     },

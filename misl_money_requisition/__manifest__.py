@@ -14,10 +14,10 @@
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Accounting/Accounting',
-    'version': '18.0.2.2.4',
+    'version': '18.0.2.2.5',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'misl_requisition', 'account', 'misl_rfq', 'project', 'hr_expense'],
+    'depends': ['base', 'misl_requisition', 'account', 'misl_rfq', 'project', 'hr_expense', 'pasha_accounting'],
     # always loaded
     'data': [
         'security/money_requisition_security.xml',
