@@ -495,14 +495,27 @@ class LCShipment(models.Model):
     #     return picking
 
     def action_confirm(self):
+        """Confirm shipment and split picking from purchase order"""
         for shipment in self:
             if shipment.state != 'draft':
                 raise UserError(_("Only draft shipments can be confirmed."))
 
-            # Create picking when confirming
-            picking = shipment._split_picking()
+            # Validate shipment lines
+            if not shipment.shipment_line_ids:
+                raise UserError(_("Cannot confirm shipment without any products."))
+
+            # Split picking from purchase order
+            picking = shipment._split_picking_from_po()
+
+            if not picking:
+                raise UserError(_("Failed to create picking for shipment."))
 
             shipment.state = 'confirmed'
+
+            # Post message in chatter
+            shipment.message_post(
+                body=_("Shipment confirmed. Picking %s created.") % picking.name
+            )
 
         return True
 
@@ -563,74 +576,174 @@ class LCShipment(models.Model):
     #             if new_pickings:
     #                 new_pickings.write({'lc_shipment_id': self.id})
 
-    def _split_picking(self):
-        picking_ids = self.lc_id.po_id.picking_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
-        picking_wise_move_ids = {picking.id: {'split': False,
-                                              'move_ids': {move.id: {'quantity': move.quantity, 'change': False} for
-                                                           move in picking.move_ids}} for picking in picking_ids}
+    def _split_picking_from_po(self):
+        """
+        Split picking from purchase order based on shipment line quantities
+        OR update main picking if shipment qty >= remaining qty
+        """
+        self.ensure_one()
 
-        # Track if we're taking all quantities (no split needed)
-        takes_all_quantities = True
+        if not self.po_id:
+            raise UserError(_("No purchase order linked to this shipment."))
 
-        for product_line in self.shipment_line_ids:
-            product_count = 0
-            for picking in picking_ids:
-                for move in picking.move_ids:
-                    if product_line.product_id == move.product_id and product_line.quantity <= move.quantity:
-                        if product_line.quantity < move.quantity:
-                            # Partial quantity - will need split
-                            takes_all_quantities = False
-                            move.write({
-                                'quantity': product_line.quantity,
-                                'shipment_line_id': product_line.id,
-                                'shipment_id': self.id
-                            })
-                            product_count += product_line.quantity
-                            picking_wise_move_ids[picking.id]['move_ids'][move.id]['quantity'] -= product_line.quantity
-                            picking_wise_move_ids[picking.id]['move_ids'][move.id]['change'] = True
-                            picking_wise_move_ids[picking.id]['split'] = True
-                        elif product_line.quantity == move.quantity:
-                            # Taking exact quantity - no split needed
-                            move.write({
-                                'shipment_line_id': product_line.id,
-                                'shipment_id': self.id
-                            })
-                            picking_wise_move_ids[picking.id]['move_ids'][move.id]['change'] = True
+        main_pickings = self.po_id.picking_ids.filtered(
+            lambda p: p.state not in ('done', 'cancel')
+        )
 
-        # Store original picking IDs before splitting
-        original_picking_ids = picking_ids.ids
+        if not main_pickings:
+            raise UserError(_("No available pickings found for purchase order %s.") % self.po_id.name)
 
-        for picking_id in picking_wise_move_ids:
-            for move_id in picking_wise_move_ids[picking_id]['move_ids']:
-                move = self.env['stock.move'].browse(move_id)
-                if not picking_wise_move_ids[picking_id]['move_ids'][move_id]['change']:
-                    move.write({'quantity': 0})
-                else:
-                    move.write({'shipment_id': self.id})
+        main_picking = main_pickings[0]
 
-            if picking_wise_move_ids[picking_id]['split']:
-                # Partial quantity - split and set shipment_id on new picking
-                picking = self.env['stock.picking'].browse(picking_id)
-                new_pickings = picking.action_split_transfer()
+        if main_picking.state == 'draft':
+            main_picking.action_confirm()
 
-                # Find the newly created picking(s)
-                if new_pickings:
-                    new_picking_ids = [pid for pid in new_pickings if pid not in original_picking_ids]
-                    new_pickings = self.env['stock.picking'].browse(new_picking_ids)
-                else:
-                    new_pickings = self.env['stock.picking'].search([
-                        ('id', 'not in', original_picking_ids),
-                        ('origin', '=', picking.origin),
-                        ('state', 'not in', ('done', 'cancel'))
-                    ], order='id desc', limit=1)
+        # 🔥 NEW LOGIC: Check if shipment covers all remaining quantities
+        if self._shipment_covers_full_picking(main_picking):
+            self._update_main_picking_directly(main_picking)
+            main_picking.write({'lc_shipment_id': self.id})
+            return main_picking
 
-                if new_pickings:
-                    new_pickings.write({'lc_shipment_id': self.id})
+        # Otherwise → split (your existing logic)
+        new_picking = self._create_shipment_picking(main_picking)
 
-            elif takes_all_quantities:
-                # Taking all quantities - set shipment_id on original picking
-                picking = self.env['stock.picking'].browse(picking_id)
-                picking.write({'lc_shipment_id': self.id})
+        for line in self.shipment_line_ids:
+            self._allocate_quantity_to_picking(line, main_picking, new_picking)
+
+        new_picking.action_confirm()
+        new_picking.write({'lc_shipment_id': self.id})
+        self._update_main_picking_quantities(main_picking)
+
+        return new_picking
+
+    def _update_main_picking_directly(self, main_picking):
+        """
+        Update main picking quantities directly from shipment
+        (No new picking created)
+        """
+        for line in self.shipment_line_ids:
+            move = main_picking.move_ids.filtered(
+                lambda m: m.product_id == line.product_id and
+                          m.state not in ('done', 'cancel')
+            )
+
+            if not move:
+                continue
+
+            move = move[0]
+
+            # If shipment qty is greater → just set to shipment qty
+            move.write({
+                'product_uom_qty': line.quantity,
+                'price_unit': line.price_unit,
+            })
+
+    def _shipment_covers_full_picking(self, main_picking):
+        """
+        Return True if shipment quantity >= remaining main picking quantity
+        """
+        for move in main_picking.move_ids.filtered(
+                lambda m: m.state not in ('done', 'cancel')
+        ):
+            shipment_qty = sum(
+                self.shipment_line_ids.filtered(
+                    lambda l: l.product_id == move.product_id
+                ).mapped('quantity')
+            )
+
+            if shipment_qty < move.product_uom_qty:
+                return False
+
+        return True
+    def _create_shipment_picking(self, main_picking):
+        """Create a new picking for the shipment"""
+        picking_vals = {
+            'picking_type_id': main_picking.picking_type_id.id,
+            'location_id': main_picking.location_id.id,
+            'location_dest_id': main_picking.location_dest_id.id,
+            'origin': f"{main_picking.origin} - LC Shipment: {self.name}",
+            'scheduled_date': fields.Datetime.now(),
+            'company_id': self.company_id.id,
+            'move_ids': [],
+            'partner_id': main_picking.partner_id.id,
+        }
+
+        return self.env['stock.picking'].create(picking_vals)
+
+    def _allocate_quantity_to_picking(self, shipment_line, main_picking, new_picking):
+        """
+        Allocate quantity from main picking to shipment picking
+        """
+        # Find the corresponding move in main picking
+        main_move = main_picking.move_ids.filtered(
+            lambda m: m.product_id == shipment_line.product_id and
+                      m.product_uom_qty >= shipment_line.quantity and
+                      m.state not in ('done', 'cancel')
+        )
+
+        # if not main_move:
+        #     raise UserError(_(
+        #         "Product %(product)s not available in picking %(picking)s. "
+        #         "Requested: %(qty)s %(uom)s"
+        #     ) % {
+        #                         'product': shipment_line.product_id.name,
+        #                         'picking': main_picking.name,
+        #                         'qty': shipment_line.quantity,
+        #                         'uom': shipment_line.product_uom.name
+        #                     })
+        #
+        # main_move = main_move[0]
+
+        # Create move in shipment picking
+        move_vals = {
+            'name': f"{shipment_line.product_id.name} - LC Shipment",
+            'product_id': shipment_line.product_id.id,
+            'product_uom_qty': shipment_line.quantity,
+            'product_uom': shipment_line.product_uom.id,
+            'location_id': main_picking.location_id.id,
+            'location_dest_id': main_picking.location_dest_id.id,
+            'picking_id': new_picking.id,
+            'shipment_line_id': shipment_line.id,
+            'shipment_id': self.id,
+            'purchase_line_id': shipment_line.lc_line_id.purchase_line_id.id,
+            'price_unit': shipment_line.price_unit,
+            'procure_method': main_move.procure_method,
+            # Copy additional fields if needed
+            'date': fields.Datetime.now(),
+            'company_id': self.company_id.id,
+        }
+
+        # Create the move
+        new_move = self.env['stock.move'].create(move_vals)
+
+        # Update the main move quantity
+        remaining_qty = main_move.product_uom_qty - shipment_line.quantity
+        if remaining_qty > 0:
+            main_move.write({'product_uom_qty': remaining_qty})
+        else:
+            # If no quantity left, cancel the main move
+            main_move._action_cancel()
+
+        return new_move
+
+    def _update_main_picking_quantities(self, main_picking):
+        """
+        Update main picking after allocation
+        Remove moves with zero quantity
+        """
+        # Remove moves with zero or negative quantity
+        zero_moves = main_picking.move_ids.filtered(
+            lambda m: m.product_uom_qty <= 0
+        )
+        if zero_moves:
+            zero_moves.unlink()
+
+        # If no moves left, cancel the picking
+        if not main_picking.move_ids:
+            main_picking.action_cancel()
+        else:
+            # Update the picking state
+            main_picking._compute_state()
 
     def action_create_shipment_payment_entry(self):
         for shipment in self:

@@ -223,11 +223,11 @@ class LCShipmentWizardLine(models.TransientModel):
         for line in self:
             if line.quantity < 0:
                 raise ValidationError(_("Quantity cannot be negative."))
-            if line.quantity > line.available_qty:
-                raise ValidationError(
-                    _("Quantity cannot exceed available quantity (%s) for product %s.") %
-                    (line.available_qty, line.product_id.display_name)
-                )
+            # if line.quantity > line.available_qty:
+            #     raise ValidationError(
+            #         _("Quantity cannot exceed available quantity (%s) for product %s.") %
+            #         (line.available_qty, line.product_id.display_name)
+            #     )
 
     @api.depends('price_unit', 'lc_purchase_process', 'lc_local_currency', 'product_qty')
     def _compute_foreign_currency(self):
