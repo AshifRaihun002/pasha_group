@@ -625,7 +625,7 @@ class BudgetManagement(models.Model):
 
     def action_update_prices(self):
         for budget in self:
-            for line in budget.raw_material_line_ids.filtered(lambda l: not l.product_id):
+            for line in budget.raw_material_line_ids:
                 line.write({
                     'unit_price': line.product_id.recent_price,
                     'sale_price': line.product_id.list_price,
