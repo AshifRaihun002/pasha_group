@@ -7,6 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='create_repair']" position="after">
                 <field name="item_origin" string="Item Origin"/>
+                <field name="recent_price" string="Recent Price"/>
             </xpath>
         </field>
     </record>
@@ -17,6 +18,8 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='create_repair']" position="after">
                 <field name="item_origin" string="Item Origin"/>
+                <field name="recent_price" string="Recent Price"/>
+
             </xpath>
         </field>
     </record>
