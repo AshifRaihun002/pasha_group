@@ -6,43 +6,60 @@ from odoo.exceptions import ValidationError
 class ProductCostPlus(models.Model):
     _name = 'product.cost.plus'
     _description = 'Product Cost Plus Pricing'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _rec_name = 'name'
 
-    name = fields.Char(string='Name', required=True)
+    name = fields.Char(string='Name', required=True, tracking=True)
     product_id = fields.Many2one(
         'product.product',
         string='Product',
         required=True,
-        domain=[('type', '!=', 'service')]
+        domain=[('type', '!=', 'service')],
+        tracking=True
     )
     bom_id = fields.Many2one(
         'mrp.bom',
         string='Bill of Materials',
-        domain="[('product_id', '=', product_id)]"
+        domain="[('product_id', '=', product_id)]",
+        tracking=True
     )
     unit_price = fields.Float(
         string='Unit Price',
         compute='_compute_unit_price',
         store=True,
-        digits='Product Price'
+        readonly=False,
+        digits='Product Price',
+        tracking=True,
+        help='Automatically calculated from BOM and additional costs. Can be manually edited if needed.'
     )
     cost_plus_line_ids = fields.One2many(
         'product.cost.plus.line',
         'cost_plus_id',
         string='Additional Costs'
     )
-    active = fields.Boolean(string='Active', default=True)
+    active = fields.Boolean(string='Active', default=True, tracking=True)
 
     @api.depends('bom_id', 'cost_plus_line_ids', 'cost_plus_line_ids.value',
                  'cost_plus_line_ids.cost_type')
     def _compute_unit_price(self):
         """Calculate unit price from BOM and additional costs"""
         for record in self:
-            # Start with BOM cost
+            # Skip computation if called from onchange or if manually set
+            # Only auto-calculate if there's a BOM or cost lines
+            if not record.bom_id and not record.cost_plus_line_ids:
+                # No BOM and no cost lines: allow manual entry
+                if not record.unit_price:
+                    record.unit_price = 0.0
+                continue
+
+            # Start with BOM cost or current manual value
             base_cost = 0.0
             if record.bom_id:
                 # Get the unit cost from BOM
                 base_cost = record.bom_id.product_id.standard_price or 0.0
+            elif record.unit_price:
+                # If no BOM but has manual price, use it as base
+                base_cost = record.unit_price
 
             # Calculate total with additional costs
             total_price = base_cost

@@ -14,7 +14,7 @@
                             <field name="bom_id" options="{'no_create': True}"/>
                         </group>
                         <group>
-                            <field name="unit_price" readonly="1" widget="monetary"/>
+                            <field name="unit_price" widget="monetary"/>
                             <field name="active"/>
                         </group>
                     </group>
@@ -34,6 +34,7 @@
                         </page>
                     </notebook>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>
