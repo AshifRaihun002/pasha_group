@@ -91,7 +91,7 @@ access_costing_print_report_wizard_all,costing_print_report_wizard,pasha_budget_
 access_costing_print_report_wizard_read,costing_print_report_wizard,pasha_budget_management.model_costing_print_report_wizard,group_costing_read,1,0,0,0
 
 
-access_other_cost_template,other.cost.template,model_other_cost_template,group_budget_manager,1,1,1,1
-access_other_cost_template_line,other.cost.template.line,model_other_cost_template_line,group_budget_manager,1,1,1,1
-access_other_cost_template,other.cost.template,model_other_cost_template,group_budget_user,1,1,1,1
-access_other_cost_template_line,other.cost.template.line,model_other_cost_template_line,group_budget_user,1,1,1,1
+access_other_cost_template_manager,other.cost.template,model_other_cost_template,group_budget_manager,1,1,1,1
+access_other_cost_template_line_manager,other.cost.template.line,model_other_cost_template_line,group_budget_manager,1,1,1,1
+access_other_cost_template_user,other.cost.template,model_other_cost_template,group_budget_user,1,1,1,1
+access_other_cost_template_line_user,other.cost.template.line,model_other_cost_template_line,group_budget_user,1,1,1,1
