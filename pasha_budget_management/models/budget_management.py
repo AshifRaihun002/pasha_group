@@ -143,6 +143,33 @@ class BudgetManagement(models.Model):
         compute='_compute_revision_count'
     )
 
+    cost_template_id = fields.Many2one('other.cost.template', string='Cost Templates')
+
+    @api.onchange('cost_template_id')
+    def _onchange_cost_template_id(self):
+        if self.cost_template_id and self.cost_template_id.cost_template_line_ids:
+            # Prepare lines to be added
+            template_lines = self.cost_template_id.cost_template_line_ids
+
+            # Create list of values for new lines
+            new_lines = []
+            for template_line in template_lines:
+                new_lines.append((0, 0, {
+                    'product_id': template_line.product_id.id,
+                    'cost_type': template_line.cost_type.id,
+                    'account_id': template_line.account_id.id,
+                    'quantity': template_line.quantity,
+                    'uom_id': template_line.uom_id.id,
+                    'unit_price': template_line.unit_price,
+                }))
+            # If you want to replace existing lines:
+            self.other_cost_line_ids = new_lines
+
+        elif not self.cost_template_id:
+            # Optional: Clear lines when template is removed
+            # self.other_cost_line_ids = [(5, 0, 0)]  # This would clear all lines
+            pass
+
     def unlink(self):
         for record in self:
             if record.state not in ['cancel', 'draft']:
@@ -398,7 +425,7 @@ class BudgetManagement(models.Model):
                     else:
                         # Raw material - calculate cost and add to aggregation
                         # Use the component quantity and UOM as defined in BOM line
-                        component_cost = component_qty * component_product.standard_price
+                        component_cost = component_qty * component_product.recent_price
                         total_cost += component_cost
 
                         key = (component_product.id, component_uom.id)
@@ -412,7 +439,7 @@ class BudgetManagement(models.Model):
                                 'specification': component_product.default_code,
                                 'uom_id': component_uom.id,  # Use BOM line UOM
                                 'quantity': component_qty,  # Quantity in BOM line UOM
-                                'unit_price': component_product.standard_price,
+                                'unit_price': component_product.recent_price,
                                 'sale_price': component_product.list_price,
                                 'component_cost': component_cost
                             }
@@ -443,7 +470,7 @@ class BudgetManagement(models.Model):
                     }))
                 else:
                     sale_price = order_line.price_unit or order_line.product_id.list_price or 0
-                    unit_price = order_line.product_id.standard_price
+                    unit_price = order_line.product_id.recent_price
                     margin_price = max(sale_price - unit_price, 0)  # Ensure margin is not negative
 
                     other_product_lines.append((0, 0, {
@@ -510,7 +537,7 @@ class BudgetManagement(models.Model):
                     if current_product.bom_ids:
                         continue
                     # This is a raw material - calculate cost
-                    material_cost = current_qty * current_product.standard_price
+                    material_cost = current_qty * current_product.recent_price
                     total_cost += material_cost
 
                     key = (current_product.id, current_uom.id)
@@ -524,7 +551,7 @@ class BudgetManagement(models.Model):
                             'specification': current_product.default_code,
                             'uom_id': current_uom.id,
                             'quantity': current_qty,
-                            'unit_price': current_product.standard_price,
+                            'unit_price': current_product.recent_price,
                             'sale_price': current_product.list_price,
                             'component_cost': material_cost
                         }
@@ -551,7 +578,7 @@ class BudgetManagement(models.Model):
                         stack.append((component_product, component_qty, component_uom))
                     else:
                         # This is raw material - calculate cost and add to list
-                        material_cost = component_qty * component_product.standard_price
+                        material_cost = component_qty * component_product.recent_price
                         total_cost += material_cost
 
                         key = (component_product.id, component_uom.id)
@@ -565,7 +592,7 @@ class BudgetManagement(models.Model):
                                 'specification': component_product.default_code,
                                 'uom_id': component_uom.id,
                                 'quantity': component_qty,
-                                'unit_price': component_product.standard_price,
+                                'unit_price': component_product.recent_price,
                                 'sale_price': component_product.list_price,
                                 'component_cost': material_cost
                             }
@@ -600,7 +627,7 @@ class BudgetManagement(models.Model):
         for budget in self:
             for line in budget.raw_material_line_ids.filtered(lambda l: not l.product_id):
                 line.write({
-                    'unit_price': line.product_id.standard_price,
+                    'unit_price': line.product_id.recent_price,
                     'sale_price': line.product_id.list_price,
                 })
 
@@ -1046,7 +1073,7 @@ class BudgetManagement(models.Model):
                     if move.state == 'done':
                         # Use the same cost calculation as MO Overview report
                         unit_cost = move.product_id.uom_id._compute_price(
-                            move.product_id.standard_price,
+                            move.product_id.recent_price,
                             move.product_uom
                         )
                         actual_qty = move.quantity
@@ -2116,7 +2143,7 @@ class BudgetFinishProductLine(models.Model):
 
                         if bom:
                             for bom_line in bom.bom_line_ids:
-                                component_cost = bom_line.product_qty * bom_line.product_id.standard_price
+                                component_cost = bom_line.product_qty * bom_line.product_id.recent_price
                                 finish_product_cost += component_cost
                     line.unit_price = finish_product_cost
 
@@ -2270,7 +2297,7 @@ class BudgetOtherProductLine(models.Model):
     @api.onchange('product_id')
     def _onchange_product(self):
         for rec in self:
-            rec.unit_price = rec.product_id.standard_price
+            rec.unit_price = rec.product_id.recent_price
             rec.uom_id = rec.product_id.uom_id
 
     def unlink(self):
@@ -2629,7 +2656,7 @@ class BudgetOtherCostLine(models.Model):
     @api.onchange('product_id')
     def _onchange_product_id(self):
         if self.product_id:
-            self.unit_price = self.product_id.standard_price
+            self.unit_price = self.product_id.recent_price
             if self.product_id.property_account_expense_id:
                 self.account_id = self.product_id.property_account_expense_id
             elif self.product_id.categ_id.property_account_expense_categ_id:
@@ -2734,7 +2761,7 @@ class BudgetMaterialConsumptionLine(models.Model):
     @api.onchange('product_id')
     def _onchange_product_id(self):
         if self.product_id:
-            self.unit_price = self.product_id.standard_price
+            self.unit_price = self.product_id.recent_price
 
 
 class OtherCostBudgetedLine(models.Model):
@@ -2788,7 +2815,7 @@ class OtherCostBudgetedLine(models.Model):
     @api.onchange('product_id')
     def _onchange_product_id(self):
         if self.product_id:
-            self.unit_price = self.product_id.standard_price
+            self.unit_price = self.product_id.recent_price
             if self.product_id.property_account_expense_id:
                 self.account_id = self.product_id.property_account_expense_id
             elif self.product_id.categ_id.property_account_expense_categ_id:
