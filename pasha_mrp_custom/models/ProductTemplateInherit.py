@@ -10,4 +10,4 @@ class ProductTemplateInherit(models.Model):
         help='Indicates whether this product is Local or Foreign'
     )
 
-    recent_price = fields.Float(default=0.0, string='Recent Price')
+    recent_price = fields.Float(default=0.0, string='Recent Price', tracking=True)
