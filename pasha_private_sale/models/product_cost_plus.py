@@ -71,20 +71,20 @@ class ProductCostPlus(models.Model):
 
             record.unit_price = total_price
 
-    @api.constrains('product_id')
-    def _check_product_unique(self):
-        """Ensure only one cost plus record per product"""
-        for record in self:
-            if record.product_id:
-                existing = self.search([
-                    ('product_id', '=', record.product_id.id),
-                    ('id', '!=', record.id)
-                ])
-                if existing:
-                    raise ValidationError(
-                        f"Cost Plus pricing already exists for product {record.product_id.name}. "
-                        f"Please update the existing record instead."
-                    )
+    # @api.constrains('product_id')
+    # def _check_product_unique(self):
+    #     """Ensure only one cost plus record per product"""
+    #     for record in self:
+    #         if record.product_id:
+    #             existing = self.search([
+    #                 ('product_id', '=', record.product_id.id),
+    #                 ('id', '!=', record.id)
+    #             ])
+    #             if existing:
+    #                 raise ValidationError(
+    #                     f"Cost Plus pricing already exists for product {record.product_id.name}. "
+    #                     f"Please update the existing record instead."
+    #                 )
 
 
 class ProductCostPlusLine(models.Model):
