@@ -945,28 +945,6 @@ class BudgetManagement(models.Model):
             raise UserError(_("You can only update sales orders in 'Quotation' or 'Quotation Sent' state!"))
 
         try:
-            # order_lines = []
-            # # Add manufacturing products
-            # for line in self.finish_product_line_ids:
-            #     if not line.product_id:
-            #         continue
-            #     order_lines.append((0, 0, {
-            #         'product_id': line.product_id.id,
-            #         'product_uom_qty': line.quantity,
-            #         'price_unit': line.subtotal,
-            #         'product_uom': line.uom_id.id,
-            #     }))
-            #
-            # # Add other products
-            # for line in self.other_product_line_ids:
-            #     if not line.product_id:
-            #         continue
-            #     order_lines.append((0, 0, {
-            #         'product_id': line.product_id.id,
-            #         'product_uom_qty': line.quantity,
-            #         'price_unit': line.subtotal,
-            #         'product_uom': line.uom_id.id,
-            #     }))
             if self.sale_order_id.is_tender_sale:
                 self.sale_order_id.write({'tender_to_confirm': True})
             else:
