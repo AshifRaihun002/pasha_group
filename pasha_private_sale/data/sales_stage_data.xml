@@ -3,6 +3,7 @@
     <record id="sales_stage_new" model="sales.stage">
         <field name="name">New</field>
         <field name="sequence">1</field>
+        <field name="is_costing">1</field>
     </record>
 
     <record id="sales_stage_cost_offer" model="sales.stage">
