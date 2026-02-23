@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Cost Plus Form View -->
+    <record id="view_product_cost_plus_form" model="ir.ui.view">
+        <field name="name">product.cost.plus.form</field>
+        <field name="model">product.cost.plus</field>
+        <field name="arch" type="xml">
+            <form string="Cost Plus Pricing">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" placeholder="e.g., Product X Cost Plus"/>
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="bom_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="unit_price" readonly="1" widget="monetary"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Additional Costs">
+                            <field name="cost_plus_line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="cost_item_id" options="{'no_create': True}"/>
+                                    <field name="cost_type"/>
+                                    <field name="value"
+                                           decoration-info="cost_type == 'percentage'"
+                                           decoration-success="cost_type == 'amount'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Cost Plus Tree View -->
+    <record id="view_product_cost_plus_tree" model="ir.ui.view">
+        <field name="name">product.cost.plus.tree</field>
+        <field name="model">product.cost.plus</field>
+        <field name="arch" type="xml">
+            <list string="Cost Plus Pricing">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="bom_id"/>
+                <field name="unit_price" widget="monetary"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Cost Plus Search View -->
+    <record id="view_product_cost_plus_search" model="ir.ui.view">
+        <field name="name">product.cost.plus.search</field>
+        <field name="model">product.cost.plus</field>
+        <field name="arch" type="xml">
+            <search string="Cost Plus Pricing">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="bom_id"/>
+                <separator/>
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Product" name="group_by_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Bill of Materials" name="group_by_bom" context="{'group_by': 'bom_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Cost Plus Action -->
+    <record id="action_product_cost_plus" model="ir.actions.act_window">
+        <field name="name">Cost Plus Pricing</field>
+        <field name="res_model">product.cost.plus</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Cost Plus Pricing Configuration
+            </p>
+            <p>
+                Cost Plus pricing allows you to define a product's selling price based on its Bill of Materials (BOM)
+                and additional costs like overhead, labor, or markup percentages.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item under Inventory -->
+    <menuitem
+        id="menu_product_cost_plus"
+        name="Cost Plus Pricing"
+        parent="stock.menu_stock_config_settings"
+        action="action_product_cost_plus"
+        sequence="100"/>
+
+</odoo>
+
+
+

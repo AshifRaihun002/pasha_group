@@ -80,3 +80,15 @@ class SaleOrderLine(models.Model):
             return self.line_raw_material_ids
         return self.product_id.raw_material_ids if self.product_id else self.env['product.raw.material']
 
+    @api.onchange('product_id', 'product_uom', 'product_uom_qty')
+    def _compute_price_unit(self):
+        """Override to use cost plus pricing if available"""
+        # First call super to handle standard pricing logic
+        super(SaleOrderLine, self)._compute_price_unit()
+
+        # Then override with cost plus pricing if configured
+        for line in self:
+            if line.product_id and line.product_id.cost_plus_id:
+                # Use cost plus price instead of list price
+                line.price_unit = line.product_id.cost_plus_id.unit_price
+

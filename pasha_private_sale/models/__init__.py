@@ -12,3 +12,4 @@ from . import inherited_stock_picking_delivery
 from . import inherited_repair_order
 from . import inherited_project_project
 from . import so_delivery_return_track
+from . import product_cost_plus
