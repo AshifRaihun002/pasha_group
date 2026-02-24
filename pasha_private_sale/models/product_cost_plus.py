@@ -71,6 +71,14 @@ class ProductCostPlus(models.Model):
 
             record.unit_price = total_price
 
+    # def action_archive(self):
+    #     """Archive the cost plus record"""
+    #     self.write({'active': False})
+    #
+    # def action_unarchive(self):
+    #     """Unarchive the cost plus record"""
+    #     self.write({'active': True})
+
     # @api.constrains('product_id')
     # def _check_product_unique(self):
     #     """Ensure only one cost plus record per product"""

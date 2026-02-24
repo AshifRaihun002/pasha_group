@@ -9,6 +9,14 @@ class SaleOrderLine(models.Model):
         help='Warranty period in days for this product'
     )
 
+    # Cost Plus Pricing field
+    cost_plus_id = fields.Many2one(
+        'product.cost.plus',
+        string='Product Price List',
+        domain="[('product_id', '=', product_id), ('active', '=', True)]",
+        help='Select a cost plus pricing configuration for this product. If selected, its price will be used instead of the list price.'
+    )
+
     # Line-specific technical specification fields
     line_technical_description = fields.Html(
         string="Line Technical Description",
@@ -86,9 +94,16 @@ class SaleOrderLine(models.Model):
         # First call super to handle standard pricing logic
         super(SaleOrderLine, self)._compute_price_unit()
 
-        # Then override with cost plus pricing if configured
+        # Then override with cost plus pricing if configured on the line
         for line in self:
-            if line.product_id and line.product_id.cost_plus_id:
-                # Use cost plus price instead of list price
-                line.price_unit = line.product_id.cost_plus_id.unit_price
+            if line.cost_plus_id:
+                # Use cost plus price from the selected cost plus record
+                line.price_unit = line.cost_plus_id.unit_price
+
+    @api.onchange('cost_plus_id')
+    def _onchange_cost_plus_id(self):
+        """Update price unit when cost plus is selected"""
+        for line in self:
+            if line.cost_plus_id:
+                line.price_unit = line.cost_plus_id.unit_price
 

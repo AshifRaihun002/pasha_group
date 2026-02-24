@@ -24,11 +24,6 @@
                     </field>
                 </page>
             </xpath>
-
-            <!-- Add Cost Plus field to Sales page -->
-            <xpath expr="//page[@name='sales']//group[@name='extra_info']" position="inside">
-                <field name="cost_plus_id" options="{'no_create': True}"/>
-            </xpath>
         </field>
     </record>
 </odoo>

@@ -6,6 +6,18 @@
         <field name="model">product.cost.plus</field>
         <field name="arch" type="xml">
             <form string="Cost Plus Pricing">
+<!--                <header>-->
+<!--                    <field name="active" invisible="1"/>-->
+<!--&lt;!&ndash;                    <button name="action_archive" string="Archive" type="object"&ndash;&gt;-->
+<!--&lt;!&ndash;                            invisible="active == False"&ndash;&gt;-->
+<!--&lt;!&ndash;                            class="btn-secondary"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                    <button name="action_unarchive" string="Activate" type="object"&ndash;&gt;-->
+<!--&lt;!&ndash;                            invisible="active == True"&ndash;&gt;-->
+<!--&lt;!&ndash;                            class="btn-primary"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                    <field name="active" widget="statusbar"&ndash;&gt;-->
+<!--&lt;!&ndash;                           statusbar_visible="active"&ndash;&gt;-->
+<!--&lt;!&ndash;                           options="{'clickable': True, 'icon': 'fa-check'}"/>&ndash;&gt;-->
+<!--                </header>-->
                 <sheet>
                     <group>
                         <group>
@@ -15,7 +27,6 @@
                         </group>
                         <group>
                             <field name="unit_price" widget="monetary"/>
-                            <field name="active"/>
                         </group>
                     </group>
 
@@ -49,7 +60,7 @@
                 <field name="product_id"/>
                 <field name="bom_id"/>
                 <field name="unit_price" widget="monetary"/>
-                <field name="active"/>
+                <field name="active" widget="boolean_toggle" optional="show"/>
             </list>
         </field>
     </record>
