@@ -40,7 +40,7 @@
                         name="action_create_budget"
                         string="Create Budget"
                         type="object"
-                        invisible="state in ['draft', 'sale']"
+                        invisible="state == 'sale'"
                         class="btn-primary"/>
 
 
