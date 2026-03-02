@@ -1,6 +1,6 @@
 {
     'name': 'Budget Management',
-    'version': '18.0.1.7.4',
+    'version': '18.0.1.7.9',
     'summary': 'Manage Budget & Costing',
     'description': """
         Manage Budget & Calculate Costing
@@ -29,11 +29,11 @@
         'views/budget_report.xml',
         'views/budget_views.xml',
         'views/sale_order_view_inherit.xml',
-
         'views/budget_costing_type_views.xml',
+        'views/costing_template_views.xml',
+
         'wizard/sent_back_budget_wizard_view.xml',
         'wizard/budget_creation_wizard.xml',
-
         'wizard/costing_report_print_wizard.xml',
         'wizard/budget_plan_other_cost_wizard_views.xml',
         'wizard/budget_report_wizard_views.xml',

@@ -8,7 +8,7 @@
 
                     <button name="action_confirm" string="Confirm" type="object" class="btn-success"
                             invisible="state != 'draft'"/>
-                    <button name="action_update_prices" string="Update Price from BOM" type="object"
+                    <button name="action_update_prices" string="Update Recent Price" type="object"
                             class="btn-secondary"
                             invisible="state not in ['draft'] or budget_type == 'project'"/>
 
@@ -125,12 +125,16 @@
                             <field name="product_id" required="budget_type == 'product'"
                                    invisible="budget_type == 'project'" readonly="merged_from_budget_id"
                                    options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="cost_template_id" string="Cost Template" invisible="budget_type == 'project'" readonly="state != 'draft'"/>
+
                         </group>
                         <group>
                             <field name="date_from" readonly="project_id" force_save="1"/>
                             <field name="date_to" readonly="project_id" force_save="1"/>
                             <field name="company_id" readonly="1"/>
                             <field name="analytic_account_id" readonly="1"/>
+
+
                         </group>
                     </group>
 

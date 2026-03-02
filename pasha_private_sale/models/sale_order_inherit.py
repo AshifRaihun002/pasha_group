@@ -15,7 +15,10 @@ class SaleOrder(models.Model):
         'sales.stage',
         string='Sales Stage',
         domain="[('is_costing', '=', True), ('is_done_stage', '=', True)] if is_tender_sale else []",
-        default=lambda self: self.env['sales.stage'].search([], order='sequence', limit=1), copy=False,
+        default=lambda self: self.env['sales.stage'].search([
+                    ('is_offering', '!=', True), ('is_costing', '!=', True), ('is_negotiation', '!=', True),
+                    # ('sequence', '>', current_stage.sequence)
+                ], order='sequence', limit=1), copy=False,
         tracking=True
     )
     stage_history_ids = fields.One2many('sales.stage.history', 'sale_order_id', string='Stage Approval History', readonly=True)
@@ -33,7 +36,7 @@ class SaleOrder(models.Model):
     is_costing = fields.Boolean(related='sales_stage_id.is_costing')
     order_collected_by = fields.Char(string='Order Collected By')
     is_to_be_approved = fields.Boolean(string='Is To Be Approved')
-    is_approval_toggle = fields.Boolean(string='Is Approved', default=True, copy=False)
+    is_approval_toggle = fields.Boolean(string='Is Approved', default=False, copy=False)
     is_initial_stage = fields.Boolean(string='Initial Stage', default=True, copy=False)
 
     quotation_selection_id = fields.One2many('quotation.selection.description', 'sale_order_id')
@@ -237,7 +240,7 @@ We are one of the leading manufacturers and suppliers of Transformers, Switchgea
                 # rec._create_history_data('approval', current_stage, next_stage)
                 rec.sales_stage_id = next_stage.id
             #     rec.state = 'confirmed'
-            if not next_stage:
+            if not next_stage and rec.env.user in current_stage.user_ids:
                 rec.is_approval_toggle = True
                 rec.sales_stage_id = self.env['sales.stage'].search([('is_offering', '=', True)], limit=1)
             elif next_stage and not rec.env.user in current_stage.user_ids:

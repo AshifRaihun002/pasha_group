@@ -9,3 +9,5 @@ access_crm_lead,access.crm.lead,crm.model_crm_lead,base.group_user,1,0,0,0
 access_sale_order_line_raw_material,sale.order.line.raw.material,model_sale_order_line_raw_material,base.group_user,1,1,1,1
 access_sale_order_line_specification_wizard,sale.order.line.specification.wizard,model_sale_order_line_specification_wizard,base.group_user,1,1,1,1
 access_sale_order_line_raw_material_wizard,sale.order.line.raw.material.wizard,model_sale_order_line_raw_material_wizard,base.group_user,1,1,1,1
+access_product_cost_plus,product.cost.plus,model_product_cost_plus,stock.group_stock_user,1,1,1,1
+access_product_cost_plus_line,product.cost.plus.line,model_product_cost_plus_line,stock.group_stock_user,1,1,1,1

@@ -1,4 +1,4 @@
-from odoo import fields, models, api
+from odoo import fields, models
 
 
 class ProductTemplateInherit(models.Model):
@@ -26,3 +26,12 @@ class ProductProduct(models.Model):
         readonly=True,
         string='Raw Materials'
     )
+
+    cost_plus_id = fields.Many2one(
+        'product.cost.plus',
+        string='Cost Plus Pricing',
+        domain="[('product_id', '=', id)]",
+        help='Cost plus pricing configuration for this product'
+    )
+
+
