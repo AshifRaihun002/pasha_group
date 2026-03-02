@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<!--    &lt;!&ndash; Extend main table to add Recent Price column header &ndash;&gt;-->
+<!--    <t t-name="pasha_mrp_custom.BomOverviewTable" t-inherit="mrp.BomOverviewTable" t-inherit-mode="extension">-->
+<!--        <xpath expr="//th[contains(@class, 'text-end')][5]" position="after">-->
+<!--            <th t-if="showCosts" class="text-end">Recent Price</th>-->
+<!--        </xpath>-->
+<!--    </t>-->
+
+    <t t-name="pasha_mrp_custom.BomOverviewTable"
+       t-inherit="mrp.BomOverviewTable" t-inherit-mode="extension">
+        <xpath expr="//th[contains(@class, 'text-end')][5]" position="after">
+            <th class="text-end">Recent Price</th>
+        </xpath>
+    </t>
+    <t t-name="pasha_mrp_custom.BomOverviewSpecialLine"
+       t-inherit="mrp.BomOverviewLine" t-inherit-mode="extension">
+        <xpath expr="//td[contains(@class, 'text-end')][5]" position="after">
+            <td class="text-end" t-esc="data.prod_recent_price"/>
+        </xpath>
+    </t>
+
+    <!-- Separate template for footer -->
+    <t t-name="pasha_mrp_custom.BomOverviewFooter" t-inherit="mrp.BomOverviewTable" t-inherit-mode="extension">
+        <xpath expr="//tfoot//tr/td[last()]" position="after">
+            <td t-if="showCosts" class="text-end">
+                <t t-esc="formatMonetary(data.total_recent_price)"/>
+            </td>
+        </xpath>
+    </t>
+
+    <!--    &lt;!&ndash; Extend line component to show recent price per line &ndash;&gt;-->
+    <!--    <t t-name="pasha_mrp_custom.BomOverviewLine" t-inherit="mrp.BomOverviewLine" t-inherit-mode="extension">-->
+    <!--        <xpath expr="//td[contains(@class, 'text-end')][5]" position="after">-->
+    <!--            <td t-if="props.showOptions.costs" class="text-end">-->
+    <!--                <span t-esc="formatMonetary(lineData.total_recent_price or lineData.prod_recent_price or 0)"/>-->
+    <!--            </td>-->
+    <!--        </xpath>-->
+    <!--    </t>-->
+
+    <!--    &lt;!&ndash; Extend components block to show recent price per component &ndash;&gt;-->
+    <!--    <t t-name="pasha_mrp_custom.BomOverviewComponentsBlock" t-inherit="mrp.BomOverviewComponentsBlock" t-inherit-mode="extension">-->
+    <!--        <xpath expr="//td[contains(@class, 'text-end')][5]" position="after">-->
+    <!--            <td t-if="props.showOptions.costs" class="text-end">-->
+    <!--                <span t-esc="formatMonetary(component.total_recent_price or component.prod_recent_price or 0)"/>-->
+    <!--            </td>-->
+    <!--        </xpath>-->
+    <!--    </t>-->
+
+
+</templates>

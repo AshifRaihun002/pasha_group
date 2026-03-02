@@ -1,6 +1,6 @@
 {
     'name': 'Pasha MRP Custom',
-    'version': '18.0.1.4.0',
+    'version': '18.0.1.4.1',
     'summary': 'Manufacturing Customization',
     'description': """
         Manufacturing customization
@@ -23,8 +23,15 @@
         'views/product_template_inherit.xml',
         'views/inherited_stock_picking_view.xml',
         'wizards/mrp_scrap_wizard.xml',
+        'views/bom_overview_inherit_view.xml',
         # 'views/bom_cost_overview_inherit.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            # 'pasha_mrp_custom/static/src/js/bom_overview_patch.js',
+            'pasha_mrp_custom/static/src/xml/bom_overview_template.xml',
+        ],
+    },
     'installable': True,
     'application': True,
     'license': 'LGPL-3',
