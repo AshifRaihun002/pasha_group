@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Simple inheritance to add Recent Price column -->
+    <template id="report_mrp_bom_simple" inherit_id="mrp.report_mrp_bom">
+
+        <!-- Add header -->
+        <xpath expr="//thead/tr/th[last()]" position="after">
+            <th t-if="data['show_costs']" class="text-end">Recent Price</th>
+        </xpath>
+
+        <!-- Add main product row cell -->
+        <xpath expr="//tbody/tr[1]/td[last()]" position="after">
+            <td t-if="data['show_costs']" class="text-end" t-esc="data['prod_recent_price']" t-options='{"widget": "monetary", "display_currency": currency}'/>
+        </xpath>
+
+        <!-- Add footer unit price -->
+        <xpath expr="//tfoot/tr[1]/td[last()]" position="after">
+            <td t-if="data['show_costs']" class="text-end" t-esc="data['recent_price_cost_per_unit'] or data['recent_price']" t-options='{"widget": "monetary", "display_currency": currency}'/>
+        </xpath>
+
+        <!-- Add total recent price row -->
+        <xpath expr="//tfoot/tr[1]" position="after">
+            <tr t-if="data['show_costs']">
+                <td colspan="2"><strong>Total Recent Price:</strong></td>
+                <td class="text-end" colspan="8">
+                    <strong t-esc="data['total_recent_price']" t-options='{"widget": "monetary", "display_currency": currency}'/>
+                </td>
+            </tr>
+        </xpath>
+    </template>
+
+    <!-- Add recent price to component lines -->
+    <template id="report_mrp_bom_pdf_line_simple" inherit_id="mrp.report_mrp_bom_pdf_line">
+        <xpath expr="//td[last()]" position="after">
+            <td t-if="data['show_costs']" class="text-end">
+                <t t-esc="l.get('prod_recent_price', 0)" t-options='{"widget": "monetary", "display_currency": currency}'/>
+            </td>
+        </xpath>
+    </template>
+</odoo>
