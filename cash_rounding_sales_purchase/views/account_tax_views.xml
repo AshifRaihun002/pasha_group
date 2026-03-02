@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit Account Tax Form View to add is_ait_tax field -->
+    <record id="view_tax_form_ait" model="ir.ui.view">
+        <field name="name">account.tax.form.ait</field>
+        <field name="model">account.tax</field>
+        <field name="inherit_id" ref="account.view_tax_form"/>
+        <field name="arch" type="xml">
+            <!-- Add is_ait_tax field in Advanced Options tab, after other boolean fields -->
+            <xpath expr="//page[@name='advanced_options']//group[@name='advanced_booleans']" position="inside">
+                <field name="is_ait_tax"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

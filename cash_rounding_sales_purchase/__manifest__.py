@@ -25,8 +25,10 @@ Features:
         'account',
         'sale',
         'purchase',
+        'bdfp_vds_tds',
     ],
     'data': [
+        'views/account_tax_views.xml',
         'views/sale_order_views.xml',
         'views/purchase_order_views.xml',
     ],
