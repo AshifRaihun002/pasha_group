@@ -286,6 +286,7 @@
                                     <field name="product_qty" string="Quantity"/>
                                     <field name="remaining_qty" string="Remaining QTY"/>
                                     <field name="shipped_qty" string="Shipment QTY"/>
+                                    <field name="return_qty" force_save="1" readonly="1"/>
                                     <field name="price_unit" readonly="1" force_save="1"/>
                                     <field name="foreign_currency" readonly="1" force_save="1"/>
                                     <field name="foreign_price_subtotal" readonly="1" force_save="1"/>

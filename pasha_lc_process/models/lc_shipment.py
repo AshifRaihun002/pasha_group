@@ -449,50 +449,6 @@ class LCShipment(models.Model):
         }
 
 
-    # def _create_picking(self):
-    #     """Create a stock picking for the shipment"""
-    #     self.ensure_one()
-    #
-    #     # Check if we have products to move
-    #     if not self.shipment_line_ids:
-    #         raise UserError(_("Please add some products to the shipment before confirming."))
-    #
-    #     # Get the stock picking type (incoming shipment)
-    #     picking_type = self.env['stock.picking.type'].search([
-    #         ('code', '=', 'incoming'),
-    #         ('warehouse_id.company_id', '=', self.company_id.id),
-    #     ], limit=1)
-    #
-    #     if not picking_type:
-    #         raise UserError(_("No incoming picking type found for this company."))
-    #
-    #     # Prepare picking values
-    #     picking_vals = {
-    #         'picking_type_id': picking_type.id,
-    #         'partner_id': self.lc_id.partner_id.id if self.lc_id.partner_id else False,
-    #         'location_id': picking_type.default_location_src_id.id,
-    #         'location_dest_id': picking_type.default_location_dest_id.id,
-    #         'origin': self.name,
-    #         'scheduled_date': self.shipment_date,
-    #         'company_id': self.company_id.id,
-    #         'lc_shipment_id': self.id,  # Optional: add a reference to this shipment
-    #         'move_ids_without_package': [(0, 0, {
-    #             'name': line.product_id.display_name if line.product_id.type == 'consu' else False,
-    #             'product_id': line.product_id.id if line.product_id.type == 'consu' else False,
-    #             'product_uom_qty': line.quantity,
-    #             'product_uom': line.product_id.uom_id.id,
-    #             'location_id': picking_type.default_location_src_id.id,
-    #             'location_dest_id': picking_type.default_location_dest_id.id,
-    #             'shipment_id': self.id,
-    #             'shipment_line_id': line.id,
-    #         }) for line in self.shipment_line_ids],
-    #     }
-    #
-    #     # Create the picking
-    #     picking = self.env['stock.picking'].create(picking_vals)
-    #     picking.action_assign()
-    #
-    #     return picking
 
     def action_confirm(self):
         """Confirm shipment and split picking from purchase order"""
@@ -1043,6 +999,34 @@ class LCShipmentLine(models.Model):
         readonly=False,
         compute="_compute_subtotal"
     )
+
+    return_qty = fields.Float(
+        string="Returned Qty",
+        compute="_compute_return_qty",
+        store=True,
+        digits="Product Unit of Measure",
+    )
+
+    @api.depends('shipment_id', 'shipment_id.picking_ids.state')
+    def _compute_return_qty(self):
+        """
+        Odoo 18: done qty is stock.move.quantity
+        Return moves: origin_returned_move_id is set
+        """
+        StockMove = self.env['stock.move']
+
+        for line in self:
+            moves = StockMove.search([
+                ('shipment_line_id', '=', line.id),
+                ('origin_returned_move_id', '!=', False),
+                ('state', '=', 'done'),
+            ])
+            line.return_qty = sum(moves.mapped('quantity'))  # Odoo 18
+
+    def _recompute_return_qty_now(self):
+        # ensures store=True value is updated instantly
+        self.invalidate_recordset(["return_qty"])
+        self._compute_return_qty()
 
 
     @api.depends('quantity', 'lc_line_id.remaining_qty')

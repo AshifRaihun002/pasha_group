@@ -51,6 +51,7 @@
                                 <!-- Quantity Information -->
                                 <field name="product_qty" string="Total Qty" readonly="1" widget="float"/>
                                 <field name="shipped_qty" string="Shipped" readonly="1" widget="float"/>
+                                <field name="remaining_qty" readonly="1" force_save="1" widget="float"/>
                                 <field name="available_qty" string="Available" readonly="1" widget="float"/>
                                 <field name="quantity" string="Ship Qty" required="1" widget="float"/>
 

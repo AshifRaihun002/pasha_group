@@ -121,6 +121,7 @@
                                         <field name="foreign_currency" force_save="1"/>
                                         <field name="foreign_price_subtotal" force_save="1"/>
                                         <field name="price_subtotal" force_save="1"/>
+                                        <field name="return_qty" force_save="1"/>
                                         <field name="remaining_qty" readonly="1" force_save="1" invisible="1"/>
                                     </list>
                                     <form>
