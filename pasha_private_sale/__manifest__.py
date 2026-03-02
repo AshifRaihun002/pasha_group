@@ -1,6 +1,6 @@
 {
     'name': 'Pasha Private Sale',
-    'version': '18.0.1.7.5',
+    'version': '18.0.1.7.6',
     'summary': 'Manage private sales for Pasha Group.',
     'description': 'This module allows the Pasha Group to manage private sales, including customer-specific offers and discounts.',
     'category': 'Sales',
@@ -18,6 +18,7 @@
         'sale_management',
         'sale',
         'mrp',
+        'pasha_mrp_custom',
     ],
     'data': [
         'security/ir.model.access.csv',
