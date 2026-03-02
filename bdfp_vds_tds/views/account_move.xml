@@ -51,8 +51,8 @@
             </xpath>
 
             <xpath expr="//field[@name='tax_totals']" position="before">
-                <field name="price_subtotal_wo_tax" readonly="1"/>
-                <field name="total_tax" readonly="1"/>
+                <field name="price_subtotal_wo_tax" readonly="1" invisible="move_type == 'out_invoice'"/>
+                <field name="total_tax" readonly="1" invisible="move_type == 'out_invoice'"/>
 <!--                <field name="amount_tax" readonly="1" string="Total VAT"/>-->
 <!--                <field name="amount_total" readonly="1"/>-->
             </xpath>
