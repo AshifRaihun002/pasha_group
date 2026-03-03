@@ -225,6 +225,9 @@ class SaleOrderLine(models.Model):
     )
 
 
+    recent_price = fields.Float()
+
+
 
     @api.onchange('product_id', 'product_uom', 'product_uom_qty')
     def _compute_price_unit(self):
