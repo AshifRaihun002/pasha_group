@@ -27,11 +27,11 @@ class ProductProduct(models.Model):
         string='Raw Materials'
     )
 
-    cost_plus_id = fields.Many2one(
-        'product.cost.plus',
-        string='Cost Plus Pricing',
-        domain="[('product_id', '=', id)]",
-        help='Cost plus pricing configuration for this product'
-    )
+    # cost_plus_id = fields.Many2one(
+    #     'product.cost.plus',
+    #     string='Cost Plus Pricing',
+    #     domain="[('product_id', '=', id)]",
+    #     help='Cost plus pricing configuration for this product'
+    # )
 
 
