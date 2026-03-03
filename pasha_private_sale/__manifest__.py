@@ -29,6 +29,7 @@
         'views/sales_stage_history_views.xml',
         'views/res_users_view_inherit.xml',
         'views/product_template_inherit_view.xml',
+        'views/product_cost_plus_view.xml',
         'views/inherited_stock_picking_delivery_view.xml',
         'views/sale_order_line_inherit_view.xml',
         'views/sale_order_line_specification_wizard_view.xml',

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit Cost Plus Form View to add Cost Breakdown -->
+    <record id="view_product_cost_plus_form_inherit" model="ir.ui.view">
+        <field name="name">product.cost.plus.form.inherit</field>
+        <field name="model">product.cost.plus</field>
+        <field name="inherit_id" ref="pasha_private_sale.view_product_cost_plus_form"/>
+        <field name="arch" type="xml">
+            <!-- Find the notebook and insert after it -->
+            <xpath expr="//notebook" position="after">
+                <!-- Cost Breakdown Section -->
+                <div style="float: right; font-weight: bold; margin-top:20px;">
+                    <group>
+                        <div class="d-flex align-items-center">
+                            <button type="object"
+                                name="open_bom_overview"
+                                string="BoM Overview"
+                                invisible="not bom_id"
+                                class="btn-link p-0"/>
+                        </div>
+                        <field name="bom_price" force_save="1" string="BOM Price"/>
+                        <field name="additional_cost" string="Additional Cost" force_save="1"/>
+                        <hr class="my-2"/>
+                        <field name="unit_price" readonly="1" string="Total Unit Price" force_save="1"/>
+                    </group>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

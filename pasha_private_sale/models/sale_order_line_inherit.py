@@ -10,12 +10,12 @@ class SaleOrderLine(models.Model):
     )
 
     # Cost Plus Pricing field
-    # cost_plus_id = fields.Many2one(
-    #     'product.cost.plus',
-    #     string='Product Price List',
-    #     domain="[('product_id', '=', product_id), ('active', '=', True)]",
-    #     help='Select a cost plus pricing configuration for this product. If selected, its price will be used instead of the list price.'
-    # )
+    cost_plus_id = fields.Many2one(
+        'product.cost.plus',
+        string='Product Price List',
+        domain="[('product_id', '=', product_id), ('active', '=', True)]",
+        help='Select a cost plus pricing configuration for this product. If selected, its price will be used instead of the list price.'
+    )
 
     # Line-specific technical specification fields
     line_technical_description = fields.Html(

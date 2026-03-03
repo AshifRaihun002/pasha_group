@@ -23,47 +23,6 @@ class ProductCostPlus(models.Model):
         domain="[('product_id', '=', product_id)]",
         tracking=True
     )
-    bom_price = fields.Float(compute='_compute_bom_price', string='Bom Price', store=True)
-
-    @api.depends('bom_id', 'bom_price')
-    def _compute_bom_price(self):
-        for record in self:
-            if record.bom_id:
-                pro_cost = 0
-                for b_l in record.bom_id.bom_line_ids:
-                    pro_cost += b_l.product_id.recent_price * b_l.product_qty
-                record.bom_price = pro_cost
-
-    additional_cost = fields.Float(compute='_compute_additional_cost', string='Additional Costs', store=True)
-    @api.depends('cost_plus_line_ids', 'cost_plus_line_ids.value')
-    def _compute_additional_cost(self):
-        for record in self:
-            cost = 0.0
-            for line in record.cost_plus_line_ids:
-                cost += line.value
-            record.additional_cost = cost
-
-    def open_bom_overview(self):
-        self.ensure_one()
-
-        # Get current action from context
-        current_action_id = self.env.context.get('params', {}).get('action')
-
-        if not current_action_id:
-            # Fallback: try to get from active action
-            current_action_id = self._context.get('active_action')
-
-        # if not current_action_id:
-        #     # If still not found, you might want to use a default
-        #     current_action_id =   # or your default action ID
-
-        return {
-            'type': 'ir.actions.act_url',
-            'url': '/odoo/action-%s/%s/mrp.bom/%s/action-694' % (
-                current_action_id, self.id, self.bom_id.id
-            ),
-            'target': 'new',
-        }
 
 
     unit_price = fields.Float(
@@ -99,10 +58,7 @@ class ProductCostPlus(models.Model):
             base_cost = 0.0
             if record.bom_id:
                 # Get the unit cost from BOM
-                pro_cost = 0
-                for b_l in record.bom_id.bom_line_ids:
-                    pro_cost += b_l.product_id.recent_price*b_l.product_qty
-                base_cost = pro_cost
+                base_cost = record.bom_id.product_id.standard_price or 0.0
             elif record.unit_price:
                 # If no BOM but has manual price, use it as base
                 base_cost = record.unit_price

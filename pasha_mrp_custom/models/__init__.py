@@ -6,4 +6,3 @@ from . import RepairOrderInherit
 from . import ProductTemplateInherit
 from . import ProjectInherit
 from . import bom_overview_inherit
-from . import product_cost_plus
