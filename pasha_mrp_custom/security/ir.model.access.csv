@@ -133,3 +133,7 @@ access_daily_production_line_read,daily.production.line,so_production_planning.m
 access_daily_production_line_create,daily.production.line,so_production_planning.model_daily_production_line,group_production_create,1,0,1,0
 access_daily_production_line_update,daily.production.line,so_production_planning.model_daily_production_line,group_production_update,1,1,0,0
 access_daily_production_line_delete,daily.production.line,so_production_planning.model_daily_production_line,group_production_delete,1,0,0,1
+
+
+access_product_cost_plus,product.cost.plus,model_product_cost_plus,stock.group_stock_user,1,1,1,1
+access_product_cost_plus_line,product.cost.plus.line,model_product_cost_plus_line,stock.group_stock_user,1,1,1,1

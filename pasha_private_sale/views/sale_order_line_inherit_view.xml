@@ -10,9 +10,9 @@
             </xpath>
 
             <!-- Add cost_plus_id field after product_template_id -->
-            <xpath expr="//field[@name='order_line']//list//field[@name='product_template_id']" position="after">
-                <field name="cost_plus_id" string="Price List" optional="show" options="{'no_create': True}"/>
-            </xpath>
+<!--            <xpath expr="//field[@name='order_line']//list//field[@name='product_template_id']" position="after">-->
+<!--                <field name="cost_plus_id" string="Price List" optional="show" options="{'no_create': True}"/>-->
+<!--            </xpath>-->
 
             <xpath expr="//field[@name='order_line']/list//field[@name='product_uom'][@groups='uom.group_uom']"
                    position="attributes">
