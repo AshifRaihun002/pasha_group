@@ -18,13 +18,21 @@ class ProductCostPlusInherit(models.Model):
                 record.bom_price = pro_cost
 
     additional_cost = fields.Float(compute='_compute_additional_cost', string='Additional Costs', store=True)
-    @api.depends('cost_plus_line_ids', 'cost_plus_line_ids.value')
+
+    @api.depends('bom_price', 'cost_plus_line_ids', 'cost_plus_line_ids.value', 'cost_plus_line_ids.cost_type')
     def _compute_additional_cost(self):
         for record in self:
-            cost = 0.0
+            total_additional_cost = 0.0
+            base_cost = record.bom_price or 0.0
+
             for line in record.cost_plus_line_ids:
-                cost += line.value
-            record.additional_cost = cost
+                if line.cost_type == 'amount':
+                    total_additional_cost += line.value
+                elif line.cost_type == 'percentage':
+                    # Calculate percentage based on BOM price
+                    total_additional_cost += (base_cost * line.value / 100.0)
+
+            record.additional_cost = total_additional_cost
 
     def open_bom_overview(self):
         self.ensure_one()
