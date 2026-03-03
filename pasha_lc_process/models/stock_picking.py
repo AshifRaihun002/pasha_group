@@ -11,13 +11,24 @@ class StockPicking(models.Model):
         related="purchase_id.lc_id", store=False, readonly=True
     )
 
-    # def button_validate(self):
-    #     # Filter records where the related L/C state is not done and raise an error
-    #     if any(picking.lc_id and picking.lc_id.state != "done" for picking in self):
-    #         raise ValidationError(_("L/C is not completed yet."))
-    #
-    #     # Proceed with the normal validation process
-    #     return super(StockPicking, self).button_validate()
+    def button_validate(self):
+        res = super().button_validate()
+
+        # after validation, recompute shipment line return qty for return moves
+        done_pickings = self.filtered(lambda p: p.state == 'done')
+        if not done_pickings:
+            return res
+
+        return_moves = done_pickings.move_ids.filtered(lambda m: m.origin_returned_move_id)
+        if not return_moves:
+            return res
+
+        shipment_lines = return_moves.mapped('shipment_line_id').filtered(lambda l: l)
+        if shipment_lines:
+            shipment_lines.invalidate_recordset(['return_qty'])
+            shipment_lines._compute_return_qty()
+
+        return res
 
 class StockMove(models.Model):
     _inherit = "stock.move"

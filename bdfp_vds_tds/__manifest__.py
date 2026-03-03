@@ -9,7 +9,7 @@
     'author': "MISL",
 
     'category': 'Uncategorized',
-    'version': '18.0.0.0.3',
+    'version': '18.0.0.0.4',
     'website': 'https://www.mirinfosys.com',
     'license': 'LGPL-3',
 

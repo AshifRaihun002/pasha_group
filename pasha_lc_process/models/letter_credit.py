@@ -1499,10 +1499,25 @@ class LetterCreditLine(models.Model):
         digits='Product Unit of Measure'
     )
 
-    @api.depends('product_qty', 'shipped_qty')
+    return_qty = fields.Float(
+        string="Returned Quantity",
+        compute="_compute_return_qty",
+    )
+
+    @api.depends(
+        "lc_id.shipment_ids.shipment_line_ids.return_qty",
+        "lc_id.shipment_ids.shipment_line_ids.lc_line_id",
+    )
+    def _compute_return_qty(self):
+        ShipmentLine = self.env["lc.shipment.line"]
+        for line in self:
+            lines = ShipmentLine.search([("lc_line_id", "=", line.id)])
+            line.return_qty = sum(lines.mapped("return_qty"))
+
+    @api.depends('product_qty', 'shipped_qty','return_qty')
     def _compute_remaining_qty(self):
         for line in self:
-            line.remaining_qty = line.product_qty - line.shipped_qty
+            line.remaining_qty = (line.product_qty + line.return_qty) - line.shipped_qty
 
     @api.depends('product_qty', 'price_unit')
     def _compute_amount(self):

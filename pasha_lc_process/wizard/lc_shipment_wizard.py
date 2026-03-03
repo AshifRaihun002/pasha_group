@@ -148,6 +148,12 @@ class LCShipmentWizardLine(models.TransientModel):
         readonly=True,
         digits="Product Unit of Measure"
     )
+    remaining_qty = fields.Float(
+        string="Remaining Quantity",
+        related="lc_line_id.remaining_qty",
+        readonly=True,
+        digits="Product Unit of Measure"
+    )
 
     available_qty = fields.Float(
         string="Available Quantity",
@@ -216,7 +222,7 @@ class LCShipmentWizardLine(models.TransientModel):
         for line in self:
             total_qty = line.lc_line_id.product_qty
             shipped_qty = line.lc_line_id.shipped_qty or 0
-            line.available_qty = total_qty - shipped_qty
+            line.available_qty = line.remaining_qty
 
     @api.constrains('quantity')
     def _check_quantity(self):
