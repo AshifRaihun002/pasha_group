@@ -37,8 +37,8 @@ class ReportBomStructureInherited(models.AbstractModel):
             else:
                 res['recent_price_cost_per_unit'] = 0.0
 
-            # Add total recent price (for footer)
-            res['total_recent_price'] = res['prod_recent_price']
+            # Initialize total recent price (will be updated with components only)
+            res['total_recent_price'] = 0.0
 
         else:
             res['prod_recent_price'] = 0.0
@@ -46,11 +46,11 @@ class ReportBomStructureInherited(models.AbstractModel):
             res['recent_price_cost_per_unit'] = 0.0
             res['total_recent_price'] = 0.0
 
-        # Calculate total recent price including components
+        # Calculate total recent price from components ONLY (not including finished product)
         if res.get('components'):
             components_total = sum(comp.get('prod_recent_price', comp.get('recent_price', 0) * comp.get('quantity', 0))
                                   for comp in res['components'])
-            res['total_recent_price'] = res['prod_recent_price'] + components_total
+            res['total_recent_price'] = components_total
 
         return res
 
