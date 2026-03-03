@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cost_sale_order_view_form_inherited" model="ir.ui.view">
+        <field name="name">cost.sale.order.form.inherited.view</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Add cost_plus_id field after product_template_id -->
+            <xpath expr="//field[@name='order_line']//list//field[@name='price_unit']" position="after">
+                <field name="minimum_price" string="Minimum Price" options="{'no_create': True}"/>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>
