@@ -12,8 +12,7 @@
                 <xpath expr="//field[@name='payment_term_id']" position="after">
                     <field name="is_project_closed" readonly="True" force_save="1" invisible="1"/>
                 </xpath>
-
-
+                <!-- Add planning Smart Button inside the button_box -->
 
                 <xpath expr="//div[@name='button_box']" position="inside">
                     <button

@@ -23,8 +23,6 @@
         'views/product_template_inherit.xml',
         'views/inherited_stock_picking_view.xml',
         'wizards/mrp_scrap_wizard.xml',
-        'views/product_cost_plus_view.xml',
-
         'views/bom_overview_inherit_view.xml',
         # 'views/bom_cost_overview_inherit.xml',
     ],

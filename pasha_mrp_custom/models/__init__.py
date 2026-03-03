@@ -1,5 +1,4 @@
 from . import ProductionInherit
-from . import product_cost_plus
 from . import SaleOrderInherit
 from . import StockScrapInherit
 from . import StockWarehouseInherit

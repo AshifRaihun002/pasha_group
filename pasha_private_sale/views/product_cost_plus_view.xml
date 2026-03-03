@@ -45,23 +45,7 @@
                             </field>
                         </page>
                     </notebook>
-                                        <!-- Cost Breakdown Section -->
-                     <div style="float: right; font-weight: bold; margin-top:20px;">
-                        <group>
 
-                            <div class="d-flex align-items-center">
-
-                                <button type="object"
-                                    name="open_bom_overview"
-                                    string="BoM Overview" invisible="not bom_id"
-                                    class="btn-link p-0"/>
-                            </div>
-                            <field name="bom_price" force_save="1" string="BOM Price"/>
-                            <field name="additional_cost" string="Additional Cost" force_save="1"/>
-                            <hr class="my-2"/>
-                            <field name="unit_price" readonly="1" string="Total Unit Price" force_save="1"/>
-                        </group>
-                    </div>
                 </sheet>
                 <chatter/>
             </form>
