@@ -17,7 +17,7 @@
     <t t-name="pasha_mrp_custom.BomOverviewSpecialLine"
        t-inherit="mrp.BomOverviewLine" t-inherit-mode="extension">
         <xpath expr="//td[contains(@class, 'text-end')][5]" position="after">
-            <td class="text-end" t-esc="data.prod_recent_price"/>
+            <td class="text-end" t-esc="formatMonetary(data.prod_recent_price)" />
         </xpath>
     </t>
 

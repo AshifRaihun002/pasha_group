@@ -30,7 +30,7 @@ class ProductCostPlusInherit(models.Model):
                     total_additional_cost += line.value
                 elif line.cost_type == 'percentage':
                     # Calculate percentage based on BOM price
-                    total_additional_cost += (base_cost * line.value / 100.0)
+                    total_additional_cost += (record.bom_price * line.value / 100.0)
 
             record.additional_cost = total_additional_cost
 
