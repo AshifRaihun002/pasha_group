@@ -87,6 +87,6 @@ class ProductCostPlusInherit(models.Model):
                 if line.cost_type == 'amount':
                     total_price += line.value
                 elif line.cost_type == 'percentage':
-                    total_price += (total_price * line.value / 100.0)
+                    total_price += (record.bom_price * line.value / 100.0)
 
             record.unit_price = total_price
