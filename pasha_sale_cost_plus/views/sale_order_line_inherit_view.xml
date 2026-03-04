@@ -8,7 +8,7 @@
 
             <!-- Add cost_plus_id field after product_template_id -->
             <xpath expr="//field[@name='order_line']//list//field[@name='price_unit']" position="after">
-                <field name="minimum_price" string="Minimum Price" options="{'no_create': True}"/>
+                <field name="minimum_price" string="Minimum Price" options="{'no_create': True}" readonly="1" force_save="1"/>
             </xpath>
 
         </field>

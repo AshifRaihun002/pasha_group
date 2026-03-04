@@ -7,6 +7,7 @@ class SaleOrderLineInherit(models.Model):
     minimum_price = fields.Float(
         string='Minimum Price',
         default=0.0,
+        store=True,
     )
 
     @api.onchange('cost_plus_id')
