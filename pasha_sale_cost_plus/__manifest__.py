@@ -1,6 +1,6 @@
 {
     'name': 'Pasha Sale Cost Plus',
-    'version': '18.0.0.0.1',
+    'version': '18.0.0.0.2',
     'summary': 'Manage sale cost price for Pasha Group.',
     'description': 'This module allows to manage cost price for Pasha Group.',
     'category': 'Sales',
