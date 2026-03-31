@@ -14,8 +14,18 @@ class LoanInterestWizard(models.TransientModel):
     @api.constrains('interest_date')
     def _check_interest_date(self):
         for rec in self:
-            if rec.interest_date < fields.Date.context_today(self):
-                raise UserError(_("Interest date must be greater than or equal to today's date."))
+            if rec.loan_id:
+                last_interest = rec.loan_id.last_interest_date
+                received_date = rec.loan_id.loan_received_date
+
+                if last_interest and rec.interest_date < last_interest:
+                    raise UserError(_(
+                        "Interest date must be greater than or equal to the last interest date!"
+                    ))
+                if received_date and rec.interest_date < received_date:
+                    raise UserError(_(
+                        "Interest date must be greater than or equal to the loan received date!"
+                    ))
 
     @api.model
     def default_get(self, fields_list):
